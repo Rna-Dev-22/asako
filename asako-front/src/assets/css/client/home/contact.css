@@ -1,0 +1,48 @@
+.contact {
+    position: relative;
+    top: 50px;
+    display: grid;
+    justify-content: center;
+}
+
+.contact__tabs {
+    width: 800px;
+    justify-content: center;
+}
+
+.contact__tab--active {
+    background: var(--primary-color) !important;
+    color: var(--font-color-light) !important;
+}
+
+.contact__tab {
+}
+
+.contact__tab--mail {
+    text-align: center;
+}
+
+.contact__tab--mail button {
+    padding: 10px 20px;
+    width: 100%;
+    border-radius: 10px;
+    background: var(--primary-color);
+    color: var(--font-color-light);
+}
+
+.contact__tab--phone {
+    text-align: center;
+    display: flex;
+    justify-content: center;
+}
+
+.contact__tab--phone ul {
+    display: grid;
+    justify-content: center;
+}
+
+.contact__tab--phone ul li {
+    font-size: 60px;
+    font-weight: 700;
+    list-style: none;
+}

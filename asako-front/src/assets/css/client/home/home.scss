@@ -1,0 +1,115 @@
+
+body {
+    color: var(--font-color);
+}
+
+.content {
+    display: flex;
+    justify-content: center;
+    position: relative;
+}
+
+.offer-content {
+    position: absolute;
+    top: 200px;
+    z-index: 1;
+}
+.basic-navbar-nav{
+    border-color: var(--primary-color);
+}
+.header {
+    padding: 0;
+    background: white;
+    .menu-right{
+        justify-content: flex-end;
+        .menu-right-item {
+            display: flex;
+            align-items: center;
+            .link {
+                color: black;
+            }
+            .link:hover {
+                color: var(--primary-color);
+                transition: color 0.3s;
+            }
+            .btn-connect {
+                background: var(--primary-color);
+                color: white;
+                border-color: white;
+                border-radius: 7px;
+                padding: 7px 24px;
+                font-weight: 500;
+                font-size: 15px;
+            }
+            .btn-connect:hover {
+                background: white;
+                color: var(--primary-color);
+                border-color: var(--primary-color);
+                transition: all 0.5s;
+            }
+        }
+    }
+}
+
+.image-carousel {
+    width: auto;
+    height: auto;
+}
+
+.offers {
+    display: flex;
+    justify-content: center;
+}
+
+.card-offer { 
+    border-radius: 10px;
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
+    width: 300px;
+    margin-inline: 20px;
+    overflow: hidden; 
+    text-align: center;
+    background: white;
+    opacity: 0.85;
+}
+
+.card-offer:hover {
+    transform: scale(1.1);
+    transition: all 0.3s ease-in-out;
+}
+
+.card-offer-header {
+    color: white;
+    background-image: linear-gradient(45deg, var(--primary-color), var(--primary-color-darker));
+    padding: 10px 0;
+    border: none;
+}
+
+.card-offer-header h1{
+    font-size: 25px;
+}
+
+
+
+.card-offer-body {
+    text-align: left;
+    padding: 10px;
+    height: 70%;
+}
+
+.card-offer-footer {
+    text-align: center;
+    padding-bottom: 10px;
+}
+
+.button-offer-order {
+    padding: 10px 20px;
+    width: 90%;
+    border-radius: 10px;
+    background: var(--primary-color);
+    color: var(--font-color-light);
+}
+
+.button-offer-order:hover {
+    background: var(--primary-color-darker);
+
+}

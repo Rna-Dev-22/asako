@@ -1,0 +1,53 @@
+.login__container {
+    display: flex;
+    justify-content: space-between;
+}
+
+.login__image {
+    background-color: var(--primary-color);
+    width: 60%;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.login__image img {
+    width: 100%;
+    height: auto;
+}
+
+.login__form--container {
+    width: 40%;
+    height: 100vh;
+    text-align: center;
+    padding: 34vh 10%;
+    background: var(--bs-light);
+}
+
+.login__form--container h1 {
+    color: var(--primary-color);
+}
+
+.login__form--input {
+    margin-bottom: 20px;
+    position: relative;
+    --bs-border-color: var(--primary-color);
+}
+
+.login__form--input:hover {
+    border-color: var(--primary-color);
+}
+
+.login__submit {
+    width: 100%;
+    height: 40px;
+    background: var(--primary-color);
+    border: none;
+    border-radius: 5px;
+    color: var(--font-color-light);
+}
+
+.login__submit:hover {
+    background: var(--primary-color-darker);
+    transform: scale(1.01);
+    transition: all ease-in-out 100ms;
+}
