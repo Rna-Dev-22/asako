@@ -1,3 +1,5 @@
+import React from "react"
+
 import { useEffect, useState } from "react"
 import OfferBox from "./OfferBox"
 import "../../assets/css/client/home/offer.css"

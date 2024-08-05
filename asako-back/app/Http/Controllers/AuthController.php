@@ -30,7 +30,6 @@ class AuthController extends Controller
     {
         try {
             $data = $request->validated();
-
             $this->clientService->register($data);
             return response()->json(["Utilisateur Sauvegardé"], 200);
         } catch (ValidationException $e) {

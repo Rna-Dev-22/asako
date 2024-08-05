@@ -1,15 +1,15 @@
 // src/pages/Login.js
 
-import React, { useEffect, useState } from "react";
-import { Form, Spinner  } from "react-bootstrap";
+import React, { useState } from "react";
+import { Form } from "react-bootstrap";
+import { useHistory } from "react-router-dom";
 import "../../../assets/css/client/auth/login.css"; 
-import { useNavigate } from "react-router-dom";
 import clientService from "services/clientService";
 
 const Login = () => {
-    const [mail, setMail] = useState("tiavina@gmail.com");
+    const [mail, setMail] = useState("tiavina@yopmail.com");
     const [password, setPassword] = useState("malalaniaina");
-    const navigate = useNavigate();
+    const history = useHistory();
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -17,7 +17,7 @@ const Login = () => {
             const response = await clientService.login(mail, password);
       
             if (response) {
-                navigate('/');
+                history.push('/admin/projects');
             } 
           } catch (error) {
             alert(error.response?.data?.error || "Information de connection erronée");

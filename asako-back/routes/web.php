@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ProjectTypeController;
 
 /*
 |--------------------------------------------------------------------------
@@ -26,3 +28,13 @@ Route::group([
     Route::post('/refresh', [AuthController::class, 'refresh']);
     Route::post('/me', [AuthController::class, 'me']);
 });
+
+
+Route::group([
+    'prefix' => 'v1/project'
+], function ($router) {
+    Route::post('/create', [ProjectController::class, 'createProject']);
+    Route::get('/', [ProjectController::class, 'getClientConnectedProject']);
+    Route::get('/types', [ProjectTypeController::class, 'getAllProjectType']);
+});
+

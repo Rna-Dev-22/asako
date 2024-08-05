@@ -14,16 +14,11 @@ class ClientRepository
         $this->model = $model;
     }
 
-    public function all()
-    {
-        return $this->model->all();
-    }
-
-    public function find($id)
-    {
-        return $this->model->find($id);
-    }
-
+    /**
+     * Enregistre un nouveau client dans la base de données
+     *
+     * @params array $data les informations du nouveau client
+     */
     public function create(array $data)
     {
         $data['password'] = Hash::make($data['password']);
@@ -35,20 +30,12 @@ class ClientRepository
         return $this->model->create($data);
     }
 
-    public function update($id, array $data)
-    {
-        $client = $this->find($id);
-        $client->update($data);
-        return $client;
-    }
-
-    public function delete($id)
-    {
-        $client = $this->find($id);
-        return $client->delete();
-    }
-
-    public function findByMail($mail)
+    /**
+     * Recherche un client ayant par rapport à son mail
+     *
+     * @params string $mail le mail de la personne à rechercher
+     */
+    public function findByMail(string $mail)
     {
         $client = $this->model->where(['mail' => $mail])->first();
         return $client;

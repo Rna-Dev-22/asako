@@ -1,8 +1,9 @@
+import React from "react";
 import { Carousel } from "react-bootstrap"
 import '../../assets/css/client/home/homeCarousel.css'
 
 const HomeCarousel = () => {
-    const baseImg = "./home/"
+    const baseImg = "/home/"
     const carouselImages = ["dance.jpg"]
 
     return (

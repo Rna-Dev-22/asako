@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  asako-backend:
+    build:
+      context: ./asako-back
+    ports:
+      - "8225:80"
+    volumes:
+      - ./asako-back:/var/www/html
+    depends_on:
+      - db
+
+  asako-frontend:
+    build:
+      context: ./asako-front
+    ports:
+      - "3225:3000"
+    volumes:
+      - ./asako-front:/usr/src/app
+      - /usr/src/app/node_modules
+    command: /bin/sh -c "chown -R node:node /usr/src/app && npm start"
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    depends_on:
+      - asako-backend
+
+  db:
+    image: mysql:8
+    ports:
+      - "2225:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: asako
+      MYSQL_DATABASE: asako
+      MYSQL_USER: asako
+      MYSQL_PASSWORD: asako
+    volumes:
+      - db_data:/var/lib/mysql
+
+volumes:
+  db_data:

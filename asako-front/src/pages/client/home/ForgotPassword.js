@@ -3,13 +3,11 @@
 import React, { useEffect, useState } from "react";
 import { Form, Spinner  } from "react-bootstrap";
 import "../../../assets/css/client/auth/forgot-password.css"; 
-import { useNavigate } from "react-router-dom";
 import clientService from "services/clientService";
 
 const ForgotPassword = () => {
     const [mail, setMail] = useState("tiavina@gmail.com");
     const [password, setPassword] = useState("malalaniaina");
-    const navigate = useNavigate();
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -17,7 +15,6 @@ const ForgotPassword = () => {
             const response = await clientService.forgot-password(mail, password);
       
             if (response) {
-                navigate('/');
             } 
           } catch (error) {
             alert(error.response?.data?.error || "Information de connection erronée");

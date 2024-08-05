@@ -14,7 +14,7 @@ const clientService = {
 
     register: async (data) => {
         try {
-            const response = await axiosInstance.post(`/v1/auth/register`, data);
+            await axiosInstance.post(`/v1/auth/register`, data);
             return true;
         } catch (error) {
             throw error;

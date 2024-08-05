@@ -1,3 +1,5 @@
+
+import React from "react";
 import "../../assets/css/client/home/offerBox.css"
 
 const OfferBox = ({ data }) => {

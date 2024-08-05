@@ -3,8 +3,10 @@
 namespace App\Providers;
 
 use App\Repositories\ClientRepository;
+use App\Repositories\ProjectRepository;
 use Illuminate\Support\ServiceProvider;
 use App\Services\ClientService;
+use App\Services\ProjectService;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -16,8 +18,10 @@ class AppServiceProvider extends ServiceProvider
     public function register()
     {
         $this->app->bind(ClientRepository::class);
+        $this->app->bind(ProjectRepository::class);
         $this->app->singleton(ClientService::class, function ($app) {
             return new ClientService($app->make(ClientRepository::class));
+            return new ProjectService($app->make(ProjectRepository::class));
         });
     }
 

@@ -1,26 +1,27 @@
 import './App.scss';
-import Home from './pages/client/home/Home';
+import React, { Suspense, lazy } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import "bootstrap-icons/font/bootstrap-icons.css";
-import "./assets/css/base.css";
-import ReactDOM from "react-dom/client";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Login from 'pages/client/home/Login';
-import Sign from 'pages/client/home/Sign';
-import ForgotPassword from 'pages/client/home/ForgotPassword';
+import "./index.css";
+import { Route, Switch, Redirect } from 'react-router-dom';
+
+
+import Spinner from 'templates/shared/Spinner';
+
+const Home = lazy(() => import('./pages/client/home/Home'));
+const Login = lazy(() => import('./pages/client/home/Login'));
+const AdminRoute = lazy(() => import('./routes/AdminRoute'));
 
 
 export default function App() {
   return (
-    <>
-      <BrowserRouter>
-        <Routes>
-            <Route index element={<Home />} />
-            <Route path="login" element={<Login />} />
-            <Route path="sign" element={<Sign />} />
-            <Route path="forgot-password" element={<ForgotPassword />} />
-        </Routes>
-      </BrowserRouter>
-    </>
+    <Suspense fallback={<Spinner/>}>
+      <Switch>
+        <Route path="/home" component={ Home } />
+        <Route path="/login" component={ Login } />
+        <Route path="/admin/:path?" component={ AdminRoute } />
+        <Redirect to="/home"/>  
+      </Switch>
+    </Suspense>
   );
 }

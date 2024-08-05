@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import { Col, Container, Form, Row, Spinner  } from "react-bootstrap";
 import "../../../assets/css/client/auth/sign.css"; 
-import { useNavigate } from "react-router-dom";
 import clientService from "services/clientService";
 
 const Sign = () => {
@@ -15,7 +14,6 @@ const Sign = () => {
     const [secondaryPhone, setSecondaryPhone] = useState("");
     const [password, setPassword] = useState("");
     const [errors, setErrors] = useState({});
-    const navigate = useNavigate();
 
     const handleSubmit = async (event) => {
         event.preventDefault();

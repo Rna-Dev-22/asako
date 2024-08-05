@@ -1,0 +1,82 @@
+/* You can add global styles to this file, and also import other style files */
+
+/* === Plugin styles === */
+
+@import "~react-bootstrap-table-next/dist/react-bootstrap-table2.min.css";
+@import '~@fullcalendar/core/main.css';
+@import '~@fullcalendar/daygrid/main.css';
+
+
+@import "~bootstrap/scss/functions";
+@import "~bootstrap/scss/variables";
+
+@import "../../styles/variables";
+@import "~compass-mixins/lib/compass";
+@import "~compass-mixins/lib/animate";
+@import "~bootstrap/scss/bootstrap";
+@import "../../styles/fonts";
+@import "../../styles/functions";
+
+/* === Icon fonts === */
+@import "~@mdi/font/scss/materialdesignicons";
+@import "~flag-icon-css/sass/flag-icon";
+
+
+/* === Template mixins === */
+@import "../../styles/mixins/animation";
+@import "../../styles/mixins/badges";
+@import "../../styles/mixins/buttons";
+@import "../../styles/mixins/misc";
+@import "../../styles/mixins/color-functions";
+@import "../../styles/mixins/cards";
+@import "../../styles/mixins/blockqoute";
+@import "../../styles/mixins/popovers";
+@import "../../styles/mixins/tooltips";
+@import "../../styles/mixins/no-ui-slider";
+
+
+/* === Core Styles === */
+@import "../../styles/background";
+@import "../../styles/typography";
+@import "../../styles/reset";
+@import "../../styles/responsive";
+@import "../../styles/misc";
+@import "../../styles/utilities";
+@import "../../styles/demo";
+@import "../../styles/spinner";
+@import "../../styles/dashboard";
+
+/* === Components === */
+
+@import "../../styles/components/forms";
+@import "../../styles/components/checkbox-radio";
+@import "../../styles/components/icons";
+@import "../../styles/components/tables";
+@import "../../styles/components/buttons";
+@import "../../styles/components/breadcrumbs";
+@import "../../styles/components/cards";
+@import "../../styles/components/preview";
+@import "../../styles/components/user-profile";
+@import "../../styles/components/lists";
+@import "../../styles/components/bootstrap-progress";
+@import "../../styles/components/tabs";
+@import "../../styles/components/dropdowns";
+@import "../../styles/components/pagination";
+@import "../../styles/components/loaders/loaders";
+@import "../../styles/components/timeline";
+@import "../../styles/components/spinner";
+@import "../../styles/components/react-table";
+
+@import "../../styles/components/landing-screens/auth";
+
+/* === Plugin Overrides === */
+@import "../../styles/components/plugin-overrides/react-bootstrap-table";
+@import "../../styles/components/plugin-overrides/react-table";
+
+/* === Layout === */
+@import "../../styles/navbar";
+@import "../../styles/sidebar";
+@import "../../styles/footer";
+@import "../../styles/layout";
+@import "../../styles/settings-panel";
+
