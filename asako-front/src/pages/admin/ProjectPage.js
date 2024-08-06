@@ -6,32 +6,32 @@ import projectService from "services/projectService";
 
 const ProjectPage = () => {
     const [projects, setProjects] = useState([]);
-    useEffect(() => {
-        
-        const fetchProjects = async () => {
-            try {
-                const data = await projectService.getClientConnectedProject();
-                setProjects(data);
-            } catch (error) {
-                alert(error.message || "An error occurred");
-            }
-        };
-    
-        fetchProjects();
+    const [nbProject, setNbProject] = useState(0);
 
+    const loadData = () => {
+        projectService.getClientConnectedProject()
+        .then(result => {
+            setProjects(result.projects);
+            setNbProject(result.nb_project);
+        })
+        .catch(error => alert(error.message || "An error occurred")) 
+    }
+
+    useEffect(() => {
+        loadData();
     }, [])
 
     return (
         <>
             <div className="project">
-                <h1>Configuration des projets</h1>
-                <AddProjectModal />
+                <h1>Configuration <span>des projets</span></h1>
+                <AddProjectModal loadData={loadData}/>
                 
-                <h3 className="mt-3 mb-3">Vos projets (<span>2</span>)</h3>
+                <h3 className="mt-3 mb-3">Vos projets (<span>{nbProject}</span>)</h3>
                 <div className="row">
 
                 {projects.map((project, index) => 
-                    <Project data={project} key={index}/>
+                    <Project data={project} loadData={loadData} key={index}/>
                 )}
                 </div>
             </div>
@@ -40,16 +40,3 @@ const ProjectPage = () => {
 }
 
 export default ProjectPage;
-
-const fakeData = [
-    {
-        "name": "RnaDev",
-        "type": "Formation",
-        "description": "Aliquip mollit culpa incididunt reprehenderit sit deserunt enim eiusmod sit nulla cupidatat est aute. Amet fugiat consequat proident velit"
-    }, 
-    {
-        "name": "Impression'eko",
-        "type": "Boutique",
-        "description": "Aliquip mollit culpa incididunt reprehenderit sit deserunt enim eiusmod sit nulla cupidatat est aute. Amet fugiat consequat proident velit"
-    }, 
-]

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CreateProjectRequest;
+use App\Http\Requests\UpdateProjectRequest;
 use App\Services\ProjectService;
 use Illuminate\Http\JsonResponse;
 
@@ -10,6 +11,7 @@ class ProjectController extends Controller
 {
 
     protected $projectService;
+
     /**
      * Crée une nouvelle instance de ProjectController.
      *
@@ -25,7 +27,7 @@ class ProjectController extends Controller
     /**
      * API pour la création d'un projet
      *
-     * @params CreateProjectRequest $request
+     * @param CreateProjectRequest $request
      * @return JsonResponse
      */
     public function createProject(CreateProjectRequest $request) : JsonResponse {
@@ -38,7 +40,7 @@ class ProjectController extends Controller
     }
 
     /**
-     * API pour récupérer les projets du client connecté
+     * API pour récupérer les projets du client connecté.
      *
      * @return JsonResponse
      */
@@ -46,6 +48,37 @@ class ProjectController extends Controller
         try {
             $projects = $this->projectService->getClientConnectedProject();
             return response()->json([$projects], 200);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * API pour mettre à jour un projet par son identifiant.
+     * 
+     * @param UpdateProjectRequest $request
+     * @param integer $id l'identifiant du projet à mettre à jour.
+     * @return JsonResponse
+     */
+    public function updateProject(UpdateProjectRequest $request, $id) : JsonResponse {
+        try {
+            $this->projectService->updateProject($request, $id);
+            return response()->json(['Projet met à jour'], 200);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * API pour supprimer un projet par son identifiant.
+     * 
+     * @param integer $id l'identifiant du projet à supprimer
+     * @return JsonResponse
+     */
+    public function deleteProject($id) : JsonResponse {
+        try {
+            $this->projectService->deleteProject($id);
+            return response()->json(['Projet supprimé'], 200);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }

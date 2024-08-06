@@ -1,8 +1,12 @@
 :root {
   --primary-color: #5E17EB;
+  --secondary-color: #475252; 
+  --warning-color: #FFC107; 
+  --danger-color: #DC3545; 
   --primary-color-darker: #499e89;
   --font-color: #111;
   --font-color-light: white; 
+  --neutral-color: #F8F9FA;
 }
 
 body {
@@ -17,4 +21,59 @@ body {
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
+}
+
+
+
+.asako-btn {
+  border-radius: 5px;
+  padding: 5px 30px;
+}
+
+.asako-btn-icon {
+  padding: 5px 15px;
+  border-radius: 5px;
+}
+
+.asako-btn-primary {
+  background: var(--primary-color);
+  border-color: var(--neutral-color);
+  color: var(--font-color-light);
+}
+
+.asako-btn-primary:hover {
+  background: var(--neutral-color);
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+  transition: all 0.5s;
+}
+
+.asako-btn-secondary {
+  background: var(--secondary-color);
+  border-color: var(--neutral-color);
+  color: var(--font-color-light);
+}
+
+.asako-btn-secondary:hover {
+  background: var(--neutral-color);
+  border-color: var(--secondary-color);
+  color: var(--secondary-color);
+  transition: all 0.5s;
+}
+
+.asako-btn-warning {
+  background: var(--warning-color);
+  color: var(--font-color);
+}
+
+.asako-btn-danger {
+  background: var(--danger-color);
+  color: var(--font-color-light);
+}
+
+.asako-btn-danger:hover {
+  background: var(--neutral-color);
+  color: var(--danger-color);
+  border-color: var(--danger-color);
+  transition: all 0.5s;
 }

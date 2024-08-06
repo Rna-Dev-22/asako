@@ -6,7 +6,7 @@ WORKDIR /usr/src/app
 
 # Copier les fichiers de package et installer les dépendances
 COPY package*.json ./
-RUN npm install
+RUN npm install --legacy-peer-deps
 
 # Change ownership and permissions
 RUN chown -R node:node /usr/src/app/node_modules && \

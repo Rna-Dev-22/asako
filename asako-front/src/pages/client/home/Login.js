@@ -7,8 +7,8 @@ import "../../../assets/css/client/auth/login.css";
 import clientService from "services/clientService";
 
 const Login = () => {
-    const [mail, setMail] = useState("tiavina@yopmail.com");
-    const [password, setPassword] = useState("malalaniaina");
+    const [mail, setMail] = useState("rnadev@yopmail.com");
+    const [password, setPassword] = useState("");
     const history = useHistory();
 
     const handleSubmit = async (event) => {

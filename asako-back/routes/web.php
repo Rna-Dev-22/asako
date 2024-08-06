@@ -20,21 +20,7 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::group([
-    'prefix' => 'v1/auth'
-], function ($router) {
-    Route::post('/login', [AuthController::class, 'login']);
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/refresh', [AuthController::class, 'refresh']);
-    Route::post('/me', [AuthController::class, 'me']);
-});
-
-
-Route::group([
-    'prefix' => 'v1/project'
-], function ($router) {
-    Route::post('/create', [ProjectController::class, 'createProject']);
-    Route::get('/', [ProjectController::class, 'getClientConnectedProject']);
-    Route::get('/types', [ProjectTypeController::class, 'getAllProjectType']);
+Route::get('/hello-world', function () {
+    return '<h1>Hello World</h1>';
 });
 

@@ -1,34 +1,38 @@
 import React, { useState } from "react";
-import { Button, Modal } from "react-bootstrap";
+import { Modal } from "react-bootstrap";
+import projectService from "services/projectService";
 
-const DeleteProjectModal = () => {
+const DeleteProjectModal = ({data, loadData}) => {
     const [show, setShow] = useState(false);
 
     const handleClose = () => setShow(false);
     const handleShow = () => setShow(true);
 
+    const handleDelete = () => {
+        projectService.deleteProject(data.id)
+        .then(loadData())
+        .then(handleClose())
+        .catch(error => alert(error));
+    };
+
 
     return (
         <>
 
-            <button className="btn btn-danger btn-icon mt-4" onClick={handleShow}>
-                <i className="mdi mdi-file-check btn-icon-prepend"></i>
+            <button className="asako-btn-icon asako-btn-danger" onClick={handleShow}>
+                <i className="bi bi-trash-fill"></i>
             </button>
 
-            <Modal show={show} onHide={handleClose}>
-                <Modal.Header closeButton>
-                    <Modal.Title>Mon Modal</Modal.Title>
+            <Modal show={show} onHide={handleClose} centered dialogClassName="project__modal">
+                <Modal.Header className="project__modal--header">
+                    <Modal.Title> {data.name} </Modal.Title>
                 </Modal.Header>
-                <Modal.Body>
-                Ceci est un modal simple avec React Bootstrap.
+                <Modal.Body className="project__modal--body">
+                    Le projet <span> {data.name} </span> va ếtre supprimé de manière définitive?
                 </Modal.Body>
                 <Modal.Footer>
-                    <Button variant="danger" onClick={handleClose}>
-                        Fermer
-                    </Button>
-                    <Button variant="primary" onClick={handleClose}>
-                        Sauvegarder les changements
-                    </Button>
+                    <button className="asako-btn asako-btn-secondary" onClick={handleClose}>Fermer</button>
+                    <button className="asako-btn asako-btn-danger" onClick={handleDelete} type="submit">Supprimer</button>
                 </Modal.Footer>
             </Modal>
         </>
