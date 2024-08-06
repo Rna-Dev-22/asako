@@ -2,14 +2,61 @@
 
     h1 {
         text-align: center;
+        span {
+            color: var(--primary-color);
+        }
+        
+    }
+
+    h3 {
+        span {
+            font-weight: 700;
+            color: var(--primary-color);
+        }
     }
 
     .project__card {
         width: 400px;
     }
 
-    button {
+}
+
+.project__form--group {
+    width: 100%;
+}
+
+.project__form--label {
+    width: 100%;
+}
+
+.project__form--input {
+    width: 100%;
+    border-radius: 5px;
+    font-size: 1rem;
+}
+
+
+.project__modal {
+    max-width: 600px;
+    border: none;
+}
+
+.project__modal--header {
+    background-color: var(--primary-color);
+    color: var(--font-color-light);
+    justify-content: center;
+}
+
+.project__modal--body {
+    span {
+        color: var(--danger-color);
+    }
+}
+
+.project__modal--button {
+
+    .project__modal--closing {
+        background: var(--primary-color);
     }
 
 }
-

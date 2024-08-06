@@ -8,6 +8,8 @@ use Illuminate\Http\JsonResponse;
 class ProjectTypeController extends Controller
 {
     protected $projectTypeService;
+
+    
     /**
      * Crée une nouvelle instance de ProjectController.
      *
