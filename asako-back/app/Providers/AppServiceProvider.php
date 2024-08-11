@@ -3,10 +3,18 @@
 namespace App\Providers;
 
 use App\Repositories\ClientRepository;
+use App\Repositories\ProductRepository;
 use App\Repositories\ProjectRepository;
+use App\Repositories\ProjectTypeRepository;
+use App\Repositories\SupplierProductRepository;
+use App\Repositories\SupplierRepository;
 use Illuminate\Support\ServiceProvider;
 use App\Services\ClientService;
+use App\Services\ProductService;
 use App\Services\ProjectService;
+use App\Services\ProjectTypeService;
+use App\Services\SupplierProductService;
+use App\Services\SupplierService;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -17,11 +25,29 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->app->bind(ClientRepository::class);
-        $this->app->bind(ProjectRepository::class);
+
+        // Singleton services
         $this->app->singleton(ClientService::class, function ($app) {
             return new ClientService($app->make(ClientRepository::class));
+        });
+        $this->app->singleton(ProjectService::class, function ($app) {
             return new ProjectService($app->make(ProjectRepository::class));
+        });
+        $this->app->singleton(ProjectTypeService::class, function ($app) {
+            return new ProjectTypeService($app->make(ProjectTypeRepository::class));
+        });
+        $this->app->singleton(ProductService::class, function ($app) {
+            return new ProductService($app->make(ProductRepository::class));
+        });
+        $this->app->singleton(SupplierProductService::class, function ($app) {
+            return new SupplierProductService($app->make(SupplierProductRepository::class));
+        });
+        $this->app->singleton(SupplierService::class, function ($app) {
+            return new SupplierService(
+                $app->make(SupplierRepository::class),
+                $app->make(ProductService::class),
+                $app->make(SupplierProductService::class)
+            );
         });
     }
 

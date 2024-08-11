@@ -38,4 +38,8 @@ class CreateProjectRequest extends FormRequest
             'project_type_id.required' => 'Le type du projet est nécessaire',
         ];
     }
+
+    public function message() {
+        return 'Les données fournies ne correspondent pas';
+    }
 }

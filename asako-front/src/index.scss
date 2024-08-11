@@ -5,8 +5,10 @@
   --danger-color: #DC3545; 
   --primary-color-darker: #499e89;
   --font-color: #111;
+  --font-color-gray: rgb(134, 125, 125); 
   --font-color-light: white; 
   --neutral-color: #F8F9FA;
+  --bs-primary: var(var(--primary-color));
 }
 
 body {
@@ -76,4 +78,38 @@ code {
   color: var(--danger-color);
   border-color: var(--danger-color);
   transition: all 0.5s;
+}
+
+.asako-btn-group {
+  border-radius: 5px;
+  overflow: hidden;
+  width: min-content;
+  height: min-content;
+  
+  .asako-btn-icon:hover {
+    border: -2px;
+  }
+
+  .asako-btn-icon {
+    border-radius: 0px;
+    border: 0px;
+  }
+
+}
+
+.asako__modal {
+  .header {
+      background-color: var(--primary-color);
+      color: var(--font-color-light);
+      i {
+          position: absolute;
+          right: 20px;
+          top: 10px;
+          font-size: x-large;
+          color: var(--font-color-light);
+      }
+      i:hover {
+          color: var(--font-color-gray);
+      }
+  }
 }

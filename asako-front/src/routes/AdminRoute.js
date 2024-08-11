@@ -1,16 +1,21 @@
-import React, { lazy } from 'react';
+import React from 'react';
 import { Switch, Route } from 'react-router-dom';
 
-const Dashboard = lazy(() => import('../templates/dashboard/Dashboard'));
-const Project = lazy(() => import('../pages/admin/ProjectPage'));
-const AdminLayout = lazy(() => import('layouts/AdminLayout'));
+import Dashboard from '../templates/dashboard/Dashboard';
+import ProjectPage from '../pages/admin/ProjectPage';
+import SupplierPage from '../pages/admin/SupplierPage';
+import SupplierDetailPage from '../pages/admin/SupplierDetailPage';
+import AddSupplierPage from '../pages/admin/AddSupplierPage';
+import AdminLayout from 'layouts/AdminLayout';
 
 const AdminRoute = () => {
-
     return (
         <AdminLayout>
             <Switch>
-                <Route exact path="/admin/projects" component={ Project } />
+                <Route exact path="/admin/projects" component={ ProjectPage } />
+                <Route exact path="/admin/suppliers" component={ SupplierPage } />
+                <Route exact path="/admin/suppliers/:id" component={ SupplierDetailPage } />
+                <Route exact path="/admin/add-suppliers" component={ AddSupplierPage } />
                 <Route exact path="/admin/dashboard" component={ Dashboard } />
             </Switch>
         </AdminLayout>

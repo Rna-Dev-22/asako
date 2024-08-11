@@ -17,7 +17,6 @@ const ForgotPassword = () => {
             if (response) {
             } 
           } catch (error) {
-            alert(error.response?.data?.error || "Information de connection erronée");
           }
     }
     

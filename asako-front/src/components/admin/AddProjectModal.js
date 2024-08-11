@@ -61,10 +61,11 @@ const AddProjectModal = ({loadData}) => {
                 <i className="bi bi-plus"></i> Ajouter un projet
             </button>
 
-            <Modal show={show} onHide={handleClose} centered dialogClassName="project__modal"> 
+            <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal"> 
                 <Form onSubmit={handleSubmit}>
-                    <Modal.Header className="project__modal--header">
+                    <Modal.Header className="header">
                         <Modal.Title>Ajouter un Projet</Modal.Title>
+                        <i className="bi bi-x-lg" onClick={handleClose}></i>
                     </Modal.Header>
                     <Modal.Body>
                         <Form.Group controlId="AddProjectFormName" className="project__form--group mb-3">

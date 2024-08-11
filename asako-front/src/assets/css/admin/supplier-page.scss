@@ -1,0 +1,28 @@
+
+.supplier__card {
+    color: var(--font-color);
+    a {
+        color: var(--font-color);
+    }
+
+    a:hover {
+        text-decoration: none;
+        color: var(--font-color);
+    }
+
+    .title {
+        h4 {
+            color: var(--primary-color);
+            font-size: 25px;
+        }
+    }
+    .--information {
+       height: 200px; 
+       overflow-y: scroll;
+    }
+}
+
+.supplier__card:hover {
+    transform: scale(1.1);
+    transition: all 0.3s;
+}
