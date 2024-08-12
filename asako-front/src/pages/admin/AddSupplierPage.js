@@ -72,7 +72,8 @@ const AddSupplierPage = () => {
             products: supplierProductsData
         }
         supplierService.createSupplier(data)
-        .then(result => history.push(`/admin/suppliers/${result.id}`));
+        .then(result => history.push(`/admin/suppliers/${result.id}`))
+        .catch(error => console.error(error));
     }
 
     return (

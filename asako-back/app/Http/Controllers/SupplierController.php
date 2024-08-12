@@ -90,8 +90,11 @@ class SupplierController extends Controller
             $data = $request->validated();
             $this->supplierService->addSupplierProduct($data);
             return response()->json([], 200);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'message' => "Données Invalide",
+                'errors' => $e->validator
+            ], 500);
         }
     }
 
@@ -124,8 +127,11 @@ class SupplierController extends Controller
             $data = $request->validated();
             $data = $this->supplierService->createSupplier($data);
             return response()->json($data, 200);
-        } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'message' => "Données invalide",
+                'errors' => $e->validator
+            ], 500);
         }
     }
 

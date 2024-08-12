@@ -13,7 +13,8 @@ const ProjectPage = () => {
         .then(result => {
             setProjects(result.projects);
             setNbProject(result.nb_project);
-        });
+        })
+        .catch(error => console.error(error));
     }
 
     useEffect(() => {

@@ -11,7 +11,8 @@ const DeleteProjectModal = ({data, loadData}) => {
     const handleDelete = () => {
         projectService.deleteProject(data.id)
         .then(loadData())
-        .then(handleClose());
+        .then(handleClose())
+        .catch(error => console.error(error));
     };
 
 

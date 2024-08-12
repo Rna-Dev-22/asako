@@ -32,7 +32,8 @@ const AddSupplierProductModal = ({loadData, id}) => {
                 label: item.name
             }));
             setProductOptions(options);
-        });
+        })
+        .catch(error => console.error(error));
     }, []);
 
     const handleSelectChange = (selectedOption, actionMeta) => {
@@ -128,9 +129,14 @@ const AddSupplierProductModal = ({loadData, id}) => {
                                 onChange={handleSelectChange}
                                 name="name"
                                 value={formData.name}
+                                placeholder="Produit"
                                 autoFocus
+                                className={!!showError('name') && "form-has-error"}
                                 formatCreateLabel={(inputValue) => `Nouveau "${inputValue}"`}
                                 />
+                            <div className="form-error">
+                                {showError('name')}
+                            </div>
                         </Form.Group>
 
                         <Form.Group controlId="StepSupplierInformationName" className="mb-2">

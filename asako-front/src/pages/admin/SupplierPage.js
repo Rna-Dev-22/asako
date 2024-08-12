@@ -30,7 +30,8 @@ const SupplierPage = () => {
                 label: item.name
             }));
             setProductOptions(options);
-        });
+        })
+        .catch(error => console.error(error));
         
     }, []);
 
@@ -39,7 +40,8 @@ const SupplierPage = () => {
         .then(result => {
             setSuppliers(result.data);
             setPagination(result);
-        });
+        })
+        .catch(error => console.error(error));
     }, [productIds]);
     
     useEffect(() => {

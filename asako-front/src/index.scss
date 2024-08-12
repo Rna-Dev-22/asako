@@ -25,7 +25,15 @@ code {
     monospace;
 }
 
+.form-error {
+  color: var(--danger-color);
+}
 
+.form-has-error {
+  border-color: var(--danger-color);
+  box-shadow: 0 0 0 1px var(--danger-color);
+  border-radius: 2px;
+}
 
 .asako-btn {
   border-radius: 5px;
