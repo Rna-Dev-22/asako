@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectTypeController;
+use App\Http\Controllers\SupplierController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -41,3 +43,25 @@ Route::group([
     Route::put('/{id}', [ProjectController::class, 'updateProject']);
     Route::delete('/{id}', [ProjectController::class, 'deleteProject']);
 });
+
+Route::group([
+    'prefix' => 'v1/products'
+], function ($router) {
+    Route::get('/', [ProductController::class, 'getAllProducts']);
+    Route::post('/test', [ProductController::class, 'test']);
+});
+
+Route::group([
+    'prefix' => 'v1/suppliers'
+], function ($router) {
+    Route::post('/', [SupplierController::class, 'createSupplier']);
+    Route::get('/', [SupplierController::class, 'getSupplierByProducts']);
+    Route::get('/{id}', [SupplierController::class, 'getSupplierById']);
+    Route::put('/{id}', [SupplierController::class, 'updateSupplier']);
+    Route::post('/{id}/products', [SupplierController::class, 'addSupplierProduct']);
+    Route::put('/{supplierId}/products/{productId}/notices', [SupplierController::class, 'updateNotices']);
+    Route::put('/{supplierId}/products/{productId}', [SupplierController::class, 'updateSupplierProduct']);
+    Route::delete('/{supplierId}/products/{productId}', [SupplierController::class, 'deleteSupplierProduct']);
+});
+
+Route::post('v1/validate-supplier', [SupplierController::class, 'validateSupplierInformation']);

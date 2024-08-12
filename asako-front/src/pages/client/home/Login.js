@@ -13,15 +13,9 @@ const Login = () => {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
-        try {
-            const response = await clientService.login(mail, password);
-      
-            if (response) {
-                history.push('/admin/projects');
-            } 
-          } catch (error) {
-            alert(error.response?.data?.error || "Information de connection erronée");
-          }
+        clientService.login(mail, password)
+        .then(history.push('/admin/projects'))
+        .catch(error => alert(error.response?.data?.error || "Information de connection erronée"));
     }
     
     return (

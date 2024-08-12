@@ -99,8 +99,14 @@ const Sidebar = () => {
         {/* Add menu items as per the class component */}
         <li className={isPathActive('/admin/project') ? 'nav-item active' : 'nav-item'}>
           <Link className="nav-link" to="/admin/projects">
-            <i className="mdi mdi-television menu-icon"></i>
+            <i className="bi bi-briefcase menu-icon"></i>
             <span className="menu-title">Mes Projets</span>
+          </Link>
+        </li>
+        <li className={isPathActive('/admin/suppliers') ? 'nav-item active' : 'nav-item'}>
+          <Link className="nav-link" to="/admin/suppliers">
+            <i className="bi bi-people menu-icon"></i>
+            <span className="menu-title">Fournisseurs</span>
           </Link>
         </li>
         <li className={isPathActive('/basic-ui') ? 'nav-item active' : 'nav-item'}>

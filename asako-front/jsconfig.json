@@ -2,9 +2,6 @@
   "compilerOptions": {
     "baseUrl": "src",
     "paths": {
-      "@components/*": ["components/*"],
-      "@pages/*": ["pages/*"],
-      "@assets/*": ["assets/*"]
     }
   },
   "include": ["src", "src/pages/client/home/.js"]

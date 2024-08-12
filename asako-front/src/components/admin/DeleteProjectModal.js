@@ -11,8 +11,7 @@ const DeleteProjectModal = ({data, loadData}) => {
     const handleDelete = () => {
         projectService.deleteProject(data.id)
         .then(loadData())
-        .then(handleClose())
-        .catch(error => alert(error));
+        .then(handleClose());
     };
 
 
@@ -23,9 +22,10 @@ const DeleteProjectModal = ({data, loadData}) => {
                 <i className="bi bi-trash-fill"></i>
             </button>
 
-            <Modal show={show} onHide={handleClose} centered dialogClassName="project__modal">
-                <Modal.Header className="project__modal--header">
+            <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal">
+                <Modal.Header className="header">
                     <Modal.Title> {data.name} </Modal.Title>
+                    <i className="bi bi-x-lg" onClick={handleClose}></i>
                 </Modal.Header>
                 <Modal.Body className="project__modal--body">
                     Le projet <span> {data.name} </span> va ếtre supprimé de manière définitive?

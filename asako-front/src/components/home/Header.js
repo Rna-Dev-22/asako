@@ -1,6 +1,5 @@
 import React from "react";
 import { Container, Nav, Navbar } from "react-bootstrap";
-import '../../assets/css/client/home/header.css';
 
 
 const Header = () => {

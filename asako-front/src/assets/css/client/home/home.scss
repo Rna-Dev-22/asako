@@ -18,7 +18,7 @@ body {
     border-color: var(--primary-color);
 }
 .header {
-    padding: 0;
+    left: 0 !important;
     background: white;
     .menu-right{
         justify-content: flex-end;

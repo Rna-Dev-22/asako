@@ -65,10 +65,11 @@ const ModifyProjectModal = ({data, loadData}) => {
                 <i className="bi bi-gear-fill"></i>
             </button>
 
-            <Modal show={show} onHide={handleClose} centered dialogClassName="project__modal">
+            <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal">
                 <Form onSubmit={handleSubmit}>
-                    <Modal.Header className="project__modal--header">
+                    <Modal.Header className="header">
                         <Modal.Title>{initialData.name}</Modal.Title>
+                        <i className="bi bi-x-lg" onClick={handleClose}></i>
                     </Modal.Header>
                     <Modal.Body>
                         <Form.Group controlId="UpdateProjectFormName" className="project__form--group mb-3">
@@ -85,10 +86,9 @@ const ModifyProjectModal = ({data, loadData}) => {
                             className="project__form--input"
                             isInvalid={!!showError('name')}
                         />
-
-                            <Form.Control.Feedback type="invalid">
-                                {showError('name')}
-                            </Form.Control.Feedback>
+                        <Form.Control.Feedback type="invalid">
+                            {showError('name')}
+                        </Form.Control.Feedback>
                         </Form.Group>
 
                         <Form.Group controlId="UpdateProjectFormType" className="project__form--group mb-3">

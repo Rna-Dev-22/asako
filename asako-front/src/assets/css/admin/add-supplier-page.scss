@@ -1,0 +1,16 @@
+.step-supplier-information {
+    button {
+        position: relative;
+        right: 0;
+    }
+}
+
+.supplier__wizard {
+    .step {
+        color: var(--primary-color);
+    }
+    .--footer {
+        justify-content: end;
+    }
+
+}
