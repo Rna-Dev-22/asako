@@ -1,0 +1,31 @@
+
+
+.members-list-container {
+    h1 {
+        span {
+            color: var(--primary-color);
+        }
+    }
+
+    text-align: center;
+    .member-card {
+        vertical-align: auto;
+        line-height: 5px;
+        cursor: pointer;
+        .body {
+            height: 100px;
+        }
+    }
+
+    .member-card:hover {
+        transform: scale(1.1);
+        transition: all 0.3s;
+    }
+}
+
+.new-member__modal {
+    padding: auto;
+    button {
+        margin-inline: 25%;
+    }
+}
