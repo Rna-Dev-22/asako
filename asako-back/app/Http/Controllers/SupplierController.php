@@ -14,8 +14,6 @@ use Illuminate\Http\Request;
 
 class SupplierController extends Controller
 {
-    //
-
     protected $supplierService;
     public function __construct(SupplierService $supplierService)
     {

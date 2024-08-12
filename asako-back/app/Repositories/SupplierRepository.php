@@ -42,7 +42,7 @@ class SupplierRepository
         ->select('id', 'name', 'contact', 'location', 'opening_time', 'products')
         ->whereIn('product_id', $products)
         ->groupBy('id', 'name', 'contact', 'location', 'opening_time', 'products')
-        ->paginate(6);
+        ->paginate(Supplier::SUPPLIER_PAGINATION);
     }
     
     /**
@@ -54,7 +54,7 @@ class SupplierRepository
         return $this->vSuppliersWithJsonProducts
         ->select('id', 'name', 'contact', 'location', 'opening_time', 'products')
         ->groupBy('id', 'name', 'contact', 'location', 'opening_time', 'products')
-        ->paginate(6);
+        ->paginate(Supplier::SUPPLIER_PAGINATION);
     }
 
     
