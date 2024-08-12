@@ -75,7 +75,7 @@ class SupplierProductRepository
             $supplierProduct->update($data);
             return $supplierProduct;
         } else if ($supplierProduct !== null && $supplierProduct->deleted_at === null) {
-            throw new ValidationException(['name' => "Le produit est déjà définie dans le fournisseur"]);
+            throw new ValidationException(['name' => ["Le produit est déjà définie dans le fournisseur"]]);
         }
         return $this->model->create($data);
     }
