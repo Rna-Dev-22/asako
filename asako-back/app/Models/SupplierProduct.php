@@ -16,6 +16,7 @@ class SupplierProduct extends Model
         'supplier_id',
         'description', 
         'notices',
+        'unit_price',
         'deleted_at'
     ];
 

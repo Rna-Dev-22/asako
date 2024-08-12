@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Models\SupplierProduct;
 use Carbon\Carbon;
+use Exception;
 
 class SupplierProductRepository
 {
@@ -65,6 +66,16 @@ class SupplierProductRepository
      * @return Product le nouveau produit et le fournisseur
      */
     public function create(array $data) : SupplierProduct {
+        $supplierProduct = $this->model
+        ->where(['supplier_id' => $data['supplier_id'], 'product_id' => $data['product_id']])
+        ->first();
+        if ($supplierProduct !== null && $supplierProduct->deleted_at !== null) {
+            $data['deleted_at'] = null;
+            $supplierProduct->update($data);
+            return $supplierProduct;
+        } else if ($supplierProduct !== null && $supplierProduct->deleted_at === null) {
+            throw new Exception("Le produit est déjà définie dans le fournisseur");
+        }
         return $this->model->create($data);
     }
 }

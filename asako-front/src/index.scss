@@ -99,7 +99,7 @@ code {
 
 .asako__modal {
   .header {
-      background-color: var(--primary-color);
+      background: var(--primary-color);
       color: var(--font-color-light);
       i {
           position: absolute;
@@ -113,3 +113,4 @@ code {
       }
   }
 }
+

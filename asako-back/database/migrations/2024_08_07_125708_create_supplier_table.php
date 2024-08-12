@@ -19,7 +19,7 @@ class CreateSupplierTable extends Migration
             $table->json('contact');
             $table->text('opening_time')->nullable();
             $table->text('location')->nullable();
-            $table->dateTime('deleted_at');
+            $table->dateTime('deleted_at')->nullable();
         });
     }
 
@@ -30,8 +30,7 @@ class CreateSupplierTable extends Migration
      */
     public function down()
     {
-        Schema::table('suppliers', function (Blueprint $table) {
-            //
-        });
+        Schema::dropIfExists('suppliers');
+
     }
 }

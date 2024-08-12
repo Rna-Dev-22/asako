@@ -25,7 +25,8 @@ class UpdateSupplierProductRequest extends FormRequest
     {
         return [
             'description' => '',
-            'notices' => 'array'
+            'notices' => 'array',
+            'unit_price' => 'required|numeric|min:0'
         ];
     }
 }

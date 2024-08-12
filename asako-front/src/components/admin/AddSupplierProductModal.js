@@ -1,18 +1,28 @@
 import React, { useEffect, useState } from "react";
-import { Button, Form, InputGroup, Modal } from "react-bootstrap";
+import { Button, Form, InputGroup, Modal, OverlayTrigger } from "react-bootstrap";
 import supplierService from "services/supplierService";
 import CreatableSelect from "react-select/creatable";
 import productService from "services/productService";
+import DeletingNoticeTooltip from "components/DeletingNoticeTooltip";
 
 
 const AddSupplierProductModal = ({loadData, id}) => {
     const [productOptions, setProductOptions] = useState([]);
+    const [errors, setErrors] = useState({});
     const [formNotice, setFormNotice] = useState("");
     const [formData, setFormData] = useState({
         name: null,
         description: "",
+        unit_price: 0,
         notices: []
     });
+
+    const showError = (field) => {
+        if (errors[field] && errors[field].length > 0) {
+          return errors[field][0]; 
+        }
+        return null;
+    };
 
     useEffect(() => {
         productService.getAllProduct()
@@ -50,6 +60,7 @@ const AddSupplierProductModal = ({loadData, id}) => {
         setFormData({
             name: null,
             description: "",
+            unit_price: 0,
             notices: []
         });
     }
@@ -58,7 +69,8 @@ const AddSupplierProductModal = ({loadData, id}) => {
         e.preventDefault();
         const data = {
             supplier_id: id,
-            name: formData.name.value,
+            name: formData.name?.value || "",
+            unit_price: formData.unit_price,
             description: formData.description,
             notices: formData.notices
         }
@@ -67,7 +79,8 @@ const AddSupplierProductModal = ({loadData, id}) => {
             loadData();
             initValue();
             handleClose();
-        });
+        })
+        .catch(error => setErrors(error.response.data.errors));
     }
 
     const deleteNotice = (index) => {
@@ -80,6 +93,9 @@ const AddSupplierProductModal = ({loadData, id}) => {
     }
 
     const addNotice = () => {
+        if (formNotice === "") {
+            return;
+        }
         setFormData({
             ...formData,
             notices: [...formData.notices, formNotice]
@@ -90,7 +106,7 @@ const AddSupplierProductModal = ({loadData, id}) => {
     return (
         <>
             <button className="asako-btn-icon asako-btn-primary mr-2" onClick={handleShow}>
-                <i className="bi bi-gear-fill"></i>
+                <i className="bi bi-plus-circle-fill"></i>
             </button>
 
             <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal">
@@ -124,14 +140,43 @@ const AddSupplierProductModal = ({loadData, id}) => {
                             </Form.Label>
                             <Form.Control
                             as="textarea"
+                            rows={6}
                             placeholder="description"
                             name="description"
                             value={formData.description}
                             onChange={handleInputChange}
+                            isInvalid={!!showError('description')}
                             />
+                            <Form.Control.Feedback type="invalid">
+                                {showError('description')}
+                            </Form.Control.Feedback>
+                        </Form.Group>
+                        
+                        <Form.Group controlId="StepSupplierInformationUnitPrice" className="mb-2">
+                            <Form.Label>
+                                <span> <i className="bi bi-money"></i> </span>
+                                Prix
+                            </Form.Label>
+                            <InputGroup >
+                                <Form.Control
+                                type="number"
+                                placeholder="Prix"
+                                name="unit_price"
+                                value={formData.unit_price}
+                                onChange={handleInputChange}
+                                min={0}
+                                step={2}
+                                pattern="\d*"
+                                isInvalid={!!showError('unit_price')}
+                                />
+                                <InputGroup.Text id="InputGroupUnitPrice">Ar</InputGroup.Text>
+                                <Form.Control.Feedback type="invalid">
+                                    {showError('unit_price')}
+                                </Form.Control.Feedback>
+                            </InputGroup>
                         </Form.Group>
 
-                        <Form.Group controlId="NoticeForm" className="mb-3">
+                        <Form.Group controlId="NoticeForm" className="mb-3 form-notice">
                             <Form.Label>
                                 <span> 
                                     <i className="bi bi-chat-dots"></i> Vos avis
@@ -149,7 +194,18 @@ const AddSupplierProductModal = ({loadData, id}) => {
                                 </Button>
                             </InputGroup>
                             <ul>
-                                {formData.notices.map((item, index) => <li key={index}> <i className="bi bi-x-lg" onClick={() => deleteNotice(index)}></i> {item}</li>)}
+                                {formData.notices.map((item, index) => 
+                                    <li key={index}> 
+                                    <OverlayTrigger
+                                        placement="left"
+                                        delay={{ show: 250, hide: 400 }}
+                                        overlay={DeletingNoticeTooltip}
+                                    >
+                                        <i className="bi bi-x-lg" onClick={() => deleteNotice(index)}></i> 
+                                    </OverlayTrigger>
+                                    {item}
+                                    </li>
+                                )}
                             </ul>
                         </Form.Group>
                     </Modal.Body>

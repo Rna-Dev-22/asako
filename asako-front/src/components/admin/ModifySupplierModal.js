@@ -66,7 +66,7 @@ const ModifySupplierModal = ({data, loadData, id}) => {
     return (
         <>
             <button className="asako-btn-icon asako-btn-primary mr-2" onClick={handleShow}>
-                <i className="bi bi-gear-fill"></i>
+                <i className="bi bi-pencil-fill"></i>
             </button>
 
             <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal">

@@ -16,7 +16,8 @@ axiosInstance.interceptors.response.use(
   error => {
     if (error.response.status === 401) {
       window.location.href = "/login";
-    } 
+    } else if (error.response.status === 422) {
+    }
     else if (error.response) {
       const errorMessage = error.response.data.message || "Erreur du serveur";
       toast.error(errorMessage);
@@ -28,5 +29,6 @@ axiosInstance.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
 
 export default axiosInstance;

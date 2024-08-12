@@ -21,13 +21,13 @@ const DeleteSupplierProductModal = ({product, supplier, loadData}) => {
                 <i className="bi bi-trash-fill"/>
             </button>
 
-            <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal">
+            <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal deleting">
                 <Modal.Header className="header">
                     <h4>{product.name}</h4>
                     <i className="bi bi-x-lg" onClick={handleClose}></i>
                 </Modal.Header>
                 <Modal.Body>
-                    <p>Êtes-vous sûrs de vouloir enlever <span>{product.name}</span> des produits vendues par <span>{supplier.name}</span></p>
+                    <p>Êtes-vous sûrs de vouloir enlever <span className="product-deleted">{product.name}</span> des produits vendues par <span className="supplier">{supplier.name}</span></p>
                 </Modal.Body>
                 <Modal.Footer>
                     <button className="asako-btn-secondary asako-btn" onClick={handleClose}>Annuler</button>

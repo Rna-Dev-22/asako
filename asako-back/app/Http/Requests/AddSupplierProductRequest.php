@@ -27,6 +27,7 @@ class AddSupplierProductRequest extends FormRequest
             'name'=>'required',
             'description'=>'',
             'notices'=>'',
+            'unit_price' => 'required|numeric|min:0',
             'supplier_id'=>'required'
         ];
     }

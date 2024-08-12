@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Card, Col, Container, Row, Table } from "react-bootstrap";
 
+import {Link} from "react-router-dom";
 import {useParams} from "react-router-dom";
 import supplierService from "services/supplierService";
 import "../../assets/css/admin/supplier-detail-page.scss";
@@ -8,6 +9,7 @@ import ModifySupplierModal from "components/admin/ModifySupplierModal";
 import AddSupplierProductModal from "components/admin/AddSupplierProductModal";
 import UpdateSupplierProductModal from "components/admin/UpdateSupplierProductModal";
 import DeleteSupplierProductModal from "components/admin/DeleteSupplierProductModal";
+import { formatMGA } from "Utils/NumberFormatter";
 
 const SupplierDetailPage = () => {
     const { id } = useParams();
@@ -36,9 +38,17 @@ const SupplierDetailPage = () => {
         }
     }
 
+
     return (
         <>
             <Container>
+                <Link to={`/admin/add-suppliers`}>
+                    <Card className="mb-4 add-supplier-card">
+                        <Card.Body>
+                            <Card.Text>Appuiez ici pour ajouter un nouveau fournisseur</Card.Text>
+                        </Card.Body>
+                    </Card>
+                </Link>
                 <Card>
                     <Card.Body className="supplier-detail__card-title">
                         <Card.Title>
@@ -88,10 +98,11 @@ const SupplierDetailPage = () => {
                                 </Card.Title>
                             </Card.Header>
                             <Card.Body className="body">
-                                <Table striped bordered hover className="supplier__product-table"> 
+                                <Table striped bordered className="supplier__product-table"> 
                                     <thead>
                                         <tr>
                                             <th>Produit</th>
+                                            <th>Prix (Ar)</th>
                                             <th>Description</th>
                                             <th>Avis</th>
                                             <th>Action</th>
@@ -99,41 +110,57 @@ const SupplierDetailPage = () => {
                                     </thead>
                                     <tbody>
                                         {supplier.products.map(product =>
-                                        <>
-                                        {productShowed === product.id ? 
-                                        <tr key={product.id} onClick={()=>showProduct(product.id)}>
-                                            <td colSpan={4}>
-                                                <p><strong>Produit: </strong>{product.name}</p>
-                                                <p><strong>Description: </strong>{product.description}</p>
-                                                <p><strong>Avis:</strong>
-                                                    <ul>
-                                                        {product.notices.map((notice, index) => <li key={index}>{notice}</li>)}
-                                                    </ul>
-                                                </p>
-                                            </td>
-                                        </tr> 
-                                        : 
-                                        <tr key={product.id} onClick={()=>showProduct(product.id)}>
-                                            <td className="name">{product.name}</td>
-                                            <td className="description">{product.description}</td>
-                                            <td className="notice">{product.notices.length > 0 ? product.notices[0] : 'Aucun Avis'}</td>
-                                            <td className="action">
-                                                <div className="asako-btn-group">
-                                                    <UpdateSupplierProductModal
-                                                    oldData={product}
-                                                    supplier_id={supplier.id}
-                                                    loadData={loadData}
-                                                    />
-                                                    <DeleteSupplierProductModal
-                                                    product={product}
-                                                    supplier={supplier}
-                                                    loadData={loadData}
-                                                    />
-                                                </div>
-                                            </td>
-                                        </tr> 
-                                        }
-                                        </>
+                                            <tr key={product.id}>
+
+                                            {productShowed === product.id ? 
+                                                <>
+                                                    <td colSpan={4} onClick={()=>showProduct(product.id)} className="global_information">
+                                                        <p><strong>Produit: </strong>{product.name}</p>
+                                                        <p><strong>Description: </strong>{product.description}</p>
+                                                        <p><strong>Prix: </strong>{formatMGA(product.unit_price)}</p>
+                                                        <p><strong>Avis:</strong></p>
+                                                        <ul>
+                                                            {product.notices.map((notice, index) => <li key={index}>{notice}</li>)}
+                                                        </ul>
+                                                    </td>
+                                                    <td className="action">
+                                                        <div className="asako-btn-group">
+                                                            <UpdateSupplierProductModal
+                                                            oldData={product}
+                                                            supplier_id={supplier.id}
+                                                            loadData={loadData}
+                                                            />
+                                                            <DeleteSupplierProductModal
+                                                            product={product}
+                                                            supplier={supplier}
+                                                            loadData={loadData}
+                                                            />
+                                                        </div>
+                                                    </td>
+                                                </>
+                                                : 
+                                                <>
+                                                    <td onClick={()=>showProduct(product.id)} className="name">{product.name}</td>
+                                                    <td onClick={()=>showProduct(product.id)} className="unit_price">{formatMGA(product.unit_price)}</td>
+                                                    <td onClick={()=>showProduct(product.id)} className="description">{product.description}</td>
+                                                    <td onClick={()=>showProduct(product.id)} className="notice">{product.notices.length > 0 ? product.notices[0] : 'Aucun Avis'}</td>
+                                                    <td className="action">
+                                                        <div className="asako-btn-group">
+                                                            <UpdateSupplierProductModal
+                                                            oldData={product}
+                                                            supplier_id={supplier.id}
+                                                            loadData={loadData}
+                                                            />
+                                                            <DeleteSupplierProductModal
+                                                            product={product}
+                                                            supplier={supplier}
+                                                            loadData={loadData}
+                                                            />
+                                                        </div>
+                                                    </td>
+                                                </>
+                                                }
+                                            </tr>
                                         )}
                                     </tbody>
                                 </Table>

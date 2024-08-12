@@ -7,6 +7,7 @@ import StepSupplierProduct from "components/admin/StepSupplierProduct";
 import RecapStepAddSupplier from "components/admin/RecapStepAddSupplier";
 import supplierService from "services/supplierService";
 import { useHistory } from "react-router-dom";
+import '../../assets/css/admin/add-supplier-page.scss';
 
 const AddSupplierPage = () => {
     const history = useHistory();
@@ -21,6 +22,11 @@ const AddSupplierPage = () => {
     const [supplierProductsData, setSupplierProductsData] = useState([]);
     const [step, setStep] = useState(0);
     const [errors, setErrors] = useState({});
+    const stepText = [
+        "Les Informations du fournissseur",
+        "Les produits vendues",
+        "Résumé"
+    ];
 
     const nextStep = () => {
         
@@ -74,11 +80,11 @@ const AddSupplierPage = () => {
             <Container>
                 <Card className="supplier__wizard">
                     <Card.Header>
-                        Step {step}
+                        <span className="step">Étape {step + 1}</span> - {stepText[step]}
                     </Card.Header>
                     <Card.Body>
                         {step === 0 && <StepSupplierInformation formData={formData} handleChange={handleChange} errors={errors}/>}
-                        {step === 1 && <StepSupplierProduct supplierProductsData={supplierProductsData} setSupplierProductsData={setSupplierProductsData} /> }
+                        {step === 1 && <StepSupplierProduct supplierProductsData={supplierProductsData} setSupplierProductsData={setSupplierProductsData} errors={errors}/> }
                         {step === 2 && <RecapStepAddSupplier information={formData} products={supplierProductsData}/>}
                     </Card.Body>
                     <Card.Footer className="--footer" style={{ display: 'flex', justifyContent: 'flex-end' }}>

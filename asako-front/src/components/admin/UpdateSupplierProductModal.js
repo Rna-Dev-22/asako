@@ -1,5 +1,6 @@
+import DeletingNoticeTooltip from "components/DeletingNoticeTooltip";
 import React, { useState } from "react";
-import { Button, Form, InputGroup, Modal } from "react-bootstrap";
+import { Button, Form, InputGroup, Modal, OverlayTrigger } from "react-bootstrap";
 import supplierService from "services/supplierService";
 
 const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
@@ -8,14 +9,16 @@ const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
         description: "",
         notices: []
     });
+    const [errors, setErrors] = useState({});
     const [show, setShow] = useState(false);
 
     const handleShow = () => {
         setShow(true);
         setFormData({
             ...formData,
-            description: oldData.description,
-            notices: oldData.notices
+            description: oldData.description || "",
+            notices: oldData.notices,
+            unit_price: oldData.unit_price
         });    
         setFormNotice("");
     }
@@ -38,7 +41,8 @@ const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
         .then(result => {
             loadData();
             handleClose();
-        });
+        })
+        .catch(error => setErrors(error.response.data.errors));
     }
 
     const deleteNotice = (index) => {
@@ -58,10 +62,18 @@ const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
         setFormNotice("");
     }
 
+
+    const showError = (field) => {
+        if (errors[field] && errors[field].length > 0) {
+          return errors[field][0]; 
+        }
+        return null;
+    };
+
     return (
         <>
             <button className="asako-btn-icon asako-btn-primary" onClick={handleShow}>
-                <i className="bi bi-gear-fill"></i>
+                <i className="bi bi-pencil-fill"></i>
             </button>
 
             <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal">
@@ -80,6 +92,8 @@ const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
                                 </span>
                             </Form.Label>
                             <Form.Control
+                            as="textarea"
+                            rows={6}
                             name="description"
                             value={formData.description}
                             onChange={handleChange}
@@ -87,7 +101,33 @@ const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
                             autoFocus
                             />
                         </Form.Group>
-                        <Form.Group controlId="NoticeForm" className="mb-3">
+
+
+                        <Form.Group controlId="StepSupplierInformationUnitPrice" className="mb-2">
+                            <Form.Label>
+                                <span> <i className="bi bi-credit-card"></i> </span>
+                                Prix
+                            </Form.Label>
+                            <InputGroup >
+                                <Form.Control
+                                type="number"
+                                placeholder="Prix"
+                                name="unit_price"
+                                value={formData.unit_price}
+                                onChange={handleChange}
+                                min={0}
+                                step={2}
+                                pattern="\d*"
+                                isInvalid={!!showError('unit_price')}
+                                />
+                                <InputGroup.Text id="InputGroupUnitPrice">Ar</InputGroup.Text>
+                                <Form.Control.Feedback type="invalid">
+                                    {showError('unit_price')}
+                                </Form.Control.Feedback>
+                            </InputGroup>
+                        </Form.Group>
+
+                        <Form.Group controlId="NoticeForm" className="mb-3 form-notice">
                             <Form.Label>
                                 <span> 
                                     <i className="bi bi-chat-dots"></i> Vos avis
@@ -104,9 +144,22 @@ const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
                                 Ajouter
                                 </Button>
                             </InputGroup>
-                            <ul>
-                                {formData.notices.map((item, index) => <li key={index}> <i className="bi bi-x-lg" onClick={() => deleteNotice(index)}></i> {item}</li>)}
-                            </ul>
+                            <div>
+                                <ul>
+                                    {formData.notices.map((item, index) => 
+                                        <li key={index}> 
+                                        <OverlayTrigger
+                                            placement="left"
+                                            delay={{ show: 250, hide: 400 }}
+                                            overlay={DeletingNoticeTooltip}
+                                        >
+                                            <i className="bi bi-x-lg" onClick={() => deleteNotice(index)}></i> 
+                                        </OverlayTrigger>
+                                            {item}
+                                        </li>
+                                    )}
+                                </ul>
+                            </div>
                         </Form.Group>
                         <button className="asako-btn asako-btn-primary" type="submit" >
                             Terminer
@@ -116,5 +169,8 @@ const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
             </Modal>
         </>
     );
+
+
+   
 }
 export default UpdateSupplierProductModal;

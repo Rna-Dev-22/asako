@@ -17,8 +17,9 @@ class CreateSupplierProductsTable extends Migration
             $table->unsignedBigInteger('supplier_id');
             $table->unsignedBigInteger('product_id');
             $table->text('description')->nullable();
+            $table->double('unit_price');
             $table->json('notices');
-            $table->json('deleted_at');
+            $table->dateTime('deleted_at')->nullable();
             
             $table->primary(['supplier_id', 'product_id']);
             $table->foreign('supplier_id')->references('id')->on('suppliers')->onDelete('restrict')->onUpdate('restrict');
@@ -33,8 +34,7 @@ class CreateSupplierProductsTable extends Migration
      */
     public function down()
     {
-        Schema::table('supplier_products', function (Blueprint $table) {
-            //
-        });
+        Schema::dropIfExists('supplier_products');
+        
     }
 }

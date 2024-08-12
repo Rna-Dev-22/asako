@@ -22,7 +22,8 @@ class CreateVSuppliersWithJsonProductsView extends Migration
                             'id', p.id,
                             'name', p.name,
                             'description', sp.description,
-                            'notices', sp.notices
+                            'notices', sp.notices,
+                            'unit_price', sp.unit_price
                         )
                     )
                 END AS products
