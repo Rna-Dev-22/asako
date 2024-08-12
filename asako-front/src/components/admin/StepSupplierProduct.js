@@ -63,7 +63,8 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
                 label: item.name
             }));
             setProductOptions(options);
-        });
+        })
+        .catch(error => console.error(error));
     }, [])
 
 
@@ -126,6 +127,7 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
                             </Form.Label>
                             <Form.Control
                             as="textarea"
+                            rows={6}
                             placeholder="description"
                             name="description"
                             value={formData.description}

@@ -12,7 +12,8 @@ const DeleteSupplierProductModal = ({product, supplier, loadData}) => {
         .then(result => {
             loadData();
             handleClose();
-        });
+        })
+        .catch(error => console.error(error));
     }
     
     return (

@@ -19,6 +19,7 @@ const ModifyProjectModal = ({data, loadData}) => {
     useEffect(() => {
         projectService.getAllTypeProject()
         .then(result => setTypes(result))
+        .catch(error => console.error(error));
     }, []);
    
     const [show, setShow] = useState(false);

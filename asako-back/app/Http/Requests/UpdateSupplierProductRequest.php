@@ -29,4 +29,10 @@ class UpdateSupplierProductRequest extends FormRequest
             'unit_price' => 'required|numeric|min:0'
         ];
     }
+
+    public function messages() {
+        return [
+            'unit_price.required' => 'Le prix est requis'
+        ];
+    }
 }

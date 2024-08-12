@@ -19,7 +19,7 @@ axiosInstance.interceptors.response.use(
     } else if (error.response.status === 422) {
     }
     else if (error.response) {
-      const errorMessage = error.response.data.message || "Erreur du serveur";
+      const errorMessage = error.response.data?.message || "Erreur du serveur";
       toast.error(errorMessage);
     } else if (error.request) {
       toast.error("Aucune réponse du serveur");

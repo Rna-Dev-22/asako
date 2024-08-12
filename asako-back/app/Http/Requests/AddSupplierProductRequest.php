@@ -31,4 +31,14 @@ class AddSupplierProductRequest extends FormRequest
             'supplier_id'=>'required'
         ];
     }
+
+
+    public function messages()
+    {
+        return [
+            'name.required' => "Le produit est requis",
+            'unit_price.required' => "Le prix est requis",
+            'supplier_id.required' => "Le Fournisseur est requis",
+        ];
+    }
 }

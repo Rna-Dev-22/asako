@@ -23,7 +23,8 @@ const SupplierDetailPage = () => {
 
     const loadData = useCallback(() => {
         supplierService.getSupplierById(id)
-            .then(result => setSupplier(result));
+            .then(result => setSupplier(result))
+            .catch(error => console.log(error));
     }, [id]);
 
     useEffect(() => {
