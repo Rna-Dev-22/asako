@@ -15,6 +15,7 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # Copier le fichier de configuration dans le conteneur
 COPY ./000-default.conf /etc/apache2/sites-available/000-default.conf
 
+RUN a2enmod rewrite
 
 # Copier le code de l'application dans le conteneur
 COPY . /var/www/html
