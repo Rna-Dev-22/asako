@@ -3,11 +3,11 @@
 import React, { useState } from "react";
 import { Form } from "react-bootstrap";
 import { useHistory } from "react-router-dom";
-import "../../../assets/css/client/auth/login.css"; 
+import "../../../assets/css/client/auth/login.scss"; 
 import clientService from "services/clientService";
 
 const Login = () => {
-    const [mail, setMail] = useState("rnadev@yopmail.com");
+    const [mail, setMail] = useState("");
     const [password, setPassword] = useState("");
     const history = useHistory();
 
@@ -20,37 +20,54 @@ const Login = () => {
     
     return (
     <div className="login__container">
+        <a href="home" className="home">Accueil</a>
         <div className="login__image">
-            <img src="" alt="login background"/>
+            <img src="./assets/img/login.png" alt="login background"/>
         </div>
         <div className="login__form--container">
-            <h1>Asa-ko</h1>
-            <h2 className="text-center mb-4">Se Connecter</h2>
-            <Form onSubmit={handleSubmit}>
-                <Form.Group controlId="formBasicEmail" className="login__form--input">
-                <Form.Control
-                    type="email"
-                    placeholder="Email"
-                    value={mail}
-                    name="mail"
-                    onChange={(e) => setMail(e.target.value)}
-                    />
-                </Form.Group>
+            <div className="parent">
+                <h2 className="text-center mb-4">Se connecter</h2>
+                <Form onSubmit={handleSubmit}>
+                    <Form.Group controlId="formBasicEmail" className="login__form--input">
+                    <label>
+                        <i class="bi bi-envelope"></i>
+                        Email
+                    </label>
+                    <Form.Control
+                        type="email"
+                        placeholder="Entrer votre email"
+                        value={mail}
+                        name="mail"
+                        onChange={(e) => setMail(e.target.value)}
+                        />
+                    </Form.Group>
 
-                <Form.Group controlId="formBasicPassword" className="login__form--input">
-                <Form.Control
-                    type="password"
-                    name="password"
-                    placeholder="Mot de passe"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    />
-                </Form.Group>
-                <button className="login__submit" type="submit">
-                    Se connecter
+                    <Form.Group controlId="formBasicPassword" className="login__form--input">
+                    <label>
+                        <i class="bi bi-lock"></i>
+                        Mot de passe
+                    </label>
+                    <Form.Control
+                        type="password"
+                        name="password"
+                        placeholder="Entrer votre mot de passe"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        />
+                    </Form.Group>
+                    <button className="login__submit" type="submit">
+                        Se connecter
+                    </button>
+                    <div className="forgotPassword">
+                        <a href="forgot-password">Mot de passe oublié ?</a>
+                    </div>
+                </Form>
+                <hr />
+                <p className="nousContacter">Si vous n'avez pas encore de compte, veuillez <span>nous contacter</span></p>
+                <button className="login__submit">
+                    Nous contacter
                 </button>
-                <a href="sign">S"inscrire</a> | <a href="forgot-password">Mot de passe oublié</a>
-            </Form>
+            </div>
         </div> 
     </div>
   );
