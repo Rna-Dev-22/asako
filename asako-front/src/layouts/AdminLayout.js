@@ -16,7 +16,7 @@ const AdminLayout = ({ children }) => {
                         <div className="main-panel">
                             <div className="content-wrapper">
                                 { children }
-                                {/* <SettingsPanel /> */}
+                                <SettingsPanel />
                             </div>
                         <Footer />
                     </div>

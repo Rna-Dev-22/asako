@@ -2,7 +2,7 @@ import React from "react";
 import { Form } from "react-bootstrap";
 
 const FormText = ({
-    name, placeholder, value, error, handleChange, classIcon, label
+    name, placeholder, value, error, handleChange, classIcon, label, autoFocus = false
 }) => {
     return (
         <Form.Group>
@@ -12,9 +12,10 @@ const FormText = ({
             <Form.Control
                 name={name}
                 placeholder={placeholder}
-                value={value}
+                value={value || ""}
                 onChange={handleChange}
                 isInvalid={!!error}
+                autoFocus={autoFocus}
                 />
             <Form.Control.Feedback type="invalid">
                 {error}

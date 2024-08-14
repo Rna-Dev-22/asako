@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\MemberRequest;
+use App\Services\MemberService;
+use Exception;
+use Illuminate\Http\JsonResponse;
+
+class TeamController extends Controller
+{
+    
+    protected $memberService;
+
+    public function __construct(MemberService $memberService) {
+        $this->memberService = $memberService;
+    }
+        
+    /**
+     * deleteMember Enleve un membre du projet
+     *
+     * @param  mixed $projectId
+     * @param  mixed $memberId
+     * @return JsonResponse
+     */
+    public function removeMember(int $projectId,int $memberId) : JsonResponse {
+        try {
+            $this->memberService->removeMember($memberId);
+            return response()->json($memberId);
+        } catch (\Exception $e) {
+            return response()->json(['message' => $e->getMessage(), 500]);
+        }
+    }
+
+    /**
+     * updateMember API pour mettre à jour les informations d'un membre
+     *
+     * @param  mixed $request
+     * @param  mixed $memberId l'identifant du membre
+     * @return JsonResponse
+     */
+    public function updateMember(MemberRequest $request, $projectId, $memberId) : JsonResponse {
+        $data = $request->validated();
+        try {
+            $this->memberService->updateMember($data, $memberId);
+            return response()->json();
+        } catch (\Exception $e) {
+            return response()->json(['message' => $e->getMessage(), 500]);
+        }
+    }
+
+    /**
+     * getMembersByProject Récupère les membres d'un projet.
+     *
+     * @param  mixed $projectId l'identifiant du projet
+     * @return JsonResponse
+     */
+    public function getMembersByProject($projectId) : JsonResponse {
+        try {
+            $data = $this->memberService->getMembersByProject($projectId);
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
+        }
+    }
+    
+    /**
+     * addMemberToProject Ajoute un nouveau membre au projet
+     *
+     * @param  mixed $request
+     * @param  mixed $projectId
+     * @return JsonResponse
+     */
+    public function addMemberToProject(MemberRequest $request, int $projectId) : JsonResponse {
+        $data = $request->validated();
+        try {
+            $result = $this->memberService->addMemberToProject($data, $projectId);
+            return response()->json($result);
+        } catch (\Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
+        }
+    }
+}

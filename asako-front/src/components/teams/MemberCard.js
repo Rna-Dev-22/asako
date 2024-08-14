@@ -1,20 +1,52 @@
 import React from "react";
+import { Badge, Card, Col, Row } from "react-bootstrap";
+import ModifyMemberModal from "./ModifyMemberModal";
+import RemoveMemberModal from "./RemoveMemberModal";
 
-import { Card } from "react-bootstrap";
-
-const MemberCard = ({member}) => {
+const MemberCard = ({member, loadData}) => {
     return (
         <Card className="member-card mb-4">
-            <Card.Body>
-                <div className="body">
-                    <Card.Title>
-                        <h4>{member.name}</h4>
-                    </Card.Title>
-                    <p>{member.contact.phone}</p>
-                    <p>{member.contact.mail}</p>
-                    <a href={member.contact.facebook_link} target="_blank" rel="noopener noreferrer">{member.contact.facebook_username}</a>
+            <Card.Body className="body">
+                <div >
+                    <Row className="member-information mb-3">
+                        <Col md={3}>
+                            <div className="member-image">
+                                <i className="bi bi-person"></i>
+                            </div>
+                        </Col>
+                        <Col md={9}>
+                            <div className="member-name-phone">
+                                <h4>{member.name}</h4>
+                                <p className="phone">{member.contact.phone}</p>
+                            </div>
+                        </Col>
+                    </Row>
+                    <hr/>
+                    <div className="other">
+                        <p className="roles">
+                            {member.roles.map(role => <Badge bg="secondary" key={role.id} pill className="m-1 role-badge">{role.name}</Badge>)}
+                        </p>
+                        <p><i className="bi bi-envelope-fill"></i> {member.contact.mail || "Non renseigné"}</p>
+                        <p>
+                            {member.contact.facebook_username ? 
+                            <>
+                                <i className="bi bi-facebook"></i> <a href={member.contact.facebook_link} target="_blank" rel="noopener noreferrer">
+                                {member.contact.facebook_username || "Non renseigné"}
+                                </a>
+                            </>
+                            :
+                            <>
+                                <i className="bi bi-facebook"></i> {member.contact.facebook_username || "Non renseigné"}
+                            </>
+                            }
+                        </p>
+                    </div>
                 </div>
             </Card.Body>
+            <Card.Footer className="footer">
+                <ModifyMemberModal member={member} loadData={loadData}/>
+                <RemoveMemberModal member={member} loadData={loadData}/>
+            </Card.Footer>
         </Card>
     );
 }

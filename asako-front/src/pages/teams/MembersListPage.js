@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 
 import MemberCard from "components/teams/MemberCard";
 
@@ -6,21 +7,32 @@ import { Col, Container, Row } from "react-bootstrap";
 
 import "../../assets/css/teams/members-list.scss";
 import NewMemberModal from "components/teams/NewMemberModal";
+import teamService from "services/teamService";
 
 const MembersListPage = () => {
+    const { projectId } = useParams();
     const [members, setMembers] = useState([]);
 
-    useEffect(() => setMembers(fakeDataMember), []);
+    const loadData = useCallback(() => {
+        teamService.getMemberByProjectId(projectId)
+        .then(result => setMembers(result))
+        .catch(error => console.error(error));
+    }, [projectId]);
+    
+    useEffect(() => {
+        loadData();
+    }, [loadData]);
+
 
     return (
         <>
             <Container className="members-list-container">
                 <h1>Listes des <span>responsables</span></h1>
-                <NewMemberModal />
+                <NewMemberModal projectId={projectId} loadData={loadData}/>
                 <Row>
                     {members.map(member => 
                     <Col md={4} key={member.id}>
-                        <MemberCard member={member}/>
+                        <MemberCard member={member} loadData={loadData}/>
                     </Col>
                     )}
                 </Row>
@@ -29,50 +41,3 @@ const MembersListPage = () => {
     )
 }
 export default MembersListPage;
-
-const fakeDataMember = [
-    {
-        id: 1,
-        name: "Tiavina Malalaniaina",
-        contact: {
-            phone: "0326613180",
-            mail: "tiavinaramia@gmail.com",
-            facebook_username: "Tiavina Malalaniaina",
-            facebook_link: ""
-        },
-        poste: "Manager"
-    },
-    {
-        id: 2,
-        name: "Tiavina Malalaniaina",
-        contact: {
-            phone: "0326613180",
-            mail: "tiavinaramia@gmail.com",
-            facebook_username: "Tiavina Malalaniaina",
-            facebook_link: ""
-        },
-        poste: "Manager"
-    },
-    {
-        id: 3,
-        name: "Tiavina Malalaniaina",
-        contact: {
-            phone: "0326613180",
-            mail: "tiavinaramia@gmail.com",
-            facebook_username: "Tiavina Malalaniaina",
-            facebook_link: ""
-        },
-        poste: "Manager"
-    },
-    {
-        id: 4,
-        name: "Tiavina Malalaniaina",
-        contact: {
-            phone: "0326613180",
-            mail: "tiavinaramia@gmail.com",
-            facebook_username: "Tiavina Malalaniaina",
-            facebook_link: ""
-        },
-        poste: "Manager"
-    },
-]

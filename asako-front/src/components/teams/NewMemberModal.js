@@ -1,21 +1,33 @@
 import FormText from "components/FormText";
-import React, { useState } from "react";
+import FormMultiSelect from "components/FormMultiSelect";
+import React, { useEffect, useState } from "react";
 import { Col, Form, Modal, Row } from "react-bootstrap";
+import teamService from "services/teamService";
+import utilService from "services/utilService";
+import { formatMemberForm } from "utils/FormFormatter";
 
-const NewMemberModal = () => {
+const NewMemberModal = ({ projectId, loadData }) => {
     // State pour montrer ou non le modal
     const [show, setShow] = useState(false);
 
     // Les informations controllées du formulaire
     const [formData, setFormData] = useState({
         name: "",
-        poste: "",
-        contact: {
-            phone: "",
-            mail: "",
-            facebook_link: "",
-            facebook_username: ""
-        }
+        roles: [],
+        phone: "",
+        mail: "",
+        facebook_link: "",
+        facebook_username: ""
+    });
+
+    // Les différents options pour les selects
+    const [optionData, setOptionData] = useState({
+        roles: []
+    });
+
+    // Les options selectionnés dans les multi-selects
+    const [selectedOptions, setSelectedOptions] = useState({
+        roles: []
     });
 
     // Les erreurs de validation du formulaire
@@ -30,16 +42,46 @@ const NewMemberModal = () => {
         });
     }
 
+    const handleRolesChange = (selected) => {
+        console.log(selected);
+        const temp = selected ? selected.map(item => item.value) : [];
+        setFormData({
+            ...formData,
+            roles: temp
+        });
+        setSelectedOptions({
+            ...selectedOptions,
+            roles: selected 
+        })
+    }
+
+    useEffect(() => {
+        teamService.getAllRole()
+            .then(result => setOptionData(prevOptionData => ({
+                ...prevOptionData,
+                roles: utilService.configureRoleOption(result)
+            })))
+            .catch(error => console.error(error));
+    }, []);
+
     // Montrer le modal
     const handleShow = () => setShow(true);
 
     // Fermer le modal
-    const handleClose = () => setShow(false);
+    const handleClose = () => setShow(false);    // Changer la valeur d'une input
+
 
     // Submitter le formulaire
     const handleSubmit = (e) => {
         e.preventDefault();
-        console.log(formData);
+        teamService.addNewMemberToProject(formatMemberForm(formData), projectId)
+        .then(result => {
+            handleClose();
+            loadData();
+        })
+        .catch(error => {
+            setErrors(error.response.data.errors);
+        });
     }
 
     // Affiche l'erreur du field désigné
@@ -77,25 +119,28 @@ const NewMemberModal = () => {
                                 value={formData.name}
                                 handleChange={handleInputChange}
                                 error={showError("name")}
+                                autoFocus={true}
                                 />
                             </Col>
+                            
 
                             <Col md={12} className="mb-3">
-                                <FormText
-                                name={"poste"}
+                                <FormMultiSelect
+                                name={"roles"}
                                 label={"Poste"}
                                 classIcon={"bi bi-person-badge"}
                                 placeholder={"Poste"}
-                                value={formData.poste}
-                                handleChange={handleInputChange}
-                                error={showError("poste")}
+                                value={selectedOptions.roles}
+                                options={optionData.roles}
+                                handleChange={handleRolesChange}
+                                error={showError("roles")}
                                 />
                             </Col>
 
                             
                             <Col md={6} className="mb-3">
                                 <FormText
-                                name={"contact.phone"}
+                                name={"phone"}
                                 label={"Téléphone"}
                                 classIcon={"bi bi-phone-fill"}
                                 placeholder={"Téléphone"}
@@ -107,7 +152,7 @@ const NewMemberModal = () => {
 
                             <Col md={6} className="mb-3">
                                 <FormText
-                                name={"contact.mail"}
+                                name={"mail"}
                                 label={"Addresse éléctronique"}
                                 classIcon={"bi bi-envelope-fill"}
                                 placeholder={"Addresse éléctronique"}
@@ -119,7 +164,7 @@ const NewMemberModal = () => {
 
                             <Col md={6} className="mb-3">
                                 <FormText
-                                name={"contact.faceboook_username"}
+                                name={"facebook_username"}
                                 label={"Nom d'utilisateur facebook"}
                                 classIcon={"bi bi-facebook"}
                                 placeholder={"Nom d'utilisateur facebook"}
@@ -131,7 +176,7 @@ const NewMemberModal = () => {
                             
                             <Col md={6} className="mb-3">
                                 <FormText
-                                name={"contact.faceboook_link"}
+                                name={"facebook_link"}
                                 label={"Lien du compte facebook"}
                                 classIcon={"bi bi-hash"}
                                 placeholder={"Lien du compte facebook"}

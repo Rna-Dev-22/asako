@@ -18,7 +18,7 @@ const AdminRoute = () => {
                 <Route exact path="/admin/suppliers/:id" component={ SupplierDetailPage } />
                 <Route exact path="/admin/add-suppliers" component={ AddSupplierPage } />
                 <Route exact path="/admin/dashboard" component={ Dashboard } />
-                <Route exact path="/admin/teams" component={ MembersListPage } />
+                <Route exact path="/admin/projects/:projectId/teams" component={ MembersListPage } />
             </Switch>
         </AdminLayout>
     );

@@ -4,7 +4,9 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectTypeController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\TeamController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -65,3 +67,18 @@ Route::group([
 });
 
 Route::post('v1/validate-supplier', [SupplierController::class, 'validateSupplierInformation']);
+
+Route::group([
+    'prefix' => 'v1/projects/{projectId}/teams'
+], function ($router) {
+    Route::get('/', [TeamController::class, 'getMembersByProject']);
+    Route::post('/', [TeamController::class, 'addMemberToProject']);
+    Route::put('/{memberId}', [TeamController::class, 'updateMember']);
+    Route::delete('/{memberId}', [TeamController::class, 'removeMember']);
+});
+
+Route::group([
+    'prefix' => 'v1/roles'
+], function ($router) {
+    Route::get('/', [RoleController::class, 'getAllRole']);
+});
