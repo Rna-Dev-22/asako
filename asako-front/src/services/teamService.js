@@ -1,0 +1,62 @@
+import axiosInstance from "config/axiosConfig";
+
+const teamService = {
+
+    /**
+     * Enleve le membre du projet
+     * 
+     * @param {Int16Array} memberId l'identifiant du membre
+     * @param {Int16Array} projectId l'identifiant du projet
+     * @returns void
+     */
+    deleteMember: async (memberId, projectId) => {
+        const response = await axiosInstance.delete(`v1/projects/${projectId}/teams/${memberId}`);
+        return response.data;
+    },
+
+
+    /**
+     * Met à jour les informations du membre
+     * 
+     * @param {Array} data Les informations du membre
+     * @param {Int16Array} memberId l'identifiant du membre
+     * @param {Int16Array} projectId l'identifiant du projet
+     * @returns 
+     */
+    updateMember: async (data, memberId, projectId) => {
+        const response = await axiosInstance.put(`v1/projects/${projectId}/teams/${memberId}`, data);
+        return response.data;
+    },
+
+    /**
+     * Ajoute un nouveau membre à l'équipe du projet actuelle
+     * 
+     * @param {Array} data Les informations du nouveau membre
+     * @param {Int16Array} projectId l'identifiant du projet
+     * @returns 
+     */
+    addNewMemberToProject: async (data, projectId) => {
+        const response = await axiosInstance.post(`v1/projects/${projectId}/teams`, data);
+        return response.data;
+    },
+
+    /**
+     * Récupère tous les postes
+     */
+    getAllRole: async () => {
+        const response = await axiosInstance.get(`v1/roles`);
+        return response.data;
+    },
+
+    /**
+     * Récupère tous les membres du projet
+     * 
+     * @param {Int16Array} projectId l'identifiant du projet
+     * @returns les membres du projets
+     */
+    getMemberByProjectId: async (projectId) => {
+        const response = await axiosInstance.get(`/v1/projects/${projectId}/teams`);
+        return response.data;
+    }
+}
+export default teamService;

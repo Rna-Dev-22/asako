@@ -14,7 +14,10 @@ const Login = () => {
     const handleSubmit = async (event) => {
         event.preventDefault();
         clientService.login(mail, password)
-        .then(history.push('/admin/projects'))
+        .then( () => {
+            history.push('/admin/projects');
+            console.log(localStorage.getItem('asakoTokenId'));
+        })
         .catch(error => alert(error.response?.data?.error || "Information de connection erronée"));
     }
     

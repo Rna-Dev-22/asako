@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Member extends Model
+{
+    use HasFactory;
+    
+    public $timestamps = false;
+
+    public $fillable = [
+        'name', 'contact', 'project_id', 'deleted_at'
+    ];
+
+    public $casts = [
+        'roles' => 'array',
+        'contact' => 'array'
+    ];
+
+    public $hidden = [
+        'deleted_at'
+    ];
+}

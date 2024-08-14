@@ -9,7 +9,7 @@ import ModifySupplierModal from "components/admin/ModifySupplierModal";
 import AddSupplierProductModal from "components/admin/AddSupplierProductModal";
 import UpdateSupplierProductModal from "components/admin/UpdateSupplierProductModal";
 import DeleteSupplierProductModal from "components/admin/DeleteSupplierProductModal";
-import { formatMGA } from "Utils/NumberFormatter";
+import { formatMGA } from "utils/NumberFormatter";
 
 const SupplierDetailPage = () => {
     const { id } = useParams();

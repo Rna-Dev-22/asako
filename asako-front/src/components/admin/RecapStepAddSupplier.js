@@ -1,6 +1,6 @@
 import React from "react";
 import { Col, Row, Table } from "react-bootstrap";
-import { formatMGA } from "Utils/NumberFormatter";
+import { formatMGA } from "utils/NumberFormatter";
 
 const RecapStepAddSupplier = ({ information, products }) => {
     return (

@@ -17,6 +17,7 @@ axiosInstance.interceptors.response.use(
     if (error.response.status === 401) {
       window.location.href = "/login";
     } else if (error.response.status === 422) {
+      toast.error("Erreur de validation");
     }
     else if (error.response) {
       const errorMessage = error.response.data?.message || "Erreur du serveur";

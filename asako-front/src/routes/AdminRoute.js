@@ -7,6 +7,7 @@ import SupplierPage from '../pages/admin/SupplierPage';
 import SupplierDetailPage from '../pages/admin/SupplierDetailPage';
 import AddSupplierPage from '../pages/admin/AddSupplierPage';
 import AdminLayout from 'layouts/AdminLayout';
+import MembersListPage from 'pages/teams/MembersListPage';
 
 const AdminRoute = () => {
     return (
@@ -17,6 +18,7 @@ const AdminRoute = () => {
                 <Route exact path="/admin/suppliers/:id" component={ SupplierDetailPage } />
                 <Route exact path="/admin/add-suppliers" component={ AddSupplierPage } />
                 <Route exact path="/admin/dashboard" component={ Dashboard } />
+                <Route exact path="/admin/projects/:projectId/teams" component={ MembersListPage } />
             </Switch>
         </AdminLayout>
     );

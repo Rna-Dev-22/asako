@@ -3,7 +3,7 @@ import { Button, Col, Form, InputGroup, Row, Table } from "react-bootstrap";
 
 import CreatableSelect from 'react-select/creatable';
 import productService from "services/productService";
-import { formatMGA } from "Utils/NumberFormatter";
+import { formatMGA } from "utils/NumberFormatter";
 
 const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, errors}) => {
     const [productOptions, setProductOptions] = useState([]);
