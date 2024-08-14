@@ -8,5 +8,5 @@ Solution de gestion intégrée conçue pour aider les entreprises à gérer leur
 ## Installation du projet  
 Projet avec docker et makefile : `make install`
   
-## Installation du projet  
+## Lancer le projet  
 Pour lancer le projet : `make up`
