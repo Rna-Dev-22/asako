@@ -12,7 +12,7 @@ import DeleteSupplierProductModal from "components/admin/DeleteSupplierProductMo
 import { formatMGA } from "utils/NumberFormatter";
 
 const SupplierDetailPage = () => {
-    const { id } = useParams();
+    const { id, projectId } = useParams();
     const [productShowed, setProductShowed] = useState(0);
     const [supplier, setSupplier] = useState({
         id: 0,
@@ -24,7 +24,7 @@ const SupplierDetailPage = () => {
     const loadData = useCallback(() => {
         supplierService.getSupplierById(id)
             .then(result => setSupplier(result))
-            .catch(error => console.log(error));
+            .catch(error => console.error(error));
     }, [id]);
 
     useEffect(() => {
@@ -43,7 +43,7 @@ const SupplierDetailPage = () => {
     return (
         <>
             <Container>
-                <Link to={`/admin/add-suppliers`}>
+                <Link to={`/projects/${projectId}/add-suppliers`}>
                     <Card className="mb-4 add-supplier-card">
                         <Card.Body>
                             <Card.Text>Appuiez ici pour ajouter un nouveau fournisseur</Card.Text>

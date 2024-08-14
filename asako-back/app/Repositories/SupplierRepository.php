@@ -56,6 +56,20 @@ class SupplierRepository
         ->groupBy('id', 'name', 'contact', 'location', 'opening_time', 'products')
         ->paginate(Supplier::SUPPLIER_PAGINATION);
     }
+    
+    /**
+     * findByProjectId Recherche par rapport au projet
+     *
+     * @param  mixed $projectId
+     * @return LengthAwarePaginator
+     */
+    public function findByProjectId(int $projectId) : LengthAwarePaginator {
+        return $this->vSuppliersWithJsonProducts
+        ->where(['project_id' => $projectId])
+        ->select('id', 'name', 'contact', 'location', 'opening_time', 'products')
+        ->groupBy('id', 'name', 'contact', 'location', 'opening_time', 'products')
+        ->paginate(Supplier::SUPPLIER_PAGINATION);
+    }
 
     
     /**

@@ -43,7 +43,6 @@ const NewMemberModal = ({ projectId, loadData }) => {
     }
 
     const handleRolesChange = (selected) => {
-        console.log(selected);
         const temp = selected ? selected.map(item => item.value) : [];
         setFormData({
             ...formData,
@@ -65,7 +64,18 @@ const NewMemberModal = ({ projectId, loadData }) => {
     }, []);
 
     // Montrer le modal
-    const handleShow = () => setShow(true);
+    const handleShow = () => {
+        setShow(true);
+        setFormData({
+            ...formData,
+            name: "",
+            roles: [],
+            phone: "",
+            mail: "",
+            facebook_link: "",
+            facebook_username: ""
+        });
+    }
 
     // Fermer le modal
     const handleClose = () => setShow(false);    // Changer la valeur d'une input

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\ProductService;
-use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 
 class ProductController extends Controller
 {
@@ -14,7 +14,12 @@ class ProductController extends Controller
         $this->productService = $productService;
     }
 
-
+    
+    /**
+     * getAllProducts Récupère tous les produits
+     *
+     * @return void
+     */
     public function getAllProducts() {
         try {
             $data = $this->productService->getAllProducts();
@@ -23,10 +28,19 @@ class ProductController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
-
-    public function test(Request $request) {
-        $data = $request->input('products');
-
-        return response()->json($this->productService->updateProductData($data));
+    
+    /**
+     * getProductByProject Récupère tous les produits dans un projet 
+     *
+     * @param  mixed $projectId
+     * @return JsonResponse
+     */
+    public function getProductByProject($projectId) : JsonResponse {
+        try {
+            $data = $this->productService->getProductByProjectId($projectId);
+            return response()->json($data, 200);
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage(), 500);
+        }
     }
 }

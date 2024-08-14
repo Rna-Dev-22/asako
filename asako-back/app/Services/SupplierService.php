@@ -69,7 +69,7 @@ class SupplierService
     public function createSupplier(array $data) : Supplier {
         return DB::transaction(function() use ($data) {
             $supplier = $this->supplierRepository->create($data);
-            $data['products'] = $this->productService->updateProductData($data['products']);
+            $data['products'] = $this->productService->updateProductData($data['products'], $data['project_id']);
             foreach ($data['products'] as $product) {
                 $product['supplier_id'] = $supplier->id;
                 $this->supplierProductService->create($product);
@@ -86,11 +86,11 @@ class SupplierService
      * @param array $products l'identifiant des produits
      * @return Collection
      */
-    public function getSupplierByProducts(array $products) : LengthAwarePaginator {
-        if (count($products) === 0) {
-            return $this->supplierRepository->findAll();
+    public function getSupplierByProducts(array $data) : LengthAwarePaginator {
+        if (count($data['products']) === 0) {
+            return $this->supplierRepository->findByProjectId($data['project_id']);
         }
-        return $this->supplierRepository->findByProduct($products);
+        return $this->supplierRepository->findByProduct($data['products']);
     }
     
     /**

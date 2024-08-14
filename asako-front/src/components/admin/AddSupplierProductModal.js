@@ -4,9 +4,10 @@ import supplierService from "services/supplierService";
 import CreatableSelect from "react-select/creatable";
 import productService from "services/productService";
 import DeletingNoticeTooltip from "components/DeletingNoticeTooltip";
-
+import { useParams } from "react-router-dom";
 
 const AddSupplierProductModal = ({loadData, id}) => {
+    const { projectId } = useParams();
     const [productOptions, setProductOptions] = useState([]);
     const [errors, setErrors] = useState({});
     const [formNotice, setFormNotice] = useState("");
@@ -25,7 +26,7 @@ const AddSupplierProductModal = ({loadData, id}) => {
     };
 
     useEffect(() => {
-        productService.getAllProduct()
+        productService.getProductByProject(projectId)
         .then(result => {
             const options = result.map(item =>  ({
                 value: item.name,
@@ -34,7 +35,7 @@ const AddSupplierProductModal = ({loadData, id}) => {
             setProductOptions(options);
         })
         .catch(error => console.error(error));
-    }, []);
+    }, [projectId]);
 
     const handleSelectChange = (selectedOption, actionMeta) => {
         setFormData({
@@ -73,7 +74,8 @@ const AddSupplierProductModal = ({loadData, id}) => {
             name: formData.name?.value || "",
             unit_price: formData.unit_price,
             description: formData.description,
-            notices: formData.notices
+            notices: formData.notices,
+            project_id: projectId
         }
         supplierService.addSupplierProduct(data)
         .then(result => {

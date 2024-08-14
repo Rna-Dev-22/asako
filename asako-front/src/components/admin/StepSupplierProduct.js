@@ -4,8 +4,10 @@ import { Button, Col, Form, InputGroup, Row, Table } from "react-bootstrap";
 import CreatableSelect from 'react-select/creatable';
 import productService from "services/productService";
 import { formatMGA } from "utils/NumberFormatter";
+import { useParams } from "react-router-dom";
 
 const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, errors}) => {
+    const { projectId } = useParams();
     const [productOptions, setProductOptions] = useState([]);
     const [formNotice, setFormNotice] = useState("");
     const [formData, setFormData] = useState({
@@ -56,7 +58,7 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
     }
 
     useEffect(() => {
-        productService.getAllProduct()
+        productService.getProductByProject(projectId)
         .then(result => {
             const options = result.map(item =>  ({
                 value: item.name,
@@ -65,7 +67,7 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
             setProductOptions(options);
         })
         .catch(error => console.error(error));
-    }, [])
+    }, [projectId]);
 
 
     const deleteNotice = (index) => {

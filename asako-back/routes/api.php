@@ -82,3 +82,10 @@ Route::group([
 ], function ($router) {
     Route::get('/', [RoleController::class, 'getAllRole']);
 });
+
+
+Route::group([
+    'prefix' => 'v1/projects/{projectId}/products'
+], function ($router) {
+    Route::get('/', [ProductController::class, 'getProductByProject']);
+});

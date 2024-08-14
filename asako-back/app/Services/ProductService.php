@@ -13,6 +13,16 @@ class ProductService
     {
         $this->productRepository = $productRepository;
     }
+    
+    /**
+     * getProductByProjectId Récupère les produits dans un projet
+     *
+     * @param  mixed $projectId
+     * @return Collection
+     */
+    public function getProductByProjectId(int $projectId) : Collection {
+        return $this->productRepository->findByProjectId($projectId);
+    }
 
     /**
      * Récupère tous les produits
@@ -39,9 +49,10 @@ class ProductService
      * @param array $products un Array de produit.
      * @return array Le même Array mais avec l'identifiant pour chaque produit
      */
-    function updateProductData(array $products) : array {
+    function updateProductData(array $products, int $projectId) : array {
         foreach ($products as &$product) {
-            $product['product_id'] = $this->productRepository->findOrCreateByName($product['name'])->id;
+            $product['project_id'] = $projectId;
+            $product['product_id'] = $this->productRepository->findOrCreate($product)->id;
         }
         return $products;
     }
@@ -53,7 +64,7 @@ class ProductService
      * @return array
      */
     function updateOneProductData(array $product) : array {
-        $product['product_id'] = $this->productRepository->findOrCreateByName($product['name'])->id;
+        $product['product_id'] = $this->productRepository->findOrCreate($product)->id;
         return $product;
     }
 

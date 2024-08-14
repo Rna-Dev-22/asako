@@ -1,12 +1,14 @@
 import React from "react";
 
 import { Card } from "react-bootstrap";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 const SupplierCard = ({ data }) => {
+    const { projectId } = useParams();
+
     return (
         <Card className="mt-4 supplier__card">
-            <Link to={`/admin/suppliers/${data.id}`}>
+            <Link to={`/projects/${projectId}/suppliers/${data.id}`}>
                 <Card.Body>
                     <Card.Title className="title">
                         <h4>{data.name}</h4>

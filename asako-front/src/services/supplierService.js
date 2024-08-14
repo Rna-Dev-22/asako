@@ -38,11 +38,12 @@ const supplierService = {
      * @param {Number} products l'identifiant des produits
      * @param {Number} page la page à récupérer
      */
-    getSupplierByProductsPaginated: async (products = [], page = 1) => {
+    getSupplierByProductsPaginated: async (products = [], page = 1, projectId) => {
         const response = await axiosInstance.get('/v1/suppliers', {
             params: {
                 page: page,
-                products: JSON.stringify(products) 
+                products: JSON.stringify(products) ,
+                project_id: projectId
             }
         });
         return response.data;
