@@ -8,8 +8,10 @@ import productService from "services/productService";
 import { Link } from "react-router-dom";
 import '../../assets/css/admin/supplier-page.scss';
 import supplierService from "services/supplierService";
+import { useParams } from "react-router-dom";
 
 const SupplierPage = () => {
+    const { projectId } = useParams();
     const [page, setPage] = useState(1);
     const [pagination, setPagination] = useState({
         per_page: 1,
@@ -23,7 +25,7 @@ const SupplierPage = () => {
     const [productIds, setProductIds] = useState([]);
 
     useEffect(() => {
-        productService.getAllProduct()
+        productService.getProductByProject(projectId)
         .then(result => {
             const options = result.map(item =>  ({
                 value: item.id,
@@ -33,16 +35,16 @@ const SupplierPage = () => {
         })
         .catch(error => console.error(error));
         
-    }, []);
+    }, [projectId]);
 
     const changeSupplier = useCallback((newPage) => {
-        supplierService.getSupplierByProductsPaginated(productIds, newPage)
+        supplierService.getSupplierByProductsPaginated(productIds, newPage, projectId)
         .then(result => {
             setSuppliers(result.data);
             setPagination(result);
         })
         .catch(error => console.error(error));
-    }, [productIds]);
+    }, [productIds, projectId]);
     
     useEffect(() => {
         changeSupplier(page);
@@ -91,7 +93,7 @@ const SupplierPage = () => {
                     </Col>
                     <Col md={3}></Col>
                     <Col md={3}>
-                        <Link to={`/admin/add-suppliers`}>
+                        <Link to={`/projects/${projectId}/add-suppliers`}>
                             <button className="asako-btn asako-btn-primary">Nouveau fournisseur</button>
                         </Link>
                     </Col>

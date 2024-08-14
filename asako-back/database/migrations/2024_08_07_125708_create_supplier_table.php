@@ -19,7 +19,10 @@ class CreateSupplierTable extends Migration
             $table->json('contact');
             $table->text('opening_time')->nullable();
             $table->text('location')->nullable();
+            $table->unsignedBigInteger('project_id');
             $table->dateTime('deleted_at')->nullable();
+
+            $table->foreign('project_id')->references('id')->on('projects')->onDelete('restrict')->onUpdate('restrict');
         });
     }
 

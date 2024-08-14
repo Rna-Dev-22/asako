@@ -143,7 +143,8 @@ class SupplierController extends Controller
      * @return JsonResponse
      */
     public function getSupplierByProducts(Request $request) : JsonResponse {
-        $data = json_decode($request->input('products'));
+        $data['products'] = json_decode($request->input('products'));
+        $data['project_id'] = $request->input('project_id');
         try {
             $suppliers = $this->supplierService->getSupplierByProducts($data);
             return response()->json($suppliers);
@@ -166,4 +167,5 @@ class SupplierController extends Controller
             return response()->json($e->getMessage(), 500);
         }
     }
+    
 }

@@ -15,7 +15,9 @@ class CreateProductTable extends Migration
     {
         Schema::create('products', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('project_id');
             $table->string('name', 100);
+            $table->foreign('project_id')->references('id')->on('projects')->onDelete('restrict')->onUpdate('restrict');
         });
     }
 

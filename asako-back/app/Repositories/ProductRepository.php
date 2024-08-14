@@ -14,6 +14,18 @@ class ProductRepository
         $this->model = $model;
     }
 
+        
+    /**
+     * findByProjectId Récherche tous les produits dans un projet
+     *
+     * @param  mixed $projectId
+     * @return Collection
+     */
+    public function findByProjectId(int $projectId) : Collection
+    {
+        return $this->model->where(['project_id' => $projectId])->get();
+    }
+
     /**
      * Recherche tous les produits
      *
@@ -48,13 +60,13 @@ class ProductRepository
     /**
      * Récupère le produit par rapport à son nom si il existe sinon il crée un nouveau produit
      * 
-     * @param string 
+     * @param array 
      * @return Product
      */
-    public function findOrCreateByName(string $name) : Product {
+    public function findOrCreate(array $product) : Product {
         $product = Product::firstOrCreate(
-            ['name' => $name], 
-            ['name' => $name] 
+            ['name' => $product['name'], 'project_id' => $product['project_id']], 
+            ['name' => $product['name'], 'project_id' => $product['project_id']], 
         );
         return $product;
     }

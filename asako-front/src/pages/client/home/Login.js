@@ -13,12 +13,15 @@ const Login = () => {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
-        clientService.login(mail, password)
-        .then( () => {
-            history.push('/admin/projects');
-            console.log(localStorage.getItem('asakoTokenId'));
-        })
-        .catch(error => alert(error.response?.data?.error || "Information de connection erronée"));
+        try {
+            const isLoggedIn = await clientService.login(mail, password);
+            if (isLoggedIn) {
+                history.push('/projects'); 
+            }
+        } catch (error) {
+            const errorMessage = error.response?.data?.error || "Information de connexion erronée";
+            alert(errorMessage);
+        }
     }
     
     return (
@@ -33,7 +36,7 @@ const Login = () => {
                 <Form onSubmit={handleSubmit}>
                     <Form.Group controlId="formBasicEmail" className="login__form--input">
                     <label>
-                        <i class="bi bi-envelope"></i>
+                        <i className="bi bi-envelope"></i>
                         Email
                     </label>
                     <Form.Control
@@ -47,7 +50,7 @@ const Login = () => {
 
                     <Form.Group controlId="formBasicPassword" className="login__form--input">
                     <label>
-                        <i class="bi bi-lock"></i>
+                        <i className="bi bi-lock"></i>
                         Mot de passe
                     </label>
                     <Form.Control

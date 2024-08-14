@@ -28,7 +28,8 @@ class StoreSupplierRequest extends FormRequest
             'location' => '',
             'opening_time' => '', 
             'contact' => 'required',
-            'products' => ''
+            'products' => 'array|min:1',
+            'project_id' => 'required',
         ];
     }
 }

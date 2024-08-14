@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Collapse } from 'react-bootstrap';
 import '../../assets/styles/sidebar.scss';
+import { useParams } from "react-router-dom";
 
 const Sidebar = () => {
+  const { projectId } = useParams();
   const [menuState, setMenuState] = useState({});
   const location = useLocation();
 
@@ -97,38 +99,23 @@ const Sidebar = () => {
       <ul className="nav">
 
         {/* Add menu items as per the class component */}
-        <li className={isPathActive('/admin/project') ? 'nav-item active' : 'nav-item'}>
-          <Link className="nav-link" to="/admin/projects">
+        <li className={isPathActive(`/projects/${projectId}/dashboard`) ? 'nav-item active' : 'nav-item'}>
+          <Link className="nav-link" to={`/projects/${projectId}/dashboard`}>
             <i className="bi bi-briefcase menu-icon"></i>
-            <span className="menu-title">Mes Projets</span>
+            <span className="menu-title">Tableaux de bord</span>
           </Link>
         </li>
-        <li className={isPathActive('/admin/suppliers') ? 'nav-item active' : 'nav-item'}>
-          <Link className="nav-link" to="/admin/suppliers">
+        <li className={isPathActive(`/projects/${projectId}/suppliers`) ? 'nav-item active' : 'nav-item'}>
+          <Link className="nav-link" to={`/projects/${projectId}/suppliers`}>
             <i className="bi bi-people menu-icon"></i>
             <span className="menu-title">Fournisseurs</span>
           </Link>
         </li>
-        <li className={isPathActive('/basic-ui') ? 'nav-item active' : 'nav-item'}>
-          <div className={menuState.basicUiMenuOpen ? 'nav-link menu-expanded' : 'nav-link'} onClick={() => toggleMenuState('basicUiMenuOpen')} data-toggle="collapse">
-            <i className="mdi mdi-crosshairs-gps menu-icon"></i>
-            <span className="menu-title">Basic UI Elements</span>
-            <i className="menu-arrow"></i>
-          </div>
-          <Collapse in={menuState.basicUiMenuOpen}>
-            <ul className="nav flex-column sub-menu">
-              <li className="nav-item">
-                <Link className={isPathActive('/basic-ui/buttons') ? 'nav-link active' : 'nav-link'} to="/basic-ui/buttons">
-                  Buttons
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link className={isPathActive('/basic-ui/dropdowns') ? 'nav-link active' : 'nav-link'} to="/basic-ui/dropdowns">
-                  Dropdowns
-                </Link>
-              </li>
-            </ul>
-          </Collapse>
+        <li className={isPathActive(`/projects/${projectId}/teams`) ? 'nav-item active' : 'nav-item'}>
+          <Link className="nav-link" to={`/projects/${projectId}/teams`}>
+            <i className="bi bi-people menu-icon"></i>
+            <span className="menu-title">Équipes</span>
+          </Link>
         </li>
       </ul>
     </nav>

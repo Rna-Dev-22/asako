@@ -8,8 +8,10 @@ import RecapStepAddSupplier from "components/admin/RecapStepAddSupplier";
 import supplierService from "services/supplierService";
 import { useHistory } from "react-router-dom";
 import '../../assets/css/admin/add-supplier-page.scss';
+import { useParams } from "react-router-dom";
 
 const AddSupplierPage = () => {
+    const { projectId } = useParams();
     const history = useHistory();
     const [formData, setFormData] = useState({
         name: "",
@@ -64,6 +66,7 @@ const AddSupplierPage = () => {
             name: formData.name,
             location: formData.location,
             opening_time: formData.opening_time,
+            project_id: projectId,
             contact: {
                 phone: formData.phone,
                 facebook_username: formData.facebook_username,
@@ -72,7 +75,7 @@ const AddSupplierPage = () => {
             products: supplierProductsData
         }
         supplierService.createSupplier(data)
-        .then(result => history.push(`/admin/suppliers/${result.id}`))
+        .then(result => history.push(`/projects/${projectId}/suppliers/${result.id}`))
         .catch(error => console.error(error));
     }
 

@@ -13,7 +13,7 @@ class Supplier extends Model
     public const SUPPLIER_PAGINATION = 6;
 
     protected $fillable = [
-        'name', 'location', 'contact', 'opening_time'
+        'name', 'location', 'contact', 'opening_time', 'project_id'
     ];
 
     protected $casts = [
