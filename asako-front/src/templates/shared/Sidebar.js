@@ -117,6 +117,12 @@ const Sidebar = () => {
             <span className="menu-title">Équipes</span>
           </Link>
         </li>
+        <li className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-item active' : 'nav-item'}>
+          <Link className="nav-link" to={`/projects/${projectId}/cash-movements`}>
+            <i className="bi bi-people menu-icon"></i>
+            <span className="menu-title">Mouvement de caisse</span>
+          </Link>
+        </li>
       </ul>
     </nav>
   );

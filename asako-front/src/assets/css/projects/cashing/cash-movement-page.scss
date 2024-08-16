@@ -1,0 +1,46 @@
+.cash-movement__table {
+    width: 100%;
+    .year {
+        width: 1%;
+    }
+    .month {
+        width: 5%
+    }
+    .movement_date {
+        width: 5%;
+    }
+    .responsable {
+        width: 5%;
+    }
+    .cash_register {
+        width: 5%;
+    }
+    .type {
+        width: 5%;
+    }
+    .product {
+        width: 6%;
+    }
+    .supplier {
+        width: 6%;
+    }
+    .quantity {
+        width: 2%;
+        text-align: end;
+    }
+    .unit_price {
+        width: 6%;
+        text-align: end;
+    }
+    .total_inflow {
+        width: 7%;
+        text-align: end;
+    }
+    .total_outflow {
+        width: 7%;
+        text-align: end;
+    }
+    .action {
+        width: 5%;
+    }
+}

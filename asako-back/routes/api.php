@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CashMovementController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectTypeController;
@@ -88,4 +89,14 @@ Route::group([
     'prefix' => 'v1/projects/{projectId}/products'
 ], function ($router) {
     Route::get('/', [ProductController::class, 'getProductByProject']);
+});
+
+Route::group([
+    'prefix' => 'v1/projects/{projectId}/cash-movements'
+], function ($router) {
+    Route::post('/', [CashMovementController::class, 'addCashMovement']);
+    Route::get('/', [CashMovementController::class, 'getCashMovement']);
+    Route::get('/options', [CashMovementController::class, 'getAllCashMovementOptionByProject']);
+    Route::put('/{cashMovementId}', [CashMovementController::class, 'updateCashMovement']);
+    Route::delete('/{cashMovementId}', [CashMovementController::class, 'deleteCashMovement']);
 });
