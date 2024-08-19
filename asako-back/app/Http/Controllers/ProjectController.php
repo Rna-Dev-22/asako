@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CreateProjectRequest;
+use App\Http\Requests\MemberRequest;
 use App\Http\Requests\UpdateProjectRequest;
 use App\Services\ProjectService;
 use Illuminate\Http\JsonResponse;
@@ -22,6 +23,34 @@ class ProjectController extends Controller
         $this->middleware('auth:api', []);
         $this->projectService = $projectService;
     }
+    
+    public function getMembers(int $projectId) : JsonResponse {
+        try {
+            $members = $this->projectService->getMembers($projectId);
+            return response()->json($members);
+        } catch (\Exception $e) {
+            return response()->json([$e->getMessage()], 500);
+        }
+    }
+
+    public function removeMember(int $projectId, int $memberId) : JsonResponse {
+        try {
+            $this->projectService->removeMember($memberId, $projectId);
+            return response()->json();
+        } catch (\Exception $e) {
+            return response()->json([$e->getMessage()], 500);
+        }
+    }
+
+    public function addMember(MemberRequest $request, int $projectId) : JsonResponse {
+        try {
+            $member = $request->validated();
+            $this->projectService->addMember($member, $projectId);
+            return response()->json();
+        } catch (\Exception $e) {
+            return response()->json([$e->getMessage()], 500);
+        }
+    } 
 
 
     /**
@@ -32,8 +61,8 @@ class ProjectController extends Controller
      */
     public function createProject(CreateProjectRequest $request) : JsonResponse {
         try {
-            $this->projectService->createProject($request);
-            return response()->json(['Projet créé'], 200);
+            $data = $this->projectService->createProject($request);
+            return response()->json($data, 200);
         } catch (\Exception $e) {
             return response()->json(['error'=>$e->getMessage()], 500);
         }

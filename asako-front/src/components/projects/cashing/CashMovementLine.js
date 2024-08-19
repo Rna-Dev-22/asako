@@ -30,7 +30,7 @@ const CashMovementLine = ({ cashMovement, options, loadData }) => {
 
     useEffect(() => {
 
-        setOptionsMembers(options.members.map(member => ({ label: member.name, value: member.id })));
+        setOptionsMembers(options.members.map(member => ({ label: `${member.first_name} ${member.last_name}`, value: member.id })));
         setOptionsSuppliers(options.suppliers.map(supplier => ({ label: supplier.name, value: supplier.id })));
         setOptionsCashRegisters(options.cash_registers.map(cashRegister => ({ label: cashRegister.name, value: cashRegister.id })));
         setOptionsCashMovemenTypes(options.cash_movements_types.map(cashMovementType => ({ label: cashMovementType.name, value: cashMovementType.id })));
@@ -168,7 +168,7 @@ const CashMovementLine = ({ cashMovement, options, loadData }) => {
             ) : (
                 <>
                     <td className="movement_date">{cashMovement.movement_date}</td>
-                    <td className="responsable">{cashMovement.member_name}</td>
+                    <td className="responsable">{cashMovement.member_first_name}</td>
                     <td className="cash_register">{cashMovement.cash_register_name || "N/A"}</td>
                     <td className="type"><Badge>{cashMovement.cash_movement_type_name || "N/A"}</Badge></td>
                     <td className="product">{cashMovement.product || "N/A"}</td>

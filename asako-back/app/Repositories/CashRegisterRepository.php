@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Models\CashRegister;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class CashRegisterRepository
 {
@@ -12,6 +13,12 @@ class CashRegisterRepository
     public function __construct(CashRegister $model)
     {
         $this->model = $model;
+    }
+
+    public function findByProject(int $projectId) : LengthAwarePaginator {
+        return $this->model
+        ->where('project_id', $projectId)
+        ->paginate(6);
     }
     
     /**

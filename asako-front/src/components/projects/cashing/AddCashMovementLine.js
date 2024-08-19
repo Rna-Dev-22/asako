@@ -28,7 +28,7 @@ const AddCashMovementLine = ({ options, loadData }) => {
 
     useEffect(() => {
 
-        setOptionsMembers(options.members.map(member => ({ label: member.name, value: member.id })));
+        setOptionsMembers(options.members.map(member => ({ label: `${member.first_name} ${member.last_name}`, value: member.id })));
         setOptionsSuppliers(options.suppliers.map(supplier => ({ label: supplier.name, value: supplier.id })));
         setOptionsCashRegisters(options.cash_registers.map(cashRegister => ({ label: cashRegister.name, value: cashRegister.id })));
         setOptionsCashMovemenTypes(options.cash_movements_types.map(cashMovementType => ({ label: cashMovementType.name, value: cashMovementType.id })));

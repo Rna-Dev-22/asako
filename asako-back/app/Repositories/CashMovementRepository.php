@@ -25,7 +25,10 @@ class CashMovementRepository
      * @return Collection
      */
     public function findByProjectId($projectId) : Collection {
-        return $this->vCashMovementLib->where(['project_id' => $projectId])->get();
+        return $this->vCashMovementLib
+        ->where(['project_id' => $projectId])
+        ->orderBy('movement_date', 'desc')
+        ->get();
     }
     
     /**

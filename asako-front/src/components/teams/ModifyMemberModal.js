@@ -15,7 +15,8 @@ const ModifyMemberModal = ({ member, loadData }) => {
 
     // Les informations controllées du formulaire
     const [formData, setFormData] = useState({
-        name: "",
+        first_name: "",
+        last_name: "",
         roles: null,
         phone: "",
         mail: "",
@@ -72,7 +73,8 @@ const ModifyMemberModal = ({ member, loadData }) => {
         setShow(true);
         setFormData({
             ...formData,
-            name: member.name,
+            first_name: member.first_name,
+            last_name: member.last_name,
             roles: member.roles.map(role => role.id),            
             phone: member.contact.phone,
             mail: member.contact.mail,
@@ -124,15 +126,29 @@ const ModifyMemberModal = ({ member, loadData }) => {
                 <Modal.Body className="form">
                     <Form onSubmit={handleSubmit}>
                         <Row>
-                            <Col md={12} className="mb-3">
+                            <Col md={6} className="mb-3">
                                 <FormText
-                                name={"name"}
+                                name={"first_name"}
+                                label={"Prénom"}
+                                classIcon={"bi bi-person-fill"}
+                                placeholder={"Prénom"}
+                                value={formData.first_name}
+                                handleChange={handleInputChange}
+                                error={showError("first_name")}
+                                autoFocus={true}
+                                />
+                            </Col>
+
+                            <Col md={6} className="mb-3">
+                                <FormText
+                                name={"last_name"}
                                 label={"Nom"}
                                 classIcon={"bi bi-person-fill"}
                                 placeholder={"Nom"}
-                                value={formData.name}
+                                value={formData.last_name}
                                 handleChange={handleInputChange}
-                                error={showError("name")}
+                                error={showError("last_name")}
+                                autoFocus={true}
                                 />
                             </Col>
                             

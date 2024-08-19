@@ -1,9 +1,7 @@
 import FormText from "components/FormText";
 import React, { useState } from "react";
-import { Form } from "react-bootstrap";
 
-const CashRegisterForm = () => {
-    const [formData, setFormData] = useState({})
+const CashRegisterForm = ({formData, setFormData}) => {
     
     const handleChange = (event) => {
         const { name, value } = event.target;
@@ -14,14 +12,14 @@ const CashRegisterForm = () => {
     }
     
     return (
-        <Form>
-            <FormText
-            name={"name"}
-            placeholder={"Nom"}
-            value={FormData.name}
-
-            />
-        </Form>
+        <FormText
+        autoFocus={true}
+        label={"Nom"}
+        name={"name"}
+        placeholder={"Nom"}
+        value={formData.name}
+        handleChange={handleChange}
+        />
     )
 }
 export default CashRegisterForm;

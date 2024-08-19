@@ -14,10 +14,11 @@ class MemberRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => 'required',
+            'first_name' => 'required',
+            'last_name' => 'required',
             'contact' => 'array|required',
             'roles' => 'array|required|min:1',
-            'contact.mail' => '',
+            'mail' => '',
             'contact.phone' => 'required',
             'contact.facebook_username' => '',
             'contact.facebook_link' => ''
@@ -28,7 +29,8 @@ class MemberRequest extends FormRequest
     public function messages()
     {
         return [
-            'name.required' => 'Nom requis',
+            'first_name.required' => 'Nom requis',
+            'last_name.required' => 'Nom requis',
             'contact.required' => 'Contact requis',
             'roles.required' => 'Poste requis',
             'roles.min' => 'Vous deviez définir un rôle',

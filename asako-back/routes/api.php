@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CashMovementController;
 use App\Http\Controllers\CashMovementTypeController;
+use App\Http\Controllers\CashRegisterController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectTypeController;
@@ -46,6 +47,9 @@ Route::group([
     Route::post('/', [ProjectController::class, 'createProject']);
     Route::put('/{id}', [ProjectController::class, 'updateProject']);
     Route::delete('/{id}', [ProjectController::class, 'deleteProject']);
+    Route::post('/{projectId}/members', [ProjectController::class, 'addMember']);
+    Route::get('/{projectId}/members', [ProjectController::class, 'getMembers']);
+    Route::delete('/{projectId}/members/{memberId}', [ProjectController::class, 'removeMember']);
 });
 
 Route::group([
@@ -69,15 +73,6 @@ Route::group([
 });
 
 Route::post('v1/validate-supplier', [SupplierController::class, 'validateSupplierInformation']);
-
-Route::group([
-    'prefix' => 'v1/projects/{projectId}/teams'
-], function ($router) {
-    Route::get('/', [TeamController::class, 'getMembersByProject']);
-    Route::post('/', [TeamController::class, 'addMemberToProject']);
-    Route::put('/{memberId}', [TeamController::class, 'updateMember']);
-    Route::delete('/{memberId}', [TeamController::class, 'removeMember']);
-});
 
 Route::group([
     'prefix' => 'v1/roles'
@@ -112,6 +107,7 @@ Route::group([
 Route::group([
     'prefix' => 'v1/projects/{projectId}/cash-registers'
 ], function ($router) {
-    Route::post('/', [CashMovementTypeController::class, 'addNewCashMovementType']);
-    Route::put('/{cashMovementTypeId}', [CashMovementTypeController::class, 'updateCashMovementType']);
+    Route::post('/', [CashRegisterController::class, 'saveNewCashRegister']);
+    Route::put('/{cashRegisterId}', [CashRegisterController::class, 'updateCashMovementType']);
+    Route::get('/', [CashRegisterController::class, 'getCashRegisterByProject']);
 });

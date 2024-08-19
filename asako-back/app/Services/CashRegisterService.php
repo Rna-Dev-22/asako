@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\CashRegister;
 use App\Repositories\CashRegisterRepository;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class CashRegisterService
 {
@@ -15,6 +16,20 @@ class CashRegisterService
         $this->cashRegisterRepository = $cashRegisterRepository;
     }
     
+    public function getByProject($projectId) : LengthAwarePaginator {
+        return $this->cashRegisterRepository->findByProject($projectId);
+    }
+        
+    /**
+     * getAllByProject Récupère toutes les caisses par projet
+     *
+     * @param  mixed $projectId
+     * @return Collection
+     */
+    public function getAllByProject($projectId) : Collection {
+        return $this->cashRegisterRepository->findAllByProject($projectId);
+    }
+
     /**
      * updateCashRegister Met à jour une caisse
      *
@@ -37,16 +52,7 @@ class CashRegisterService
         $data['project_id'] = $projectId;
         return $this->cashRegisterRepository->create($data);
     }
-        
-    /**
-     * getAllByProject Récupère toutes les caisses par projet
-     *
-     * @param  mixed $projectId
-     * @return Collection
-     */
-    public function getAllByProject($projectId) : Collection {
-        return $this->cashRegisterRepository->findAllByProject($projectId);
-    }
+
 
 
 }

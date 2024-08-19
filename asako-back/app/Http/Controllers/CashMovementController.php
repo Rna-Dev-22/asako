@@ -26,7 +26,7 @@ class CashMovementController extends Controller
             $data = $this->cashMovementService->getAllCashMovementOptionByProject($projectId);
             return response()->json($data, 200);
         } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()]);
+            return response()->json(['message' => $e->getMessage()], 500);
         }
     }
 
@@ -41,7 +41,7 @@ class CashMovementController extends Controller
             $data = $this->cashMovementService->getCashMovementByProjectId($projectId);
             return response()->json($data);
         } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()]);
+            return response()->json(['message' => $e->getMessage()], 500);
         }
     }
     
@@ -74,7 +74,7 @@ class CashMovementController extends Controller
             $this->cashMovementService->updateCashMovement($data, $cashMovementId);
             return response()->json();
         } catch (\Exception $e) {
-            return response()->json(['message'=>$e->getMessage()]);
+            return response()->json(['message'=>$e->getMessage()], 500);
         }
     }
     
@@ -89,7 +89,7 @@ class CashMovementController extends Controller
             $this->cashMovementService->deleteCashMovement($cashMovementId);
             return response()->json();
         } catch (\Exception $e) {
-            return response()->json(['message'=>$e->getMessage()]);
+            return response()->json(['message'=>$e->getMessage()], 500);
         }
     }
 }

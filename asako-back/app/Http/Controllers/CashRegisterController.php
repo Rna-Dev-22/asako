@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\CashRegisterRequest;
 use App\Services\CashRegisterService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class CashRegisterController extends Controller
 {
@@ -13,7 +12,24 @@ class CashRegisterController extends Controller
 
     public function __construct(CashRegisterService $cashRegisterService)
     {
+        $this->middleware('auth:api', []);
         $this->cashRegisterService = $cashRegisterService;
+    }
+
+    public function getAllCashRegisterByProject(int $projectId) : JsonResponse {
+        try {
+            return response()->json($this->cashRegisterService->getAllByProject($projectId));
+        } catch (\Exception $e) {
+            return response()->json(['message' => $e->getMessage(), 500]);
+        }
+    }
+
+    public function getCashRegisterByProject(int $projectId) : JsonResponse {
+        try {
+            return response()->json($this->cashRegisterService->getByProject($projectId));
+        } catch (\Exception $e) {
+            return response()->json(['message' => $e->getMessage(), 500]);
+        }
     }
     
     /**
@@ -26,6 +42,7 @@ class CashRegisterController extends Controller
     public function saveNewCashRegister(CashRegisterRequest $request, int $projectId) : JsonResponse {
         try {
             $data = $request->validated();
+            $data['created_by'] = auth()->id();
             $cashRegister = $this->cashRegisterService->saveNewCashRegister($data, $projectId);
             return response()->json($cashRegister);
         } catch (\Exception $e) {

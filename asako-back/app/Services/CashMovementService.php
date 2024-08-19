@@ -11,7 +11,7 @@ class CashMovementService
     protected $cashMovementRepository;
     protected $cashMovementTypeService;
     protected $supplierService;
-    protected $memberService;
+    protected $userService;
     protected $cashRegisterService;
 
     public function __construct(
@@ -19,12 +19,12 @@ class CashMovementService
         CashMovementTypeService $cashMovementTypeService,
         SupplierService $supplierService,
         CashRegisterService $cashRegisterService,
-        MemberService $memberService)
+        UserService $userService)
     {
         $this->cashMovementRepository = $cashMovementRepository;
         $this->cashMovementTypeService = $cashMovementTypeService;
         $this->supplierService = $supplierService;
-        $this->memberService = $memberService;
+        $this->userService = $userService;
         $this->cashRegisterService = $cashRegisterService;
     }
     
@@ -91,7 +91,7 @@ class CashMovementService
      */
     public function getAllCashMovementOptionByProject(int  $projectId) : array {
         $suppliers = $this->supplierService->getAllSupplierByProject($projectId);
-        $members = $this->memberService->getMembersByProject($projectId);
+        $members = $this->userService->getMembersByProject($projectId);
         $cashMovementTypes = $this->cashMovementTypeService->getAllCashMovementTypeByProject($projectId);
         $cashRegisters = $this->cashRegisterService->getAllByProject($projectId);
         $data = [

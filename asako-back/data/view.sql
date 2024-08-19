@@ -74,11 +74,12 @@ SELECT *
 FROM cash_movements
 WHERE deleted_at IS NULL
 
-CREATE VIEW v_cash_movements_lib AS
+CREATE OR REPLACE VIEW v_cash_movements_lib AS
 SELECT 
     v.id, 
     m.id member_id,
-    m.name member_name,
+    m.first_name member_first_name,
+    m.last_name member_last_name,
     cmt.id cash_movement_type_id,
     cmt.name cash_movement_type_name,
     cmt.movement cash_movement_type_movement,
@@ -94,9 +95,37 @@ SELECT
     v.movement_date,
     v.project_id
 FROM v_active_cash_movements AS v
-JOIN members m ON v.member_id = m.id    
+JOIN users m ON v.member_id = m.id    
 JOIN cash_registers cr ON v.cash_register_id = cr.id
 JOIN cash_movement_types cmt ON v.cash_movement_type_id = cmt.id
 JOIN suppliers s ON v.supplier_id = s.id;
 
 
+CREATE VIEW v_active_project_user_roles AS 
+SELECT *
+FROM project_user_roles pur
+WHERE deleted_at IS NULL;
+
+CREATE OR REPLACE VIEW v_users_with_roles AS
+SELECT 
+    u.id, 
+    u.first_name, 
+    u.last_name, 
+    u.mail, 
+    u.contact, 
+    u.password,
+    p.project_id,
+    CASE 
+    WHEN count(p.project_id) = 0 THEN JSON_ARRAY() 
+    ELSE 
+        JSON_ARRAYAGG(
+            JSON_OBJECT(
+                'id', r.id,
+                'name', r.name
+            )
+        )
+    END AS roles
+FROM users u 
+LEFT JOIN v_active_project_user_roles p ON p.user_id = u.id
+LEFT JOIN roles r ON p.role_id=r.id
+GROUP BY u.id, u.first_name, u.last_name, u.mail, u.contact, u.password, p.project_id
