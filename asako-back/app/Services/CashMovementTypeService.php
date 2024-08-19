@@ -15,6 +15,29 @@ class CashMovementTypeService
     }
     
     /**
+     * updateCashMovementType Met à jour un type de mouvement de caisse
+     *
+     * @param  mixed $data
+     * @param  mixed $id
+     * @return void
+     */
+    public function updateCashMovementType(array $data, int $id) : void {
+        $this->cashMovementTypeRepository->update($data, $id);
+    }
+    
+    /**
+     * addNewCashMovementType Ajoute un nouveau type de mouvement dans le projet
+     *
+     * @param  mixed $data
+     * @param  mixed $projectId
+     * @return CashMovementType
+     */
+    public function addNewCashMovementType(array $data, int $projectId) : CashMovementType {
+        $data['project_id'] = $projectId;
+        return $this->cashMovementTypeRepository->create($data);
+    }
+    
+    /**
      * getAllCashMovementTypeByProject Récupère tous les types de mouvements de caisse par projet
      *
      * @param  mixed $projectId
@@ -24,7 +47,13 @@ class CashMovementTypeService
         return $this->cashMovementTypeRepository->findAllByProject($projectId);
     }
 
-
+    
+    /**
+     * getCashMovementTypeById Récupère le type de mouvement de caisse par son ID
+     *
+     * @param  mixed $id
+     * @return CashMovementType
+     */
     public function getCashMovementTypeById($id) : CashMovementType {
         return $this->cashMovementTypeRepository->findById($id);
     }

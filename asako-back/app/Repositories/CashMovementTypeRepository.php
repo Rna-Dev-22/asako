@@ -15,6 +15,28 @@ class CashMovementTypeRepository
     }
     
     /**
+     * create Crée un nouveau type de mouvement de caisse
+     *
+     * @param  mixed $data
+     * @return CashMovementType
+     */
+    public function create(array $data) : CashMovementType {
+        return $this->model->create($data);
+    }
+        
+    /**
+     * update Met à jour le type de mouvement de caisse
+     *
+     * @param  mixed $data
+     * @param  mixed $id
+     * @return void
+     */
+    public function update(array $data, int $id) : void {
+        $cashMovementType = $this->model->findOrFail($id);
+        $cashMovementType->update($data);
+    }
+    
+    /**
      * findAllByProject Récupère tous les mouvements de caisses par projet
      *
      * @param  mixed $projectId

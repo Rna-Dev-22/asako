@@ -8,8 +8,9 @@ import AddSupplierPage from '../pages/admin/AddSupplierPage';
 import MembersListPage from 'pages/teams/MembersListPage';
 import ProjectLayout from 'layouts/ProjectLayout';
 import CashMovement from 'pages/projects/cashing/CashMovementPage';
+import CashMovementParameterPage from 'pages/projects/cashing/CashMovementParameterPage';
 
-const AdminRoute = () => {
+const ProjectRoute = () => {
     return (
         <ProjectLayout>
             <Switch>
@@ -20,9 +21,10 @@ const AdminRoute = () => {
                 <Route exact path="/projects/:projectId/dashboard" component={ Dashboard } />
                 <Route exact path="/projects/:projectId/teams" component={ MembersListPage } />
                 <Route exact path="/projects/:projectId/cash-movements" component={ CashMovement } />
+                <Route exact path="/projects/:projectId/cash-movement-parameters" component={ CashMovementParameterPage } />
             </Switch>
         </ProjectLayout>
     );
 }
 
-export default AdminRoute;
+export default ProjectRoute;

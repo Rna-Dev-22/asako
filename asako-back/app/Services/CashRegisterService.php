@@ -9,10 +9,33 @@ use Illuminate\Database\Eloquent\Collection;
 class CashRegisterService
 {
     
-    protected $productRepository;
-    public function __construct(CashRegisterRepository $productRepository)
+    protected $cashRegisterRepository;
+    public function __construct(CashRegisterRepository $cashRegisterRepository)
     {
-        $this->productRepository = $productRepository;
+        $this->cashRegisterRepository = $cashRegisterRepository;
+    }
+    
+    /**
+     * updateCashRegister Met à jour une caisse
+     *
+     * @param  mixed $data
+     * @param  mixed $id
+     * @return void
+     */
+    public function updateCashRegister(array $data, int $id) : void {
+        $this->cashRegisterRepository->update($data, $id);
+    }
+    
+    /**
+     * saveNewCashRegister Enregistre une nouvelle caisse
+     *
+     * @param  mixed $data
+     * @param  mixed $projectId
+     * @return CashRegister
+     */
+    public function saveNewCashRegister(array $data, int $projectId) : CashRegister {
+        $data['project_id'] = $projectId;
+        return $this->cashRegisterRepository->create($data);
     }
         
     /**
@@ -22,6 +45,8 @@ class CashRegisterService
      * @return Collection
      */
     public function getAllByProject($projectId) : Collection {
-        return $this->productRepository->findAllByProject($projectId);
+        return $this->cashRegisterRepository->findAllByProject($projectId);
     }
+
+
 }
