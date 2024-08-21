@@ -24,7 +24,9 @@ WHERE deleted_at IS NULL;
 
 CREATE VIEW v_suppliers_with_json_products AS
 SELECT s.*, 
-    CASE WHEN count(p.id)
+    CASE 
+    WHEN count(p.id) = 0 THEN JSON_ARRAY()
+    ELSE 
     JSON_ARRAYAGG(
         JSON_OBJECT(
             'id', p.id,
@@ -32,7 +34,8 @@ SELECT s.*,
             'description', sp.description,
             'notices', sp.notices
         )
-    ) AS products
+    ) 
+    END AS products
 FROM v_supplier_products_active sp 
 RIGHT JOIN suppliers s ON sp.supplier_id=s.id
 LEFT JOIN products p ON sp.product_id=p.id
@@ -106,6 +109,35 @@ SELECT *
 FROM project_user_roles pur
 WHERE deleted_at IS NULL;
 
+CREATE VIEW v_active_projects AS
+SELECT * 
+FROM projects
+WHERE deleted_at IS NULL;
+
+CREATE VIEW v_active_projects_lib AS 
+select 
+    `asako`.`v`.`id` AS `id`,
+    `asako`.`v`.`name` AS `name`,
+    `asako`.`v`.`description` AS `description`,
+    `asako`.`v`.`client_id` AS `client_id`,
+    `pt`.`name` AS `project_type` 
+from 
+    (`asako`.`v_active_projects` `v` 
+join `asako`.`project_types` `pt` on((`asako`.`v`.`project_type_id` = `pt`.`id`))
+    )
+
+CREATE VIEW v_active_projects_lib_all AS 
+select 
+    `asako`.`v`.`id` AS `id`,
+    `asako`.`v`.`name` AS `name`,
+    `asako`.`v`.`description` AS `description`,
+    `asako`.`v`.`client_id` AS `client_id`,
+    `pt`.`name` AS `project_type`,
+    `asako`.`v`.`project_type_id` AS `project_type_id` 
+from (`asako`.`v_active_projects` `v` 
+join `asako`.`project_types` `pt` on((`asako`.`v`.`project_type_id` = `pt`.`id`)))
+
+
 CREATE OR REPLACE VIEW v_users_with_roles AS
 SELECT 
     u.id, 
@@ -128,4 +160,42 @@ SELECT
 FROM users u 
 LEFT JOIN v_active_project_user_roles p ON p.user_id = u.id
 LEFT JOIN roles r ON p.role_id=r.id
-GROUP BY u.id, u.first_name, u.last_name, u.mail, u.contact, u.password, p.project_id
+GROUP BY u.id, u.first_name, u.last_name, u.mail, u.contact, u.password, p.project_id;
+
+CREATE VIEW v_cash_registers_flow AS 
+select 
+    `temp`.`id` AS `id`,
+    sum(`temp`.`total_inflow`) AS `total_inflow`,
+    sum(`temp`.`total_outflow`) AS `total_outflow`,
+    (sum(`temp`.`total_inflow`) - sum(`temp`.`total_outflow`)) AS `total_profit` 
+from (
+    select 
+        `asako`.`cash_registers`.`id` AS `id`,
+        0 AS `total_inflow`,
+        0 AS `total_outflow`,
+        0 AS `total_profit` 
+    from `asako`.`cash_registers` 
+    union all 
+    select 
+        `asako`.`v_active_cash_movements`.`cash_register_id` AS `id`,
+        `asako`.`v_active_cash_movements`.`total_inflow` AS `total_inflow`,
+        `asako`.`v_active_cash_movements`.`total_outflow` AS `total_outflow`,
+        (`asako`.`v_active_cash_movements`.`total_inflow` - `asako`.`v_active_cash_movements`.`total_outflow`) AS `profit` 
+    from `asako`.`v_active_cash_movements`) `temp` 
+group by `temp`.`id`
+
+CREATE VIEW v_cash_registers_flow_lib AS
+SELECT c.id, c.name, c.project_id, v.total_inflow, v.total_outflow, v.total_profit
+FROM v_cash_registers_flow v
+JOIN cash_registers c ON v.id = c.id;
+
+CREATE VIEW v_projects_flow AS
+SELECT temp.id, sum(total_inflow) total_inflow, sum(total_outflow) total_outflow, sum(total_profit) total_profit
+FROM (
+    SELECT id, 0 total_inflow, 0 total_outflow, 0 total_profit
+    FROM projects
+    UNION ALL 
+    SELECT project_id AS id, total_inflow, total_outflow, total_inflow - total_outflow AS total_profit
+    FROM cash_movements 
+) as temp
+GROUP BY temp.id

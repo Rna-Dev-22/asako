@@ -6,25 +6,26 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class CashMovementTypeRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
+
     public function authorize()
     {
-        return false;
+        return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
     public function rules()
     {
         return [
-            //
+            'name' => 'required|string',
+            'movement' => 'required'
+        ];
+    }
+
+    public function messages() 
+    {
+        return [
+            'name.required' => 'Nom requis',
+            'name.string' => 'Le nom doit être numérique',
+            'movement.required' => 'Type de mouvement requis'
         ];
     }
 }

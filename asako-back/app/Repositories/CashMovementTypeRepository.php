@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Models\CashMovementType;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class CashMovementTypeRepository
 {
@@ -44,6 +45,12 @@ class CashMovementTypeRepository
      */
     public function findAllByProject($projectId) : Collection {
         return $this->model->where(['project_id' => $projectId])->get();
+    }
+
+    public function findByProject(int $projectId) : LengthAwarePaginator {
+        return $this->model
+        ->where(['project_id'=>$projectId])
+        ->paginate(CashMovementType::CASH_MOVEMENT_TYPE_PAGINATE);
     }
     
     /**

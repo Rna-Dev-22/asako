@@ -21,6 +21,7 @@ const ProjectRoute = () => {
                 <Route exact path="/projects/:projectId/dashboard" component={ Dashboard } />
                 <Route exact path="/projects/:projectId/teams" component={ MembersListPage } />
                 <Route exact path="/projects/:projectId/cash-movements" component={ CashMovement } />
+                <Route exact path="/projects/:projectId/cash-movement-parameters/{detail}" component={ CashMovementParameterPage } />
                 <Route exact path="/projects/:projectId/cash-movement-parameters" component={ CashMovementParameterPage } />
             </Switch>
         </ProjectLayout>

@@ -46,4 +46,8 @@ class UserService
         return $this->userRepository->findByProject($projectId);
     }
 
+    public function updateMember(array $member, int $memberId) : void {
+        $this->userRepository->update($member, $memberId);
+    }
+
 }

@@ -18,7 +18,7 @@ class MemberRequest extends FormRequest
             'last_name' => 'required',
             'contact' => 'array|required',
             'roles' => 'array|required|min:1',
-            'mail' => '',
+            'mail' => 'required|email',
             'contact.phone' => 'required',
             'contact.facebook_username' => '',
             'contact.facebook_link' => ''
@@ -34,7 +34,9 @@ class MemberRequest extends FormRequest
             'contact.required' => 'Contact requis',
             'roles.required' => 'Poste requis',
             'roles.min' => 'Vous deviez définir un rôle',
-            'contact.phone.required' => 'Téléphone requis'
+            'contact.phone.required' => 'Téléphone requis',
+            'mail.required' => 'Email requis',
+            'mail.email' => 'Format email non reconnue',
         ];
     }
 }

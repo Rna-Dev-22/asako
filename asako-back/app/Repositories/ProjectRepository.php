@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Models\Project;
 use App\Models\VActiveProjectLibAll;
+use App\Models\VProjectsFlow;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -12,11 +13,27 @@ class ProjectRepository
 {
     protected $model;
     protected $vActiveProjectLibAll;
+    protected $vProjectFlow;
 
-    public function __construct(Project $model, VActiveProjectLibAll $vActiveProjectLibAll)
+    public function __construct(Project $model, VActiveProjectLibAll $vActiveProjectLibAll, VProjectsFlow $vProjectFlow)
     {
         $this->model = $model;
         $this->vActiveProjectLibAll = $vActiveProjectLibAll;
+        $this->vProjectFlow = $vProjectFlow;
+    }
+    
+    public function findFlowById($projectId) : VProjectsFlow {
+        return $this->vProjectFlow->findOrFail($projectId);
+    }
+
+    /**
+     * findById Récupère le project par son ID
+     *
+     * @param  mixed $projectId
+     * @return Project
+     */
+    public function findById($projectId) : VActiveProjectLibAll {
+        return $this->vActiveProjectLibAll->find($projectId);
     }
 
     /**

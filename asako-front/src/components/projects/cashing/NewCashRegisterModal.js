@@ -10,6 +10,7 @@ const NewCashRegisterModal = ({loadData}) => {
     const [formData, setFormData] = useState({
         name: ""
     });
+    const [errors, setErrors] = useState({});
 
     const [show, setShow] = useState();
 
@@ -18,12 +19,12 @@ const NewCashRegisterModal = ({loadData}) => {
 
     const handleSubmit = (event) => {
         event.preventDefault();
-        cashRegisterService.saveNewCaisse(formatCashRegisterForm(formData), projectId)
+        cashRegisterService.saveNewCashRegister(formatCashRegisterForm(formData), projectId)
         .then(() => {
             loadData();
             handleClose();
         })
-        .catch(error => console.error(error));
+        .catch(error => error.response.status === 422 ? setErrors(error.response.data.errors) : console.error(error));
     }
 
     return (
@@ -43,7 +44,7 @@ const NewCashRegisterModal = ({loadData}) => {
                         <i className="bi bi-x-lg" onClick={handleClose}></i>
                     </Modal.Header>
                     <Modal.Body>
-                        <CashRegisterForm formData={formData} setFormData={setFormData}/>
+                        <CashRegisterForm formData={formData} setFormData={setFormData} errors={errors}/>
                     </Modal.Body>
                     <Modal.Footer>
                         <button className="asako-btn asako-btn-primary">

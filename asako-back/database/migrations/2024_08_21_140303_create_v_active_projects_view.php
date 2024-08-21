@@ -1,9 +1,11 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
-class CreateVActiveMembersView extends Migration
+class CreateVActiveProjectsView extends Migration
 {
     /**
      * Run the migrations.
@@ -13,10 +15,10 @@ class CreateVActiveMembersView extends Migration
     public function up()
     {
         DB::statement("
-            CREATE VIEW v_active_members AS
-            SELECT id, name, contact, project_id
-            FROM members
-            WHERE deleted_at IS NULL
+            CREATE VIEW v_active_projects AS
+            SELECT * 
+            FROM projects
+            WHERE deleted_at IS NULL;
         ");
     }
 
@@ -27,6 +29,6 @@ class CreateVActiveMembersView extends Migration
      */
     public function down()
     {
-        DB::statement('DROP VIEW IF EXISTS v_active_members');
+        Schema::dropIfExists('v_active_projects');
     }
 }

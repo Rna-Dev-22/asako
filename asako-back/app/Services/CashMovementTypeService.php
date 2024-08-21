@@ -5,10 +5,12 @@ namespace App\Services;
 use App\Models\CashMovementType;
 use App\Repositories\CashMovementTypeRepository;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class CashMovementTypeService
 {
     protected $cashMovementTypeRepository;
+    
     public function __construct(CashMovementTypeRepository $cashMovementTypeRepository)
     {
         $this->cashMovementTypeRepository = $cashMovementTypeRepository;
@@ -45,6 +47,16 @@ class CashMovementTypeService
      */
     public function getAllCashMovementTypeByProject($projectId) : Collection {
         return $this->cashMovementTypeRepository->findAllByProject($projectId);
+    }
+
+    /**
+     * getCashMovementTypeByProject Récupère une liste paginée des types de mouvements de caisse dans un projet
+     *
+     * @param  mixed $projectId
+     * @return LengthAwarePaginator
+     */
+    public function getCashMovementTypeByProject($projectId) : LengthAwarePaginator {
+        return $this->cashMovementTypeRepository->findByProject($projectId);
     }
 
     

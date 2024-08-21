@@ -16,6 +16,23 @@ class CashRegisterService
         $this->cashRegisterRepository = $cashRegisterRepository;
     }
     
+    /**
+     * getCashRegisterFlowByProject Récupère les total d'entré, de sortie et de chiffre d'affaire brutes de toutes les caisses d'un projet (PAGINÉ)
+     *
+     * @param  mixed $projectId
+     * @param  mixed $filter
+     * @return LengthAwarePaginator
+     */
+    public function getCashRegisterFlowByProject(int $projectId, array $filter) : LengthAwarePaginator {
+        return $this->cashRegisterRepository->findFlowByProject($projectId, $filter);
+    }
+        
+    /**
+     * getByProject Récupère une liste paginé des caisses dans un projet
+     *
+     * @param  mixed $projectId
+     * @return LengthAwarePaginator
+     */
     public function getByProject($projectId) : LengthAwarePaginator {
         return $this->cashRegisterRepository->findByProject($projectId);
     }

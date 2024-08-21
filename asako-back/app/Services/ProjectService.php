@@ -4,12 +4,15 @@ namespace App\Services;
 
 use App\Http\Requests\CreateProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
+use App\Mail\MemberAddedMail;
 use App\Models\Project;
 use App\Models\Role;
+use App\Models\VProjectsFlow;
 use App\Repositories\ProjectRepository;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 class ProjectService
 {
@@ -22,27 +25,68 @@ class ProjectService
         $this->projectUserRoleService = $projectUserRoleService;
         $this->userService = $userService;
     }
-
+    
+    /**
+     * getProjectFlowById Récupère le total d'entré, de sortie, de chiffre d'affaire brute dans un projet
+     *
+     * @param  mixed $projectId
+     * @return VProjectsFlow
+     */
+    public function getProjectFlowById(int $projectId) : VProjectsFlow {
+        return $this->projectRepository->findFlowById($projectId);
+    }
+    
+    /**
+     * getMembers Récupère tous les membres dans un projet
+     *
+     * @param  mixed $projectId
+     * @return Collection
+     */
     public function getMembers(int $projectId) : Collection {
         return $this->userService->getMembersByProject($projectId);
     }
 
-    public function addMember(array $members, int $projectId) : void {
-        DB::transaction(function() use ($members, $projectId) {
-            $newMember = $this->userService->registerFromAddingMemberToProject($members);
-            foreach ($members['roles'] as $role) {
-                $projectUserRole = [
-                    'user_id' => $newMember->id,
-                    'role_id' => $role,
-                    'project_id' => $projectId
-                ];
-                $this->projectUserRoleService->addProjectUserRole($projectUserRole);
-            }
+    /**
+     * addMember Ajoute un membre au projet
+     *
+     * @param  mixed $member
+     * @param  mixed $projectId
+     * @return void
+     */
+    public function addMember(array $member, int $projectId) : void {
+        DB::transaction(function() use ($member, $projectId) {
+            $newMember = $this->userService->registerFromAddingMemberToProject($member);
+            $this->projectUserRoleService->updateProjectUserRoles($member['roles'], $newMember->id, $projectId);
+            $sender = auth()->user();
+            $project = $this->projectRepository->findById($projectId);
+            Mail::to($newMember->mail)->send(new MemberAddedMail($sender, $newMember, $project));
         });
     }
-
+    
+    /**
+     * removeMember Enleve un membre du projet
+     *
+     * @param  mixed $memberId
+     * @param  mixed $projectId
+     * @return void
+     */
     public function removeMember(int $memberId, int $projectId) : void {
         $this->projectUserRoleService->removeMemberFromProject($memberId, $projectId);
+    }
+    
+    /**
+     * updateMember Met à jour un membre du projet
+     *
+     * @param  mixed $member
+     * @param  mixed $projectId
+     * @param  mixed $memberId
+     * @return void
+     */
+    public function updateMember(array $member, int $projectId, int $memberId) : void {
+        DB::transaction(function() use ($member, $projectId, $memberId) {
+            $this->userService->updateMember($member, $memberId);
+            $this->projectUserRoleService->updateProjectUserRoles($member['roles'], $memberId, $projectId);
+        });
     }
 
     /**

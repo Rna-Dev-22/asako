@@ -1,9 +1,10 @@
-import FormText from "components/FormText";
 import React, { useCallback, useEffect, useState } from "react";      
-import { Card, Col, Container, Form, Pagination, Row, Table } from "react-bootstrap";
+import { Table } from "react-bootstrap";
 import NewCashRegisterModal from "./NewCashRegisterModal";
 import { useParams } from "react-router-dom";
 import cashRegisterService from "services/cashRegisterService";
+import ModifyCashRegisterModal from "./ModifyCashRegisterModal";
+import AsakoPagination from "components/AsakoPagination";
 
 const CashRegisterCRUD = () => {
     const { projectId } = useParams();
@@ -15,18 +16,6 @@ const CashRegisterCRUD = () => {
         last_page: 1
     });
     const [cashRegisterData, setCashRegisterData] = useState([]);
-
-    const nextPage = () => {
-        if (page < pagination.last_page) {
-            setPage(page + 1);
-        }
-    }
-
-    const previousPage = () => {
-        if (page > 1) {
-            setPage(page - 1);
-        }
-    }
 
     const loadData = useCallback(() => {
         cashRegisterService.getPaginatedCashRegisterByProject(projectId, page)
@@ -43,33 +32,30 @@ const CashRegisterCRUD = () => {
 
     return (
         <>
-            <h1>CRUD de caisse</h1>
-            <Table>
+            <h1>Listes des caisses</h1>
+            <Table striped className="cash-register">
                 <thead>
                     <tr>
-                        <th>#</th>
-                        <th>Nom</th>
-                        <th>Action - <NewCashRegisterModal loadData={loadData}/></th>
+                        <th className="index">#</th>
+                        <th className="name">Nom</th>
+                        <th className="action"><NewCashRegisterModal loadData={loadData} /></th>
                     </tr>
                 </thead>
                 <tbody>
-                    {cashRegisterData.map(cashRegister => 
+                    {cashRegisterData.map((cashRegister, index) => 
                     <tr key={cashRegister.id}>
-                        <td>{cashRegister.id}</td>
-                        <td>{cashRegister.name}</td>
-                        <td>
-                            <button className="asako-btn-icon asako-btn-primary">
-                                <i className="bi bi-pencil-fill"></i>
-                            </button>
+                        <td className="index">{(pagination.per_page * (pagination.current_page - 1)) + index + 1}</td>
+                        <td className="name">
+                            {cashRegister.name}
+                        </td>
+                        <td className="action">
+                            <ModifyCashRegisterModal loadData={loadData} cashRegister={cashRegister}/>
                         </td>
                     </tr>
                     )}
                 </tbody>
             </Table>
-            <Pagination className="mt-4 justify-content-end">
-                <Pagination.Prev onClick={previousPage} disabled={page === 1} />
-                <Pagination.Next onClick={nextPage} disabled={page === pagination.last_page} />
-            </Pagination>
+            <AsakoPagination page={page} setPage={setPage} pagination={pagination} />
         </>
     );
 }

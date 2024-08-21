@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { Badge } from "react-bootstrap";
+import { Badge, OverlayTrigger, Tooltip } from "react-bootstrap";
 import FormSelect from "components/FormSelect";
 import FormText from "components/FormText";
 import cashingService from "services/cashingService";
 import { useParams } from "react-router-dom";
 import { showError } from "utils/error";
+import { formatDate } from "utils/pipes/formatter";
+import { Link } from "react-router-dom";
+import RemoveCashMovementModal from "./RemoveCashMovementModal";
 
 const CashMovementLine = ({ cashMovement, options, loadData }) => {
     const { projectId } = useParams();
@@ -26,23 +29,32 @@ const CashMovementLine = ({ cashMovement, options, loadData }) => {
     const [optionsSuppliers, setOptionsSuppliers] = useState([]);
     const [optionsCashRegisters, setOptionsCashRegisters] = useState([]);
     const [optionsCashMovementTypes, setOptionsCashMovemenTypes] = useState([]);
-    
+    const [cashMovementTypes, setCashMovementsTypes] = useState(options.cash_movements_types);
 
+    
     useEffect(() => {
 
         setOptionsMembers(options.members.map(member => ({ label: `${member.first_name} ${member.last_name}`, value: member.id })));
         setOptionsSuppliers(options.suppliers.map(supplier => ({ label: supplier.name, value: supplier.id })));
         setOptionsCashRegisters(options.cash_registers.map(cashRegister => ({ label: cashRegister.name, value: cashRegister.id })));
         setOptionsCashMovemenTypes(options.cash_movements_types.map(cashMovementType => ({ label: cashMovementType.name, value: cashMovementType.id })));
+        setCashMovementsTypes(options.cash_movements_types);
 
     }, [options]);
 
     const handleChange = (event) => {
         const { name, value } = event.target;
-        setFormData(prevData => ({
-            ...prevData,
-            [name]: value
-        }));
+    
+        setFormData((prevData) => {
+            const updatedFormData = {
+                ...prevData,
+                [name]: value,
+            };
+            if (["quantity", "unit_price", "cash_movement_type_id"].includes(name)) {
+                return updateFlow(updatedFormData);
+            }
+            return updatedFormData;
+        });
     };
 
     const handleUpdate = () => {
@@ -56,12 +68,28 @@ const CashMovementLine = ({ cashMovement, options, loadData }) => {
 
     const [onInput, setOnInput] = useState(false);
 
+    const updateFlow = (updatedFormData) => {
+        const cashMovementType = cashMovementTypes.find(
+            (element) => element.id === Number(updatedFormData.cash_movement_type_id)
+        );
+        if (cashMovementType) {
+            const isOutflow = cashMovementType.movement < 10;
+            return {
+                ...updatedFormData,
+                total_inflow: isOutflow ? 0 : updatedFormData.quantity * updatedFormData.unit_price,
+                total_outflow: isOutflow ? updatedFormData.quantity * updatedFormData.unit_price : 0,
+            };
+        }
+        return updatedFormData;
+    };
+
     return (
         <tr className={onInput ? "input-line" : ""}>
             {onInput ? (
                 <>
                     <td>
                         <FormText
+                            type="date"
                             handleChange={handleChange}
                             name="movement_date"
                             value={formData.movement_date}
@@ -154,7 +182,7 @@ const CashMovementLine = ({ cashMovement, options, loadData }) => {
                             disabled={true}
                         />
                     </td>
-                    <td>
+                    <td className="action-input">
                         <div className="asako-btn-group">
                             <button className="asako-btn-icon asako-btn-primary" onClick={() => handleUpdate()}>
                                 <i className="bi bi-check2-all"></i>
@@ -167,24 +195,32 @@ const CashMovementLine = ({ cashMovement, options, loadData }) => {
                 </>
             ) : (
                 <>
-                    <td className="movement_date">{cashMovement.movement_date}</td>
+                    <td className="movement_date">{formatDate(cashMovement.movement_date)}</td>
                     <td className="responsable">{cashMovement.member_first_name}</td>
                     <td className="cash_register">{cashMovement.cash_register_name || "N/A"}</td>
                     <td className="type"><Badge>{cashMovement.cash_movement_type_name || "N/A"}</Badge></td>
                     <td className="product">{cashMovement.product || "N/A"}</td>
-                    <td className="supplier">{cashMovement.supplier_name}</td>
+                    <td className="supplier">
+                        <Link to={`/projects/${projectId}/suppliers/${cashMovement.supplier_id}`}>
+                        {cashMovement.supplier_name}
+                        </Link>
+                    </td>
                     <td className="quantity">{cashMovement.quantity}</td>
                     <td className="unit_price">{cashMovement.unit_price.toLocaleString()}</td>
                     <td className="total_inflow">{cashMovement.total_inflow.toLocaleString()}</td>
                     <td className="total_outflow">{cashMovement.total_outflow.toLocaleString()}</td>
                     <td className="action">
                         <div className="asako-btn-group">
-                            <button className="asako-btn-icon asako-btn-primary" onClick={() => setOnInput(true)}>
-                                <i className="bi bi-pencil-fill"></i>
-                            </button>
-                            <button className="asako-btn-icon asako-btn-danger">
-                                <i className="bi bi-trash-fill"></i>
-                            </button>
+                            <OverlayTrigger
+                                placement="left"
+                                delay={{ show: 250, hide: 400 }}
+                                overlay={tooltipValidate}
+                            >
+                                <button className="asako-btn-icon asako-btn-primary" onClick={() => setOnInput(true)}>
+                                    <i className="bi bi-pencil-fill"></i>
+                                </button>
+                            </OverlayTrigger>
+                            <RemoveCashMovementModal cashMovement={cashMovement} loadData={loadData}/>
                         </div>
                     </td>
                 </>
@@ -192,5 +228,13 @@ const CashMovementLine = ({ cashMovement, options, loadData }) => {
         </tr>
     );
 };
+
+const tooltipValidate = (
+    <Tooltip id="tooltip">
+        Modifier
+    </Tooltip>
+);
+
+
 
 export default CashMovementLine;

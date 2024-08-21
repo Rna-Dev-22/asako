@@ -9,6 +9,8 @@ class CashMovementType extends Model
 {
     use HasFactory;
 
+    public const CASH_MOVEMENT_TYPE_PAGINATE = 6;
+
     public $timestamps = false;
 
     public $fillable = [

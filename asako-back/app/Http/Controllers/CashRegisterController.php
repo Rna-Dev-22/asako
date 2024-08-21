@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CashRegisterRequest;
 use App\Services\CashRegisterService;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class CashRegisterController extends Controller
 {
@@ -14,6 +16,16 @@ class CashRegisterController extends Controller
     {
         $this->middleware('auth:api', []);
         $this->cashRegisterService = $cashRegisterService;
+    }
+
+    public function getCashRegisterFlowByProject(Request $request, int $projectId) : JsonResponse {
+        try {
+            $filter = $request->only(['name', 'order', 'orderBy']);
+            return response()->json($this->cashRegisterService->getCashRegisterFlowByProject($projectId, $filter));
+        } 
+        catch (\Exception $e) {
+            return response()->json(['message' => $e->getMessage(), 500]);
+        }
     }
 
     public function getAllCashRegisterByProject(int $projectId) : JsonResponse {
@@ -45,6 +57,13 @@ class CashRegisterController extends Controller
             $data['created_by'] = auth()->id();
             $cashRegister = $this->cashRegisterService->saveNewCashRegister($data, $projectId);
             return response()->json($cashRegister);
+        } catch (QueryException $e) {
+            if ($e->errorInfo[1] == 1062) {
+                return response()->json([
+                    'message' => 'Données Incohérents',
+                    'errors' => ['name' => ['Une caisse du même nom a déjà été crée']]
+                    ], 422);
+            }
         } catch (\Exception $e) {
             return response()->json(['message' => $e->getMessage()], 500);
         }

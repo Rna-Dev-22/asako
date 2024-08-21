@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-class CreateVSuppliersActiveView extends Migration
+class CreateVActiveProjectUserRolesView extends Migration
 {
     /**
      * Run the migrations.
@@ -15,9 +15,9 @@ class CreateVSuppliersActiveView extends Migration
     public function up()
     {
         DB::statement("
-            CREATE VIEW v_suppliers_active AS
+            CREATE VIEW v_active_project_user_roles AS 
             SELECT *
-            FROM suppliers 
+            FROM project_user_roles pur
             WHERE deleted_at IS NULL
         ");
     }
@@ -29,6 +29,6 @@ class CreateVSuppliersActiveView extends Migration
      */
     public function down()
     {
-        DB::statement('DROP VIEW IF EXISTS v_suppliers_active');
+        Schema::dropIfExists('v_active_project_user_roles');
     }
 }

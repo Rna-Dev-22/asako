@@ -47,4 +47,10 @@ class UserRepository
     public function findByProject(int $projectId) : Collection {
         return $this->vUsersWithRoles->where(['project_id' => $projectId])->get();
     }
+
+
+    public function update(array $data, int $userId) : void {
+        $user = $this->model->findOrFail($userId);
+        $user->update($data);
+    }
 }

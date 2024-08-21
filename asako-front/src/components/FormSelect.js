@@ -2,7 +2,7 @@ import React from "react";
 import { Form } from "react-bootstrap";
 
 const FormSelect = ({
-    name, placeholder, value, error, handleChange, classIcon, label, options
+    name, placeholder, value, error, handleChange, classIcon, label, options, formClass
 }) => {
     return (
         <Form.Group>
@@ -12,6 +12,7 @@ const FormSelect = ({
             </Form.Label>
             }
             <Form.Control
+                className={formClass || undefined}
                 as="select"
                 name={name}
                 placeholder={placeholder}

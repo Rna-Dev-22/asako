@@ -27,6 +27,10 @@ code {
     monospace;
 }
 
+.is-invalid .form-control-feedback {
+  display: none;
+}
+
 .form-error {
   color: var(--danger-color);
 }
@@ -122,5 +126,36 @@ code {
           color: var(--font-color-gray);
       }
   }
+}
+
+.pagination {
+  position: absolute;
+  bottom: 15px;
+  right: 15px;
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+}
+
+.pagination .page-item.active .page-link {
+  background-color: var(--primary-color) !important; /* Couleur de l'élément actif */
+  border-color: var(--primary-color) !important;
+  color: white;
+}
+
+.pagination .page-link {
+  color: var(--primary-color); /* Couleur des liens de pagination */
+}
+
+.pagination .page-link:hover {
+  background-color: var(--primary-color-darker) !important; /* Couleur au survol */
+  color: white;
 }
 

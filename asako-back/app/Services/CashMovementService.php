@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\CashMovement;
 use App\Repositories\CashMovementRepository;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class CashMovementService
 {
@@ -28,7 +29,34 @@ class CashMovementService
         $this->cashRegisterService = $cashRegisterService;
     }
     
-    public function getCashMovementByProjectId($projectId) : Collection {
+    /**
+     * getCashMovementByCashRegisterId Récupère les mouvements dans une caisse
+     *
+     * @param  mixed $cashRegisterId
+     * @return LengthAwarePaginator
+     */
+    public function getCashMovementByCashRegisterId($cashRegisterId) : LengthAwarePaginator {
+        return $this->cashMovementRepository->findByCashRegisterId($cashRegisterId);
+    }
+    
+    /**
+     * getFilteredCashMovementByProject Récupère une liste paginée et filtrer des mouvements de caisse dans un projet
+     *
+     * @param  mixed $filter
+     * @param  mixed $projectId
+     * @return LengthAwarePaginator
+     */
+    public function getFilteredCashMovementByProject($filter, $projectId) : LengthAwarePaginator {
+        return $this->cashMovementRepository->findFilteredByProject($filter, $projectId);
+    }
+        
+    /**
+     * getCashMovementByProjectId Récupère une liste paginée des mouvements de caisse dans un projet
+     *
+     * @param  mixed $projectId
+     * @return LengthAwarePaginator
+     */
+    public function getCashMovementByProjectId($projectId) : LengthAwarePaginator {
         return $this->cashMovementRepository->findByProjectId($projectId);
     }
     
@@ -43,12 +71,12 @@ class CashMovementService
         $data['project_id'] = $projectId;
         $cashMovementType = $this->cashMovementTypeService->getCashMovementTypeById($data['cash_movement_type_id']);
         $cash = $data['quantity'] * $data['unit_price'];
-        if ($cashMovementType->movement === 1) {
-            $data['total_inflow'] = $cash;
-            $data['total_outflow'] = 0;
-        } else {
+        if ($cashMovementType->movement < 10) {
             $data['total_inflow'] = 0;
             $data['total_outflow'] = $cash;
+        } else {
+            $data['total_inflow'] = $cash;
+            $data['total_outflow'] = 0;
         }
         return $this->cashMovementRepository->create($data);
     }

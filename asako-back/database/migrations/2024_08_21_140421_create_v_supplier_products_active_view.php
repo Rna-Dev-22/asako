@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-class CreateVActiveProjectsLibView extends Migration
+class CreateVSupplierProductsActiveView extends Migration
 {
     /**
      * Run the migrations.
@@ -15,15 +15,10 @@ class CreateVActiveProjectsLibView extends Migration
     public function up()
     {
         DB::statement("
-            CREATE VIEW v_active_projects_lib AS
-            SELECT
-                v.id, v.name, v.description, v.client_id, pt.name project_type
-            FROM
-                v_active_projects v
-            JOIN
-                project_types pt
-            ON
-                v.project_type_id = pt.id
+            CREATE VIEW v_supplier_products_active AS
+            SELECT *
+            FROM supplier_products
+            WHERE deleted_at IS NULL;
         ");
     }
 
@@ -34,6 +29,6 @@ class CreateVActiveProjectsLibView extends Migration
      */
     public function down()
     {
-        DB::statement('DROP VIEW IF EXISTS v_active_projects_lib');
+        Schema::dropIfExists('v_supplier_products_active');
     }
 }

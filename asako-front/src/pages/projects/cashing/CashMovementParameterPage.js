@@ -1,30 +1,31 @@
-import React, { useState } from "react";
+import React from "react";
 
-import { Card, Container, Tabs, Tab } from 'react-bootstrap';
+import { Card, Col, Row } from 'react-bootstrap';
 
 import CashRegisterCRUD from "components/projects/cashing/CashRegisterCRUD";
+import CashMovementTypeCRUD from "components/projects/cashing/CashMovementTypeCRUD";
+import "../../../assets/css/projects/cashing/cash-movement-parameter-page.scss";
 
 const CashMovementParameterPage = () => {
-    const [key, setKey] = useState('cash-register');
-
     return (
-        <Card>
-            <Card.Body>
-                <Tabs id="controlled-tab-example" activeKey={key} onSelect={(k) => setKey(k)} className="mb-3">
-                    <Tab eventKey="home" title="Home">
-                        <h2>Home Tab</h2>
-                        <p>Content for the Home tab.</p>
-                    </Tab>
-                    <Tab eventKey="cash-register" title="Caisses">
-                        <CashRegisterCRUD />
-                    </Tab>
-                    <Tab eventKey="cash-movement-type" title="Types de mouvement de caisse">
-                        <h2>Contact Tab</h2>
-                        <p>Content for the Contact tab.</p>
-                    </Tab>
-                </Tabs>
-            </Card.Body>
-        </Card>
+        <>
+            <Row className="cash-movement-parameter">
+                <Col md={6}>
+                    <Card className="card">
+                        <Card.Body className="body">
+                            <CashRegisterCRUD />
+                        </Card.Body>
+                    </Card>
+                </Col>
+                <Col md={6}>
+                    <Card className="card">
+                        <Card.Body className="body">
+                            <CashMovementTypeCRUD />
+                        </Card.Body>
+                    </Card>
+                </Col>
+            </Row>
+        </>
     );
 
 }

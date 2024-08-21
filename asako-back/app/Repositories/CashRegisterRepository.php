@@ -3,16 +3,29 @@
 namespace App\Repositories;
 
 use App\Models\CashRegister;
+use App\Models\VCashRegistersFlowLib;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 
 class CashRegisterRepository
 {
     protected $model;
+    protected $modelFlow;
 
-    public function __construct(CashRegister $model)
+    public function __construct(CashRegister $model, VCashRegistersFlowLib $modelFlow)
     {
         $this->model = $model;
+        $this->modelFlow = $modelFlow;
+    }
+
+    public function findFlowByProject(int $projectId, array $filter) : LengthAwarePaginator {
+        $name = strtoupper($filter['name'] ?? '');
+        return $this->modelFlow
+        ->where(['project_id' => $projectId])
+        ->where(DB::raw('UPPER(name)'), 'like', "%" . $name . "%")
+        ->orderBy($filter['orderBy'] ?? 'name', $filter['order'] ?? 'asc')
+        ->paginate(CashRegister::CASH_REGISTER_PAGINATION);
     }
 
     public function findByProject(int $projectId) : LengthAwarePaginator {

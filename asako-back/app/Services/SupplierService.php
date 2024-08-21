@@ -21,7 +21,14 @@ class SupplierService
         $this->productService = $productService;
         $this->supplierProductService = $supplierProductService;
     }
-
+    
+    /**
+     * deleteSupplierProduct Enleve un fournisseur du projet
+     *
+     * @param  mixed $supplierId
+     * @param  mixed $productId
+     * @return void
+     */
     public function deleteSupplierProduct(int $supplierId, int $productId) : void {
         $this->supplierProductService->deleteSupplierProduct($supplierId, $productId);
     }

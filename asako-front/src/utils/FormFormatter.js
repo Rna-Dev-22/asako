@@ -17,3 +17,10 @@ export const formatCashRegisterForm = (formData) => {
         name: formData.name
     };
 }
+
+export const formatCashMovementTypeForm = (formData) => {
+    return {
+        name: formData.name,
+        movement: formData.movement
+    };
+}

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CashMovementRequest;
+use App\Http\Requests\FiltreredCashMovementRequest;
 use App\Services\CashMovementService;
+use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -15,6 +17,25 @@ class CashMovementController extends Controller
         $this->cashMovementService = $cashMovementService;
     }
         
+    public function getFilteredCashMovementByProject(FiltreredCashMovementRequest $request, $projectId) : JsonResponse {
+        try {
+            $data = $request->validated();
+            $cashMovementsFiltrered = $this->cashMovementService->getFilteredCashMovementByProject($data, $projectId);
+            return response()->json($cashMovementsFiltrered);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()]);
+        }
+    }
+
+    public function getCashMovementByCashRegister($projectId, $cashRegisterId) : JsonResponse {
+        try {
+            $data = $this->cashMovementService->getCashMovementByCashRegisterId($cashRegisterId);
+            return response()->json($data, 200);
+        } catch (\Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
+        }
+    }
+
     /**
      * getAllCashMovementOptionByProject Récupère tous les options (fournisseurs, responsable, type de mouvement, caisse) nécessaires pour l'écriture d'un mouvement de caisse
      *

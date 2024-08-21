@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-class CreateVActiveProjectsView extends Migration
+class CreateVCashRegistersFlowLibView extends Migration
 {
     /**
      * Run the migrations.
@@ -14,14 +14,11 @@ class CreateVActiveProjectsView extends Migration
      */
     public function up()
     {
-
         DB::statement("
-            CREATE VIEW v_active_projects AS
-            SELECT
-                id, name, description, client_id, project_type_id
-            FROM
-                projects
-            WHERE deleted_at IS NULL
+            CREATE VIEW v_cash_registers_flow_lib AS
+            SELECT c.id, c.name, c.project_id, v.total_inflow, v.total_outflow, v.total_profit
+            FROM v_cash_registers_flow v
+            JOIN cash_registers c ON v.id = c.id;
         ");
     }
 
@@ -32,6 +29,6 @@ class CreateVActiveProjectsView extends Migration
      */
     public function down()
     {
-        DB::statement('DROP VIEW IF EXISTS v_active_projects');
+        Schema::dropIfExists('v_cash_registers_flow_lib');
     }
 }

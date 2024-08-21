@@ -77,7 +77,7 @@ const ModifyMemberModal = ({ member, loadData }) => {
             last_name: member.last_name,
             roles: member.roles.map(role => role.id),            
             phone: member.contact.phone,
-            mail: member.contact.mail,
+            mail: member.mail,
             facebook_username: member.contact.facebook_username,
             facebook_link: member.contact.facebook_link,
         });

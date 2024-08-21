@@ -1,10 +1,11 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-class CreateVSupplierProductsActiveView extends Migration
+class CreateVActiveCashMovementsView extends Migration
 {
     /**
      * Run the migrations.
@@ -14,9 +15,9 @@ class CreateVSupplierProductsActiveView extends Migration
     public function up()
     {
         DB::statement("
-            CREATE VIEW v_supplier_products_active AS
+            CREATE VIEW v_active_cash_movements AS
             SELECT *
-            FROM supplier_products
+            FROM cash_movements
             WHERE deleted_at IS NULL
         ");
     }
@@ -28,6 +29,6 @@ class CreateVSupplierProductsActiveView extends Migration
      */
     public function down()
     {
-        DB::statement('DROP VIEW IF EXISTS v_supplier_products_active');
+        Schema::dropIfExists('v_active_cash_movements');
     }
 }

@@ -23,7 +23,16 @@ class ProjectController extends Controller
         $this->middleware('auth:api', []);
         $this->projectService = $projectService;
     }
-    
+
+    public function getProjectFlowById(int $projectId) : JsonResponse {
+        try {
+            $flow = $this->projectService->getProjectFlowById($projectId);
+            return response()->json($flow);
+        } catch (\Exception $e) {
+            return response()->json([$e->getMessage()], 500);
+        }
+    }
+
     public function getMembers(int $projectId) : JsonResponse {
         try {
             $members = $this->projectService->getMembers($projectId);
@@ -51,6 +60,16 @@ class ProjectController extends Controller
             return response()->json([$e->getMessage()], 500);
         }
     } 
+
+    public function updateMember(MemberRequest $request, int $projectId, int $memberId) : JsonResponse {
+        try {
+            $member = $request->validated();
+            $this->projectService->updateMember($member, $projectId, $memberId);
+            return response()->json();
+        } catch (\Exception $e) {
+            return response()->json([$e->getMessage()], 500);
+        }
+    }
 
 
     /**

@@ -1,7 +1,8 @@
 import FormText from "components/FormText";
-import React, { useState } from "react";
+import React from "react";
+import { showError } from "utils/error";
 
-const CashRegisterForm = ({formData, setFormData}) => {
+const CashRegisterForm = ({formData, setFormData, errors}) => {
     
     const handleChange = (event) => {
         const { name, value } = event.target;
@@ -10,7 +11,7 @@ const CashRegisterForm = ({formData, setFormData}) => {
             [name]: value
         });
     }
-    
+
     return (
         <FormText
         autoFocus={true}
@@ -19,6 +20,7 @@ const CashRegisterForm = ({formData, setFormData}) => {
         placeholder={"Nom"}
         value={formData.name}
         handleChange={handleChange}
+        error={showError(errors, 'name')}
         />
     )
 }
