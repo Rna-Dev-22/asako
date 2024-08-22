@@ -16,7 +16,7 @@ const MemberCard = ({member, loadData}) => {
                         </Col>
                         <Col md={9}>
                             <div className="member-name-phone">
-                                <h4>{member.name}</h4>
+                                <h4>{`${member.first_name} ${member.last_name}`} </h4>
                                 <p className="phone">{member.contact.phone}</p>
                             </div>
                         </Col>
@@ -26,7 +26,7 @@ const MemberCard = ({member, loadData}) => {
                         <p className="roles">
                             {member.roles.map(role => <Badge bg="secondary" key={role.id} pill className="m-1 role-badge">{role.name}</Badge>)}
                         </p>
-                        <p><i className="bi bi-envelope-fill"></i> {member.contact.mail || "Non renseigné"}</p>
+                        <p><i className="bi bi-envelope-fill"></i> {member.mail || "Non renseigné"}</p>
                         <p>
                             {member.contact.facebook_username ? 
                             <>

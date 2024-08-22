@@ -1,6 +1,5 @@
 import React from "react";
 import { Col, Row, Table } from "react-bootstrap";
-import { formatMGA } from "utils/NumberFormatter";
 
 const RecapStepAddSupplier = ({ information, products }) => {
     return (
@@ -31,7 +30,7 @@ const RecapStepAddSupplier = ({ information, products }) => {
                             <tr key={index}>
                                 <td>{product.name}</td>
                                 <td>{product.description}</td>
-                                <td>{formatMGA(product.unit_price)}</td>
+                                <td>{product.unit_price}</td>
                                 <td>
                                     <ul>
                                         {product.notices.map((notice, index) => <li key={index}>{notice}</li>)}

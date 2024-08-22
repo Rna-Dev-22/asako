@@ -117,6 +117,27 @@ const Sidebar = () => {
             <span className="menu-title">Équipes</span>
           </Link>
         </li>
+        <li className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-item active' : 'nav-item'}>
+          <div className={menuState.basicUiMenuOpen ? 'nav-link menu-expanded' : 'nav-link'} onClick={() => toggleMenuState('basicUiMenuOpen')} data-toggle="collapse">
+            <i className="mdi mdi-crosshairs-gps menu-icon"></i>
+            <span className="menu-title">Caisse</span>
+            <i className="menu-arrow"></i>
+          </div>
+          <Collapse in={menuState.basicUiMenuOpen}>
+            <ul className="nav flex-column sub-menu">
+              <li className="nav-item">
+                <Link className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-link active' : 'nav-link'} to={`/projects/${projectId}/cash-movements`}>
+                  Mouvement de caisse
+                </Link>
+              </li>
+              <li className="nav-item">
+                <Link className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-link active' : 'nav-link'} to={`/projects/${projectId}/cash-movement-parameters`}>
+                  Paramétrage des caisses
+                </Link>
+              </li>
+            </ul>
+          </Collapse>
+        </li>
       </ul>
     </nav>
   );

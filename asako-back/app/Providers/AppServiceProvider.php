@@ -2,19 +2,25 @@
 
 namespace App\Providers;
 
+use App\Repositories\CashMovementTypeRepository;
 use App\Repositories\ClientRepository;
 use App\Repositories\ProductRepository;
 use App\Repositories\ProjectRepository;
 use App\Repositories\ProjectTypeRepository;
 use App\Repositories\SupplierProductRepository;
 use App\Repositories\SupplierRepository;
+use App\Services\CashMovementTypeService;
 use Illuminate\Support\ServiceProvider;
 use App\Services\ClientService;
 use App\Services\ProductService;
 use App\Services\ProjectService;
 use App\Services\ProjectTypeService;
+use App\Services\ProjectUserRoleService;
 use App\Services\SupplierProductService;
 use App\Services\SupplierService;
+use App\Services\UserService;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -31,7 +37,11 @@ class AppServiceProvider extends ServiceProvider
             return new ClientService($app->make(ClientRepository::class));
         });
         $this->app->singleton(ProjectService::class, function ($app) {
-            return new ProjectService($app->make(ProjectRepository::class));
+            return new ProjectService(
+                $app->make(ProjectRepository::class),
+                $app->make(ProjectUserRoleService::class),
+                $app->make(UserService::class),
+            );
         });
         $this->app->singleton(ProjectTypeService::class, function ($app) {
             return new ProjectTypeService($app->make(ProjectTypeRepository::class));
@@ -49,6 +59,9 @@ class AppServiceProvider extends ServiceProvider
                 $app->make(SupplierProductService::class)
             );
         });
+        $this->app->singleton(CashMovementTypeService::class, function ($app) {
+            return new CashMovementTypeService($app->make(CashMovementTypeRepository::class));
+        });
     }
 
     /**
@@ -58,6 +71,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        //
+        DB::listen(function ($query) {
+            Log::info(
+                $query->sql,
+                $query->bindings,
+                $query->time
+            );
+        });
     }
 }

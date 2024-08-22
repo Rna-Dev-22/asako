@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 
 import MemberCard from "components/teams/MemberCard";
 
-import { Col, Container, Row } from "react-bootstrap";
+import { Col, Row } from "react-bootstrap";
 
 import "../../assets/css/teams/members-list.scss";
 import NewMemberModal from "components/teams/NewMemberModal";
@@ -26,17 +26,17 @@ const MembersListPage = () => {
 
     return (
         <>
-            <Container className="members-list-container">
+            <div className="members-list-container">
                 <h1>Listes des <span>responsables</span></h1>
                 <NewMemberModal projectId={projectId} loadData={loadData}/>
                 <Row>
                     {members.map(member => 
-                    <Col md={4} key={member.id}>
+                    <Col md={3} key={member.id}>
                         <MemberCard member={member} loadData={loadData}/>
                     </Col>
                     )}
                 </Row>
-            </Container>
+            </div>
         </>
     )
 }

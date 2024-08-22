@@ -10,7 +10,7 @@ const teamService = {
      * @returns void
      */
     deleteMember: async (memberId, projectId) => {
-        const response = await axiosInstance.delete(`v1/projects/${projectId}/teams/${memberId}`);
+        const response = await axiosInstance.delete(`v1/projects/${projectId}/members/${memberId}`);
         return response.data;
     },
 
@@ -24,7 +24,7 @@ const teamService = {
      * @returns 
      */
     updateMember: async (data, memberId, projectId) => {
-        const response = await axiosInstance.put(`v1/projects/${projectId}/teams/${memberId}`, data);
+        const response = await axiosInstance.put(`v1/projects/${projectId}/members/${memberId}`, data);
         return response.data;
     },
 
@@ -36,7 +36,7 @@ const teamService = {
      * @returns 
      */
     addNewMemberToProject: async (data, projectId) => {
-        const response = await axiosInstance.post(`v1/projects/${projectId}/teams`, data);
+        const response = await axiosInstance.post(`v1/projects/${projectId}/members`, data);
         return response.data;
     },
 
@@ -55,7 +55,7 @@ const teamService = {
      * @returns les membres du projets
      */
     getMemberByProjectId: async (projectId) => {
-        const response = await axiosInstance.get(`/v1/projects/${projectId}/teams`);
+        const response = await axiosInstance.get(`/v1/projects/${projectId}/members`);
         return response.data;
     }
 }

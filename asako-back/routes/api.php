@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CashMovementController;
+use App\Http\Controllers\CashMovementTypeController;
+use App\Http\Controllers\CashRegisterController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectTypeController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SupplierController;
-use App\Http\Controllers\TeamController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -44,13 +46,18 @@ Route::group([
     Route::post('/', [ProjectController::class, 'createProject']);
     Route::put('/{id}', [ProjectController::class, 'updateProject']);
     Route::delete('/{id}', [ProjectController::class, 'deleteProject']);
+    Route::post('/{projectId}/members', [ProjectController::class, 'addMember']);
+    Route::get('/{projectId}/members', [ProjectController::class, 'getMembers']);
+    Route::put('/{projectId}/members/{memberId}', [ProjectController::class, 'updateMember']);
+    Route::delete('/{projectId}/members/{memberId}', [ProjectController::class, 'removeMember']);
+    Route::get('/{projectId}/cash-registers-flow', [CashRegisterController::class, 'getCashRegisterFlowByProject']);
+    Route::get('/{projectId}/flow', [ProjectController::class, 'getProjectFlowById']);
 });
 
 Route::group([
     'prefix' => 'v1/products'
 ], function ($router) {
     Route::get('/', [ProductController::class, 'getAllProducts']);
-    Route::post('/test', [ProductController::class, 'test']);
 });
 
 Route::group([
@@ -69,15 +76,6 @@ Route::group([
 Route::post('v1/validate-supplier', [SupplierController::class, 'validateSupplierInformation']);
 
 Route::group([
-    'prefix' => 'v1/projects/{projectId}/teams'
-], function ($router) {
-    Route::get('/', [TeamController::class, 'getMembersByProject']);
-    Route::post('/', [TeamController::class, 'addMemberToProject']);
-    Route::put('/{memberId}', [TeamController::class, 'updateMember']);
-    Route::delete('/{memberId}', [TeamController::class, 'removeMember']);
-});
-
-Route::group([
     'prefix' => 'v1/roles'
 ], function ($router) {
     Route::get('/', [RoleController::class, 'getAllRole']);
@@ -88,4 +86,32 @@ Route::group([
     'prefix' => 'v1/projects/{projectId}/products'
 ], function ($router) {
     Route::get('/', [ProductController::class, 'getProductByProject']);
+});
+
+Route::group([
+    'prefix' => 'v1/projects/{projectId}/cash-movements'
+], function ($router) {
+    Route::post('/', [CashMovementController::class, 'addCashMovement']);
+    Route::get('/', [CashMovementController::class, 'getCashMovement']);
+    Route::get('/options', [CashMovementController::class, 'getAllCashMovementOptionByProject']);
+    Route::get('/filtered', [CashMovementController::class, 'getFilteredCashMovementByProject']);
+    Route::put('/{cashMovementId}', [CashMovementController::class, 'updateCashMovement']);
+    Route::delete('/{cashMovementId}', [CashMovementController::class, 'deleteCashMovement']);
+});
+
+Route::group([
+    'prefix' => 'v1/projects/{projectId}/cash-movement-types'
+], function ($router) {
+    Route::get('/', [CashMovementTypeController::class, 'getCashMovementTypeByProject']);
+    Route::post('/', [CashMovementTypeController::class, 'addNewCashMovementType']);
+    Route::put('/{cashMovementTypeId}', [CashMovementTypeController::class, 'updateCashMovementType']);
+});
+
+Route::group([
+    'prefix' => 'v1/projects/{projectId}/cash-registers'
+], function ($router) {
+    Route::post('/', [CashRegisterController::class, 'saveNewCashRegister']);
+    Route::put('/{cashRegisterId}', [CashRegisterController::class, 'updateCashRegister']);
+    Route::get('/', [CashRegisterController::class, 'getCashRegisterByProject']);
+    Route::get('/{cashRegisterId}/cash-movements', [CashMovementController::class, 'getCashMovementByCashRegister']);
 });

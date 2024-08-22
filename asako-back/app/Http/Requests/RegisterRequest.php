@@ -39,8 +39,7 @@ class RegisterRequest extends FormRequest
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
             'mail' => ['required','email','min:6', new ClientExistRule($this->clientRepository)],
-            'primary_phone' => ['required', 'regex:/^(020|032|033|034|037|038)\d{7}$/'],
-            'secondary_phone' => [new SecondaryPhoneValideRule()],
+            'contact' => '',
             'password' => 'required|min:8',
         ];
     }
@@ -52,8 +51,6 @@ class RegisterRequest extends FormRequest
             'last_name.required' => "Prénom requis",
             'mail.required' => "Email requis",
             'mail.email' => "Format non valide",
-            'primary_phone.required' => "Téléphone principale requis",
-            'primary_phone.regex' => "Format de téléphone non valide",
             'password.required' => "Mot de passe requis",
             'password.min' => "Le mot de passe doit être au moins de 8 caractères",
         ];

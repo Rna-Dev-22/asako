@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
-use App\Services\ClientService;
+use App\Services\UserService;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
@@ -13,16 +13,16 @@ use Illuminate\Support\Facades\Log;
 class AuthController extends Controller
 {
 
-    protected $clientService;
+    protected $userService;
     /**
      * Create a new AuthController instance.
      *
      * @return void
      */
-    public function __construct(ClientService $clientService)
+    public function __construct(UserService $userService)
     {
         $this->middleware('auth:api', ['except' => ['login', 'register']]);
-        $this->clientService = $clientService;
+        $this->userService = $userService;
     }
 
 
@@ -30,7 +30,7 @@ class AuthController extends Controller
     {
         try {
             $data = $request->validated();
-            $this->clientService->register($data);
+            $this->userService->register($data);
             return response()->json(["Utilisateur Sauvegardé"], 200);
         } catch (ValidationException $e) {
             return response()->json([

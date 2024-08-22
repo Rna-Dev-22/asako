@@ -4,6 +4,7 @@ const clientService = {
     login: async (email, password) => {
         const credentials = { "mail": email, "password": password };
         const response = await axiosInstance.post(`/v1/auth/login`, credentials);
+        localStorage.setItem("asakoTokenId", response.data.access_token);
         return true;
     },
 

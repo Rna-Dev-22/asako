@@ -16,6 +16,11 @@ const projectService = {
         }
     },
 
+    /**
+     * Récupère la liste des projets de l'utilisateur connecté.
+     * 
+     * @returns Array
+     */
     getClientConnectedProject: async () => {
         try {
             const response = await axiosInstance.get(`/v1/projects`);
@@ -25,6 +30,12 @@ const projectService = {
         }
     },
 
+    /**
+     * Enregistre un nouveau projet.
+     * 
+     * @param {Array} data Les informations du nouveau projet
+     * @returns 
+     */
     createProject: async (data) => {
         try {
             const response = await axiosInstance.post(`/v1/projects`, data);

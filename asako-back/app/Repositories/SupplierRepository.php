@@ -70,6 +70,18 @@ class SupplierRepository
         ->groupBy('id', 'name', 'contact', 'location', 'opening_time', 'products')
         ->paginate(Supplier::SUPPLIER_PAGINATION);
     }
+    
+    /**
+     * findAllByProjectId Recherche tous les fournisseurs dans un projet
+     *
+     * @param  mixed $projectId
+     * @return Collection
+     */
+    public function findAllByProjectId(int $projectId) : Collection {
+        return $this->vSuppliersWithJsonProducts
+        ->where(['project_id' => $projectId])
+        ->get();
+    }
 
     
     /**

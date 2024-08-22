@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CreateProjectRequest;
+use App\Http\Requests\MemberRequest;
 use App\Http\Requests\UpdateProjectRequest;
 use App\Services\ProjectService;
 use Illuminate\Http\JsonResponse;
@@ -23,6 +24,53 @@ class ProjectController extends Controller
         $this->projectService = $projectService;
     }
 
+    public function getProjectFlowById(int $projectId) : JsonResponse {
+        try {
+            $flow = $this->projectService->getProjectFlowById($projectId);
+            return response()->json($flow);
+        } catch (\Exception $e) {
+            return response()->json([$e->getMessage()], 500);
+        }
+    }
+
+    public function getMembers(int $projectId) : JsonResponse {
+        try {
+            $members = $this->projectService->getMembers($projectId);
+            return response()->json($members);
+        } catch (\Exception $e) {
+            return response()->json([$e->getMessage()], 500);
+        }
+    }
+
+    public function removeMember(int $projectId, int $memberId) : JsonResponse {
+        try {
+            $this->projectService->removeMember($memberId, $projectId);
+            return response()->json();
+        } catch (\Exception $e) {
+            return response()->json([$e->getMessage()], 500);
+        }
+    }
+
+    public function addMember(MemberRequest $request, int $projectId) : JsonResponse {
+        try {
+            $member = $request->validated();
+            $this->projectService->addMember($member, $projectId);
+            return response()->json();
+        } catch (\Exception $e) {
+            return response()->json([$e->getMessage()], 500);
+        }
+    } 
+
+    public function updateMember(MemberRequest $request, int $projectId, int $memberId) : JsonResponse {
+        try {
+            $member = $request->validated();
+            $this->projectService->updateMember($member, $projectId, $memberId);
+            return response()->json();
+        } catch (\Exception $e) {
+            return response()->json([$e->getMessage()], 500);
+        }
+    }
+
 
     /**
      * API pour la création d'un projet
@@ -32,8 +80,8 @@ class ProjectController extends Controller
      */
     public function createProject(CreateProjectRequest $request) : JsonResponse {
         try {
-            $this->projectService->createProject($request);
-            return response()->json(['Projet créé'], 200);
+            $data = $this->projectService->createProject($request);
+            return response()->json($data, 200);
         } catch (\Exception $e) {
             return response()->json(['error'=>$e->getMessage()], 500);
         }

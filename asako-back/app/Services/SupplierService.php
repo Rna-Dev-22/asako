@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Supplier;
 use App\Models\VSuppliersWithJsonProducts;
-use App\Models\VSuppliersWithProducts;
 use App\Repositories\SupplierRepository;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +21,14 @@ class SupplierService
         $this->productService = $productService;
         $this->supplierProductService = $supplierProductService;
     }
-
+    
+    /**
+     * deleteSupplierProduct Enleve un fournisseur du projet
+     *
+     * @param  mixed $supplierId
+     * @param  mixed $productId
+     * @return void
+     */
     public function deleteSupplierProduct(int $supplierId, int $productId) : void {
         $this->supplierProductService->deleteSupplierProduct($supplierId, $productId);
     }
@@ -91,6 +97,10 @@ class SupplierService
             return $this->supplierRepository->findByProjectId($data['project_id']);
         }
         return $this->supplierRepository->findByProduct($data['products']);
+    }
+
+    public function getAllSupplierByProject(int $projectId) : Collection {
+        return $this->supplierRepository->findAllByProjectId($projectId);
     }
     
     /**
