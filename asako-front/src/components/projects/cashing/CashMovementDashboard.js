@@ -4,7 +4,7 @@ import { useParams } from "react-router-dom";
 import cashingService from "services/cashingService";
 import CashMovementWidget from "./CashMovementWidget";
 
-const CashMovementDashboard = () => {
+const CashMovementDashboard = (loadData) => {
     const { projectId } = useParams();
     const [dashboard, setDashboard] = useState({
         total_inflow: 0,
@@ -21,7 +21,7 @@ const CashMovementDashboard = () => {
                 total_profit: result.total_profit,
             })
         })
-    }, [projectId]);
+    }, [projectId, loadData]);
 
     return (
         <div className="mb-4">

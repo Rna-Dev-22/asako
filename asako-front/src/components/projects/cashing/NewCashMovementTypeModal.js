@@ -8,7 +8,8 @@ import { useParams} from "react-router-dom";
 const NewCashMovementTypeModal = ({loadData}) => {
     const { projectId } = useParams();
     const [formData, setFormData] = useState({
-        name: ""
+        name: "",
+        movement: "",
     });
     const [errors, setErrors] = useState({});
 
@@ -17,11 +18,19 @@ const NewCashMovementTypeModal = ({loadData}) => {
     const handleShow = () => setShow(true);
     const handleClose = () => setShow(false);
 
+    const initValue = () => {
+        setFormData({
+            name: "",
+            movement: ""
+        });
+    }
+
     const handleSubmit = (event) => {
         event.preventDefault();
         cashMovementTypeService.saveNewCashMovementType(formatCashMovementTypeForm(formData), projectId)
         .then(() => {
             loadData();
+            initValue();
             handleClose();
         })
         .catch(error => error.response.status === 422 ? setErrors(error.response.data.errors) : console.error(error));

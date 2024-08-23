@@ -2,8 +2,7 @@
 
 namespace App\Rules;
 
-use App\Models\Client;
-use App\Repositories\ClientRepository;
+use App\Repositories\UserRepository;
 use Illuminate\Contracts\Validation\Rule;
 
 class ClientExistRule implements Rule
@@ -14,7 +13,7 @@ class ClientExistRule implements Rule
      *
      * @return void
      */
-    public function __construct(ClientRepository $repository)
+    public function __construct(UserRepository $repository)
     {
         //
         $this->repository = $repository;

@@ -8,7 +8,8 @@ export const formatMemberForm = (formData) => {
             phone: formData.phone,
             facebook_username: formData.facebook_username,
             facebook_link: formData.facebook_link,
-        }
+        },
+        profil_id: formData.profil_id
     }
 }
 
@@ -22,5 +23,13 @@ export const formatCashMovementTypeForm = (formData) => {
     return {
         name: formData.name,
         movement: formData.movement
+    };
+}
+
+export const formatResetPasswordForm = (formData) => {
+    return {
+        token: formData.token,
+        password: formData.password,
+        password_confirmation: formData.password_confirmation
     };
 }

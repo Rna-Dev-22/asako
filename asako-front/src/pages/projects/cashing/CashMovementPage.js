@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Card, Col, Form, Row, Table } from "react-bootstrap";
 import { useParams } from "react-router-dom";
-
+import { useProfil } from "contexts/ProfilContext";
 import "../../../assets/css/projects/cashing/cash-movement-page.scss";
 import CashMovementLine from "components/projects/cashing/CashMovementLine";
 import cashingService from "services/cashingService";
@@ -13,6 +13,7 @@ import CashMovementDashboard from "components/projects/cashing/CashMovementDashb
 import CashRegisterFlow from "components/projects/cashing/CashRegisterFlow";
 
 const CashMovement = () => {
+    const { isAdmin } = useProfil();
     const { projectId } = useParams();
     const [cashMovements, setCashMovements] = useState([]);
     const [page, setPage] = useState(1);
@@ -104,10 +105,10 @@ const CashMovement = () => {
         <>
             <Row>
                 <Col md={8}>
-                    <CashRegisterFlow />
+                    <CashRegisterFlow loadData={loadData}/>
                 </Col>
                 <Col md={4}>
-                    <CashMovementDashboard />
+                    <CashMovementDashboard loadData={loadData} />
                 </Col>
             </Row>
 
@@ -183,13 +184,17 @@ const CashMovement = () => {
                                 <th className="unit_price">(Ar) PU</th>
                                 <th className="total_inflow">(Ar) Entrée totale</th>
                                 <th className="total_outflow">(Ar) Sortie totale</th>
+                                {isAdmin() && 
                                 <th>Action</th>
+                                }
                             </tr>
                         </thead>
                         <tbody>
+                            {isAdmin() && 
                             <tr className="input-line">
                                 <AddCashMovementLine options={options} loadData={loadData}/>
                             </tr>
+                            }
                             {cashMovements.map((cashMovement) => (
                                 <CashMovementLine key={cashMovement.id} cashMovement={cashMovement} options={options} loadData={loadData}/>
                             ))}

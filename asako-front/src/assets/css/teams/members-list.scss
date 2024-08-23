@@ -7,6 +7,75 @@
         }
     }
 
+    .member-card-loader {
+        height: 280px;
+        border-radius: 5px;
+        line-height: 10px;
+
+        div {
+            border-radius: 5px;
+        }
+
+        .body {
+            padding: 10px 20px;
+            height: 280px;
+
+            .member-information {
+                .member-image {
+                    width: 80px;
+                    height: 80px;
+                    border-radius: 50%;
+                    text-align: center;
+                    display: flex;
+                    align-items: center;
+                    font-size: 60px; 
+                    color: var(--font-color);
+                }
+    
+                .member-name-phone {
+                    margin-top: 17px;
+                    margin-left: 5px;
+                    .name{
+                        width: 75%;
+                        height: 22px;
+                        background: var(--loader-gray-color);
+                        margin-bottom: 5px;
+                    }
+                    .profil {
+                        width: 25%;
+                        height: 19px;
+                        background: var(--loader-gray-color);
+                    }
+                }
+            }
+            .other {
+                div {
+                    height: 25px;
+                    margin-bottom: 2px;
+                    background-color: var(--loader-gray-color);
+                }
+                .mail {
+                    width: 50%;
+                }
+                .facebook {
+                    width: 45%;
+                }
+                .phone{
+                    width: 30%;
+                }
+                .roles {
+                    margin-bottom: 20px;
+                    height: 50px;
+                }
+            }
+        }
+        .footer {
+            display: flex;
+            justify-content: flex-end;
+            padding: 10px;
+        }
+    }
+
     .member-card {
         line-height: 10px;
         

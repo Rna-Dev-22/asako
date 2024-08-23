@@ -9,9 +9,10 @@ import ModifySupplierModal from "components/admin/ModifySupplierModal";
 import AddSupplierProductModal from "components/admin/AddSupplierProductModal";
 import UpdateSupplierProductModal from "components/admin/UpdateSupplierProductModal";
 import DeleteSupplierProductModal from "components/admin/DeleteSupplierProductModal";
-import { formatMGA } from "utils/NumberFormatter";
+import { useProfil } from "contexts/ProfilContext";
 
 const SupplierDetailPage = () => {
+    const { isAdmin } = useProfil();
     const { id, projectId } = useParams();
     const [productShowed, setProductShowed] = useState(0);
     const [supplier, setSupplier] = useState({
@@ -42,134 +43,134 @@ const SupplierDetailPage = () => {
 
     return (
         <>
-            <Container>
-                <Link to={`/projects/${projectId}/add-suppliers`}>
-                    <Card className="mb-4 add-supplier-card">
-                        <Card.Body>
-                            <Card.Text>Appuiez ici pour ajouter un nouveau fournisseur</Card.Text>
-                        </Card.Body>
-                    </Card>
-                </Link>
-                <Card>
-                    <Card.Body className="supplier-detail__card-title">
-                        <Card.Title>
-                            <h1>{supplier.name}</h1>
-                        </Card.Title>
+            <Link to={`/projects/${projectId}/add-suppliers`}>
+                <Card className="mb-4 add-supplier-card">
+                    <Card.Body>
+                        <Card.Text>Appuiez ici pour ajouter un nouveau fournisseur</Card.Text>
                     </Card.Body>
                 </Card>
-                <Row className="mt-4">
-                    <Col md={5} className="md-4">
-                        <Card>
-                            <Card.Header>
-                                <Card.Title>
-                                    <Row>
-                                        <Col md={10}>
-                                            <h4>Information du fournisseur</h4>
-                                        </Col>
-                                        <Col md={2}>
-                                            <ModifySupplierModal data={supplier} loadData={loadData} id={id}/>
-                                        </Col>
-                                    </Row>
-                                </Card.Title>
-                            </Card.Header>
-                            <Card.Body>
-                                <p> <strong>Location:</strong> <span>{supplier.location}</span></p>
-                                <p> <strong>Contact:</strong> </p>
-                                <ul>
-                                    <li><strong>Phone: </strong> <span>{supplier.contact.phone}</span></li>
-                                    <li><strong>Profil Facebook: </strong><a href={supplier.contact.facebook_link} target="_blank" rel="noopener noreferrer">{supplier.contact.facebook_username}</a></li>
-                                </ul>
-                                <p> <strong>Heure d'ouverture:</strong> <span>{supplier.opening_time}</span> </p>
-                            </Card.Body>
-                        </Card>
-                    </Col>
-                    <Col md={7}>
-                        <Card className="supplier__product-card">
-                            <Card.Header>
-                                <Card.Title>
-                                    <Row>
+            </Link>
+            <Card>
+                <Card.Body className="supplier-detail__card-title">
+                    <Card.Title>
+                        <h1>{supplier.name}</h1>
+                    </Card.Title>
+                </Card.Body>
+            </Card>
+            <Row className="mt-4">
+                <Col md={4} className="md-4">
+                    <Card>
+                        <Card.Header>
+                            <Card.Title>
+                                <Row>
+                                    <Col md={10}>
+                                        <h4>Information du fournisseur</h4>
+                                    </Col>
+                                    <Col md={2}>
+                                        <ModifySupplierModal data={supplier} loadData={loadData} id={id}/>
+                                    </Col>
+                                </Row>
+                            </Card.Title>
+                        </Card.Header>
+                        <Card.Body>
+                            <p> <strong>Location:</strong> <span>{supplier.location}</span></p>
+                            <p> <strong>Contact:</strong> </p>
+                            <ul>
+                                <li><strong>Phone: </strong> <span>{supplier.contact.phone}</span></li>
+                                <li><strong>Profil Facebook: </strong><a href={supplier.contact.facebook_link} target="_blank" rel="noopener noreferrer">{supplier.contact.facebook_username}</a></li>
+                            </ul>
+                            <p> <strong>Heure d'ouverture:</strong> <span>{supplier.opening_time}</span> </p>
+                        </Card.Body>
+                    </Card>
+                </Col>
+                <Col md={8}>
+                    <Card className="supplier__product-card">
+                        <Card.Header>
+                            <Card.Title>
+                                <Row>
 
-                                        <Col md={10}>
-                                            <h4>Produit & Service</h4>
-                                        </Col>
-                                        <Col md={2}>
-                                            <AddSupplierProductModal loadData={loadData} id={id}/>
-                                        </Col>
-                                    </Row>
-                                </Card.Title>
-                            </Card.Header>
-                            <Card.Body className="body">
-                                <Table striped bordered className="supplier__product-table"> 
-                                    <thead>
-                                        <tr>
-                                            <th>Produit</th>
-                                            <th>Prix (Ar)</th>
-                                            <th>Description</th>
-                                            <th>Avis</th>
-                                            <th>Action</th>
+                                    <Col md={10}>
+                                        <h4>Produit & Service</h4>
+                                    </Col>
+                                    <Col md={2}>
+                                        <AddSupplierProductModal loadData={loadData} id={id}/>
+                                    </Col>
+                                </Row>
+                            </Card.Title>
+                        </Card.Header>
+                        <Card.Body className="body">
+                            <Table striped bordered className="supplier__product-table"> 
+                                <thead>
+                                    <tr>
+                                        <th>Produit</th>
+                                        <th>Prix (Ar)</th>
+                                        <th>Description</th>
+                                        <th>Avis</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {supplier.products.map(product =>
+                                        <tr key={product.id}>
+
+                                        {productShowed === product.id ? 
+                                            <>
+                                                <td colSpan={4} onClick={()=>showProduct(product.id)} className="global_information">
+                                                    <p><strong>Produit: </strong>{product.name}</p>
+                                                    <p><strong>Description: </strong>{product.description}</p>
+                                                    <p><strong>Prix: </strong>{product.unit_price.toLocaleString()}</p>
+                                                    <p><strong>Avis:</strong></p>
+                                                    <ul>
+                                                        {product.notices.map((notice, index) => <li key={index}>{notice}</li>)}
+                                                    </ul>
+                                                </td>
+                                                <td className="action">
+                                                    <div className="asako-btn-group">
+                                                        <UpdateSupplierProductModal
+                                                        oldData={product}
+                                                        supplier_id={supplier.id}
+                                                        loadData={loadData}
+                                                        />
+                                                        <DeleteSupplierProductModal
+                                                        product={product}
+                                                        supplier={supplier}
+                                                        loadData={loadData}
+                                                        />
+                                                    </div>
+                                                </td>
+                                            </>
+                                            : 
+                                            <>
+                                                <td onClick={()=>showProduct(product.id)} className="name">{product.name}</td>
+                                                <td onClick={()=>showProduct(product.id)} className="unit_price">{product.unit_price.toLocaleString()}</td>
+                                                <td onClick={()=>showProduct(product.id)} className="description">{product.description}</td>
+                                                <td onClick={()=>showProduct(product.id)} className="notice">{product.notices.length > 0 ? product.notices[0] : 'Aucun Avis'}</td>
+                                                <td className="action">
+                                                    <div className="asako-btn-group">
+                                                        <UpdateSupplierProductModal
+                                                        oldData={product}
+                                                        supplier_id={supplier.id}
+                                                        loadData={loadData}
+                                                        />
+                                                        { isAdmin() &&
+                                                            <DeleteSupplierProductModal
+                                                            product={product}
+                                                            supplier={supplier}
+                                                            loadData={loadData}
+                                                            />
+                                                        }
+                                                    </div>
+                                                </td>
+                                            </>
+                                            }
                                         </tr>
-                                    </thead>
-                                    <tbody>
-                                        {supplier.products.map(product =>
-                                            <tr key={product.id}>
-
-                                            {productShowed === product.id ? 
-                                                <>
-                                                    <td colSpan={4} onClick={()=>showProduct(product.id)} className="global_information">
-                                                        <p><strong>Produit: </strong>{product.name}</p>
-                                                        <p><strong>Description: </strong>{product.description}</p>
-                                                        <p><strong>Prix: </strong>{formatMGA(product.unit_price)}</p>
-                                                        <p><strong>Avis:</strong></p>
-                                                        <ul>
-                                                            {product.notices.map((notice, index) => <li key={index}>{notice}</li>)}
-                                                        </ul>
-                                                    </td>
-                                                    <td className="action">
-                                                        <div className="asako-btn-group">
-                                                            <UpdateSupplierProductModal
-                                                            oldData={product}
-                                                            supplier_id={supplier.id}
-                                                            loadData={loadData}
-                                                            />
-                                                            <DeleteSupplierProductModal
-                                                            product={product}
-                                                            supplier={supplier}
-                                                            loadData={loadData}
-                                                            />
-                                                        </div>
-                                                    </td>
-                                                </>
-                                                : 
-                                                <>
-                                                    <td onClick={()=>showProduct(product.id)} className="name">{product.name}</td>
-                                                    <td onClick={()=>showProduct(product.id)} className="unit_price">{formatMGA(product.unit_price)}</td>
-                                                    <td onClick={()=>showProduct(product.id)} className="description">{product.description}</td>
-                                                    <td onClick={()=>showProduct(product.id)} className="notice">{product.notices.length > 0 ? product.notices[0] : 'Aucun Avis'}</td>
-                                                    <td className="action">
-                                                        <div className="asako-btn-group">
-                                                            <UpdateSupplierProductModal
-                                                            oldData={product}
-                                                            supplier_id={supplier.id}
-                                                            loadData={loadData}
-                                                            />
-                                                            <DeleteSupplierProductModal
-                                                            product={product}
-                                                            supplier={supplier}
-                                                            loadData={loadData}
-                                                            />
-                                                        </div>
-                                                    </td>
-                                                </>
-                                                }
-                                            </tr>
-                                        )}
-                                    </tbody>
-                                </Table>
-                            </Card.Body>
-                        </Card>
-                    </Col>
-                </Row>
-            </Container>
+                                    )}
+                                </tbody>
+                            </Table>
+                        </Card.Body>
+                    </Card>
+                </Col>
+            </Row>
         </>
     )
 }

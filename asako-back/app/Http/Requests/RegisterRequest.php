@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Repositories\ClientRepository;
+use App\Repositories\UserRepository;
 use App\Rules\ClientExistRule;
 use App\Rules\SecondaryPhoneValideRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -11,11 +12,11 @@ use Illuminate\Http\JsonResponse;
 class RegisterRequest extends FormRequest
 {
 
-    protected $clientRepository;
+    protected $userRepository;
 
-    public function __construct(ClientRepository $clientRepository)
+    public function __construct(UserRepository $userRepository)
     {
-        $this->clientRepository = $clientRepository;
+        $this->userRepository = $userRepository;
     }
 
     /**
@@ -38,7 +39,7 @@ class RegisterRequest extends FormRequest
         return [
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
-            'mail' => ['required','email','min:6', new ClientExistRule($this->clientRepository)],
+            'mail' => ['required','email','min:6', new ClientExistRule($this->userRepository)],
             'contact' => '',
             'password' => 'required|min:8',
         ];

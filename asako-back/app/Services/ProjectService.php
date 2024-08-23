@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Http\Requests\CreateProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
 use App\Mail\MemberAddedMail;
+use App\Models\Profil;
 use App\Models\Project;
 use App\Models\Role;
 use App\Models\VProjectsFlow;
@@ -12,6 +13,7 @@ use App\Repositories\ProjectRepository;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 class ProjectService
@@ -19,11 +21,17 @@ class ProjectService
     protected $projectRepository;
     protected $projectUserRoleService;
     protected $userService;
-    public function __construct(ProjectRepository $projectRepository, ProjectUserRoleService $projectUserRoleService, UserService $userService)
+    protected $projectUserProfilService;
+    protected $passwordResetService;
+
+    public function __construct(
+        ProjectRepository $projectRepository, ProjectUserRoleService $projectUserRoleService, UserService $userService, ProjectUserProfilService $projectUserProfilService, PasswordResetService $passwordResetService)
     {
         $this->projectRepository = $projectRepository;
         $this->projectUserRoleService = $projectUserRoleService;
         $this->userService = $userService;
+        $this->projectUserProfilService = $projectUserProfilService;
+        $this->passwordResetService = $passwordResetService;
     }
     
     /**
@@ -56,10 +64,12 @@ class ProjectService
     public function addMember(array $member, int $projectId) : void {
         DB::transaction(function() use ($member, $projectId) {
             $newMember = $this->userService->registerFromAddingMemberToProject($member);
+            $this->projectUserProfilService->attributeProfil($newMember->id, $projectId, $member['profil_id']);
             $this->projectUserRoleService->updateProjectUserRoles($member['roles'], $newMember->id, $projectId);
             $sender = auth()->user();
             $project = $this->projectRepository->findById($projectId);
-            Mail::to($newMember->mail)->send(new MemberAddedMail($sender, $newMember, $project));
+            $token = $this->passwordResetService->createPasswordResetToken($newMember->id);
+            Mail::to($newMember->mail)->send(new MemberAddedMail($sender, $newMember, $project, $token));
         });
     }
     
@@ -71,7 +81,10 @@ class ProjectService
      * @return void
      */
     public function removeMember(int $memberId, int $projectId) : void {
-        $this->projectUserRoleService->removeMemberFromProject($memberId, $projectId);
+        DB::transaction(function() use ($memberId, $projectId) {
+            $this->projectUserProfilService->removeProfil($memberId, $projectId); 
+            $this->projectUserRoleService->removeMemberFromProject($memberId, $projectId);
+        });
     }
     
     /**
@@ -83,8 +96,11 @@ class ProjectService
      * @return void
      */
     public function updateMember(array $member, int $projectId, int $memberId) : void {
+        Log::info("updateMember - " . $projectId . " - " . $memberId);
         DB::transaction(function() use ($member, $projectId, $memberId) {
+            Log::info("updateMember - inside transaction - " . $projectId . " - " . $memberId);
             $this->userService->updateMember($member, $memberId);
+            $this->projectUserProfilService->changeProfil($memberId, $projectId, $member['profil_id']);
             $this->projectUserRoleService->updateProjectUserRoles($member['roles'], $memberId, $projectId);
         });
     }
@@ -98,8 +114,10 @@ class ProjectService
     public function createProject(CreateProjectRequest $request) : Project {
         $data = $request->validated();
         return DB::transaction (function() use ($data) {
-            $data['client_id'] = auth()->user()->id;
+            $userId = auth()->user()->id;
+            $data['client_id'] = $userId;
             $project = $this->projectRepository->create($data);
+            $this->projectUserProfilService->attributeProfil($userId, $project->id, Profil::PROFIL_ADMIN_ID);
             $roles = [
                 Role::PROJECT_ADMIN_ROLE
             ];

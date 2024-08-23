@@ -5,10 +5,13 @@ use App\Http\Controllers\CashMovementController;
 use App\Http\Controllers\CashMovementTypeController;
 use App\Http\Controllers\CashRegisterController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectTypeController;
+use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SupplierController;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -35,6 +38,7 @@ Route::group([
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/refresh', [AuthController::class, 'refresh']);
     Route::post('/me', [AuthController::class, 'me']);
+    Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 });
 
 
@@ -52,6 +56,7 @@ Route::group([
     Route::delete('/{projectId}/members/{memberId}', [ProjectController::class, 'removeMember']);
     Route::get('/{projectId}/cash-registers-flow', [CashRegisterController::class, 'getCashRegisterFlowByProject']);
     Route::get('/{projectId}/flow', [ProjectController::class, 'getProjectFlowById']);
+    Route::get('/{projectId}/profil', [AuthController::class, 'getProfil']);
 });
 
 Route::group([
@@ -115,3 +120,5 @@ Route::group([
     Route::get('/', [CashRegisterController::class, 'getCashRegisterByProject']);
     Route::get('/{cashRegisterId}/cash-movements', [CashMovementController::class, 'getCashMovementByCashRegister']);
 });
+
+Route::get('/v1/profils', [ProfilController::class, 'getAllProfil']);

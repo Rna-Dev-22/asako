@@ -5,8 +5,10 @@ import { Col, Form, Modal, Row } from "react-bootstrap";
 import teamService from "services/teamService";
 import utilService from "services/utilService";
 import { formatMemberForm } from "utils/FormFormatter";
+import FormSelect from "components/FormSelect";
+import profilService from "services/profilService";
 
-const NewMemberModal = ({ projectId, loadData }) => {
+const NewMemberModal = ({ projectId, loadData, optionData, onLoad }) => {
     // State pour montrer ou non le modal
     const [show, setShow] = useState(false);
 
@@ -19,12 +21,8 @@ const NewMemberModal = ({ projectId, loadData }) => {
         phone: "",
         mail: "",
         facebook_link: "",
-        facebook_username: ""
-    });
-
-    // Les différents options pour les selects
-    const [optionData, setOptionData] = useState({
-        roles: []
+        facebook_username: "",
+        profil_id: ""
     });
 
     // Les options selectionnés dans les multi-selects
@@ -56,15 +54,6 @@ const NewMemberModal = ({ projectId, loadData }) => {
         })
     }
 
-    useEffect(() => {
-        teamService.getAllRole()
-            .then(result => setOptionData(prevOptionData => ({
-                ...prevOptionData,
-                roles: utilService.configureRoleOption(result)
-            })))
-            .catch(error => console.error(error));
-    }, []);
-
     // Montrer le modal
     const handleShow = () => {
         setShow(true);
@@ -76,25 +65,28 @@ const NewMemberModal = ({ projectId, loadData }) => {
             phone: "",
             mail: "",
             facebook_link: "",
-            facebook_username: ""
+            facebook_username: "",
+            profil_id: ""
         });
     }
 
     // Fermer le modal
-    const handleClose = () => setShow(false);    // Changer la valeur d'une input
+    const handleClose = () => setShow(false);   
 
 
     // Submitter le formulaire
     const handleSubmit = (e) => {
         e.preventDefault();
+        handleClose();
+        onLoad(true);
         teamService.addNewMemberToProject(formatMemberForm(formData), projectId)
         .then(result => {
-            handleClose();
             loadData();
         })
         .catch(error => {
             setErrors(error.response.data.errors);
-        });
+        })
+        .finally(() => onLoad(false));
     }
 
     // Affiche l'erreur du field désigné
@@ -150,7 +142,7 @@ const NewMemberModal = ({ projectId, loadData }) => {
                             </Col>
                             
 
-                            <Col md={12} className="mb-3">
+                            <Col md={10} className="mb-3">
                                 <FormMultiSelect
                                 name={"roles"}
                                 label={"Poste"}
@@ -160,6 +152,19 @@ const NewMemberModal = ({ projectId, loadData }) => {
                                 options={optionData.roles}
                                 handleChange={handleRolesChange}
                                 error={showError("roles")}
+                                />
+                            </Col>
+
+                            <Col md={2} className="mb-3">
+                                <FormSelect
+                                name={"profil_id"}
+                                label={"Profil"}
+                                classIcon={"bi bi-person-badge"}
+                                placeholder={"Profil"}
+                                error={showError("profil_id")}
+                                options={optionData.profils}
+                                handleChange={handleInputChange}
+                                value={formData.profil_id}
                                 />
                             </Col>
 

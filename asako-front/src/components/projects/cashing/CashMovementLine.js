@@ -8,9 +8,11 @@ import { showError } from "utils/error";
 import { formatDate } from "utils/pipes/formatter";
 import { Link } from "react-router-dom";
 import RemoveCashMovementModal from "./RemoveCashMovementModal";
+import { useProfil } from "contexts/ProfilContext";
 
 const CashMovementLine = ({ cashMovement, options, loadData }) => {
     const { projectId } = useParams();
+    const { isAdmin } = useProfil();
     const [formData, setFormData] = useState({
         movement_date: cashMovement.movement_date || new Date().toISOString().split('T')[0],
         member_id: cashMovement.member_id,
@@ -209,6 +211,7 @@ const CashMovementLine = ({ cashMovement, options, loadData }) => {
                     <td className="unit_price">{cashMovement.unit_price.toLocaleString()}</td>
                     <td className="total_inflow">{cashMovement.total_inflow.toLocaleString()}</td>
                     <td className="total_outflow">{cashMovement.total_outflow.toLocaleString()}</td>
+                    {isAdmin() && 
                     <td className="action">
                         <div className="asako-btn-group">
                             <OverlayTrigger
@@ -223,6 +226,7 @@ const CashMovementLine = ({ cashMovement, options, loadData }) => {
                             <RemoveCashMovementModal cashMovement={cashMovement} loadData={loadData}/>
                         </div>
                     </td>
+                    }
                 </>
             )}
         </tr>

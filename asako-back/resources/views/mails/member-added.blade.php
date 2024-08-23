@@ -8,6 +8,6 @@
 <body>
     <h1>{{ $sender->first_name }} vous invite à rejoindre le projet {{ $project->name }}: </h1>
     <h3>Poste:</h3>
-    <p> Veuillez cliquez <a href="http://127.0.0.1:3225/members/{{ $member->id }}/define-password" target="_blank" rel="noopener noreferrer">ici</a> pour définir un mot de passe </p>
+    <p> Veuillez cliquez <a href="http://127.0.0.1:3225/members/define-password/{{ $token }}" target="_blank" rel="noopener noreferrer">ici</a> pour définir un mot de passe </p>
 </body>
 </html>

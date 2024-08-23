@@ -4,7 +4,7 @@ import { Card, Table } from "react-bootstrap";
 import cashingService from "services/cashingService";
 import AsakoPagination from "components/AsakoPagination";
 
-const CashRegisterFlow = () => {
+const CashRegisterFlow = (loadData) => {
     const { projectId } = useParams();
     const [page, setPage] = useState(1);
     const [pagination, setPagination] = useState({
@@ -35,7 +35,7 @@ const CashRegisterFlow = () => {
                 setPagination(result);
             })
             .catch(error => console.error(error));
-    }, [page, filter, projectId]);
+    }, [page, filter, projectId, loadData]);
 
 
 
