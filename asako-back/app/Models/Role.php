@@ -9,5 +9,7 @@ class Role extends Model
 {
     use HasFactory;
 
+    public $table = 'roles';
+
     public const PROJECT_ADMIN_ROLE = 1;
 }

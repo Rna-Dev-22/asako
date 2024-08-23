@@ -1,16 +1,8 @@
-SELECT p.id, p.name, p.description, pt.name project_type
-FROM projects p
-JOIN  project_types pt ON p.project_type_id=pt.id
-
-SELECT *
-FROM projects
-WHERE deleted_at IS NULL;
-
-SELECT s.*
-FROM supplier_products sp 
-JOIN suppliers s 
-    ON s.id = sp.supplier_id
-WHERE product_id IN (2, 4)
+CREATE VIEW v_users_with_profil_in_project AS
+SELECT u.*, p.id profil_id, p.name profil, pup.project_id
+FROM project_user_profils pup
+JOIN profils p ON pup.profil_id = p.id
+JOIN users u ON pup.user_id = u.id
 
 CREATE VIEW v_supplier_products_active AS
 SELECT *
@@ -137,6 +129,10 @@ select
 from (`asako`.`v_active_projects` `v` 
 join `asako`.`project_types` `pt` on((`asako`.`v`.`project_type_id` = `pt`.`id`)))
 
+CREATE VIEW v_active_project_user_profils AS
+SELECT user_id, project_id, profil_id
+FROM project_user_profils
+WHERE deleted_at IS NULL;
 
 CREATE OR REPLACE VIEW v_users_with_roles AS
 SELECT 
@@ -147,6 +143,8 @@ SELECT
     u.contact, 
     u.password,
     p.project_id,
+    pr.id as profil_id,
+    pr.name as profil
     CASE 
     WHEN count(p.project_id) = 0 THEN JSON_ARRAY() 
     ELSE 
@@ -156,10 +154,13 @@ SELECT
                 'name', r.name
             )
         )
-    END AS roles
+    END AS roles,
+
 FROM users u 
 LEFT JOIN v_active_project_user_roles p ON p.user_id = u.id
 LEFT JOIN roles r ON p.role_id=r.id
+JOIN v_active_project_user_profils v ON v.user_id=u.user_id AND p.project_id=v.project_id
+JOIN profils pr ON v.profil_id = pr.id
 GROUP BY u.id, u.first_name, u.last_name, u.mail, u.contact, u.password, p.project_id;
 
 CREATE VIEW v_cash_registers_flow AS 
@@ -199,3 +200,39 @@ FROM (
     FROM cash_movements 
 ) as temp
 GROUP BY temp.id
+
+SELECT 
+    v.id, 
+    v.name, 
+    v.description, 
+    v.client_id, 
+    v.project_type_id, 
+    v.project_type
+FROM 
+    v_active_projects_lib_all as v
+JOIN 
+    project_user_roles as pur 
+    ON pur.project_id = v.id
+WHERE 
+    pur.user_id = 37
+GROUP BY 
+    v.id, 
+    v.name, 
+    v.description, 
+    v.client_id, 
+    v.project_type_id, 
+    v.project_type;
+
+
+CREATE OR REPLACE VIEW v_projects_with_user_profils AS
+SELECT p.*, pup.profil_id, pur.user_id, pt.name project_type, pr.name profil
+FROM v_active_projects p
+JOIN v_active_project_user_roles pur
+    ON pur.project_id = p.id
+JOIN v_active_project_user_profils pup
+    ON pup.project_id = p.id AND pur.user_id = pup.user_id
+JOIN project_types pt 
+    ON p.project_type_id = pt.id
+JOIN profils pr
+    ON pup.profil_id = pr.id
+GROUP BY p.id, p.name, p.description, p.client_id, pup.profil_id, pur.user_id 

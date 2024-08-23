@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
+use App\Http\Requests\ResetPasswordRequest;
 use App\Services\UserService;
 use Exception;
 use Illuminate\Http\JsonResponse;
@@ -21,10 +22,35 @@ class AuthController extends Controller
      */
     public function __construct(UserService $userService)
     {
-        $this->middleware('auth:api', ['except' => ['login', 'register']]);
+        $this->middleware('auth:api', ['except' => ['login', 'register', 'resetPassword']]);
         $this->userService = $userService;
     }
 
+    public function resetPassword(ResetPasswordRequest $request) : JsonResponse {
+        try {
+            $data = $request->validated();
+            $token = $this->userService->resetPassword($data['token'], $data['password']);
+            return $this->respondWithToken($token);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
+        }
+    }
+    
+    /**
+     * getProfil API pour récupèrer le profil de l'utilisateur dans un projet
+     *
+     * @param  mixed $projectId
+     * @return JsonResponse
+     */
+    public function getProfil($projectId) : JsonResponse {
+        try {
+            $userId = auth()->id();
+            $profils = $this->userService->getUserProfilInProject($userId, $projectId);
+            return response()->json($profils);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
+        }
+    }
 
     public function register(RegisterRequest $request) : JsonResponse
     {
@@ -100,7 +126,7 @@ class AuthController extends Controller
         return response()->json([
             'access_token' => $token,
             'token_type' => 'bearer',
-            'expires_in' => auth()->factory()->getTTL() * 60
+            'expires_in' => auth()->factory()->getTTL() * 360,
         ]);
     }
 }

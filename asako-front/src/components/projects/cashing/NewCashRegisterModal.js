@@ -17,12 +17,19 @@ const NewCashRegisterModal = ({loadData}) => {
     const handleShow = () => setShow(true);
     const handleClose = () => setShow(false);
 
+    const initValue = () => {
+        setFormData({
+            name: ""
+        })
+    }
+
     const handleSubmit = (event) => {
         event.preventDefault();
         cashRegisterService.saveNewCashRegister(formatCashRegisterForm(formData), projectId)
         .then(() => {
             loadData();
             handleClose();
+            initValue();
         })
         .catch(error => error.response.status === 422 ? setErrors(error.response.data.errors) : console.error(error));
     }

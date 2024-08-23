@@ -21,7 +21,8 @@ class MemberRequest extends FormRequest
             'mail' => 'required|email',
             'contact.phone' => 'required',
             'contact.facebook_username' => '',
-            'contact.facebook_link' => ''
+            'contact.facebook_link' => '',
+            'profil_id' => 'required'
         ];
     }
 
@@ -37,6 +38,7 @@ class MemberRequest extends FormRequest
             'contact.phone.required' => 'Téléphone requis',
             'mail.required' => 'Email requis',
             'mail.email' => 'Format email non reconnue',
+            'profil_id.required' => 'Profil requis',
         ];
     }
 }

@@ -9,9 +9,11 @@ import { Link } from "react-router-dom";
 import '../../assets/css/admin/supplier-page.scss';
 import supplierService from "services/supplierService";
 import { useParams } from "react-router-dom";
+import { useProfil } from "contexts/ProfilContext";
 
 const SupplierPage = () => {
     const { projectId } = useParams();
+    const { isAdmin } = useProfil();
     const [page, setPage] = useState(1);
     const [pagination, setPagination] = useState({
         per_page: 1,
@@ -92,11 +94,13 @@ const SupplierPage = () => {
                         />
                     </Col>
                     <Col md={3}></Col>
+                    {isAdmin() && 
                     <Col md={3}>
                         <Link to={`/projects/${projectId}/add-suppliers`}>
                             <button className="asako-btn asako-btn-primary">Nouveau fournisseur</button>
                         </Link>
                     </Col>
+                    }
                 </Row>
                 <Row>
                     {suppliers.map(supplier =>

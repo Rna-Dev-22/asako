@@ -4,17 +4,55 @@ namespace App\Services;
 
 use App\Mail\RegisterMail;
 use App\Models\Client;
+use App\Models\PasswordReset;
 use App\Models\User;
 use App\Repositories\UserRepository;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 
 class UserService
 {
     protected $userRepository;
-    public function __construct(UserRepository $userRepository)
+    protected $passwordResetService;
+
+    public function __construct(UserRepository $userRepository, PasswordResetService $passwordResetService) 
     {
         $this->userRepository = $userRepository;
+        $this->passwordResetService = $passwordResetService;
+    }
+
+    public function resetPassword(string $token, string $password) : string {
+        $user = DB::transaction(function() use ($token, $password) {
+            $userId = $this->passwordResetService->getUserIdByToken($token);
+            $this->userRepository->update(['password' => Hash::make($password)], $userId);
+            $this->passwordResetService->removeAllUserToken($userId);
+            return $this->userRepository->findById($userId);
+        });
+        $credentials = [
+            'mail' => $user->mail,
+            'password' => $password
+        ];
+        return auth()->attempt($credentials);
+    }
+
+    public function sendIniatePassword(int $userId) : string {
+        $token = bin2hex(random_bytes($userId));
+        $expires = date("U") + 1800;
+        return $token;
+    }
+    
+    /**
+     * getUserProfilInProject Récupère l'utilisateur avec son profil dans un projet
+     *
+     * @param  mixed $userId
+     * @param  mixed $projectId
+     * @return void
+     */
+    public function getUserProfilInProject(int $userId, int $projectId)
+    {
+        return $this->userRepository->findUsersWithProfilInProjectById($userId, $projectId);
     }
 
     public function getClientById($id)

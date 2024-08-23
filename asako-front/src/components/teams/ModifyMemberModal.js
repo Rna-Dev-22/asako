@@ -6,8 +6,10 @@ import teamService from "services/teamService";
 import utilService from "services/utilService";
 import { formatMemberForm } from "utils/FormFormatter";
 import {useParams} from "react-router-dom";
+import profilService from "services/profilService";
+import FormSelect from "components/FormSelect";
 
-const ModifyMemberModal = ({ member, loadData }) => {
+const ModifyMemberModal = ({ member, loadData, optionData }) => {
     const { projectId } = useParams();
 
     // State pour montrer ou non le modal
@@ -21,17 +23,13 @@ const ModifyMemberModal = ({ member, loadData }) => {
         phone: "",
         mail: "",
         facebook_link: "",
-        facebook_username: ""
-    });
-
-    // Les différents options pour les selects
-    const [optionData, setOptionData] = useState({
-        roles: []
+        facebook_username: "",
+        profil_id: "",
     });
 
     // Les options selectionnés dans les multi-selects
     const [selectedOptions, setSelectedOptions] = useState({
-        roles: []
+        roles: [],
     });
 
     // Les erreurs de validation du formulaire
@@ -59,15 +57,6 @@ const ModifyMemberModal = ({ member, loadData }) => {
         })
     }
 
-    useEffect(() => {
-        teamService.getAllRole()
-            .then(result => setOptionData(prevOptionData => ({
-                ...prevOptionData,
-                roles: utilService.configureRoleOption(result)
-            })))
-            .catch(error => console.error(error));
-    }, []);
-
     // Montrer le modal
     const handleShow = () => {
         setShow(true);
@@ -80,6 +69,7 @@ const ModifyMemberModal = ({ member, loadData }) => {
             mail: member.mail,
             facebook_username: member.contact.facebook_username,
             facebook_link: member.contact.facebook_link,
+            profil_id: member.profil_id,
         });
         setSelectedOptions({
             ...selectedOptions,
@@ -153,7 +143,7 @@ const ModifyMemberModal = ({ member, loadData }) => {
                             </Col>
                             
 
-                            <Col md={12} className="mb-3">
+                            <Col md={10} className="mb-3">
                                 <FormMultiSelect
                                 name={"roles"}
                                 label={"Poste"}
@@ -163,6 +153,19 @@ const ModifyMemberModal = ({ member, loadData }) => {
                                 options={optionData.roles}
                                 handleChange={handleRolesChange}
                                 error={showError("roles")}
+                                />
+                            </Col>
+
+                            <Col md={2} className="mb-3">
+                                <FormSelect
+                                name={"profil_id"}
+                                label={"Profil"}
+                                classIcon={"bi bi-person-badge"}
+                                placeholder={"Profil"}
+                                error={showError("profil_id")}
+                                options={optionData.profils}
+                                handleChange={handleInputChange}
+                                value={formData.profil_id}
                                 />
                             </Col>
 

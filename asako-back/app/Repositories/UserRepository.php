@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Exceptions\UserExistException;
 use App\Models\User;
+use App\Models\VUsersWithProfilInProject;
 use App\Models\VUsersWithRoles;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
@@ -13,11 +14,28 @@ class UserRepository
 {
     protected $model;
     protected $vUsersWithRoles;
+    protected $vUsersWithProfilInProject;
 
-    public function __construct(User $model, VUsersWithRoles $vUsersWithRoles)
+    public function __construct(User $model, VUsersWithRoles $vUsersWithRoles, VUsersWithProfilInProject $vUsersWithProfilInProject)
     {
         $this->model = $model;
         $this->vUsersWithRoles = $vUsersWithRoles;
+        $this->vUsersWithProfilInProject = $vUsersWithProfilInProject;
+    }
+
+    public function findById(int $userId) : User {
+        return $this->model->find($userId);
+    }
+    
+    /**
+     * findUsersWithProfilInProjectById Récupère l'utilisateur avec son profil dans un projet
+     *
+     * @param  mixed $userId
+     * @param  mixed $projectId
+     * @return VUsersWithProfilInProject
+     */
+    public function findUsersWithProfilInProjectById(int $userId, int $projectId) : VUsersWithProfilInProject {
+        return $this->vUsersWithProfilInProject->where(['id' => $userId, 'project_id' => $projectId])->first();
     }
 
     /**

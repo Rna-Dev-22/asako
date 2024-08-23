@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Models\Project;
 use App\Models\VActiveProjectLibAll;
 use App\Models\VProjectsFlow;
+use App\Models\VProjectsWithUserProfil;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -14,12 +15,14 @@ class ProjectRepository
     protected $model;
     protected $vActiveProjectLibAll;
     protected $vProjectFlow;
+    protected $vProjectsWithUserProfil;
 
-    public function __construct(Project $model, VActiveProjectLibAll $vActiveProjectLibAll, VProjectsFlow $vProjectFlow)
+    public function __construct(Project $model, VActiveProjectLibAll $vActiveProjectLibAll, VProjectsFlow $vProjectFlow, VProjectsWithUserProfil $vProjectsWithUserProfil)
     {
         $this->model = $model;
         $this->vActiveProjectLibAll = $vActiveProjectLibAll;
         $this->vProjectFlow = $vProjectFlow;
+        $this->vProjectsWithUserProfil = $vProjectsWithUserProfil;
     }
     
     public function findFlowById($projectId) : VProjectsFlow {
@@ -53,12 +56,13 @@ class ProjectRepository
      * @returns une collection des projets appartenant au client
      */
     public function findLabelledByClient($clientId) : Collection {
-        return $this->vActiveProjectLibAll
-        ->join('project_user_roles as pur', 'pur.project_id', '=', 'v_active_projects_lib_all.id')
-        ->select('v_active_projects_lib_all.id', 'v_active_projects_lib_all.name', 'v_active_projects_lib_all.description', 'v_active_projects_lib_all.client_id', 'v_active_projects_lib_all.project_type_id', 'v_active_projects_lib_all.project_type')
-        ->where('v_active_projects_lib_all.client_id', $clientId)
-        ->groupBy('v_active_projects_lib_all.id', 'v_active_projects_lib_all.name', 'v_active_projects_lib_all.description', 'v_active_projects_lib_all.client_id', 'v_active_projects_lib_all.project_type_id', 'v_active_projects_lib_all.project_type')
-        ->get();
+        return $this->vProjectsWithUserProfil->where(['user_id' => $clientId])->get();
+        // return $this->vActiveProjectLibAll
+        // ->join('project_user_roles as pur', 'pur.project_id', '=', 'v_active_projects_lib_all.id')
+        // ->select('v_active_projects_lib_all.id', 'v_active_projects_lib_all.name', 'v_active_projects_lib_all.description', 'v_active_projects_lib_all.client_id', 'v_active_projects_lib_all.project_type_id', 'v_active_projects_lib_all.project_type')
+        // ->where('pur.user_id', $clientId)
+        // ->groupBy('v_active_projects_lib_all.id', 'v_active_projects_lib_all.name', 'v_active_projects_lib_all.description', 'v_active_projects_lib_all.client_id', 'v_active_projects_lib_all.project_type_id', 'v_active_projects_lib_all.project_type')
+        // ->get();
     }
 
     /**

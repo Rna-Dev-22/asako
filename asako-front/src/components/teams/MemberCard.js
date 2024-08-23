@@ -2,8 +2,12 @@ import React from "react";
 import { Badge, Card, Col, Row } from "react-bootstrap";
 import ModifyMemberModal from "./ModifyMemberModal";
 import RemoveMemberModal from "./RemoveMemberModal";
+import { useProfil } from "contexts/ProfilContext";
 
-const MemberCard = ({member, loadData}) => {
+const MemberCard = ({member, loadData, optionData}) => {
+
+    const { isAdmin } = useProfil();
+
     return (
         <Card className="member-card mb-4">
             <Card.Body className="body">
@@ -17,7 +21,7 @@ const MemberCard = ({member, loadData}) => {
                         <Col md={9}>
                             <div className="member-name-phone">
                                 <h4>{`${member.first_name} ${member.last_name}`} </h4>
-                                <p className="phone">{member.contact.phone}</p>
+                                <p className="phone">{member.profil}</p>
                             </div>
                         </Col>
                     </Row>
@@ -40,13 +44,16 @@ const MemberCard = ({member, loadData}) => {
                             </>
                             }
                         </p>
+                        <p><i className="bi bi-phone-fill"></i> {member.contact.phone || "Non renseigné"}</p>
                     </div>
                 </div>
             </Card.Body>
+            {isAdmin() && 
             <Card.Footer className="footer">
-                <ModifyMemberModal member={member} loadData={loadData}/>
+                <ModifyMemberModal member={member} loadData={loadData} optionData={optionData}/>
                 <RemoveMemberModal member={member} loadData={loadData}/>
             </Card.Footer>
+            }
         </Card>
     );
 }

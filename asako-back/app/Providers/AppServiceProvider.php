@@ -7,14 +7,17 @@ use App\Repositories\ClientRepository;
 use App\Repositories\ProductRepository;
 use App\Repositories\ProjectRepository;
 use App\Repositories\ProjectTypeRepository;
+use App\Repositories\ProjectUserProfilRepository;
 use App\Repositories\SupplierProductRepository;
 use App\Repositories\SupplierRepository;
 use App\Services\CashMovementTypeService;
 use Illuminate\Support\ServiceProvider;
 use App\Services\ClientService;
+use App\Services\PasswordResetService;
 use App\Services\ProductService;
 use App\Services\ProjectService;
 use App\Services\ProjectTypeService;
+use App\Services\ProjectUserProfilService;
 use App\Services\ProjectUserRoleService;
 use App\Services\SupplierProductService;
 use App\Services\SupplierService;
@@ -41,6 +44,8 @@ class AppServiceProvider extends ServiceProvider
                 $app->make(ProjectRepository::class),
                 $app->make(ProjectUserRoleService::class),
                 $app->make(UserService::class),
+                $app->make(ProjectUserProfilService::class),
+                $app->make(PasswordResetService::class),
             );
         });
         $this->app->singleton(ProjectTypeService::class, function ($app) {
@@ -61,6 +66,9 @@ class AppServiceProvider extends ServiceProvider
         });
         $this->app->singleton(CashMovementTypeService::class, function ($app) {
             return new CashMovementTypeService($app->make(CashMovementTypeRepository::class));
+        });
+        $this->app->singleton(ProjectUserProfilService::class, function ($app) {
+            return new ProjectUserProfilService($app->make(ProjectUserProfilRepository::class));
         });
     }
 

@@ -14,16 +14,18 @@ class MemberAddedMail extends Mailable
     public $sender;
     public $member;
     public $project;
+    public $token;
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct($sender, $member, $project)
+    public function __construct($sender, $member, $project, $token)
     {
         $this->sender = $sender;
         $this->project = $project;
         $this->member = $member;
+        $this->token = $token;
     }
 
     /**
@@ -40,6 +42,7 @@ class MemberAddedMail extends Mailable
             'sender' => $this->sender,
             'member' => $this->member,
             'project' => $this->project,
+            'token' => $this->token
         ]);
     }
 }

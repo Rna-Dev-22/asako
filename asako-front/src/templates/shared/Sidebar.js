@@ -3,9 +3,11 @@ import { Link, useLocation } from 'react-router-dom';
 import { Collapse } from 'react-bootstrap';
 import '../../assets/styles/sidebar.scss';
 import { useParams } from "react-router-dom";
+import { useProfil } from 'contexts/ProfilContext';
 
 const Sidebar = () => {
   const { projectId } = useParams();
+  const { isAdmin } = useProfil();
   const [menuState, setMenuState] = useState({});
   const location = useLocation();
 
@@ -111,12 +113,35 @@ const Sidebar = () => {
             <span className="menu-title">Fournisseurs</span>
           </Link>
         </li>
-        <li className={isPathActive(`/projects/${projectId}/teams`) ? 'nav-item active' : 'nav-item'}>
-          <Link className="nav-link" to={`/projects/${projectId}/teams`}>
+        <li className={isPathActive(`/projects`) ? 'nav-item active' : 'nav-item'}>
+          <Link className="nav-link" to={`/projects`}>
             <i className="bi bi-people menu-icon"></i>
-            <span className="menu-title">Équipes</span>
+            <span className="menu-title">Mes Projets</span>
           </Link>
         </li>
+        <li className={isPathActive(`/projects/${projectId}/teams`) ? 'nav-item active' : 'nav-item'}>
+          <div className={menuState.basicUiMenuOpen ? 'nav-link menu-expanded' : 'nav-link'} onClick={() => toggleMenuState('basicUiMenuOpen')} data-toggle="collapse">
+            <i className="mdi mdi-crosshairs-gps menu-icon"></i>
+            <span className="menu-title">Équipes</span>
+            <i className="menu-arrow"></i>
+          </div>
+          <Collapse in={menuState.basicUiMenuOpen}>
+            <ul className="nav flex-column sub-menu">
+              <li className="nav-item">
+                <Link className={isPathActive(`/projects/${projectId}/teams`) ? 'nav-link active' : 'nav-link'} to={`/projects/${projectId}/teams`}>
+                  Membres
+                </Link>
+              </li>
+              <li className="nav-item">
+                <Link className={isPathActive(`/projects/${projectId}/tasks`) ? 'nav-link active' : 'nav-link'} to={`/projects/${projectId}/tasks`}>
+                  Tâches
+                </Link>
+              </li>
+            </ul>
+          </Collapse>
+        </li>
+
+        {isAdmin() ? 
         <li className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-item active' : 'nav-item'}>
           <div className={menuState.basicUiMenuOpen ? 'nav-link menu-expanded' : 'nav-link'} onClick={() => toggleMenuState('basicUiMenuOpen')} data-toggle="collapse">
             <i className="mdi mdi-crosshairs-gps menu-icon"></i>
@@ -138,6 +163,14 @@ const Sidebar = () => {
             </ul>
           </Collapse>
         </li>
+        :
+        <li className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-item active' : 'nav-item'}>
+          <Link className="nav-link" to={`/projects/${projectId}/cash-movements`}>
+            <i className="bi bi-people menu-icon"></i>
+            <span className="menu-title">Mouvement de caisse</span>
+          </Link>
+        </li>
+        }
       </ul>
     </nav>
   );
