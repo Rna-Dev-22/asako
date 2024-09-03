@@ -24,6 +24,7 @@ class CreateVSuppliersWithJsonProductsView extends Migration
                     JSON_OBJECT(
                         'id', p.id,
                         'name', p.name,
+                        'unit_price', sp.unit_price,
                         'description', sp.description,
                         'notices', sp.notices
                     )
