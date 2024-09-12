@@ -8,13 +8,12 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class CashRegisterController extends Controller
+class CashRegisterController extends ConnectedController
 {
     protected $cashRegisterService;
 
     public function __construct(CashRegisterService $cashRegisterService)
     {
-        $this->middleware('auth:api', []);
         $this->cashRegisterService = $cashRegisterService;
     }
 
@@ -65,7 +64,7 @@ class CashRegisterController extends Controller
                     ], 422);
             }
         } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return responseWithErrorAndDefaultMessage($e);
         }
     }
     
@@ -83,7 +82,7 @@ class CashRegisterController extends Controller
             $this->cashRegisterService->updateCashRegister($data, $cashRegisterId);
             return response()->json($data);
         } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return responseWithErrorAndDefaultMessage($e);
         }
     } 
 

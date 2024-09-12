@@ -5,11 +5,10 @@ import { useHistory } from "react-router-dom";
 import ModifyProjectModal from "./ModifyProjectModal";
 import DeleteProjectModal from "./DeleteProjectModal";
 import { useProfil } from "contexts/ProfilContext";
-import clientService from "services/clientService";
 import { Card } from "react-bootstrap";
 
 const Project = ({ data, loadData, projectIndex, remove, update }) => {
-    const { setProfil, isAdmin } = useProfil(); 
+    const { setProfil, isThisProfilAdmin } = useProfil(); 
     const history = useHistory();
     const chooseProject = () => {
         setProfil({
@@ -39,7 +38,7 @@ const Project = ({ data, loadData, projectIndex, remove, update }) => {
                     />
                 </Card.Body>
                 <Card.Footer>
-                    {isAdmin(data.profil_id) &&
+                    {isThisProfilAdmin(data.profil_id) &&
                     <>
                         <ModifyProjectModal data={data} loadData={loadData} update={handleUpdate}/>
                         <DeleteProjectModal data={data} remove={handleRemove}/>

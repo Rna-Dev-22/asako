@@ -23,6 +23,15 @@ class UserService
         $this->passwordResetService = $passwordResetService;
     }
 
+
+    public function getUserInProjectButNotInCardByName(string $name, int $cardId) : Collection {
+        return $this->userRepository->findUserInProjectButNotInCardByName($name, $cardId);
+    }
+
+    public function getUserInCardByName(string $name, int $cardId) : Collection {
+        return $this->userRepository->findUserInCardByName($name, $cardId);
+    }
+
     public function resetPassword(string $token, string $password) : string {
         $user = DB::transaction(function() use ($token, $password) {
             $userId = $this->passwordResetService->getUserIdByToken($token);

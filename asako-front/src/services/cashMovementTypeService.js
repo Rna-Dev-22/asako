@@ -1,4 +1,4 @@
-const { default: axiosInstance } = require("config/axiosConfig")
+import getAxiosInstance from "config/axiosConfig";
 
 const cashRegisterService = {
     /**
@@ -9,7 +9,7 @@ const cashRegisterService = {
      * @returns liste paginé des types de mouvements de caisse
      */
     getPaginatedCashMovementTypeByProject: async (projectId, page) => {
-        const response = await axiosInstance.get(`v1/projects/${projectId}/cash-movement-types`, {
+        const response = await getAxiosInstance().get(`v1/projects/${projectId}/cash-movement-types`, {
             params: { page: page }
         });
         return response.data;
@@ -22,7 +22,7 @@ const cashRegisterService = {
      * @param {Int16Array} projectId l'identifiant du projet
      */
     saveNewCashMovementType: async (data, projectId) => {
-        await axiosInstance.post(`v1/projects/${projectId}/cash-movement-types`, data);
+        await getAxiosInstance().post(`v1/projects/${projectId}/cash-movement-types`, data);
     },    
 
     /**
@@ -33,7 +33,7 @@ const cashRegisterService = {
      * @param {*} cashMovementTypeId l'identifiant du type de mouvement à mettre à jour
      */
     updateCashMovementType: async (data, projectId, cashMovementTypeId) => {
-        await axiosInstance.put(`v1/projects/${projectId}/cash-movement-types/${cashMovementTypeId}`, data);
+        await getAxiosInstance().put(`v1/projects/${projectId}/cash-movement-types/${cashMovementTypeId}`, data);
     }
 
 }

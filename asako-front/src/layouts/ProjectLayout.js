@@ -2,9 +2,9 @@ import React, { useEffect, useState } from "react";
 
 import Navbar from '../templates/shared/Navbar';
 import Sidebar from '../templates/shared/Sidebar';
-import Footer from '../templates/shared/Footer';
 import "../assets/css/admin/template.scss";
 import SettingsPanel from "templates/shared/SettingsPanel";
+import Footer from "templates/shared/Footer";
 
 const ProjectLayout = ({ children }) => {
     const [sidebarWidth, setSidebarWidth] = useState(270);

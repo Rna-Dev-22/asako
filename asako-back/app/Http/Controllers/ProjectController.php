@@ -8,7 +8,7 @@ use App\Http\Requests\UpdateProjectRequest;
 use App\Services\ProjectService;
 use Illuminate\Http\JsonResponse;
 
-class ProjectController extends Controller
+class ProjectController extends ConnectedController
 {
 
     protected $projectService;
@@ -20,8 +20,16 @@ class ProjectController extends Controller
      */
     public function __construct(ProjectService $projectService)
     {
-        $this->middleware('auth:api', []);
         $this->projectService = $projectService;
+    }
+
+    public function getUserProfilInProject(int $projectId, int $userId) : JsonResponse {
+        try {
+            $profil = $this->projectService->getUserProfilInProject($projectId, $userId);
+            return response()->json($profil);
+        } catch (\Exception $e) {
+            return response()->json([$e->getMessage()], 500);
+        }
     }
 
     public function getProjectFlowById(int $projectId) : JsonResponse {

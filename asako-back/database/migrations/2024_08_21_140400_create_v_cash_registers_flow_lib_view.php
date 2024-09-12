@@ -29,6 +29,6 @@ class CreateVCashRegistersFlowLibView extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('v_cash_registers_flow_lib');
+        DB::statement('DROP VIEW IF EXISTS v_cash_registers_flow_lib');
     }
 }

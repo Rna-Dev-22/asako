@@ -4,6 +4,8 @@ namespace App\Repositories;
 
 use App\Exceptions\UserExistException;
 use App\Models\User;
+use App\Models\VProjectUserNotInCard;
+use App\Models\VTaskCardMembersLib;
 use App\Models\VUsersWithProfilInProject;
 use App\Models\VUsersWithRoles;
 use Exception;
@@ -15,12 +17,33 @@ class UserRepository
     protected $model;
     protected $vUsersWithRoles;
     protected $vUsersWithProfilInProject;
+    protected $vProjectUserNotInCard;
+    protected $vTaskCardMemberLib;
 
-    public function __construct(User $model, VUsersWithRoles $vUsersWithRoles, VUsersWithProfilInProject $vUsersWithProfilInProject)
+    public function __construct(
+        User $model, VUsersWithRoles $vUsersWithRoles, VUsersWithProfilInProject $vUsersWithProfilInProject, VProjectUserNotInCard $vProjectUserNotInCard, VTaskCardMembersLib $vTaskCardMemberLib)
     {
         $this->model = $model;
         $this->vUsersWithRoles = $vUsersWithRoles;
         $this->vUsersWithProfilInProject = $vUsersWithProfilInProject;
+        $this->vProjectUserNotInCard = $vProjectUserNotInCard;
+        $this->vTaskCardMemberLib = $vTaskCardMemberLib;
+    }
+
+    public function findUserInCardByName( string $name, int $cardId) : Collection {
+        return $this->vTaskCardMemberLib
+        ->where('task_card_id', $cardId)
+        ->where('first_name', 'like', '%'.$name.'%')
+        ->whereOr('last_name', 'like', '%'.$name.'%')
+        ->get();
+    }
+
+    public function findUserInProjectButNotInCardByName(string $name, int $cardId) : Collection {
+        return $this->vProjectUserNotInCard
+        ->where('task_card_id', $cardId)
+        ->where('first_name', 'like', '%'.$name.'%')
+        ->whereOr('last_name', 'like', '%'.$name.'%')
+        ->get();
     }
 
     public function findById(int $userId) : User {

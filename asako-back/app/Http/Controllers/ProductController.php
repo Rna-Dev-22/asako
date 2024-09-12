@@ -5,12 +5,11 @@ namespace App\Http\Controllers;
 use App\Services\ProductService;
 use Illuminate\Http\JsonResponse;
 
-class ProductController extends Controller
+class ProductController extends ConnectedController
 {
     protected $productService;
     public function __construct(ProductService $productService)
     {
-        $this->middleware('auth:api', []);
         $this->productService = $productService;
     }
 

@@ -12,12 +12,11 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class SupplierController extends Controller
+class SupplierController extends ConnectedController
 {
     protected $supplierService;
     public function __construct(SupplierService $supplierService)
     {
-        $this->middleware('auth:api', []);
         $this->supplierService = $supplierService;
     }
     

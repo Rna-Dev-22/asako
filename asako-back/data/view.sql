@@ -108,26 +108,26 @@ WHERE deleted_at IS NULL;
 
 CREATE VIEW v_active_projects_lib AS 
 select 
-    `asako`.`v`.`id` AS `id`,
-    `asako`.`v`.`name` AS `name`,
-    `asako`.`v`.`description` AS `description`,
-    `asako`.`v`.`client_id` AS `client_id`,
-    `pt`.`name` AS `project_type` 
+    asako.v.id AS id,
+    asako.v.name AS name,
+    asako.v.description AS description,
+    asako.v.client_id AS client_id,
+    pt.name AS project_type 
 from 
-    (`asako`.`v_active_projects` `v` 
-join `asako`.`project_types` `pt` on((`asako`.`v`.`project_type_id` = `pt`.`id`))
+    (asako.v_active_projects v 
+join asako.project_types pt on((asako.v.project_type_id = pt.id))
     )
 
 CREATE VIEW v_active_projects_lib_all AS 
 select 
-    `asako`.`v`.`id` AS `id`,
-    `asako`.`v`.`name` AS `name`,
-    `asako`.`v`.`description` AS `description`,
-    `asako`.`v`.`client_id` AS `client_id`,
-    `pt`.`name` AS `project_type`,
-    `asako`.`v`.`project_type_id` AS `project_type_id` 
-from (`asako`.`v_active_projects` `v` 
-join `asako`.`project_types` `pt` on((`asako`.`v`.`project_type_id` = `pt`.`id`)))
+    asako.v.id AS id,
+    asako.v.name AS name,
+    asako.v.description AS description,
+    asako.v.client_id AS client_id,
+    pt.name AS project_type,
+    asako.v.project_type_id AS project_type_id 
+from (asako.v_active_projects v 
+join asako.project_types pt on((asako.v.project_type_id = pt.id)))
 
 CREATE VIEW v_active_project_user_profils AS
 SELECT user_id, project_id, profil_id
@@ -165,25 +165,25 @@ GROUP BY u.id, u.first_name, u.last_name, u.mail, u.contact, u.password, p.proje
 
 CREATE VIEW v_cash_registers_flow AS 
 select 
-    `temp`.`id` AS `id`,
-    sum(`temp`.`total_inflow`) AS `total_inflow`,
-    sum(`temp`.`total_outflow`) AS `total_outflow`,
-    (sum(`temp`.`total_inflow`) - sum(`temp`.`total_outflow`)) AS `total_profit` 
+    temp.id AS id,
+    sum(temp.total_inflow) AS total_inflow,
+    sum(temp.total_outflow) AS total_outflow,
+    (sum(temp.total_inflow) - sum(temp.total_outflow)) AS total_profit 
 from (
     select 
-        `asako`.`cash_registers`.`id` AS `id`,
-        0 AS `total_inflow`,
-        0 AS `total_outflow`,
-        0 AS `total_profit` 
-    from `asako`.`cash_registers` 
+        asako.cash_registers.id AS id,
+        0 AS total_inflow,
+        0 AS total_outflow,
+        0 AS total_profit 
+    from asako.cash_registers 
     union all 
     select 
-        `asako`.`v_active_cash_movements`.`cash_register_id` AS `id`,
-        `asako`.`v_active_cash_movements`.`total_inflow` AS `total_inflow`,
-        `asako`.`v_active_cash_movements`.`total_outflow` AS `total_outflow`,
-        (`asako`.`v_active_cash_movements`.`total_inflow` - `asako`.`v_active_cash_movements`.`total_outflow`) AS `profit` 
-    from `asako`.`v_active_cash_movements`) `temp` 
-group by `temp`.`id`
+        asako.v_active_cash_movements.cash_register_id AS id,
+        asako.v_active_cash_movements.total_inflow AS total_inflow,
+        asako.v_active_cash_movements.total_outflow AS total_outflow,
+        (asako.v_active_cash_movements.total_inflow - asako.v_active_cash_movements.total_outflow) AS profit 
+    from asako.v_active_cash_movements) temp 
+group by temp.id
 
 CREATE VIEW v_cash_registers_flow_lib AS
 SELECT c.id, c.name, c.project_id, v.total_inflow, v.total_outflow, v.total_profit
@@ -236,3 +236,169 @@ JOIN project_types pt
 JOIN profils pr
     ON pup.profil_id = pr.id
 GROUP BY p.id, p.name, p.description, p.client_id, pup.profil_id, pur.user_id 
+
+
+CREATE OR REPLACE VIEW v_active_task_card_attachments AS
+SELECT *
+FROM task_card_attachments
+WHERE deleted_at IS NULL;
+
+CREATE OR REPLACE VIEW v_active_task_card_comments AS
+SELECT *
+FROM task_card_comments
+WHERE deleted_at IS NULL;
+
+CREATE OR REPLACE VIEW v_task_cards_global_info AS
+SELECT card.id, card.name, card.task_column_id, card.description, card.position,  COALESCE(comments.nb_comment, 0) nb_comment, COALESCE(attachments.nb_attachment, 0) nb_attachment
+FROM v_active_task_cards card
+LEFT JOIN (
+    SELECT task_card_id, count(id) nb_attachment FROM v_active_task_card_attachments GROUP BY task_card_id
+) attachments ON card.id = attachments.task_card_id
+LEFT JOIN (
+    SELECT task_card_id, count(id) nb_comment FROM v_active_task_card_comments GROUP BY task_card_id
+) comments ON card.id = comments.task_card_id
+
+CREATE VIEW v_active_task_cards AS
+SELECT id, task_column_id, name, position, start_date, due_datetime, description
+FROM task_cards 
+WHERE deleted_at IS NULL
+
+CREATE OR REPLACE VIEW v_task_columns_global_info AS
+    SELECT 
+        col.id,     
+        col.project_id, 
+        col.title, 
+        col.position,
+        CASE 
+            WHEN count(card.id) = 0 THEN JSON_ARRAY()
+            ELSE 
+                JSON_ARRAYAGG(
+                    JSON_OBJECT(
+                        'id', card.id,
+                        'name', card.name,
+                        'task_column_id', col.id,
+                        'description', card.description,
+                        'nb_comment', card.nb_comment,
+                        'nb_attachment', card.nb_attachment,
+                        'position', card.position,
+                        'due_datetime', card.due_datetime,
+                        'done', card.done
+                    )
+                ) 
+        END as cards
+    FROM v_active_task_columns col
+    LEFT JOIN v_task_cards_global_info card ON col.id = card.task_column_id
+    GROUP BY col.id, col.project_id, col.title, col.position
+
+CREATE VIEW v_active_task_columns AS
+SELECT id, project_id, title, position
+FROM task_columns 
+WHERE deleted_at IS NULL
+
+SELECT 
+    col.id,     
+    col.project_id, 
+    col.title, 
+    col.position,
+    card.id,
+    card.name,
+    card.description,
+    card.nb_comment,
+    card.nb_attachment,
+    card.position
+FROM task_columns col
+LEFT JOIN v_task_cards_global_info card ON col.id = card.task_column_id
+
+CREATE OR REPLACE VIEW v_task_card_comments_lib AS
+SELECT comment.*, u.first_name user_first_name, u.last_name user_last_name
+FROM v_active_task_card_comments comment
+JOIN users u ON comment.user_id = u.id
+
+CREATE OR REPLACE VIEW v_task_card_attachments_lib AS
+SELECT attachments.*, u.first_name user_first_name, u.last_name user_last_name
+FROM v_active_task_card_attachments attachments
+JOIN users u ON attachments.user_id = u.id
+
+CREATE OR REPLACE VIEW v_task_card_full_info AS
+SELECT
+    card.id, 
+    card.task_column_id, 
+    c.title AS column_title,
+    card.name, 
+    card.start_date, 
+    card.due_datetime, 
+    card.description,
+    COALESCE(comments.comments, JSON_ARRAY()) AS comments,
+    COALESCE(attachments.attachments, JSON_ARRAY()) AS attachments
+FROM task_cards card
+JOIN task_columns c ON card.task_column_id = c.id
+LEFT JOIN (
+    SELECT 
+        task_card_id, 
+        JSON_ARRAYAGG(
+            JSON_OBJECT(
+                'id', id,
+                'comment', comment,
+                'send_at', send_at,
+                'user_id', user_id,
+                'user_first_name', user_first_name,
+                'user_last_name', user_last_name
+            )
+        ) AS comments
+    FROM v_task_card_comments_lib
+    GROUP BY task_card_id
+) AS comments ON card.id = comments.task_card_id
+LEFT JOIN (
+    SELECT 
+        task_card_id, 
+        JSON_ARRAYAGG(
+            JSON_OBJECT(
+                'id', id,
+                'filename', filename,
+                'attachment', attachment,
+                'send_at', send_at,
+                'user_id', user_id,
+                'user_first_name', user_first_name,
+                'user_last_name', user_last_name
+            )
+        ) AS attachments
+    FROM v_task_card_attachments_lib
+    GROUP BY task_card_id
+) AS attachments ON card.id = attachments.task_card_id;
+
+CREATE VIEW v_active_task_card_members AS
+SELECT task_card_id, user_id
+FROM task_card_members 
+where deleted_at IS NULL;
+
+
+CREATE OR REPLACE VIEW v_project_user_not_in_card AS
+SELECT cards.id task_card_id, project_user.user_id 
+FROM task_cards cards
+JOIN task_columns columns ON cards.task_column_id = columns.id 
+LEFT JOIN v_active_project_user_profils project_user ON columns.project_id = project_user.project_id
+LEFT JOIN v_active_task_card_members card_members ON cards.id = card_members.task_card_id AND card_members.user_id = project_user.user_id
+WHERE card_members.task_card_id IS NULL
+
+CREATE OR REPLACE VIEW v_task_card_members_lib AS
+SELECT c.task_card_id, u.id user_id, u.first_name, u.last_name, u.mail
+FROM v_active_task_card_members c 
+JOIN users u on c.user_id = u.id
+
+CREATE VIEW v_task_column_global_info AS
+SELECT col.id, col.project_id, col.title, col.position, count(card.id) nb_card
+FROM v_active_task_columns col
+LEFT JOIN v_active_task_cards card ON col.id = card.task_column_id
+GROUP BY col.id, col.project_id, col.title, col.position
+
+CREATE OR REPLACE VIEW v_nb_task_column_in_project AS
+SELECT p.id, count(col.id) nb_column
+FROM projects p 
+LEFT JOIN v_active_task_columns col ON p.id = col.project_id
+GROUP BY p.id
+
+CREATE VIEW v_task_cards_lib AS
+SELECT card.*, col.title column_title
+FROM task_cards card
+JOIN task_columns col ON card.task_column_id = col.id
+;

@@ -44,6 +44,6 @@ class CreateVSuppliersWithJsonProductsView extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('v_suppliers_with_json_products');
+        DB::statement('DROP VIEW IF EXISTS v_suppliers_with_json_products');
     }
 }

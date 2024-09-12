@@ -17,7 +17,7 @@ class ProjectUserProfilRepository
     {
         $this->model = $model;
     }
-    
+
     /**
      * create Enregistre un nouveau project_user_profil
      *

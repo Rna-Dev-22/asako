@@ -6,7 +6,7 @@ use App\Services\ProfilService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class ProfilController extends Controller
+class ProfilController extends ConnectedController
 {
 
     protected $profilService;
@@ -22,7 +22,7 @@ class ProfilController extends Controller
             $profils = $this->profilService->getAll();
             return response()->json($profils);
         } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return responseWithErrorAndDefaultMessage($e);
         }
     }
 }
