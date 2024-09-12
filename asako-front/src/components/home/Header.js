@@ -10,7 +10,7 @@ const Header = () => {
                 <Navbar.Toggle aria-controls="basic-navbar-nav" />
                 <Navbar.Collapse id="basic-navbar-nav" className="menu-right"> 
                     <Nav className="ml-auto menu-right-item">
-                        <Nav.Link className="link" href="#home">Offres</Nav.Link>
+                        <Nav.Link className="link" href="#offer">Offres</Nav.Link>
                         <Nav.Link className="link" href="#contact">Nous contacter</Nav.Link>
                         <Nav.Link className="link" href="#about"></Nav.Link>
                         <Nav.Link className="link" href="/login">

@@ -3,13 +3,13 @@ import { Carousel } from "react-bootstrap"
 import '../../assets/css/client/home/homeCarousel.css'
 
 const HomeCarousel = () => {
-    const baseImg = "/home/"
-    const carouselImages = ["dance.jpg"]
+    const baseImg = "/home/";
+    const carouselImages = ["page.png"];
 
     return (
-        <Carousel>
+        <Carousel className="carousel-container">
             {carouselImages.map((image, index) => 
-            <Carousel.Item key={index} className="image-carousel">
+            <Carousel.Item key={index}>
                 <img src={`${baseImg}${image}`} alt="carousel" />
                 <Carousel.Caption>
                 <h3>First slide label</h3>

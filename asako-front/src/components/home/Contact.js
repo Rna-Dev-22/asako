@@ -3,7 +3,7 @@ import React from "react";
 import ContactEmail from "./ContactEmail";
 import ContactPhone from "./ContactPhone";
 import { Tab, Tabs } from "react-bootstrap";
-import "../../assets/css/client/home/contact.css";
+import "../../assets/css/client/home/contact.scss";
 
 const Contact =() => {
     
@@ -11,7 +11,7 @@ const Contact =() => {
 
     return (
         <>
-            <div className="contact" >
+            <div className="contact-container" >
                 <Tabs
                 id="controlled-tab-example"
                 activeKey={key}
@@ -26,6 +26,8 @@ const Contact =() => {
                     </Tab>
                 </Tabs>
             </div>
+            <div id="contact"/>
+
         </>
     )
 

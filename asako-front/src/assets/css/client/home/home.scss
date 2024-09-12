@@ -2,16 +2,87 @@
 body {
     color: var(--font-color);
 }
+html {
+    scroll-behavior: smooth;
+}
+.land {
+    margin-top: 200px;
+    display: flex;
+    justify-content: space-around;
+    gap: 50px;
+
+    div{
+        width: 45vw;
+    }
+
+    .image {
+        background-image: url('/home/page.png');
+        background-repeat: no-repeat;
+        background-size: 100vw;
+        img {
+            width: 100%;
+        }
+
+    }
+
+    .presentation {
+        padding: 100px 50px;
+        h3 {
+            font-size: 50pt;
+            color: var(--primary-color);
+        }
+
+        p {
+            font-size: 20pt;
+        }
+
+        span {
+            color: var(--primary-color);
+        }
+    }
+
+
+
+}
+
+.carousel-container {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+
+    .carousel-item {
+        width: 100vw;
+        height: 100vh;
+
+        img {
+            width: 100vw;
+            height: 100vh;
+        }
+    }
+
+    .carousel-control-prev,
+    .carousel-control-next,
+    .carousel-indicators {
+        display: none;
+    }
+
+}
 
 .content {
+    margin-top: 50px;
     display: flex;
     justify-content: center;
+    position: relative;
+
+}
+
+.offer-container {
     position: relative;
 }
 
 .offer-content {
     position: absolute;
-    top: 200px;
+    top: 300px;
     z-index: 1;
 }
 .basic-navbar-nav{
@@ -27,6 +98,10 @@ body {
             align-items: center;
             .link {
                 color: black;
+            }
+            .link.active {
+                color: black;
+                font-weight: 500;
             }
             .link:hover {
                 color: var(--primary-color);
@@ -69,7 +144,7 @@ body {
     overflow: hidden; 
     text-align: center;
     background: white;
-    opacity: 0.85;
+    opacity: 0.95;
 }
 
 .card-offer:hover {
@@ -79,7 +154,7 @@ body {
 
 .card-offer-header {
     color: white;
-    background-image: linear-gradient(45deg, var(--primary-color), var(--primary-color-darker));
+    background: var(--primary-color);
     padding: 10px 0;
     border: none;
 }
@@ -111,5 +186,5 @@ body {
 
 .button-offer-order:hover {
     background: var(--primary-color-darker);
-
 }
+
