@@ -15,9 +15,11 @@ const Home = () => {
         <>  
             <Header />
             <div className="offer-container" id="offer">
-                {/* <Land /> */}
-                <HomeCarousel />
-                <Offer />
+                <div className="content">
+                    {/* <Land /> */}
+                    <HomeCarousel />
+                    <Offer />
+                </div>
                 <div id="offer" />
             </div>
             <FeatureList />
