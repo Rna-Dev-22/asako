@@ -1,4 +1,4 @@
-const { default: axiosInstance } = require("config/axiosConfig")
+import getAxiosInstance from "config/axiosConfig";
 
 const cashRegisterService = {
     /**
@@ -9,7 +9,7 @@ const cashRegisterService = {
      * @returns liste paginé des caisses
      */
     getPaginatedCashRegisterByProject: async (projectId, page) => {
-        const response = await axiosInstance.get(`v1/projects/${projectId}/cash-registers`, {
+        const response = await getAxiosInstance().get(`v1/projects/${projectId}/cash-registers`, {
             params: { page: page }
         });
         return response.data;
@@ -22,7 +22,7 @@ const cashRegisterService = {
      * @param {Int16Array} projectId l'identifiant du projet
      */
     saveNewCashRegister: async (data, projectId) => {
-        await axiosInstance.post(`v1/projects/${projectId}/cash-registers`, data);
+        await getAxiosInstance().post(`v1/projects/${projectId}/cash-registers`, data);
     },    
 
     /**
@@ -33,7 +33,7 @@ const cashRegisterService = {
      * @param {*} cashRegisterId l'identifiant de la caisse à mettre à jour
      */
     updateCashRegister: async (data, projectId, cashRegisterId) => {
-        await axiosInstance.put(`v1/projects/${projectId}/cash-registers/${cashRegisterId}`, data);
+        await getAxiosInstance().put(`v1/projects/${projectId}/cash-registers/${cashRegisterId}`, data);
     }
 
 }

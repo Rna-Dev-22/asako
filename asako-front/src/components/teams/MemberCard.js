@@ -3,10 +3,12 @@ import { Badge, Card, Col, Row } from "react-bootstrap";
 import ModifyMemberModal from "./ModifyMemberModal";
 import RemoveMemberModal from "./RemoveMemberModal";
 import { useProfil } from "contexts/ProfilContext";
+import { useParams } from "react-router-dom/cjs/react-router-dom.min";
 
 const MemberCard = ({member, loadData, optionData}) => {
 
     const { isAdmin } = useProfil();
+    const { projectId } = useParams();
 
     return (
         <Card className="member-card mb-4">
@@ -48,7 +50,7 @@ const MemberCard = ({member, loadData, optionData}) => {
                     </div>
                 </div>
             </Card.Body>
-            {isAdmin() && 
+            {isAdmin(projectId) && 
             <Card.Footer className="footer">
                 <ModifyMemberModal member={member} loadData={loadData} optionData={optionData}/>
                 <RemoveMemberModal member={member} loadData={loadData}/>

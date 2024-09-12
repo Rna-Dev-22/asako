@@ -1,4 +1,4 @@
-const { default: axiosInstance } = require("config/axiosConfig")
+import getAxiosInstance from "config/axiosConfig";
 
 const profilService = {
     /**
@@ -7,7 +7,7 @@ const profilService = {
      * @returns Listes des profiles dans l'application
      */
     getAllProfil: async () => {
-        const response = await axiosInstance.get('/v1/profils');
+        const response = await getAxiosInstance().get('/v1/profils');
         return response.data;
     }
 }

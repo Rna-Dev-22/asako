@@ -32,7 +32,7 @@ class AuthController extends Controller
             $token = $this->userService->resetPassword($data['token'], $data['password']);
             return $this->respondWithToken($token);
         } catch (Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return responseWithErrorAndDefaultMessage($e);
         }
     }
     
@@ -48,7 +48,7 @@ class AuthController extends Controller
             $profils = $this->userService->getUserProfilInProject($userId, $projectId);
             return response()->json($profils);
         } catch (Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return responseWithErrorAndDefaultMessage($e);
         }
     }
 

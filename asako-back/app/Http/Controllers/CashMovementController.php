@@ -9,7 +9,7 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class CashMovementController extends Controller
+class CashMovementController extends ConnectedController
 {
     protected $cashMovementService;
 
@@ -32,7 +32,7 @@ class CashMovementController extends Controller
             $data = $this->cashMovementService->getCashMovementByCashRegisterId($cashRegisterId);
             return response()->json($data, 200);
         } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return responseWithErrorAndDefaultMessage($e);
         }
     }
 
@@ -47,7 +47,7 @@ class CashMovementController extends Controller
             $data = $this->cashMovementService->getAllCashMovementOptionByProject($projectId);
             return response()->json($data, 200);
         } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return responseWithErrorAndDefaultMessage($e);
         }
     }
 
@@ -62,7 +62,7 @@ class CashMovementController extends Controller
             $data = $this->cashMovementService->getCashMovementByProjectId($projectId);
             return response()->json($data);
         } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return responseWithErrorAndDefaultMessage($e);
         }
     }
     
@@ -77,7 +77,7 @@ class CashMovementController extends Controller
             $cashMovement = $this->cashMovementService->addCashMovement($data, $projectId);
             return response()->json($cashMovement);
         } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return responseWithErrorAndDefaultMessage($e);
         }
     }
 

@@ -1,0 +1,255 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\TaskCard;
+use App\Models\TaskCardAttachment;
+use App\Models\TaskCardComment;
+use App\Models\TaskCardMember;
+use App\Models\TaskColumn;
+use App\Models\VTaskCardCommentLib;
+use App\Models\VTaskCardCommentsLib;
+use App\Models\VTaskCardFullInfo;
+use App\Models\VTaskCardsLib;
+use App\Models\VTaskColumnsGlobalInfo;
+use App\Models\VTaskColumnWithNbCard;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use InvalidArgumentException;
+
+class TaskService {
+    protected $taskCardService;
+    protected $taskColumnService;
+    protected $taskCardCommentService;
+    protected $userService;
+    protected $taskCardMemberService;
+    protected $taskCardAttachmentService;
+
+    public function __construct(
+        TaskCardService $taskCardService, 
+        TaskColumnService $taskColumnService, 
+        TaskCardCommentService $taskCardCommentService, 
+        UserService $userService, 
+        TaskCardMemberService $taskCardMemberService,
+        TaskCardAttachmentService $taskCardAttachmentService)
+    {
+        $this->taskCardService = $taskCardService;
+        $this->taskColumnService = $taskColumnService;
+        $this->taskCardCommentService = $taskCardCommentService;
+        $this->userService = $userService;
+        $this->taskCardMemberService = $taskCardMemberService;
+        $this->taskCardAttachmentService = $taskCardAttachmentService;
+    }
+
+    public function deleteCard(int $cardId, $columnId) : void {
+        $this->taskCardService->remove($cardId, $columnId);
+    }
+    
+    public function deleteColumn(int $projectId, int $columnId) : void {
+        $this->taskColumnService->remove($projectId, $columnId);
+    }
+
+    public function checkCard(int $cardId) : void {
+        $this->taskCardService->check($cardId);
+    }
+
+    public function uncheckCard(int $cardId) : void {
+        $this->taskCardService->uncheck($cardId);
+    }
+
+    public function modifyCardName(string $newName, int $cardId) : void {
+        $this->taskCardService->updateCardName($newName, $cardId);
+    }
+
+    public function modifyColumnTitle($newTitle, $columnId) : void {
+        $this->taskColumnService->updateTitle($newTitle, $columnId);
+    }
+
+    public function removeAttachment(int $attachmentId) : void {
+        $this->taskCardAttachmentService->removeAttachment($attachmentId);
+    }
+
+    public function getAttachmentByPath(string $path) : TaskCardAttachment {
+        return  $this->taskCardAttachmentService->getAttachmentByPath($path);
+    }
+
+    public function getCardAttachments(int $cardId) : Collection {
+        return $this->taskCardAttachmentService->getAttachmentsByCard($cardId);
+    }
+
+    public function addAttachment($attachment, int $userId,  int $projectId, int $columnId, int $cardId) : void {
+
+        $path = 'tasks/' . $projectId . '/' . $columnId . '/' . $cardId;
+        DB::transaction(function () use ($path, $attachment, $cardId, $userId) {
+            $filePath = $attachment['attachment']->store($path, 's3', 'public');
+            $data = [
+                'attachment' => $filePath,
+                'user_id' => $userId,
+                'task_card_id' => $cardId,
+                'send_at' => $attachment['send_at'],
+                'filename' => $attachment['attachment']->getClientOriginalName()
+            ];
+            $this->taskCardAttachmentService->addAttachmentToCard($data, $cardId);
+        });
+        
+    }
+
+    public function changeColumnPosition(int $columnId, int $projectId, int $position) : void {
+        $this->taskColumnService->changeColumnPosition($columnId, $projectId, $position);
+    }
+
+    public function getColumnNumberInProject(int $projectId) : int {
+        return $this->taskColumnService->getColumnNumberInProject($projectId);
+    }    
+    
+
+    public function moveCard(int $cardId, int $columnId, int $position) : void {
+        $this->taskCardService->moveCard($cardId, $columnId, $position);
+    } 
+
+    public function getTaskColumnById($columnId) : VTaskColumnWithNbCard {
+        return $this->taskColumnService->getById($columnId);
+    }
+
+    public function getTaskColumnByProject($projectId) : Collection {
+        return $this->taskColumnService->getByProject($projectId);
+    }
+
+    public function addMemberToCard(int $userId, int $cardId) : TaskCardMember {
+        return $this->taskCardMemberService->addMemberToCard($userId, $cardId);
+    }
+
+    public function removeMemberFromCard(int $userId, int $cardId) : void {
+        $this->taskCardMemberService->removeMemberFromCard($userId, $cardId);
+    }
+
+    public function getProjectUserInAndNotInCardByName(string $name, int $cardId) : array {
+        return [
+            'user_not_in_card' => $this->userService->getUserInProjectButNotInCardByName($name, $cardId),
+            'user_in_card' => $this->userService->getUserInCardByName($name, $cardId)
+        ];
+    }
+    
+    public function getUserInProjectButNotInCardByName(string $name, int $cardId) : Collection {
+        return $this->userService->getUserInProjectButNotInCardByName($name, $cardId);
+    }
+
+    /**
+     * updateCardPeriode Met à jour le période d'execution de la carte
+     *
+     * @param  mixed $periode - $data = ['start_date', 'due_date', 'due_time']
+     * @param  mixed $cardId
+     * @return void
+     */
+    public function updateCardPeriode(array $periode, int $cardId) : void {
+        $data = [];
+        try {
+            if (isset($periode['start_date'])) {
+                $data['start_date'] = Carbon::createFromFormat('d/m/Y', $periode['start_date']);
+            }
+            if (isset($periode['due_date']) && isset($periode['due_time'])) {
+                $dueDateTimeString = $periode['due_date'] . ' ' . $periode['due_time'];
+                $data['due_datetime'] = Carbon::createFromFormat('d/m/Y H:i', $dueDateTimeString);
+            }
+            $this->taskCardService->updateCardPeriode($data, $cardId);
+        } catch (\Exception $e) {
+            throw new InvalidArgumentException('Format de date non valide.', 0, $e);
+        }
+    }
+
+    
+    /**
+     * addNewCommentToCard Ajoute un nouveau commentaire dans une carte.
+     *
+     * @param  mixed $comment
+     * @param  mixed $userId
+     * @param  mixed $cardId
+     * @return VTaskCardCommentsLib
+     */
+    public function addNewCommentToCard(array $comment, int $userId, int $cardId) : VTaskCardCommentsLib {
+        return $this->taskCardCommentService->addCommentToCard($comment, $userId, $cardId);
+    }
+
+    public function getCardComments(int $cardId) : Collection {
+        return $this->taskCardCommentService->getCommentsByCard($cardId);
+    }
+
+    public function modifyCommentFromCard(array $comment, int $commentId) : void {
+        $this->taskCardCommentService->modifyCommentFromCard($comment, $commentId);
+    }
+    
+    public function removeCommentFromCard(int $commentId) : void {
+        $this->taskCardCommentService->removeCommentFromCard($commentId);
+    }
+    
+
+    
+    /**
+     * getTaskCardById Récupère tous les informations d'une carte par son Id
+     *
+     * @param  mixed $taskCardId
+     * @return VTaskCardFullInfo
+     */
+    public function getTaskCardById(int $taskCardId) : VTaskCardsLib {
+        $card = $this->taskCardService->getCardById($taskCardId);
+        $card->comments = $this->taskCardCommentService->getCommentsByCard($taskCardId);
+        $card->attachments = $this->taskCardAttachmentService->getAttachmentsByCard($taskCardId);
+        return $card;
+    }
+    
+    /**
+     * updateCardDescription Met à jour la description d'une carte dans une colonne
+     *
+     * @param  mixed $description
+     * @param  mixed $taskCardId
+     * @return void
+     */
+    public function updateCardDescription(string $description, int $taskCardId) : void {
+        $this->taskCardService->updateCardDescription($description, $taskCardId);
+    }
+        
+    /**
+     * getAllTaskColumnWithTheirCardsByProject Récupère toutes les colonnes et les cartes qui le compose dans un projet
+     *
+     * @param  mixed $projectId
+     * @return array
+     */
+    public function getAllTaskColumnWithTheirCardsByProject(int $projectId) : array {
+        $columns = $this->taskColumnService->getTaskColumnGlobalInfoByProject($projectId);
+        $sortedColumns = $columns->map(function ($column) {
+            $column['cards'] = collect($column['cards'])->sortBy('position')->values()->all();
+            return $column;
+        });
+
+        return $sortedColumns->sortBy('position')->values()->all();
+    }
+
+    /**
+     * addNewColumnToTaskProject Ajoute une nouvelle colonne au tâche d'un projet.
+     *
+     * @param  mixed $data
+     * @param  mixed $projectId
+     * @return VTaskColumnsGlobalInfo
+     */
+    public function addNewColumnToTaskProject(array $data, int $projectId) : VTaskColumnsGlobalInfo {
+        $data['project_id'] = $projectId;
+        return $this->taskColumnService->addNewTaskColumn($data);
+    }
+    
+    /**
+     * addNewCardToAColonneInTaskProject Ajoute une nouvelle carte dans une colonne des tâches d'un projet.
+     *
+     * @param  mixed $data
+     * @param  mixed $columnId
+     * @return TaskCard
+     */
+    public function addNewCardToAColonneInTaskProject(array $data, int $columnId) : TaskCard {
+        $data['task_column_id'] = $columnId;
+        $data['description'] = "";
+        $data['position'] = $this->taskColumnService->getById($columnId)->nb_card + 1;
+        return $this->taskCardService->AddNewTaskCard($data);
+    }
+}

@@ -29,6 +29,6 @@ class CreateVSuppliersActiveView extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('v_suppliers_active');
+        DB::statement('DROP VIEW IF EXISTS v_suppliers_active');
     }
 }

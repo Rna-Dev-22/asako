@@ -120,20 +120,20 @@ const Sidebar = () => {
           </Link>
         </li>
         <li className={isPathActive(`/projects/${projectId}/teams`) ? 'nav-item active' : 'nav-item'}>
-          <div className={menuState.basicUiMenuOpen ? 'nav-link menu-expanded' : 'nav-link'} onClick={() => toggleMenuState('basicUiMenuOpen')} data-toggle="collapse">
+          <div className={menuState.teams ? 'nav-link menu-expanded' : 'nav-link'} onClick={() => toggleMenuState('teams')} data-toggle="collapse">
             <i className="mdi mdi-crosshairs-gps menu-icon"></i>
             <span className="menu-title">Équipes</span>
             <i className="menu-arrow"></i>
           </div>
-          <Collapse in={menuState.basicUiMenuOpen}>
+          <Collapse in={menuState.teams}>
             <ul className="nav flex-column sub-menu">
               <li className="nav-item">
-                <Link className={isPathActive(`/projects/${projectId}/teams`) ? 'nav-link active' : 'nav-link'} to={`/projects/${projectId}/teams`}>
+                <Link className={isPathActive(`/projects/${projectId}/teams/members`) ? 'nav-link active' : 'nav-link'} to={`/projects/${projectId}/teams/members`}>
                   Membres
                 </Link>
               </li>
               <li className="nav-item">
-                <Link className={isPathActive(`/projects/${projectId}/tasks`) ? 'nav-link active' : 'nav-link'} to={`/projects/${projectId}/tasks`}>
+                <Link className={isPathActive(`/projects/${projectId}/teams/tasks`) ? 'nav-link active' : 'nav-link'} to={`/projects/${projectId}/teams/tasks`}>
                   Tâches
                 </Link>
               </li>
@@ -141,14 +141,14 @@ const Sidebar = () => {
           </Collapse>
         </li>
 
-        {isAdmin() ? 
+        {isAdmin(projectId) ? 
         <li className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-item active' : 'nav-item'}>
-          <div className={menuState.basicUiMenuOpen ? 'nav-link menu-expanded' : 'nav-link'} onClick={() => toggleMenuState('basicUiMenuOpen')} data-toggle="collapse">
+          <div className={menuState.cashMovements ? 'nav-link menu-expanded' : 'nav-link'} onClick={() => toggleMenuState('cashMovements')} data-toggle="collapse">
             <i className="mdi mdi-crosshairs-gps menu-icon"></i>
             <span className="menu-title">Caisse</span>
             <i className="menu-arrow"></i>
           </div>
-          <Collapse in={menuState.basicUiMenuOpen}>
+          <Collapse in={menuState.cashMovements}>
             <ul className="nav flex-column sub-menu">
               <li className="nav-item">
                 <Link className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-link active' : 'nav-link'} to={`/projects/${projectId}/cash-movements`}>

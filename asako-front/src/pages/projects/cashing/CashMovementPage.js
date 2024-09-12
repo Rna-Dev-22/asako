@@ -184,13 +184,13 @@ const CashMovement = () => {
                                 <th className="unit_price">(Ar) PU</th>
                                 <th className="total_inflow">(Ar) Entrée totale</th>
                                 <th className="total_outflow">(Ar) Sortie totale</th>
-                                {isAdmin() && 
+                                {isAdmin(projectId) && 
                                 <th>Action</th>
                                 }
                             </tr>
                         </thead>
                         <tbody>
-                            {isAdmin() && 
+                            {isAdmin(projectId) && 
                             <tr className="input-line">
                                 <AddCashMovementLine options={options} loadData={loadData}/>
                             </tr>

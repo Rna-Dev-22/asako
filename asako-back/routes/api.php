@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CashMovementController;
 use App\Http\Controllers\CashMovementTypeController;
 use App\Http\Controllers\CashRegisterController;
+use App\Http\Controllers\FileController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ProjectController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\ProjectTypeController;
 use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\TaskController;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -37,7 +39,7 @@ Route::group([
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/refresh', [AuthController::class, 'refresh']);
-    Route::post('/me', [AuthController::class, 'me']);
+    Route::get('/me', [AuthController::class, 'me']);
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 });
 
@@ -45,6 +47,8 @@ Route::group([
 Route::group([
     'prefix' => 'v1/projects'
 ], function ($router) {
+    Route::get('/{projectId}/user-profils/{userId}', [ProjectController::class, 'getUserProfilInProject']);
+    Route::get('/{projectId}/task-count', [TaskController::class, 'getNbColumn']);
     Route::get('/', [ProjectController::class, 'getClientConnectedProject']);
     Route::get('/types', [ProjectTypeController::class, 'getAllProjectType']);
     Route::post('/', [ProjectController::class, 'createProject']);
@@ -121,4 +125,44 @@ Route::group([
     Route::get('/{cashRegisterId}/cash-movements', [CashMovementController::class, 'getCashMovementByCashRegister']);
 });
 
+Route::group([
+    'prefix' => 'v1/projects/{projectId}/task-columns'
+], function ($router) {
+    Route::put('/{columnId}/title', [TaskController::class, 'modifyColumnTitle']);
+    Route::get('/', [TaskController::class, 'getColumnByProject']);
+    Route::get('/{columnId}', [TaskController::class, 'getColumnById']);
+    Route::delete('/{columnId}', [TaskController::class, 'deleteColumn']);
+    Route::post('/', [TaskController::class, 'addColumnToProject']);
+    Route::put('/{columnId}/move', [TaskController::class, 'moveColumn']);
+});
+
+Route::group([
+    'prefix' => 'v1/projects/{projectId}/task-columns/{columnId}/task-cards'
+], function ($router) {
+    Route::post('', [TaskController::class, 'addCardToColumn']);
+    Route::delete('/{cardId}', [TaskController::class, 'deleteCard']);
+    Route::put('/{taskCardId}/name', [TaskController::class, 'modifyCardName']);
+    Route::put('/{taskCardId}/check', [TaskController::class, 'checkCard']);
+    Route::put('/{taskCardId}/uncheck', [TaskController::class, 'uncheckCard']);
+    Route::put('/{taskCardId}/description', [TaskController::class, 'updateCardDescription']);
+    Route::put('/{taskCardId}/move', [TaskController::class, 'moveCard']);
+    Route::put('/{taskCardId}/periode', [TaskController::class, 'updateCardPeriode']);
+    Route::post('/{cardId}/comments', [TaskController::class, 'addComment']);
+    Route::get('/{cardId}/comments', [TaskController::class, 'getCardComments']);
+    Route::put('/{cardId}/comments/{commentId}', [TaskController::class, 'modifyComment']);
+    Route::delete('/{cardId}/comments/{commentId}', [TaskController::class, 'removeComment']);
+    Route::get('/{cardId}/all-members', [TaskController::class, 'getMemberInAndNotInCard']);
+    Route::post('/{cardId}/members', [TaskController::class, 'addMemberToCard']);
+    Route::delete('/{cardId}/members/{userId}', [TaskController::class, 'removeMemberFromCard']);
+    Route::get('/{taskCardId}', [TaskController::class, 'getTaskCardById']);
+    Route::get('/{cardId}/attachments', [TaskController::class, 'getAttachmentsByCard']);
+    Route::post('/{taskCardId}/attachments', [TaskController::class, 'addAttachment']);
+    Route::delete('/{taskCardId}/attachments/{attachementId}', [TaskController::class, 'removeAttachment']);
+});
+
+Route::get('v1/projects/{projectId}/tasks', [TaskController::class, 'getTasks']);
+
 Route::get('/v1/profils', [ProfilController::class, 'getAllProfil']);
+
+Route::get('v1/files', [FileController::class, 'getFilesUrl']);
+Route::get('v1/files/download', [FileController::class, 'downloadFiles']);

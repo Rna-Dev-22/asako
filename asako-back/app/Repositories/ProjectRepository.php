@@ -24,6 +24,14 @@ class ProjectRepository
         $this->vProjectFlow = $vProjectFlow;
         $this->vProjectsWithUserProfil = $vProjectsWithUserProfil;
     }
+
+    public function findUserProfilInProject(int $projectId, int $userId) : VProjectsWithUserProfil{
+        return $this->vProjectsWithUserProfil->where([
+            'id' => $projectId,
+            'user_id' => $userId
+        ])
+        ->first();
+    }
     
     public function findFlowById($projectId) : VProjectsFlow {
         return $this->vProjectFlow->findOrFail($projectId);
@@ -57,12 +65,6 @@ class ProjectRepository
      */
     public function findLabelledByClient($clientId) : Collection {
         return $this->vProjectsWithUserProfil->where(['user_id' => $clientId])->get();
-        // return $this->vActiveProjectLibAll
-        // ->join('project_user_roles as pur', 'pur.project_id', '=', 'v_active_projects_lib_all.id')
-        // ->select('v_active_projects_lib_all.id', 'v_active_projects_lib_all.name', 'v_active_projects_lib_all.description', 'v_active_projects_lib_all.client_id', 'v_active_projects_lib_all.project_type_id', 'v_active_projects_lib_all.project_type')
-        // ->where('pur.user_id', $clientId)
-        // ->groupBy('v_active_projects_lib_all.id', 'v_active_projects_lib_all.name', 'v_active_projects_lib_all.description', 'v_active_projects_lib_all.client_id', 'v_active_projects_lib_all.project_type_id', 'v_active_projects_lib_all.project_type')
-        // ->get();
     }
 
     /**

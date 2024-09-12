@@ -48,6 +48,6 @@ class CreateVUsersWithRolesView extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('v_users_with_roles');
+        DB::statement('DROP VIEW IF EXISTS v_users_with_roles');
     }
 }

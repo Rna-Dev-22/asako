@@ -5,8 +5,10 @@ import { Form } from "react-bootstrap";
 import { useHistory } from "react-router-dom";
 import "../../../assets/css/client/auth/login.scss"; 
 import clientService from "services/clientService";
+import { useProfil } from "contexts/ProfilContext";
 
 const Login = () => {
+    const { setUserInfo } = useProfil();
     const [mail, setMail] = useState("");
     const [password, setPassword] = useState("");
     const history = useHistory();
@@ -16,6 +18,11 @@ const Login = () => {
         try {
             const isLoggedIn = await clientService.login(mail, password);
             if (isLoggedIn) {
+                clientService.me()
+                .then(result => {
+                    setUserInfo(result);
+                })
+                .catch(error => console.error(error));
                 history.push('/projects'); 
             }
         } catch (error) {

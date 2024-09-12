@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\ProjectTypeService;
 use Illuminate\Http\JsonResponse;
 
-class ProjectTypeController extends Controller
+class ProjectTypeController extends ConnectedController
 {
     protected $projectTypeService;
 
@@ -17,7 +17,6 @@ class ProjectTypeController extends Controller
      */
     public function __construct(ProjectTypeService $projectTypeService)
     {
-        $this->middleware('auth:api', []);
         $this->projectTypeService = $projectTypeService;
     }
 

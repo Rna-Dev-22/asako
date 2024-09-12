@@ -94,7 +94,7 @@ const SupplierPage = () => {
                         />
                     </Col>
                     <Col md={3}></Col>
-                    {isAdmin() && 
+                    {isAdmin(projectId) && 
                     <Col md={3}>
                         <Link to={`/projects/${projectId}/add-suppliers`}>
                             <button className="asako-btn asako-btn-primary">Nouveau fournisseur</button>

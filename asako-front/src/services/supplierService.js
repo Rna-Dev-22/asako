@@ -1,4 +1,4 @@
-import axiosInstance from 'config/axiosConfig'; 
+import getAxiosInstance from "config/axiosConfig";
 
 const supplierService = {
 
@@ -8,7 +8,7 @@ const supplierService = {
      * @param {Int16Array} product_id 
      */
     deleteSupplierProduct: async(supplier_id, product_id) => {
-        await axiosInstance.delete(`v1/suppliers/${supplier_id}/products/${product_id}`);
+        await getAxiosInstance().delete(`v1/suppliers/${supplier_id}/products/${product_id}`);
     },
 
     /**
@@ -18,7 +18,7 @@ const supplierService = {
      * @param {Int16Array} product_id 
      */
     updateSupplierProduct: async (data, supplier_id, product_id) => {
-        await axiosInstance.put(`v1/suppliers/${supplier_id}/products/${product_id}`, data);
+        await getAxiosInstance().put(`v1/suppliers/${supplier_id}/products/${product_id}`, data);
     },
 
     /**
@@ -29,7 +29,7 @@ const supplierService = {
      * @param {Int16Array} product_id 
      */
     updateSupplierProductNotices: async (notices = [], supplier_id, product_id) => {
-        await axiosInstance.put(`v1/suppliers/${supplier_id}/products/${product_id}/notices`, {notices: notices});
+        await getAxiosInstance().put(`v1/suppliers/${supplier_id}/products/${product_id}/notices`, {notices: notices});
     },
 
     /**
@@ -39,7 +39,7 @@ const supplierService = {
      * @param {Number} page la page à récupérer
      */
     getSupplierByProductsPaginated: async (products = [], page = 1, projectId) => {
-        const response = await axiosInstance.get('/v1/suppliers', {
+        const response = await getAxiosInstance().get('/v1/suppliers', {
             params: {
                 page: page,
                 products: JSON.stringify(products) ,
@@ -56,7 +56,7 @@ const supplierService = {
      * @returns 
      */
     getSupplierById: async (id) => {
-        const response = await axiosInstance.get(`v1/suppliers/${id}`);
+        const response = await getAxiosInstance().get(`v1/suppliers/${id}`);
         return response.data;
     },
 
@@ -66,7 +66,7 @@ const supplierService = {
      * @param {Array} data Les informations du fournisseurs.
      */
     createSupplier: async (data) => {
-        const response = await axiosInstance.post(`v1/suppliers`, data);
+        const response = await getAxiosInstance().post(`v1/suppliers`, data);
         return response.data
     },
     /**
@@ -76,7 +76,7 @@ const supplierService = {
      * @param {Int16Array} id l'identifiant du fournisseur
      */
     updateSupplier: async (data, id) => {
-        await axiosInstance.put(`v1/suppliers/${id}`, data);
+        await getAxiosInstance().put(`v1/suppliers/${id}`, data);
     },
 
     /**
@@ -85,11 +85,11 @@ const supplierService = {
      * @param {Array} data les informations du nouveau produit du fourniiseur
      */
     addSupplierProduct: async (data) => {
-        await axiosInstance.post(`v1/suppliers/${data.id}/products`, data);
+        await getAxiosInstance().post(`v1/suppliers/${data.id}/products`, data);
     },
 
     validateSupplierInformation: async (data) => {
-        await axiosInstance.post(`v1/validate-supplier`, data);
+        await getAxiosInstance().post(`v1/validate-supplier`, data);
     }
 
 

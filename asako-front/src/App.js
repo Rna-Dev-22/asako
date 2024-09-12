@@ -1,6 +1,5 @@
 import './App.scss';
 import React from 'react';
-import 'bootstrap/dist/css/bootstrap.min.css';
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "./index.scss";
 import { Route, Switch, Redirect } from 'react-router-dom';
@@ -19,15 +18,15 @@ export default function App() {
   return (
     <> 
       <ProfilProvider>
-        <ToastContainer/>
+        <ToastContainer limit={3}/>
         <Switch>
-          <Route path="/home" component={ Home } />
-          <Route path="/members/define-password/:token" component={ DefinePassword } />
-          <Route path="/login" component={ Login } />
-          <Route path="/sign" component={ Sign } />
-          <Route exact path="/projects" component={ ProjectPage } />
-          <Route path="/projects/:projectId/:path?" component={ ProjectRoute } />
-          <Redirect to="/home"/>  
+            <Route path="/home" component={ Home } />
+            <Route path="/members/define-password/:token" component={ DefinePassword } />
+            <Route path="/login" component={ Login } />
+            <Route path="/sign" component={ Sign } />
+            <Route exact path="/projects" component={ ProjectPage } />
+            <Route path="/projects/:projectId/:path?" component={ ProjectRoute } />
+            <Redirect to="/home"/>  
         </Switch>
       </ProfilProvider>
     </>

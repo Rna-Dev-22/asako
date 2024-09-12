@@ -35,6 +35,6 @@ class CreateVProjectsFlowView extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('v_projects_flow');
+        DB::statement('DROP VIEW IF EXISTS v_projects_flow');
     }
 }

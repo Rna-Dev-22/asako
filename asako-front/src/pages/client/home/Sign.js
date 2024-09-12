@@ -1,7 +1,7 @@
 // src/pages/sign.js
 
-import React, { useEffect, useState } from "react";
-import { Col, Container, Form, Row, Spinner  } from "react-bootstrap";
+import React, { useState } from "react";
+import { Col, Container, Form, Row  } from "react-bootstrap";
 import "../../../assets/css/client/auth/sign.css"; 
 import clientService from "services/clientService";
 

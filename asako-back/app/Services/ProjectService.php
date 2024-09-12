@@ -7,8 +7,10 @@ use App\Http\Requests\UpdateProjectRequest;
 use App\Mail\MemberAddedMail;
 use App\Models\Profil;
 use App\Models\Project;
+use App\Models\ProjectUserProfil;
 use App\Models\Role;
 use App\Models\VProjectsFlow;
+use App\Models\VProjectsWithUserProfil;
 use App\Repositories\ProjectRepository;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
@@ -32,6 +34,10 @@ class ProjectService
         $this->userService = $userService;
         $this->projectUserProfilService = $projectUserProfilService;
         $this->passwordResetService = $passwordResetService;
+    }
+
+    public function getUserProfilInProject(int $project, int $userId) : VProjectsWithUserProfil {
+        return $this->projectRepository->findUserProfilInProject($project, $userId);
     }
     
     /**
