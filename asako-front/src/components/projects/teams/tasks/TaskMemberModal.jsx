@@ -102,7 +102,7 @@ const TaskMemberModal = ({ card, close }) => {
                     }
                     {(memberInCard.length === 0 && !onLoad)&& <p>Aucun membre</p>}
                     {memberInCard.map((member, index) => 
-                    <Row className="member" key={index} onClick={()=>removeFromCard(index)}>
+                    <Row className="member" key={member.id} onClick={()=>removeFromCard(index)}>
                         <Col md={1}>
                             <div className="img">
                                 <i className="bi bi-person"></i>
@@ -122,14 +122,14 @@ const TaskMemberModal = ({ card, close }) => {
                     <h6>Membre du projet</h6>
                     {onLoad && 
                     <>
-                        {Array.from({ length: loaderCount }, (_) => (
-                            <div className="member-loader"></div>
+                        {Array.from({ length: loaderCount }, (_, index) => (
+                            <div className="member-loader" key={index}></div>
                         ))}
                     </>
                     }
                     {(memberNotInCard.length === 0 && !onLoad)&& <p>Aucun membre</p>}
                     {memberNotInCard.map((member, index) => 
-                    <Row className="member" onClick={()=>addToCard(index)} key={index}>
+                    <Row key={member.id} className="member" onClick={()=>addToCard(index)}>
                         <Col md={1}>
                             <div className="img">
                                 <i className="bi bi-person"></i>

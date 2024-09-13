@@ -16,8 +16,7 @@ class CreateTaskCardMembersTable extends Migration
         Schema::create('task_card_members', function (Blueprint $table) {
             $table->foreignId('task_card_id')->constrained('task_cards')->onDelete('NO ACTION')->onUpdate('NO ACTION');
             $table->foreignId('user_id')->constrained('users')->onDelete('NO ACTION')->onUpdate('NO ACTION');
-            $table->softDeletes();
-            $table->timestamps();
+            $table->dateTime('deleted_at')->nullable();
 
             $table->primary(['task_card_id', 'user_id'], 'pk_task_card_members');
 

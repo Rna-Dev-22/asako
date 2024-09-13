@@ -29,6 +29,6 @@ class CreateVActiveProjectUserProfils extends Migration
      */
     public function down()
     {
-        DB::statement('DROP VIEW IF EXIST v_active_project_user_profils');
+        DB::statement('DROP VIEW IF EXISTS v_active_project_user_profils');
     }
 }

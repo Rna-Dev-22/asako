@@ -112,7 +112,7 @@ const TaskColumn = ({checkCard, updateCard, addNewCard, updateColumnTitle, remov
                             <button type="submit" className="asako-btn-icon asako-btn-primary">
                                 <i className="bi bi-check"></i>
                             </button>
-                            <button type="submit" className="asako-btn-icon asako-btn-secondary">
+                            <button type="reset" className="asako-btn-icon asako-btn-secondary" onClick={() => setShowInputName(false)}>
                                 <i className="bi bi-x"></i>
                             </button>
                         </div>
@@ -150,7 +150,7 @@ const TaskColumn = ({checkCard, updateCard, addNewCard, updateColumnTitle, remov
                                 autoFocus
                             />
                             <button type="submit" className="asako-btn asako-btn-primary">Ajouter une carte</button>
-                            <button type="reset" className="asako-btn-icon asako-btn-secondary" onClick={handleCloseInput}>
+                            <button type="button" className="asako-btn-icon asako-btn-secondary" onClick={handleCloseInput}>
                                 <i className="bi bi-x-lg"></i>
                             </button>
                         </Form>
