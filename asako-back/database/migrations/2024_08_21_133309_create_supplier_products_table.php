@@ -19,7 +19,7 @@ class CreateSupplierProductsTable extends Migration
             $table->text('description')->nullable(); 
             $table->double('unit_price'); 
             $table->json('notices');
-            $table->timestamp('deleted_at')->nullable(); 
+            $table->dateTime('deleted_at')->nullable(); 
 
             $table->primary(['supplier_id', 'product_id']); 
 

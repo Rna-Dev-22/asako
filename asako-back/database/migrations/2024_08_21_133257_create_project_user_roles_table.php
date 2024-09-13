@@ -17,7 +17,7 @@ class CreateProjectUserRolesTable extends Migration
             $table->unsignedBigInteger('project_id'); 
             $table->unsignedBigInteger('user_id'); 
             $table->unsignedBigInteger('role_id'); 
-            $table->timestamp('deleted_at')->nullable(); 
+            $table->dateTime('deleted_at')->nullable(); 
 
             $table->primary(['project_id', 'user_id', 'role_id']);
 

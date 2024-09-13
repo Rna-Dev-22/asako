@@ -20,6 +20,7 @@ class CreateTaskCardsTable extends Migration
             $table->integer('position')->default(1); 
             $table->date('start_date')->nullable(); 
             $table->dateTime('due_datetime')->nullable(); 
+            $table->integer('done')->default(0); 
             $table->mediumText('description');
             $table->dateTime('deleted_at')->nullable();
 

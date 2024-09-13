@@ -144,7 +144,7 @@ SELECT
     u.password,
     p.project_id,
     pr.id as profil_id,
-    pr.name as profil
+    pr.name as profil,
     CASE 
     WHEN count(p.project_id) = 0 THEN JSON_ARRAY() 
     ELSE 
@@ -154,12 +154,12 @@ SELECT
                 'name', r.name
             )
         )
-    END AS roles,
+    END AS roles
 
 FROM users u 
 LEFT JOIN v_active_project_user_roles p ON p.user_id = u.id
 LEFT JOIN roles r ON p.role_id=r.id
-JOIN v_active_project_user_profils v ON v.user_id=u.user_id AND p.project_id=v.project_id
+JOIN v_active_project_user_profils v ON v.user_id=u.id AND p.project_id=v.project_id
 JOIN profils pr ON v.profil_id = pr.id
 GROUP BY u.id, u.first_name, u.last_name, u.mail, u.contact, u.password, p.project_id;
 

@@ -38,6 +38,6 @@ class CreateVProjectWithUserProfils extends Migration
      */
     public function down()
     {
-        DB::statement('DROP VIEW IF EXIST v_projects_with_user_profils');
+        DB::statement('DROP VIEW IF EXISTS v_projects_with_user_profils');
     }
 }
