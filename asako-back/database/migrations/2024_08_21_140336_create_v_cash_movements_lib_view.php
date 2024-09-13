@@ -50,6 +50,6 @@ class CreateVCashMovementsLibView extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('v_cash_movements_lib');
+        DB::statement('DROP VIEW IF EXISTS v_cash_movements_lib');
     }
 }

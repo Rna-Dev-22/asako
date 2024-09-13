@@ -20,7 +20,7 @@ class CreateSuppliersTable extends Migration
             $table->text('opening_time')->collation('utf8mb4_unicode_ci')->nullable(); 
             $table->text('location')->collation('utf8mb4_unicode_ci')->nullable(); 
             $table->foreignId('project_id')->constrained('projects')->onDelete('restrict')->onUpdate('restrict');
-            $table->timestamp('deleted_at')->nullable();
+            $table->dateTime('deleted_at')->nullable();
 
             // Add index
             $table->index('project_id', 'suppliers_project_id_foreign');

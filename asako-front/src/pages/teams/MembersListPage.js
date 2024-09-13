@@ -59,7 +59,7 @@ const MembersListPage = () => {
         <>
             <div className="members-list-container">
                 <h1>Listes des <span>responsables</span></h1>
-                {isAdmin() && 
+                {isAdmin(projectId) && 
                 <NewMemberModal projectId={projectId} loadData={loadData} optionData={optionData} onLoad={setOnAddLoad}/>
                 }
                 <Row>

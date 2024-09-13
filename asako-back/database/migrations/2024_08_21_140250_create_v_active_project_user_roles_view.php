@@ -29,6 +29,6 @@ class CreateVActiveProjectUserRolesView extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('v_active_project_user_roles');
+        DB::statement('DROP VIEW IF EXISTS v_active_project_user_roles');
     }
 }

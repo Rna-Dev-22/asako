@@ -1,6 +1,11 @@
-import axiosInstance from 'config/axiosConfig'; 
+import getAxiosInstance from "config/axiosConfig";
 
 const projectService = {
+
+    getUserProfil: async (userId, projectId) => {
+        const response = await getAxiosInstance().get(`v1/projects/${projectId}/user-profils/${userId}`);
+        return response.data;
+    },
 
     /**
      * Récupère tous les types de projets
@@ -9,7 +14,7 @@ const projectService = {
      */
     getAllTypeProject: async () => {
         try {
-            const response = await axiosInstance.get(`/v1/projects/types`);
+            const response = await getAxiosInstance().get(`/v1/projects/types`);
             return response.data;
         } catch (error) {
             throw error;
@@ -23,7 +28,7 @@ const projectService = {
      */
     getClientConnectedProject: async () => {
         try {
-            const response = await axiosInstance.get(`/v1/projects`);
+            const response = await getAxiosInstance().get(`/v1/projects`);
             return response.data[0];
         } catch (error) {
             throw error;
@@ -38,7 +43,7 @@ const projectService = {
      */
     createProject: async (data) => {
         try {
-            const response = await axiosInstance.post(`/v1/projects`, data);
+            const response = await getAxiosInstance().post(`/v1/projects`, data);
             return response.data[0];
         } catch (error) {
             throw error;
@@ -47,7 +52,7 @@ const projectService = {
 
     updateProject: async (data, id) => {
         try {
-            const response = await axiosInstance.put(`/v1/projects/${id}`, data);
+            const response = await getAxiosInstance().put(`/v1/projects/${id}`, data);
             return response.data[0];
         } catch (error) {
             throw error;
@@ -56,7 +61,7 @@ const projectService = {
 
     deleteProject: async (id) => {
         try {
-            const response = await axiosInstance.delete(`/v1/projects/${id}`);
+            const response = await getAxiosInstance().delete(`/v1/projects/${id}`);
             return response.data[0];
         } catch (error) {
             throw error;

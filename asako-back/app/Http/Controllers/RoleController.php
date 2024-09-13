@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\RoleService;
 use Illuminate\Http\JsonResponse;
 
-class RoleController extends Controller
+class RoleController extends ConnectedController
 {
     protected $roleService;
 

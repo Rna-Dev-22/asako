@@ -29,6 +29,6 @@ class CreateVActiveProjectsView extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('v_active_projects');
+        DB::statement('DROP VIEW IF EXISTS v_active_projects');
     }
 }

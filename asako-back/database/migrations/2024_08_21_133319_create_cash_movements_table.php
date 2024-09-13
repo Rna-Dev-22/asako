@@ -25,7 +25,7 @@ class CreateCashMovementsTable extends Migration
             $table->double('total_inflow');
             $table->double('total_outflow');
             $table->unsignedBigInteger('project_id');
-            $table->timestamp('deleted_at')->nullable(); 
+            $table->dateTime('deleted_at')->nullable(); 
             $table->date('movement_date'); 
 
             $table->index('cash_register_id'); 

@@ -9,7 +9,8 @@ import MembersListPage from 'pages/teams/MembersListPage';
 import ProjectLayout from 'layouts/ProjectLayout';
 import CashMovement from 'pages/projects/cashing/CashMovementPage';
 import CashMovementParameterPage from 'pages/projects/cashing/CashMovementParameterPage';
-import TaskPage from 'pages/projects/teams/TaskPage';
+import TaskPage from 'pages/projects/teams/TaskPage.jsx';
+import { TaskProvider } from 'contexts/TaskContext';
 
 const ProjectRoute = () => {
     return (
@@ -20,11 +21,13 @@ const ProjectRoute = () => {
                 <Route exact path="/projects/:projectId/suppliers/:id" component={ SupplierDetailPage } />
                 <Route exact path="/projects/:projectId/add-suppliers" component={ AddSupplierPage } />
                 <Route exact path="/projects/:projectId/dashboard" component={ Dashboard } />
-                <Route exact path="/projects/:projectId/teams" component={ MembersListPage } />
-                <Route exact path="/projects/:projectId/tasks" component={ TaskPage } />
+                <Route exact path="/projects/:projectId/teams/members" component={ MembersListPage } />
                 <Route exact path="/projects/:projectId/cash-movements" component={ CashMovement } />
                 <Route exact path="/projects/:projectId/cash-movement-parameters/{detail}" component={ CashMovementParameterPage } />
                 <Route exact path="/projects/:projectId/cash-movement-parameters" component={ CashMovementParameterPage } />
+                <TaskProvider>
+                    <Route exact path="/projects/:projectId/teams/tasks" component={ TaskPage } />
+                </TaskProvider>
             </Switch>
         </ProjectLayout>
     );

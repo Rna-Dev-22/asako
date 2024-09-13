@@ -1,4 +1,4 @@
-import axiosInstance from 'config/axiosConfig'; 
+import getAxiosInstance from "config/axiosConfig";
 
 const productService = {
 
@@ -8,7 +8,7 @@ const productService = {
      * @returns Tous les types de produits
      */
     getAllProduct: async () => {
-        const response = await axiosInstance.get('v1/products');
+        const response = await getAxiosInstance().get('v1/products');
         return response.data
     },
 
@@ -19,7 +19,7 @@ const productService = {
      * @returns Tous les types de produits
      */
     getProductByProject: async (projectId) => {
-        const response = await axiosInstance.get(`v1/projects/${projectId}/products`);
+        const response = await getAxiosInstance().get(`v1/projects/${projectId}/products`);
         return response.data
     },
 

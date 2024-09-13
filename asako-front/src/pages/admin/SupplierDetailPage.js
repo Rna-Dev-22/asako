@@ -42,11 +42,11 @@ const SupplierDetailPage = () => {
 
 
     return (
-        <>
+        <Container>
             <Link to={`/projects/${projectId}/add-suppliers`}>
                 <Card className="mb-4 add-supplier-card">
                     <Card.Body>
-                        <Card.Text>Appuiez ici pour ajouter un nouveau fournisseur</Card.Text>
+                        <Card.Text>Appuyez ici pour ajouter un nouveau fournisseur</Card.Text>
                     </Card.Body>
                 </Card>
             </Link>
@@ -152,7 +152,7 @@ const SupplierDetailPage = () => {
                                                         supplier_id={supplier.id}
                                                         loadData={loadData}
                                                         />
-                                                        { isAdmin() &&
+                                                        { isAdmin(projectId) &&
                                                             <DeleteSupplierProductModal
                                                             product={product}
                                                             supplier={supplier}
@@ -171,7 +171,7 @@ const SupplierDetailPage = () => {
                     </Card>
                 </Col>
             </Row>
-        </>
+        </Container>
     )
 }
 

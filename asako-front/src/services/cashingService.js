@@ -1,5 +1,4 @@
-import axiosInstance from "config/axiosConfig";
-
+import getAxiosInstance from "config/axiosConfig";
 
 
 const cashingService = {
@@ -18,7 +17,7 @@ const cashingService = {
             end_date: filter.end_date,
             page: page,
         };
-        const response = await axiosInstance.get(`v1/projects/${projectId}/cash-movements/filtered`, {
+        const response = await getAxiosInstance().get(`v1/projects/${projectId}/cash-movements/filtered`, {
             params: params
         });
         return response.data;
@@ -31,7 +30,7 @@ const cashingService = {
      * @returns project_id|total_inflow|total_outflow|totao_profit.
      */
     getProjectFlow: async (projectId) => {
-        const response = await axiosInstance.get(`v1/projects/${projectId}/flow`);
+        const response = await getAxiosInstance().get(`v1/projects/${projectId}/flow`);
         return response.data;
     },
 
@@ -45,7 +44,7 @@ const cashingService = {
      * @returns Array CashRegisters Paginated.
      */
     getCashRegistersFlowByProjectAndName: async (projectId, filter, page = 1) => {
-        const response = await axiosInstance.get(`v1/projects/${projectId}/cash-registers-flow`, {
+        const response = await getAxiosInstance().get(`v1/projects/${projectId}/cash-registers-flow`, {
             params: {
                 order: filter.order,
                 orderBy: filter.orderBy,
@@ -62,7 +61,7 @@ const cashingService = {
      * @returns members|suppliers|cashRegisters|cashMovementType
      */
     getCashMovementsOptionsByProject: async (projectId) => {
-        const response = await axiosInstance.get(`v1/projects/${projectId}/cash-movements/options`);
+        const response = await getAxiosInstance().get(`v1/projects/${projectId}/cash-movements/options`);
         return response.data;
     },
 
@@ -73,7 +72,7 @@ const cashingService = {
      * @returns une liste des mouvements de caisse du projet
      */
     getCashMovementByProject: async (projectId, page = 1) => {
-        const response = await axiosInstance.get(`v1/projects/${projectId}/cash-movements`, {
+        const response = await getAxiosInstance().get(`v1/projects/${projectId}/cash-movements`, {
             params: { page: page }
         });
         return response.data;
@@ -86,7 +85,7 @@ const cashingService = {
      * @returns une liste des mouvements de caisse du projet
      */
     getCashMovementByCashRegister: async (projectId, cashRegisterId, page = 1) => {
-        const response = await axiosInstance.get(`v1/projects/${projectId}/cash-registers/${cashRegisterId}/cash-movements`, {
+        const response = await getAxiosInstance().get(`v1/projects/${projectId}/cash-registers/${cashRegisterId}/cash-movements`, {
             params: { page: page }
         });
         return response.data;
@@ -99,7 +98,7 @@ const cashingService = {
      * @returns une liste des mouvements de caisse du projet
      */
     updateCashMovement: async (data, projectId, cashMovementId) => {
-        await axiosInstance.put(`v1/projects/${projectId}/cash-movements/${cashMovementId}`, data);
+        await getAxiosInstance().put(`v1/projects/${projectId}/cash-movements/${cashMovementId}`, data);
     },
     /**
      * Ajout un nouveau mouvement de caisse.
@@ -108,7 +107,7 @@ const cashingService = {
      * @returns une liste des mouvements de caisse du projet
      */
     addCashMovement: async (data, projectId) => {
-        const response = await axiosInstance.post(`v1/projects/${projectId}/cash-movements`, data);
+        const response = await getAxiosInstance().post(`v1/projects/${projectId}/cash-movements`, data);
         return response.data;
     },
     /**
@@ -118,7 +117,7 @@ const cashingService = {
      * @returns une liste des mouvements de caisse du projet
      */
     deleteCashMovement: async (projectId, cashMovementId) => {
-        await axiosInstance.delete(`v1/projects/${projectId}/cash-movements/${cashMovementId}`);
+        await getAxiosInstance().delete(`v1/projects/${projectId}/cash-movements/${cashMovementId}`);
     },
 
 

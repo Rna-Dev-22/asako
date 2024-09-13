@@ -7,7 +7,7 @@ use App\Services\CashMovementTypeService;
 use Exception;
 use Illuminate\Http\JsonResponse;
 
-class CashMovementTypeController extends Controller
+class CashMovementTypeController extends ConnectedController
 {
     
     protected $cashMovementTypeService;
@@ -38,7 +38,7 @@ class CashMovementTypeController extends Controller
             $this->cashMovementTypeService->addNewCashMovementType($data, $projectId);
             return response()->json();
         } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return responseWithErrorAndDefaultMessage($e);
         }
     }
 
@@ -57,7 +57,7 @@ class CashMovementTypeController extends Controller
             $this->cashMovementTypeService->updateCashMovementType($data, $cashMovementTypeId);
             return response()->json();
         } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return responseWithErrorAndDefaultMessage($e);
         }
     }
 }   

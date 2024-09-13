@@ -25,7 +25,7 @@ class ResetPasswordController extends Controller
             $this->userService->resetPassword($data['token'], $data['password']);
             return response()->json(null, 201);
         } catch (Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return responseWithErrorAndDefaultMessage($e);
         }
     }
 }

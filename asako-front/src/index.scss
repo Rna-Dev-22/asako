@@ -3,8 +3,9 @@
   --secondary-color: #475252; 
   --warning-color: #FFC107; 
   --danger-color: #DC3545; 
+  --success-color: green; 
   --primary-color-darker: #499e89;
-  --font-color: #111;
+  --font-color: #172b4D;
   --font-color-gray: rgb(134, 125, 125); 
   --font-color-light: white; 
   --neutral-color: #F8F9FA;
@@ -12,6 +13,10 @@
   --border-color: #e4d8d8;
   --link-color: #5184cf;
   --loader-gray-color: #F5F5F5;
+  --bg-task-card: white;
+  --bg-task-column: #f6f8fc;
+  --bg-task-button-hover: #edf2fa;
+  --bg-button-task-hover: #dbe4eb;
 }
 
 body {

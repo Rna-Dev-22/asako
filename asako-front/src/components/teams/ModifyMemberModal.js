@@ -1,12 +1,10 @@
 import FormText from "components/FormText";
 import FormMultiSelect from "components/FormMultiSelect";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Col, Form, Modal, Row } from "react-bootstrap";
 import teamService from "services/teamService";
-import utilService from "services/utilService";
 import { formatMemberForm } from "utils/FormFormatter";
 import {useParams} from "react-router-dom";
-import profilService from "services/profilService";
 import FormSelect from "components/FormSelect";
 
 const ModifyMemberModal = ({ member, loadData, optionData }) => {

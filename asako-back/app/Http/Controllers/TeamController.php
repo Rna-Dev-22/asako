@@ -7,7 +7,7 @@ use App\Services\MemberService;
 use Exception;
 use Illuminate\Http\JsonResponse;
 
-class TeamController extends Controller
+class TeamController extends ConnectedController
 {
     
     protected $memberService;
@@ -60,7 +60,7 @@ class TeamController extends Controller
             $data = $this->memberService->getMembersByProject($projectId);
             return response()->json($data);
         } catch (Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return responseWithErrorAndDefaultMessage($e);
         }
     }
     
@@ -77,7 +77,7 @@ class TeamController extends Controller
             $result = $this->memberService->addMemberToProject($data, $projectId);
             return response()->json($result);
         } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return responseWithErrorAndDefaultMessage($e);
         }
     }
 }
