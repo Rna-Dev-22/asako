@@ -1,49 +1,85 @@
 .contact-container {
     height: calc(100vh - 50px);
-    padding-top: 50px;
     position: relative;
     display: grid;
     justify-content: center;
-}
-
-.contact__tabs {
-    width: 800px;
-    justify-content: center;
-}
-
-.contact__tab--active {
-    background: var(--primary-color) !important;
-    color: var(--font-color-light) !important;
-}
-
-.contact__tab {
-}
-
-.contact__tab--mail {
-    text-align: center;
-}
-
-.contact__tab--mail button {
-    padding: 10px 20px;
-    width: 100%;
-    border-radius: 10px;
-    background: var(--primary-color);
+    background-color: var(--primary-color);
     color: var(--font-color-light);
-}
 
-.contact__tab--phone {
-    text-align: center;
     display: flex;
-    justify-content: center;
+
+    .card {
+        position: absolute;
+        top: 15%;
+        padding: 50px;
+        color: var(--font-color);
+        border-radius: 20px;
+        min-width: 200px;
+        width: 80vw;
+        height: fit-content;
+        .title {
+            text-align: center;
+            h3 {
+                span {
+                    color: var(--primary-color);
+                }
+                margin-bottom: 50px;
+            }
+        }
+
+        .nav-tabs {
+            justify-content: flex-start;
+
+            .nav-link.active {
+                text-decoration: underline;
+            }
+            
+        }
+    }
 }
 
-.contact__tab--phone ul {
-    display: grid;
-    justify-content: center;
+.tab-container {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+    .caption {
+        width: 800px;
+        height: auto;
+
+        img {
+            width: 100%; 
+            aspect-ratio: 1 / 1; 
+            object-fit: cover; 
+        }
+    }
+
+    .mail {
+        width: 100%;
+        .submit-group {
+            display: flex;
+            justify-content: center;
+        }
+        button[type="submit"] {
+            padding: 5px 100px;
+        }
+    }
+
+    .phone {
+        width: 100%;
+        display: grid;
+        justify-content: center;
+        ul {
+            list-style: none;
+            display: grid;
+            padding-top: 20px;
+            li {
+                font-size: 20pt;
+            }
+        }
+    }
 }
 
-.contact__tab--phone ul li {
-    font-size: 60px;
-    font-weight: 700;
-    list-style: none;
-}
+
+
+

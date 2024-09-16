@@ -7,27 +7,44 @@ import "../../assets/css/client/home/contact.scss";
 
 const Contact =() => {
     
-    const [key, setKey] = useState('contact-mail')
+    const [key, setKey] = useState('contact-phone');
+
+    const isActive = (tabKey) => 'contact-'+tabKey === key;
 
     return (
         <>
-            <div className="contact-container" >
-                <Tabs
-                id="controlled-tab-example"
-                activeKey={key}
-                onSelect={(k) => setKey(k)}
-                className="mb-3 contact__tabs"
-                >
-                    <Tab eventKey="contact-mail" title="Contacter par mail" tabClassName={key === "contact-mail" ? "contact__tab--active" : "contact__tab"}>
-                        <ContactEmail />
-                    </Tab>
-                    <Tab eventKey="contact-phone" title="Contacter par téléphone" tabClassName={key === "contact-phone"  ? "contact__tab--active" : "contact__tab"}> 
-                        <ContactPhone />
-                    </Tab>
-                </Tabs>
+            <div className="contact-container">
+                <div className="card">
+                    <div className="title">
+                        <h3>Nous <span>Contacter</span></h3>
+                    </div>
+                    <Tabs
+                    id="controlled-tab-example"
+                    activeKey={key}
+                    onSelect={(k) => setKey(k)}
+                    className="mb-3 tabs"
+                    >
+                        <Tab eventKey="contact-mail" title="Email" tabClassName={isActive('mail') ? 'active' : undefined}>
+                            <div className="tab-container">
+                                <div className="caption">
+                                    <img src="/assets/img/login.png" alt="mail"/>
+                                </div>
+                                <ContactEmail />
+                            </div>
+                        </Tab>
+                        <Tab eventKey="contact-phone" title="Téléphone & Réseaux" tabClassName={isActive('phone') ? 'active' : undefined}> 
+                            <div className="tab-container">
+                                <div className="caption">
+                                    <img src="/assets/img/login.png" alt="mail"/>
+                                </div>
+                                <ContactPhone />
+                            </div>
+                        </Tab>
+                    </Tabs>
+                </div>
             </div>
-            <div id="contact"/>
 
+            <div id="contact"/>
         </>
     )
 
