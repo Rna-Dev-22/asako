@@ -69,7 +69,7 @@ const AddProjectModal = ({loadData}) => {
             </button>
 
             <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal"> 
-                <Form onSubmit={handleSubmit}>
+                <Form onSubmit={handleSubmit} className="project-form">
                     <Modal.Header className="header">
                         <Modal.Title>Ajouter un Projet</Modal.Title>
                         <i className="bi bi-x-lg" onClick={handleClose}></i>
@@ -115,7 +115,7 @@ const AddProjectModal = ({loadData}) => {
                             </Form.Control.Feedback>
                         </Form.Group>
 
-                        <Form.Group controlId="AddProjectFormDescription" className="project__form--group mb-3">
+                        <Form.Group controlId="AddProjectFormDescription" className="project__form--group description-form mb-3">
                         <Form.Label>
                             <span> <i className="bi bi-info-circle"></i> </span>
                             Description
