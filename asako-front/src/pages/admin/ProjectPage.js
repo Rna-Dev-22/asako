@@ -5,6 +5,7 @@ import AddProjectModal from "../../components/admin/AddProjectModal";
 import projectService from "services/projectService";
 import Navbar from "templates/shared/Navbar";
 import { Col, Container, Row } from "react-bootstrap";
+import ReactQuill from "react-quill";
 
 const ProjectPage = () => {
     const [projects, setProjects] = useState([]);

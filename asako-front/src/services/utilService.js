@@ -13,8 +13,7 @@ const utilService = {
             profilOptions.push({value: profil.id, label: profil.name})
         });
         return profilOptions;
-    },
-
+    }
 }
 
 export default utilService;

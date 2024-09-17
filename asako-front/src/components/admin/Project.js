@@ -23,13 +23,12 @@ const Project = ({ data, loadData }) => {
         <>
             <Card className="project">
                 <Card.Header onClick={chooseProject} >
-                    <h4>{data.name}</h4>
+                    <h4>{data.name} ({data.project_type})</h4>
                 </Card.Header>
                 <Card.Body onClick={chooseProject} >
-                    <h5>{data.project_type}</h5>
-                    <div className="description-container">
-                        <p>{data.description}</p>
-                    </div>
+                    <div
+                        dangerouslySetInnerHTML={{__html: data.description}}
+                    />
                 </Card.Body>
                 <Card.Footer>
                     {isAdmin(data.profil_id) &&

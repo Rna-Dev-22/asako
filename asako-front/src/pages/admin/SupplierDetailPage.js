@@ -117,7 +117,12 @@ const SupplierDetailPage = () => {
                                             <>
                                                 <td colSpan={4} onClick={()=>showProduct(product.id)} className="global_information">
                                                     <p><strong>Produit: </strong>{product.name}</p>
-                                                    <p><strong>Description: </strong>{product.description}</p>
+                                                    <p>
+                                                        <strong>Description: </strong>
+                                                        <div
+                                                            dangerouslySetInnerHTML={{__html: product.description}}
+                                                        />
+                                                    </p>
                                                     <p><strong>Prix: </strong>{product.unit_price.toLocaleString()}</p>
                                                     <p><strong>Avis:</strong></p>
                                                     <ul>
@@ -143,7 +148,11 @@ const SupplierDetailPage = () => {
                                             <>
                                                 <td onClick={()=>showProduct(product.id)} className="name">{product.name}</td>
                                                 <td onClick={()=>showProduct(product.id)} className="unit_price">{product.unit_price.toLocaleString()}</td>
-                                                <td onClick={()=>showProduct(product.id)} className="description">{product.description}</td>
+                                                <td onClick={()=>showProduct(product.id)} className="description">
+                                                    <div
+                                                        dangerouslySetInnerHTML={{__html: product.description}}
+                                                    />
+                                                </td>
                                                 <td onClick={()=>showProduct(product.id)} className="notice">{product.notices.length > 0 ? product.notices[0] : 'Aucun Avis'}</td>
                                                 <td className="action">
                                                     <div className="asako-btn-group">

@@ -1,7 +1,10 @@
 import DeletingNoticeTooltip from "components/DeletingNoticeTooltip";
+import quillConfig from "config/quillConfig";
 import React, { useState } from "react";
 import { Button, Form, InputGroup, Modal, OverlayTrigger } from "react-bootstrap";
 import supplierService from "services/supplierService";
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
 
 const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
     const [formNotice, setFormNotice] = useState("");
@@ -12,6 +15,8 @@ const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
     const [errors, setErrors] = useState({});
     const [show, setShow] = useState(false);
 
+    const quillModule = quillConfig.getQuillModuleForProductSupplier;
+    const quillFormat = quillConfig.getQuillFormatForProductSupplier;
     const handleShow = () => {
         setShow(true);
         setFormData({
@@ -91,14 +96,14 @@ const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
                                     <i className="bi bi-info-circle"></i> Description
                                 </span>
                             </Form.Label>
-                            <Form.Control
-                            as="textarea"
-                            rows={6}
-                            name="description"
-                            value={formData.description}
-                            onChange={handleChange}
-                            placeholder="description"
-                            autoFocus
+                            <ReactQuill
+                                className="product-quill"
+                                theme="snow"
+                                value={formData.description}
+                                onChange={(value) => setFormData({...formData, description: value})}
+                                modules={quillModule}
+                                formats={quillFormat}
+                                placeholder="Écrivez la description ici..."
                             />
                         </Form.Group>
 
@@ -127,7 +132,7 @@ const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
                             </InputGroup>
                         </Form.Group>
 
-                        <Form.Group controlId="NoticeForm" className="mb-3 form-notice">
+                        <Form.Group controlId="NoticeForm" className="mb-3 form-notices">
                             <Form.Label>
                                 <span> 
                                     <i className="bi bi-chat-dots"></i> Vos avis
@@ -153,7 +158,7 @@ const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
                                             delay={{ show: 250, hide: 400 }}
                                             overlay={DeletingNoticeTooltip}
                                         >
-                                            <i className="bi bi-x-lg" onClick={() => deleteNotice(index)}></i> 
+                                            <i className="bi bi-trash" onClick={() => deleteNotice(index)}></i> 
                                         </OverlayTrigger>
                                             {item}
                                         </li>

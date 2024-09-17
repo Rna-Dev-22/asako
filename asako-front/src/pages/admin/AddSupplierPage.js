@@ -21,16 +21,7 @@ const AddSupplierPage = () => {
         opening_time: "",
         facebook_link: "",
     });
-    const fakeProduct = [
-        {
-            name: 'JEAN0',
-            description: "<p>JEAN Slim</p>",
-            unit_price: 0,
-            notices: []
-        }
-    ];
-    const [supplierProductsData, setSupplierProductsData] = useState(fakeProduct); //TODO: erase
-    // const [supplierProductsData, setSupplierProductsData] = useState([]);
+    const [supplierProductsData, setSupplierProductsData] = useState([]);
     const [step, setStep] = useState(0);
     const [errors, setErrors] = useState({});
     const stepText = [
@@ -96,8 +87,8 @@ const AddSupplierPage = () => {
                         <span className="step">Étape {step + 1}</span> - {stepText[step]}
                     </Card.Header>
                     <Card.Body>
-                        {step === 1 && <StepSupplierInformation formData={formData} handleChange={handleChange} errors={errors}/>}
-                        {step === 0 && <StepSupplierProduct supplierProductsData={supplierProductsData} setSupplierProductsData={setSupplierProductsData} errors={errors}/> }
+                        {step === 0 && <StepSupplierInformation formData={formData} handleChange={handleChange} errors={errors}/>}
+                        {step === 1 && <StepSupplierProduct supplierProductsData={supplierProductsData} setSupplierProductsData={setSupplierProductsData} errors={errors}/> }
                         {step === 2 && <RecapStepAddSupplier information={formData} products={supplierProductsData}/>}
                     </Card.Body>
                     <Card.Footer className="--footer" style={{ display: 'flex', justifyContent: 'flex-end' }}>

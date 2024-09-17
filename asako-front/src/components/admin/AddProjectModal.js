@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Form, Modal } from "react-bootstrap";
+import 'react-quill/dist/quill.snow.css';
+import ReactQuill from "react-quill";
 import projectService from "services/projectService";
+import quillConfig from "config/quillConfig";
 
 const AddProjectModal = ({loadData}) => {
     const [name, setName] = useState("");
@@ -11,6 +14,9 @@ const AddProjectModal = ({loadData}) => {
         description: [],
         type: []
     });
+
+    const quillModule = quillConfig.getQuillModuleForProject();
+    const quillFormat = quillConfig.getQuillFormatForProject();
     
     const [types, setTypes] = useState([]);
 
@@ -114,17 +120,14 @@ const AddProjectModal = ({loadData}) => {
                             <span> <i className="bi bi-info-circle"></i> </span>
                             Description
                         </Form.Label>
-                        <Form.Control
-                            type="text"
-                            className="project__form--input"
-                            placeholder="Description"
-                            as="textarea"
-                            rows="5"
+                        <ReactQuill
+                            theme="snow"
                             value={description}
-                            isInvalid={!!showError('description')}
-                            onChange={e => setDescription(e.target.value)}
+                            onChange={(value) => setDescription(value)}
+                            modules={quillModule}
+                            formats={quillFormat}
+                            placeholder="Écrivez la description ici..."
                         />
-
                         <Form.Control.Feedback type="invalid">
                             {showError('description')}
                         </Form.Control.Feedback>

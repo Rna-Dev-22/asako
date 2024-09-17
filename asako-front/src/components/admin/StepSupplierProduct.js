@@ -7,6 +7,7 @@ import { formatMGA } from "utils/NumberFormatter";
 import { useParams } from "react-router-dom";
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
+import quillConfig from "config/quillConfig";
 
 const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, errors}) => {
     const { projectId } = useParams();
@@ -20,21 +21,8 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
         unit_price: 0
     });
 
-    const quillModule = {
-        toolbar: [
-          ['bold', 'italic', 'underline'],
-          [{'list': 'ordered'}, {'list': 'bullet'}],
-          ['link'],
-          ['clean']
-        ],
-      };
-      
-    const quillFormat = [
-        'header', 'font', 'size',
-        'bold', 'italic',
-        'list', 'bullet', 'indent',
-        'link'
-    ];
+    const quillModule = quillConfig.getQuillModuleForProductSupplier;
+    const quillFormat = quillConfig.getQuillFormatForProductSupplier;
 
     const selectProductRef = useRef(null);
     const handleSelectChange = (selectedOption, actionMeta) => {
@@ -187,7 +175,7 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
                             </InputGroup>
                         </Form.Group>
 
-                        <Form.Group controlId="NoticeForm" className="mb-3">
+                        <Form.Group controlId="NoticeForm" className="mb-3 form-notices">
                             <Form.Label>
                                 <span> 
                                     <i className="bi bi-chat-dots"></i> Vos avis
@@ -205,7 +193,14 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
                                 </Button>
                             </InputGroup>
                             <ul>
-                                {formData.notices.map((item, index) => <li key={index}> <i className="bi bi-x-lg" onClick={() => deleteNotice(index)}></i> {item}</li>)}
+                                {formData.notices.map((item, index) => 
+                                    <li key={index} className="mb-3">
+                                        <span>
+                                            {item}
+                                        </span>
+                                        <i className="bi bi-trash" onClick={() => deleteNotice(index)}></i> 
+                                    </li>
+                                )}
                             </ul>
                         </Form.Group>
                         <button className="asako-btn asako-btn-primary w-100">Ajouter</button>

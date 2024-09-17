@@ -7,6 +7,29 @@
 }
 
 .supplier-information {
+    .form-notices {
+        ul {
+            list-style: circle;
+            li {
+                display: flex;
+                justify-content: space-between;
+                padding: 5px 10px;
+                margin-bottom: 2px !important;
+                border-radius: 5px;
+                span {
+                    padding-inline: 10px;
+                }
+                i {
+                    color: var(--danger-color);
+                    cursor: pointer;
+                }
+            }
+
+            li:hover {
+                background-color: var(--border-color);
+            }
+        }
+    }
     .quill {
         .ql-editor {
             height: 100px;
@@ -39,7 +62,6 @@
     }
 
     .action-icons {
-        width: 10%;
     }
 
     .action-icons {
