@@ -15,26 +15,7 @@ const utilService = {
             profilOptions.push({value: profil.id, label: profil.name})
         });
         return profilOptions;
-    },
-
-    parseDateFromDatePicker(date) {
-        if (!date) {
-            return "";  
-        }
-        return date.toLocaleString().split(' ')[0];
-    },
-    
-
-    getFile: async (filePath) => {
-        const response = await getAxiosInstance().get(`v1/files`, {params: {filepath: filePath}});
-        return response.data.url;
-    },
-    
-    downloadFile: async (filePath) => {
-        const response = await getAxiosInstance().get(`v1/files/download`, {responseType: 'blob',params: {filepath: filePath}});
-        return response.data;
     }
-
 }
 
 export default utilService;
