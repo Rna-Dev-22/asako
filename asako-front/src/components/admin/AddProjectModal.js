@@ -76,6 +76,7 @@ const AddProjectModal = ({loadData}) => {
                         </Form.Label>
                         <Form.Control
                             type="text"
+                            autoFocus
                             placeholder="Nom du projet"
                             value={name}
                             onChange={e => setName(e.target.value)}

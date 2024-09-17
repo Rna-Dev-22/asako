@@ -3,10 +3,13 @@ import '../../assets/css/admin/project-page.scss';
 import Project from "../../components/admin/Project";
 import AddProjectModal from "../../components/admin/AddProjectModal";
 import projectService from "services/projectService";
+import Navbar from "templates/shared/Navbar";
+import { Col, Container, Row } from "react-bootstrap";
 
 const ProjectPage = () => {
     const [projects, setProjects] = useState([]);
     const [nbProject, setNbProject] = useState(0);
+    const [loading, setLoading] = useState(true);
 
     const loadData = () => {
         projectService.getClientConnectedProject()
@@ -14,7 +17,8 @@ const ProjectPage = () => {
             setProjects(result.projects);
             setNbProject(result.nb_project);
         })
-        .catch(error => console.error(error));
+        .catch(error => console.error(error))
+        .finally(() => setLoading(false));
     }
 
     useEffect(() => {
@@ -23,17 +27,22 @@ const ProjectPage = () => {
 
     return (
         <>
-            <div className="project">
+            <Navbar fullWidth/>
+            <div className="projects-container">
                 <h1>Configuration <span>des projets</span></h1>
                 <AddProjectModal loadData={loadData}/>
-                
-                <h3 className="mt-3 mb-3">Vos projets (<span>{nbProject}</span>)</h3>
-                <div className="row">
-
-                {projects.map((project, index) => 
-                    <Project data={project} loadData={loadData} key={index}/>
-                )}
-                </div>
+                <h3 className="mt-3 mb-4">Vos projets (<span>{nbProject}</span>)</h3>
+                <Row>
+                    {loading ? (
+                        <p>Chargement des projets...</p> 
+                    ) : (
+                        projects.map((project) => (
+                            <Col md={3} className="mb-3 mr-3" key={project.id}>
+                                <Project data={project} loadData={loadData} />
+                            </Col>
+                        ))
+                    )}
+                </Row>
             </div>
         </>
     );

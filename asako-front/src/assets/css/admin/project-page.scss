@@ -1,5 +1,41 @@
-.project {
+.projects-container {
+    margin-top: 50px;
+    padding: 50px;
 
+    .project {
+        &.card {
+            cursor: pointer;
+            max-width: 500px;
+            .card-header {
+                background-color: white;
+            }
+    
+            .card-body {
+                .description-container {
+                    width: 100%;
+                    height: 50px;
+                }
+            }
+    
+            .card-footer {
+                cursor: auto;
+                background-color: white;
+                display: flex;
+                justify-content: flex-end;
+            }
+        }
+
+        &.card:hover {
+            transform: scale(1.1);
+            transition: all 0.3s ease-in-out;
+        }
+    }
+}
+
+
+
+
+.projects-container {
     h1 {
         text-align: center;
         span {
@@ -18,6 +54,10 @@
     .project__card {
         cursor: pointer;
         width: 400px;
+
+        .card-header, .card-footer {
+            background: white;
+        }
     }
 
 }

@@ -6,6 +6,7 @@ import ModifyProjectModal from "./ModifyProjectModal";
 import DeleteProjectModal from "./DeleteProjectModal";
 import { useProfil } from "contexts/ProfilContext";
 import clientService from "services/clientService";
+import { Card } from "react-bootstrap";
 
 const Project = ({ data, loadData }) => {
     const { setProfil, isAdmin } = useProfil(); 
@@ -20,23 +21,25 @@ const Project = ({ data, loadData }) => {
 
     return (
         <>
-            <div className="card project__card mb-3 mr-3" onClick={chooseProject}>
-                <div className="card-header project__card--header">
+            <Card className="project">
+                <Card.Header onClick={chooseProject} >
                     <h4>{data.name}</h4>
-                </div>
-                <div className="card-body">
+                </Card.Header>
+                <Card.Body onClick={chooseProject} >
                     <h5>{data.project_type}</h5>
-                    <p>{data.description}</p>
-                </div>
-                <div className="card-footer project__card--footer">
+                    <div className="description-container">
+                        <p>{data.description}</p>
+                    </div>
+                </Card.Body>
+                <Card.Footer>
                     {isAdmin(data.profil_id) &&
                     <>
                         <ModifyProjectModal data={data} loadData={loadData}/>
                         <DeleteProjectModal data={data} loadData={loadData}/>
                     </> 
                     }
-                </div>
-            </div>
+                </Card.Footer>
+            </Card>
         </>
     );
 }

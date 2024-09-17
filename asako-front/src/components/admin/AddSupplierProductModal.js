@@ -8,7 +8,7 @@ import { useParams } from "react-router-dom";
 
 const AddSupplierProductModal = ({loadData, id}) => {
     const { projectId } = useParams();
-    const [productOptions, setProductOptions] = useState([]);
+    const [productOptions, setProductOptions] = useState();
     const [errors, setErrors] = useState({});
     const [formNotice, setFormNotice] = useState("");
     const [formData, setFormData] = useState({

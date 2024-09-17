@@ -1,13 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Button, Col, Form, InputGroup, Row, Table } from "react-bootstrap";
+import { Accordion, Button, Card, Col, Form, InputGroup, OverlayTrigger, Row, Table, Tooltip } from "react-bootstrap";
 
 import CreatableSelect from 'react-select/creatable';
 import productService from "services/productService";
 import { formatMGA } from "utils/NumberFormatter";
 import { useParams } from "react-router-dom";
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
 
 const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, errors}) => {
     const { projectId } = useParams();
+    const [activeKey, setActiveKey] = useState(undefined);
     const [productOptions, setProductOptions] = useState([]);
     const [formNotice, setFormNotice] = useState("");
     const [formData, setFormData] = useState({
@@ -16,6 +19,22 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
         notices: [],
         unit_price: 0
     });
+
+    const quillModule = {
+        toolbar: [
+          ['bold', 'italic', 'underline'],
+          [{'list': 'ordered'}, {'list': 'bullet'}],
+          ['link'],
+          ['clean']
+        ],
+      };
+      
+    const quillFormat = [
+        'header', 'font', 'size',
+        'bold', 'italic',
+        'list', 'bullet', 'indent',
+        'link'
+    ];
 
     const selectProductRef = useRef(null);
     const handleSelectChange = (selectedOption, actionMeta) => {
@@ -79,6 +98,10 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
         });
     }
 
+    const handleToggle = (key) => {
+        setActiveKey(activeKey === key ? null : key);
+    };
+
     const addNotice = () => {
         if (formNotice === null) return;
         setFormData({
@@ -102,7 +125,7 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
 
     return (
         <>
-            <Row>
+            <Row className="supplier-information">
                 <Col md={4}>
                     <Form onSubmit={handleSubmit}>
                         <Form.Group controlId="StepSupplierInformationName" className="mb-2">
@@ -114,6 +137,9 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
                                 isClearable
                                 options={productOptions}
                                 onChange={handleSelectChange}
+                                placeholder="Choisissez un produit ..."
+                                noOptionsMessage={() => "Aucun produit disponible"}
+                                loadingMessage={() => "Chargement..."} 
                                 name="name"
                                 value={formData.name}
                                 autoFocus
@@ -127,13 +153,14 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
                                 <span> <i className="bi bi-info-circle"></i> </span>
                                 Description
                             </Form.Label>
-                            <Form.Control
-                            as="textarea"
-                            rows={6}
-                            placeholder="description"
-                            name="description"
-                            value={formData.description}
-                            onChange={handleInputChange}
+                            
+                            <ReactQuill
+                                theme="snow"
+                                value={formData.description}
+                                onChange={(value) => setFormData({...formData, description: value})}
+                                modules={quillModule}
+                                formats={quillFormat}
+                                placeholder="Écrivez la description ici..."
                             />
                         </Form.Group>
 
@@ -185,31 +212,55 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
                     </Form>
                 </Col>
                 <Col md={8}>
-                    <Table striped bordered>
+                    <Table striped bordered className="product-table">
                         <thead>
                             <tr>
-                                <th>Produit</th>
-                                <th>Détails</th>
-                                <th>Prix</th>
-                                <th>Avis</th>
-                                <th>Action</th>
+                                <th className="name">Produit</th>
+                                <th className="unit_price">Prix</th>
+                                <th className="notices">Avis</th>
+                                <th className="action-icons">Action</th>
                             </tr>
                         </thead>
                         <tbody>
+                            {supplierProductsData.length === 0 && <tr><td colSpan={5}>Veuillez ajouté un produit</td></tr>}
                             {supplierProductsData.map((product, index)=> 
-                            <tr key={index}>
-                                <td>{product.name}</td>
-                                <td>{product.description}</td>
-                                <td>{formatMGA(product.unit_price)}</td>
-                                <td>
-                                    <ul>
-                                        {product.notices.map((notice, index) => <li key={index}>{notice}</li>)}
-                                    </ul>
-                                </td>
-                                <td>
-                                    <button className="asako-btn-icon asako-btn-danger" onClick={() => handleDeleteProduct(index)}><i className="bi bi-x-lg"></i></button>
-                                </td>
-                            </tr>
+                            <React.Fragment key={index}>
+                                <tr>
+                                    <td className="name">{product.name}</td>
+                                    <td className="unit_price">{formatMGA(product.unit_price)}</td>
+                                    <td className="notices">
+                                        <ul>
+                                            {product.notices.map((notice, index) => <li key={index}>{notice}</li>)}
+                                        </ul>
+                                    </td>
+                                    <td className="action-icons">
+                                        <OverlayTrigger
+                                        overlay={<Tooltip>{activeKey === index ? 'Cacher la description' : 'Voir la description'}</Tooltip>}
+                                        placement="bottom"
+                                        >
+                                            <div className="description" onClick={() => handleToggle(index)}>
+                                                <i className="bi bi-justify-left"></i>
+                                            </div>
+                                        </OverlayTrigger>
+                                        <div className="remove" onClick={() => handleDeleteProduct(index)}>
+                                            <i className="bi bi-x-lg"></i>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {activeKey === index && (
+                                <tr>
+                                    <td colSpan="4">
+                                        <Card>
+                                            <Card.Body>
+                                            <div
+                                                dangerouslySetInnerHTML={{ __html: product.description }}
+                                            />
+                                            </Card.Body>
+                                        </Card>
+                                    </td>
+                                </tr>
+                                )}
+                            </React.Fragment>
                             )}
                         </tbody>
                     </Table>
