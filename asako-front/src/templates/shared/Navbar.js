@@ -144,7 +144,7 @@ const Navbar = ({changeSize, fullWidth}) => {
                   Check Inbox
                 </Dropdown.Item>
                 <Dropdown.Item className="dropdown-item preview-item d-flex align-items-center border-0" onClick={()=>clientService.logout()}>
-                  Déconnection
+                  Déconnexion
                 </Dropdown.Item>
               </Dropdown.Menu>
             </Dropdown>

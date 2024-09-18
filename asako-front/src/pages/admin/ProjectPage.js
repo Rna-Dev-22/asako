@@ -38,7 +38,7 @@ const ProjectPage = () => {
                         <p>Chargement des projets...</p> 
                     ) : (
                         projects.map((project) => (
-                            <Col md={3} className="mb-3 mr-3" key={project.id}>
+                            <Col md={3} key={project.id}>
                                 <Project data={project} loadData={loadData} />
                             </Col>
                         ))
