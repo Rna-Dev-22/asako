@@ -46,3 +46,81 @@ html {
         }
     }
 }
+
+.features-container {
+    width: 100vw;
+    height: 100vh;
+    display: grid;
+    padding-top: 100px;
+    justify-content: center;
+    text-align: center;
+    padding: 100px;
+    position: relative;
+    background-color: white;
+    h3 {
+        font-size: 30pt;
+        span {
+            color: var(--primary-color);
+        }
+    }
+
+    .title-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .feature {
+        &.inverse {
+            background-color: var(--primary-color);
+            box-shadow: 1px 1px 2px white;
+
+            .icon {
+                color: white;
+            }
+            h4 {
+                color: white;
+            }
+        }
+        &.inverse:hover {
+            background-color: white;
+            box-shadow: 1px 1px 2px var(--primary-color);
+
+            .icon {
+                color: var(--primary-color);
+            }
+            h4 {
+                color: var(--primary-color);
+            }
+            transition: all ease-in-out 0.3s;
+        }
+
+
+        background: white;
+        border-radius: 10px;
+        width: 300px;
+        height: 300px;
+        padding-block: 20%;
+        box-shadow: 1px 1px 5px var(--primary-color);
+        .icon{
+            color: var(--primary-color);
+            font-size: 50pt;
+        }
+        h4 {
+            font-size: 20pt;
+        }
+        .row {
+            display: flex;
+            gap: 20px;
+        }
+    }
+
+    #about {
+        position: absolute;
+        top: 0;
+        z-index: -1;
+        width: 100vw;
+        height: 100vh;
+    }
+
+}

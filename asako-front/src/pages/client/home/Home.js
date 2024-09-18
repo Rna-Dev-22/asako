@@ -6,6 +6,7 @@ import "../../../assets/css/client/home/offer.scss";
 import Offer from "../../../components/home/Offer";
 import Contact from "../../../components/home/Contact";
 import Land from "components/home/Land";
+import FeatureList from "components/home/FeatureList";
 
 
 const Home = () => {
@@ -19,6 +20,7 @@ const Home = () => {
                 <Offer />
                 <div id="offer" />
             </div>
+            <FeatureList />
             <Contact />
         </>
     )
