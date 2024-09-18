@@ -211,7 +211,7 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
                         <thead>
                             <tr>
                                 <th className="name">Produit</th>
-                                <th className="unit_price">Prix</th>
+                                <th className="unit_price">Prix (Ar)</th>
                                 <th className="notices">Avis</th>
                                 <th className="action-icons">Action</th>
                             </tr>
