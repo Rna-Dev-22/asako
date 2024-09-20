@@ -8,7 +8,7 @@ import { useProfil } from "contexts/ProfilContext";
 import clientService from "services/clientService";
 import { Card } from "react-bootstrap";
 
-const Project = ({ data, loadData }) => {
+const Project = ({ data, loadData, projectIndex, remove, update }) => {
     const { setProfil, isAdmin } = useProfil(); 
     const history = useHistory();
     const chooseProject = () => {
@@ -17,6 +17,14 @@ const Project = ({ data, loadData }) => {
             name: data.profil,
         })
         history.push(`/projects/${data.id}/dashboard`);
+    }
+
+    const handleRemove = () => {
+        remove(projectIndex);
+    }
+
+    const handleUpdate = (data) => {
+        update(data, projectIndex)
     }
 
     return (
@@ -33,8 +41,8 @@ const Project = ({ data, loadData }) => {
                 <Card.Footer>
                     {isAdmin(data.profil_id) &&
                     <>
-                        <ModifyProjectModal data={data} loadData={loadData}/>
-                        <DeleteProjectModal data={data} loadData={loadData}/>
+                        <ModifyProjectModal data={data} loadData={loadData} update={handleUpdate}/>
+                        <DeleteProjectModal data={data} remove={handleRemove}/>
                     </> 
                     }
                 </Card.Footer>

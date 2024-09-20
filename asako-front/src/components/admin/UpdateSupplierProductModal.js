@@ -1,7 +1,7 @@
 import DeletingNoticeTooltip from "components/DeletingNoticeTooltip";
 import quillConfig from "config/quillConfig";
 import React, { useState } from "react";
-import { Button, Form, InputGroup, Modal, OverlayTrigger } from "react-bootstrap";
+import { Button, Form, InputGroup, Modal, OverlayTrigger, Spinner } from "react-bootstrap";
 import supplierService from "services/supplierService";
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
@@ -9,9 +9,12 @@ import 'react-quill/dist/quill.snow.css';
 const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
     const [formNotice, setFormNotice] = useState("");
     const [formData, setFormData] = useState({
+        name: "",
         description: "",
+        unit_price: 0,
         notices: []
     });
+    const [loadSubmit, setLoadSubmit] = useState(false);
     const [errors, setErrors] = useState({});
     const [show, setShow] = useState(false);
 
@@ -21,6 +24,7 @@ const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
         setShow(true);
         setFormData({
             ...formData,
+            name: oldData.name || "",
             description: oldData.description || "",
             notices: oldData.notices,
             unit_price: oldData.unit_price
@@ -40,14 +44,19 @@ const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
         setShow(false);
     }
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
+        setLoadSubmit(true);
         supplierService.updateSupplierProduct(formData, supplier_id, oldData.id)
         .then(result => {
-            loadData();
             handleClose();
+            loadData();
         })
-        .catch(error => setErrors(error.response.data.errors));
+        .catch(error => {
+            setErrors(error.response?.data?.errors || {})
+            console.error(error);
+        })
+        .finally(() => setLoadSubmit(false));
     }
 
     const deleteNotice = (index) => {
@@ -166,8 +175,8 @@ const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
                                 </ul>
                             </div>
                         </Form.Group>
-                        <button className="asako-btn asako-btn-primary" type="submit" >
-                            Terminer
+                        <button className="asako-btn asako-btn-primary" type="submit" disabled={loadSubmit}>
+                            Terminer {loadSubmit && <Spinner size="sm"/> }
                         </button>
                     </Form>
                 </Modal.Body>

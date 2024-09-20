@@ -39,7 +39,7 @@ const projectService = {
     createProject: async (data) => {
         try {
             const response = await axiosInstance.post(`/v1/projects`, data);
-            return response.data[0];
+            return response.data;
         } catch (error) {
             throw error;
         }

@@ -1,7 +1,7 @@
 // src/pages/Login.js
 
 import React, { useState } from "react";
-import { Form } from "react-bootstrap";
+import { Alert, Form, Spinner } from "react-bootstrap";
 import { useHistory } from "react-router-dom";
 import "../../../assets/css/client/auth/login.scss"; 
 import clientService from "services/clientService";
@@ -9,18 +9,22 @@ import clientService from "services/clientService";
 const Login = () => {
     const [mail, setMail] = useState("");
     const [password, setPassword] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(undefined);
     const history = useHistory();
 
     const handleSubmit = async (event) => {
         event.preventDefault();
+        setLoading(true);
         try {
             const isLoggedIn = await clientService.login(mail, password);
             if (isLoggedIn) {
                 history.push('/projects'); 
             }
         } catch (error) {
-            const errorMessage = error.response?.data?.error || "Information de connexion erronée";
-            alert(errorMessage);
+            setError(error.response?.data?.error || "Information de connexion erronée");
+        } finally {
+            setLoading(false);
         }
     }
     
@@ -33,6 +37,11 @@ const Login = () => {
         <div className="login__form--container">
             <div className="parent">
                 <h2 className="text-center mb-4">Se connecter</h2>
+                {!!error && 
+                <Alert key={'danger'} variant="danger">
+                    {error}
+                </Alert>
+                }
                 <Form onSubmit={handleSubmit}>
                     <Form.Group controlId="formBasicEmail" className="login__form--input">
                     <label>
@@ -61,8 +70,8 @@ const Login = () => {
                         onChange={(e) => setPassword(e.target.value)}
                         />
                     </Form.Group>
-                    <button className="login__submit" type="submit">
-                        Se connecter
+                    <button className="login__submit" type="submit" disabled={loading}>
+                        {loading ? <>Connexion <Spinner size="sm"/></> : 'Se Connecter' }
                     </button>
                     <div className="forgotPassword">
                         <a href="forgot-password">Mot de passe oublié ?</a>

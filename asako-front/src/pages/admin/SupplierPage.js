@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import SupplierCard from "../../components/suppliers/SupplierCard";
 
 import Select from "react-select";
-import { Col, Container, Pagination, Row } from "react-bootstrap";
+import { Col, Row } from "react-bootstrap";
 import productService from "services/productService";
 import { Link } from "react-router-dom";
 import '../../assets/css/admin/supplier-page.scss';
@@ -11,6 +11,7 @@ import supplierService from "services/supplierService";
 import { useParams } from "react-router-dom";
 import { useProfil } from "contexts/ProfilContext";
 import AsakoPagination from "components/AsakoPagination";
+import SupplierCardLoader from "components/suppliers/SupplierCardLoader";
 
 const SupplierPage = () => {
     const { projectId } = useParams();
@@ -31,7 +32,6 @@ const SupplierPage = () => {
     const [productIds, setProductIds] = useState([]);
 
     const hasSupplier = () => {
-        console.log(totalSupplier);
         return totalSupplier > 0;
     }
 
@@ -57,15 +57,14 @@ const SupplierPage = () => {
             }
             setSuppliers(result.data);
             setPagination(result);
+            setOnInitLoading(false);
         })
         .catch(error => console.error(error))
         .finally(() => setOnLoading(false));
     }, [productIds, projectId]);
     
     useEffect(() => {
-        setOnInitLoading(true);
         changeSupplier(page, true);
-        setOnInitLoading(false);
     }, [projectId]);
 
     useEffect(() => {
@@ -96,7 +95,14 @@ const SupplierPage = () => {
                     </em>
                 </p>
                 {onInitLoading ? 
-                <p>Chargement ...</p>
+                <Row>
+                    <Col md={3}>
+                        <SupplierCardLoader />
+                    </Col>
+                    <Col md={3}>
+                        <SupplierCardLoader />
+                    </Col>
+                </Row>
                 :
                 <>
                     {hasSupplier() ? 
@@ -124,7 +130,11 @@ const SupplierPage = () => {
                             }
                         </Row>
                         <Row>
-                            {onLoading ? <p>Chargement</p> :
+                            {onLoading ? 
+                            <Col md={3}>
+                                <SupplierCardLoader />
+                            </Col>
+                            :
                             <>
                                 {suppliers.map(supplier =>
                                     <Col md={3} key={supplier.id}>

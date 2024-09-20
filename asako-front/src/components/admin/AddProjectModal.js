@@ -1,29 +1,33 @@
 import React, { useEffect, useState } from "react";
-import { Form, Modal } from "react-bootstrap";
+import { Form, Modal, Spinner } from "react-bootstrap";
 import 'react-quill/dist/quill.snow.css';
 import ReactQuill from "react-quill";
 import projectService from "services/projectService";
 import quillConfig from "config/quillConfig";
+import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 
 const AddProjectModal = ({loadData}) => {
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
     const [type, setType] = useState("");
+    const [loadingData, setLoadingData] = useState(true);
+    const [loadingSubmit, setLoadingSubmit] = useState(false);
     const [errors, setErrors] = useState({
         name: [],
         description: [],
         type: []
     });
-
+    
+    const history = useHistory();
     const quillModule = quillConfig.getQuillModuleForProject();
     const quillFormat = quillConfig.getQuillFormatForProject();
     
     const [types, setTypes] = useState([]);
-
     useEffect(() => {
         projectService.getAllTypeProject()
         .then(result => setTypes(result))
-        .catch(error => console.error(error));
+        .catch(error => console.error(error))
+        .finally(() => setLoadingData(false));
     }, []);
     
     const [show, setShow] = useState(false);
@@ -42,16 +46,16 @@ const AddProjectModal = ({loadData}) => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        setLoadingSubmit(true);
         const data = {name: name, description: description, project_type_id: type}
         projectService.createProject(data)
         .then(result => {
-            loadData();
-            initValue();
-            handleClose();
+            history.push(`/projects/${result.id}`);
         })
         .catch(error => {
-            setErrors(error.response.data.errors);
-        });
+            setErrors(error.response.data.errors || {});
+        })
+        .finally(() => setLoadingSubmit(false));
     }
 
     const showError = (field) => {
@@ -135,7 +139,7 @@ const AddProjectModal = ({loadData}) => {
                     </Modal.Body>
                     <Modal.Footer>
                         <button className="asako-btn asako-btn-secondary" onClick={handleClose} type="button" > Fermer </button>
-                        <button className="asako-btn asako-btn-primary" > Ajouter </button>
+                        <button className="asako-btn asako-btn-primary" disabled={loadingSubmit}> Ajouter {loadingSubmit && <Spinner size="sm"/>}</button>
                     </Modal.Footer>
                 </Form>
             </Modal>

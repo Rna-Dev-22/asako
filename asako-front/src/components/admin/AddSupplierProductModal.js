@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Button, Form, InputGroup, Modal, OverlayTrigger } from "react-bootstrap";
+import { Button, Form, InputGroup, Modal, OverlayTrigger, Spinner } from "react-bootstrap";
 import supplierService from "services/supplierService";
 import CreatableSelect from "react-select/creatable";
 import productService from "services/productService";
@@ -13,6 +13,7 @@ const AddSupplierProductModal = ({loadData, id}) => {
     const { projectId } = useParams();
     const noticeRef = useRef(null);
     const [productOptions, setProductOptions] = useState();
+    const [loadSubmit, setLoadSubmit] = useState(false);
     const [errors, setErrors] = useState({});
     const [formNotice, setFormNotice] = useState("");
     const [formData, setFormData] = useState({
@@ -74,8 +75,9 @@ const AddSupplierProductModal = ({loadData, id}) => {
         });
     }
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async(e) => {
         e.preventDefault();
+        setLoadSubmit(true);
         const data = {
             supplier_id: id,
             name: formData.name?.value || "",
@@ -90,7 +92,8 @@ const AddSupplierProductModal = ({loadData, id}) => {
             initValue();
             handleClose();
         })
-        .catch(error => setErrors(error.response.data.errors));
+        .catch(error => setErrors(error.response.data.errors))
+        .finally(() => setLoadSubmit(false));
     }
 
     const deleteNotice = (index) => {
@@ -230,8 +233,8 @@ const AddSupplierProductModal = ({loadData, id}) => {
                         <button className="asako-btn asako-btn-secondary" onClick={handleClose} type="button">
                             Annuler
                         </button>
-                        <button className="asako-btn asako-btn-primary" type="submit">
-                            Ajouter
+                        <button className="asako-btn asako-btn-primary" type="submit" disabled={loadSubmit}>
+                            Ajouter {loadSubmit && <Spinner size="sm"/> }
                         </button>
                     </Modal.Footer>
                 </Form>

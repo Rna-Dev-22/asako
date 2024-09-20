@@ -1,7 +1,7 @@
 import FormText from "components/FormText";
 import FormMultiSelect from "components/FormMultiSelect";
 import React, { useEffect, useState } from "react";
-import { Col, Form, Modal, Row } from "react-bootstrap";
+import { Col, Form, Modal, Row, Spinner } from "react-bootstrap";
 import teamService from "services/teamService";
 import utilService from "services/utilService";
 import { formatMemberForm } from "utils/FormFormatter";
@@ -11,6 +11,7 @@ import profilService from "services/profilService";
 const NewMemberModal = ({ projectId, loadData, optionData, onLoad }) => {
     // State pour montrer ou non le modal
     const [show, setShow] = useState(false);
+    const [loadSubmit, setLoadSubmit] = useState(false);
 
     // Les informations controllées du formulaire
     const [formData, setFormData] = useState({
@@ -75,18 +76,22 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad }) => {
 
 
     // Submitter le formulaire
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        handleClose();
         onLoad(true);
+        setLoadSubmit(true);
         teamService.addNewMemberToProject(formatMemberForm(formData), projectId)
         .then(result => {
             loadData();
+            handleClose();
         })
         .catch(error => {
-            setErrors(error.response.data.errors);
+            setErrors(error.response?.data?.errors);
         })
-        .finally(() => onLoad(false));
+        .finally(() => {
+            onLoad(false);
+            setLoadSubmit(false);
+        });
     }
 
     // Affiche l'erreur du field désigné
@@ -218,8 +223,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad }) => {
                             </Col>
 
                         </Row>
-
-                        <button className="asako-btn asako-btn-primary w-50">Enregistrer</button>
+                        <button className="asako-btn asako-btn-primary w-50" disabled={loadSubmit}>Enregistrer {loadSubmit && <Spinner size="sm"/>}</button>
                     </Form>
                 </Modal.Body>
             </Modal>

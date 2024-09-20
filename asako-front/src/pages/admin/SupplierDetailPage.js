@@ -41,6 +41,16 @@ const SupplierDetailPage = () => {
     }
 
 
+    const handleUpdateProduct = (data, productIndex) => {
+        const tempProduct = {...supplier.products[productIndex]};
+        tempProduct.description = data.description;
+        tempProduct.notices = data.notices
+        const tempProducts = [...supplier.products];
+        tempProducts.splice(productIndex, 1, tempProduct);
+        setSupplier({...supplier, products: tempProducts});
+    }
+
+
     return (
         <>
             <Link to={`/projects/${projectId}/add-suppliers`}>
@@ -110,7 +120,7 @@ const SupplierDetailPage = () => {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {supplier.products.map(product =>
+                                    {supplier.products.map((product, index) =>
                                         <tr key={product.id}>
 
                                         {productShowed === product.id ? 
@@ -135,6 +145,8 @@ const SupplierDetailPage = () => {
                                                         oldData={product}
                                                         supplier_id={supplier.id}
                                                         loadData={loadData}
+                                                        update={handleUpdateProduct}
+                                                        productIndex={index}
                                                         />
                                                         <DeleteSupplierProductModal
                                                         product={product}

@@ -6,7 +6,7 @@ import 'react-quill/dist/quill.snow.css';
 import ReactQuill from "react-quill";
 import quillConfig from "config/quillConfig";
 
-const ModifyProjectModal = ({data, loadData}) => {
+const ModifyProjectModal = ({data, loadData, update}) => {
     const initialData = data;
     const [name, setName] = useState(data.name);
     const [description, setDescription] = useState(data.description);
@@ -16,6 +16,7 @@ const ModifyProjectModal = ({data, loadData}) => {
         description: [],
         type: []
     });
+    const [loading, setLoading] = useState(false);
 
     const quillModule = quillConfig.getQuillModuleForProject();
     const quillFormat = quillConfig.getQuillFormatForProject();
@@ -60,7 +61,7 @@ const ModifyProjectModal = ({data, loadData}) => {
         };
         projectService.updateProject(data, initialData.id)
         .then(result => {
-            loadData();
+            update(data);
             setShow(false);
         })
         .catch(error => setErrors(error.response.data.errors));

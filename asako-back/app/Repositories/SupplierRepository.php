@@ -39,9 +39,9 @@ class SupplierRepository
      */
     public function findByProduct(array $products) : LengthAwarePaginator {
         return $this->vSuppliersWithProducts
-        ->select('id', 'name', 'contact', 'location', 'opening_time', 'products')
+        // ->select('id', 'name', 'contact', 'location', 'opening_time', 'products')
         ->whereIn('product_id', $products)
-        ->groupBy('id', 'name', 'contact', 'location', 'opening_time', 'products')
+        // ->groupBy('id', 'name', 'contact', 'location', 'opening_time', 'products')
         ->paginate(Supplier::SUPPLIER_PAGINATION);
     }
     

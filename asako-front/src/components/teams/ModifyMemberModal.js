@@ -1,7 +1,7 @@
 import FormText from "components/FormText";
 import FormMultiSelect from "components/FormMultiSelect";
 import React, { useEffect, useState } from "react";
-import { Col, Form, Modal, Row } from "react-bootstrap";
+import { Col, Form, Modal, Row, Spinner } from "react-bootstrap";
 import teamService from "services/teamService";
 import utilService from "services/utilService";
 import { formatMemberForm } from "utils/FormFormatter";
@@ -14,6 +14,7 @@ const ModifyMemberModal = ({ member, loadData, optionData }) => {
 
     // State pour montrer ou non le modal
     const [show, setShow] = useState(false);
+    const [loadSubmit, setLoadSubmit] = useState(false);
 
     // Les informations controllées du formulaire
     const [formData, setFormData] = useState({
@@ -83,12 +84,16 @@ const ModifyMemberModal = ({ member, loadData, optionData }) => {
     // Submitter le formulaire
     const handleSubmit = (e) => {
         e.preventDefault();
+        setLoadSubmit(true);
         teamService.updateMember(formatMemberForm(formData), member.id, projectId)
         .then(result => {
             handleClose();
             loadData();
         })
-        .catch(error => setErrors(error.response.data.errors));
+        .catch(error => setErrors(error.response.data.errors))
+        .finally(() => {
+            setLoadSubmit(false);
+        });
     }
 
     // Affiche l'erreur du field désigné
@@ -220,7 +225,7 @@ const ModifyMemberModal = ({ member, loadData, optionData }) => {
 
                         </Row>
 
-                        <button className="asako-btn asako-btn-primary w-50">Enregistrer</button>
+                        <button className="asako-btn asako-btn-primary w-50" disabled={loadSubmit}>Enregistrer {loadSubmit && <Spinner size="sm"/>}</button>
                     </Form>
                 </Modal.Body>
             </Modal>

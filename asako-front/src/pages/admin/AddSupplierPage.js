@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-import { Card, Container } from "react-bootstrap";
+import { Card, Container, Spinner } from "react-bootstrap";
 
 import StepSupplierInformation from "components/admin/StepSupplierInformation";
 import StepSupplierProduct from "components/admin/StepSupplierProduct";
@@ -30,8 +30,11 @@ const AddSupplierPage = () => {
         "Résumé"
     ];
 
-    const nextStep = () => {
-        
+    const [loading, setLoading] = useState(false);
+    const [loadingFinish, setLoadingFinish] = useState(false);
+
+    const nextStep = async () => {
+        setLoading(true);
         if (step === 0) {
             const dataToValidate = {
                 name: formData.name,
@@ -46,6 +49,7 @@ const AddSupplierPage = () => {
             supplierService.validateSupplierInformation(dataToValidate)
             .then(result => setStep(step + 1))
             .catch(error => setErrors(error.response.data.errors))
+            .finally(() => setLoading(false));
         } else {
             setStep(step + 1);
         }
@@ -61,7 +65,8 @@ const AddSupplierPage = () => {
         });
     };
 
-    const handleFinish = () => {
+    const handleFinish = async () => {
+        setLoadingFinish(true);
         const data = {
             name: formData.name,
             location: formData.location,
@@ -76,7 +81,8 @@ const AddSupplierPage = () => {
         }
         supplierService.createSupplier(data)
         .then(result => history.push(`/projects/${projectId}/suppliers/${result.id}`))
-        .catch(error => console.error(error));
+        .catch(error => console.error(error))
+        .finally(() => setLoadingFinish(false));
     }
 
     return (
@@ -93,8 +99,8 @@ const AddSupplierPage = () => {
                     </Card.Body>
                     <Card.Footer className="--footer" style={{ display: 'flex', justifyContent: 'flex-end' }}>
                         {step > 0 && <button className="asako-btn asako-btn-primary" onClick={previousStep}>Précédent</button>}
-                        {step < 2 && <button className="asako-btn asako-btn-primary" onClick={nextStep}>Suivant</button>}
-                        {step >= 2 && <button className="asako-btn asako-btn-primary" onClick={handleFinish}>Terminer</button>}
+                        {step < 2 && <button className="asako-btn asako-btn-primary" onClick={nextStep} disabled={loading}>Suivant {loading && <Spinner size="sm"/>}</button>}
+                        {step >= 2 && <button className="asako-btn asako-btn-primary" onClick={handleFinish} disabled={loadingFinish}>Terminer {loadingFinish && <Spinner size="sm"/>}</button>}
                     </Card.Footer>
                 </Card>
             </Container>
