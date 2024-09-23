@@ -32,8 +32,14 @@ const CashMovementLine = ({ cashMovement, options, loadData }) => {
     const [optionsCashRegisters, setOptionsCashRegisters] = useState([]);
     const [optionsCashMovementTypes, setOptionsCashMovemenTypes] = useState([]);
     const [cashMovementTypes, setCashMovementsTypes] = useState(options.cash_movements_types);
+    const [admin, setAdmin] = useState(false);
 
-    
+    useEffect(() => {
+        isAdmin(projectId)
+        .then(result => setAdmin(result))
+        .catch(error => console.log(error));
+    }, [projectId, isAdmin]);
+
     useEffect(() => {
 
         setOptionsMembers(options.members.map(member => ({ label: `${member.first_name} ${member.last_name}`, value: member.id })));
@@ -211,7 +217,7 @@ const CashMovementLine = ({ cashMovement, options, loadData }) => {
                     <td className="unit_price">{cashMovement.unit_price.toLocaleString()}</td>
                     <td className="total_inflow">{cashMovement.total_inflow.toLocaleString()}</td>
                     <td className="total_outflow">{cashMovement.total_outflow.toLocaleString()}</td>
-                    {isAdmin(projectId) && 
+                    {admin && 
                     <td className="action">
                         <div className="asako-btn-group">
                             <OverlayTrigger

@@ -1,6 +1,6 @@
 import FormText from "components/FormText";
 import FormMultiSelect from "components/FormMultiSelect";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Col, Form, Modal, Row, Spinner } from "react-bootstrap";
 import teamService from "services/teamService";
 import { formatMemberForm } from "utils/FormFormatter";

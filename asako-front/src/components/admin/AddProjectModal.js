@@ -10,7 +10,6 @@ const AddProjectModal = ({loadData}) => {
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
     const [type, setType] = useState("");
-    const [loadingData, setLoadingData] = useState(true);
     const [loadingSubmit, setLoadingSubmit] = useState(false);
     const [errors, setErrors] = useState({
         name: [],
@@ -26,8 +25,7 @@ const AddProjectModal = ({loadData}) => {
     useEffect(() => {
         projectService.getAllTypeProject()
         .then(result => setTypes(result))
-        .catch(error => console.error(error))
-        .finally(() => setLoadingData(false));
+        .catch(error => console.error(error));
     }, []);
     
     const [show, setShow] = useState(false);
@@ -37,12 +35,6 @@ const AddProjectModal = ({loadData}) => {
         setShow(false);
     };
     const handleShow = () => setShow(true);
-    const initValue = () => {
-        setName("");
-        setDescription("");
-        setType(0);
-        setErrors({});
-    };
 
     const handleSubmit = (e) => {
         e.preventDefault();

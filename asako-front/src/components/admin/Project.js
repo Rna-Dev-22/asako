@@ -8,13 +8,14 @@ import { useProfil } from "contexts/ProfilContext";
 import { Card } from "react-bootstrap";
 
 const Project = ({ data, loadData, projectIndex, remove, update }) => {
-    const { setProfil, isThisProfilAdmin } = useProfil(); 
+    const { setProfil, isThisProfilAdmin, setProjectId } = useProfil(); 
     const history = useHistory();
     const chooseProject = () => {
         setProfil({
             id: data.profil_id,
             name: data.profil,
-        })
+        });
+        setProjectId(data.id);
         history.push(`/projects/${data.id}/dashboard`);
     }
 

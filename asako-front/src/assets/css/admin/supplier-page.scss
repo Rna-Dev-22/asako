@@ -1,5 +1,12 @@
 
-
+.suppliers-container {
+    .description {
+        span {
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+    }
+}
 
 .supplier__card {
     .card-body {

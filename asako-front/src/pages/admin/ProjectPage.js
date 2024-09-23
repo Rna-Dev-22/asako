@@ -7,12 +7,12 @@ import Navbar from "templates/shared/Navbar";
 import { Col, Container, Row } from "react-bootstrap";
 import ReactQuill from "react-quill";
 import ProjectLoader from "components/admin/ProjectLoader";
+import { useProfil } from "contexts/ProfilContext";
 
 const ProjectPage = () => {
     const [projects, setProjects] = useState([]);
     const [nbProject, setNbProject] = useState(0);
     const [loading, setLoading] = useState(true);
-
     const loadData = () => {
         projectService.getClientConnectedProject()
         .then(result => {
@@ -47,7 +47,6 @@ const ProjectPage = () => {
 
     return (
         <>
-            <Navbar fullWidth/>
             <div className="projects-container">
                 <h1>Configuration <span>des projets</span></h1>
                 <AddProjectModal loadData={loadData}/>

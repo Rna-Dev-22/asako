@@ -16,8 +16,6 @@ const ModifyProjectModal = ({data, loadData, update}) => {
         description: [],
         type: []
     });
-    const [loading, setLoading] = useState(false);
-
     const quillModule = quillConfig.getQuillModuleForProject();
     const quillFormat = quillConfig.getQuillFormatForProject();
     

@@ -1,5 +1,3 @@
-import getAxiosInstance from "config/axiosConfig";
-
 const utilService = {
     configureRoleOption (roles) {
         const roleOptions = [];

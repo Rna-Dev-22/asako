@@ -30,6 +30,13 @@ const SupplierPage = () => {
     const [selectedProducts, setSelectedProducts] = useState([]);
     const [suppliers, setSuppliers] = useState([]);
     const [productIds, setProductIds] = useState([]);
+    const [admin, setAdmin] = useState(false);
+
+    useEffect(() => {
+        isAdmin(projectId)
+        .then(result => setAdmin(result))
+        .catch(error => console.log(error));
+    }, []);
 
     const hasSupplier = () => {
         return totalSupplier > 0;
@@ -91,7 +98,7 @@ const SupplierPage = () => {
                 <h1>Fournisseurs</h1>
                 <p className="description">
                     <em>
-                        ”Un fournisseur est une entreprise ou une personne qui vend des biens ou des services qui vous sont utiles. Les fournisseurs jouent un rôle clé dans la chaîne d'approvisionnement, car ils fournissent les produits ou services nécessaires”
+                        ”Un fournisseur est <span>une entreprise ou une personne</span> qui vend <span>des biens ou des services</span> qui vous sont utiles. Les fournisseurs jouent un rôle clé dans <span>la chaîne d'approvisionnement</span>, car ils fournissent <span>les produits ou services</span> nécessaires”
                     </em>
                 </p>
                 {onInitLoading ? 
@@ -121,7 +128,7 @@ const SupplierPage = () => {
                                     />
                             </Col>
                             <Col md={3}></Col>
-                            {isAdmin(projectId) && 
+                            {admin && 
                             <Col md={3}>
                                 <Link to={`/projects/${projectId}/add-suppliers`}>
                                     <button className="asako-btn asako-btn-primary">Nouveau fournisseur</button>
@@ -151,7 +158,7 @@ const SupplierPage = () => {
                         </>
                         :
                         <>
-                        {isAdmin(projectId) && 
+                        {admin && 
                         <Col md={3}>
                             <Link to={`/projects/${projectId}/add-suppliers`}>
                                 <button className="asako-btn asako-btn-primary">Nouveau fournisseur</button>
