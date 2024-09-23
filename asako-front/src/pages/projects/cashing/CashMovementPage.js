@@ -41,6 +41,13 @@ const CashMovement = () => {
         cash_registers: [],
         cash_movements_types: [],
     });
+    const [admin, setAdmin] = useState(false);
+
+    useEffect(() => {
+        isAdmin(projectId)
+        .then(result => setAdmin(result))
+        .catch(error => console.log(error));
+    }, []);
 
     const handleChangeFilter = (event) => {
         const { name, value } = event.target;
@@ -184,13 +191,13 @@ const CashMovement = () => {
                                 <th className="unit_price">(Ar) PU</th>
                                 <th className="total_inflow">(Ar) Entrée totale</th>
                                 <th className="total_outflow">(Ar) Sortie totale</th>
-                                {isAdmin(projectId) && 
+                                {admin && 
                                 <th>Action</th>
                                 }
                             </tr>
                         </thead>
                         <tbody>
-                            {isAdmin(projectId) && 
+                            {admin && 
                             <tr className="input-line">
                                 <AddCashMovementLine options={options} loadData={loadData}/>
                             </tr>

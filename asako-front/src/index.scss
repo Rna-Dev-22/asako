@@ -3,7 +3,9 @@
   --secondary-color: #475252; 
   --warning-color: #FFC107; 
   --danger-color: #DC3545; 
+  --danger-color-disabled: #d56873; 
   --success-color: green; 
+  --danger-color-disabled: #d56873; 
   --primary-color-darker: #499e89;
   --font-color: #172b4D;
   --font-color-gray: rgb(134, 125, 125); 
@@ -13,10 +15,12 @@
   --border-color: #e4d8d8;
   --link-color: #5184cf;
   --loader-gray-color: #F5F5F5;
+  --primary-color-disabled: #BBA3F1;
   --bg-task-card: white;
   --bg-task-column: #f6f8fc;
   --bg-task-button-hover: #edf2fa;
   --bg-button-task-hover: #dbe4eb;
+  --primary-color-disabled: #BBA3F1;
 }
 
 body {
@@ -61,14 +65,19 @@ code {
   background: var(--primary-color);
   border-color: var(--neutral-color);
   color: var(--font-color-light);
+  &:not(:disabled):hover {
+    background: var(--neutral-color);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    transition: all 0.5s;
+  }
+  &:disabled {
+    opacity: 0.7;
+    background-color: (var(--primary-color-disabled));
+  }
 }
 
-.asako-btn-primary:hover {
-  background: var(--neutral-color);
-  border-color: var(--primary-color);
-  color: var(--primary-color);
-  transition: all 0.5s;
-}
+
 
 .asako-btn-secondary {
   background: var(--secondary-color);
@@ -91,13 +100,16 @@ code {
 .asako-btn-danger {
   background: var(--danger-color);
   color: var(--font-color-light);
-}
-
-.asako-btn-danger:hover {
-  background: var(--neutral-color);
-  color: var(--danger-color);
-  border-color: var(--danger-color);
-  transition: all 0.5s;
+  &:not(:disabled):hover {
+    background: var(--neutral-color);
+    border-color: var(--danger-color);
+    color: var(--danger-color);
+    transition: all 0.5s;
+  }
+  &:disabled {
+    opacity: 0.7;
+    background-color: var(--danger-color-disabled);
+  }
 }
 
 .asako-btn-group {

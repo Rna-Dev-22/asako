@@ -2,14 +2,22 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Collapse } from 'react-bootstrap';
 import '../../assets/styles/sidebar.scss';
-import { useParams } from "react-router-dom";
 import { useProfil } from 'contexts/ProfilContext';
 
-const Sidebar = () => {
-  const { projectId } = useParams();
+const Sidebar = ({setSidebarWidth}) => {
+  const { getProjectId } = useProfil();
+  const projectId = getProjectId();
+
   const { isAdmin } = useProfil();
   const [menuState, setMenuState] = useState({});
   const location = useLocation();
+  const [admin, setAdmin] = useState(false);
+
+  useEffect(() => {
+      isAdmin(projectId)
+      .then(result => setAdmin(result))
+      .catch(error => console.log(error));
+  }, []);
 
   const toggleMenuState = (menuStateKey) => {
     if (menuState[menuStateKey]) {
@@ -29,6 +37,7 @@ const Sidebar = () => {
 
   useEffect(() => {
     const onRouteChanged = () => {
+      setSidebarWidth(270);
       document.querySelector('#sidebar').classList.remove('active');
       setMenuState(prevState => {
         const newState = Object.keys(prevState).reduce((acc, key) => {
@@ -141,7 +150,7 @@ const Sidebar = () => {
           </Collapse>
         </li>
 
-        {isAdmin(projectId) ? 
+        {admin ? 
         <li className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-item active' : 'nav-item'}>
           <div className={menuState.cashMovements ? 'nav-link menu-expanded' : 'nav-link'} onClick={() => toggleMenuState('cashMovements')} data-toggle="collapse">
             <i className="mdi mdi-crosshairs-gps menu-icon"></i>

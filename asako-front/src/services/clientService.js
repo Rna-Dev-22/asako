@@ -32,6 +32,7 @@ const clientService = {
 
     logout: async () => {
         localStorage.removeItem("asakoTokenId");
+        sessionStorage.removeItem("AsakoProject");
         window.location.href="/login";
     },
 

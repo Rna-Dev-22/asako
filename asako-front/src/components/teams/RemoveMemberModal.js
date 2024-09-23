@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Modal } from "react-bootstrap";
+import { Modal, Spinner } from "react-bootstrap";
 import teamService from "services/teamService";
 import {useParams} from "react-router-dom";
 
@@ -8,6 +8,8 @@ const RemoveMemberModal = ({ member, loadData }) => {
 
     // State pour montrer ou non le modal
     const [show, setShow] = useState(false);
+
+    const [loadDelete, setLoadDelete] = useState(false);
 
     // Montrer le modal
     const handleShow = () => setShow(true);
@@ -18,12 +20,14 @@ const RemoveMemberModal = ({ member, loadData }) => {
     // Submitter le formulaire
     const handleSubmit = (e) => {
         e.preventDefault();
+        setLoadDelete(true);
         teamService.deleteMember(member.id, projectId)
         .then(result => {
             handleClose();
             loadData();
         })
-        .catch(error => console.error(error));
+        .catch(error => console.error(error))
+        .finally(() => setLoadDelete(false));
     }
 
     return (
@@ -46,7 +50,7 @@ const RemoveMemberModal = ({ member, loadData }) => {
                     <p>Êtes-vous sûres de vouloir enlever <span> {member.name}</span> du projet?</p>
                 </Modal.Body>
                 <Modal.Footer>
-                    <button onClick={handleSubmit} className="asako-btn asako-btn-danger">Enlever</button>
+                    <button onClick={handleSubmit} className="asako-btn asako-btn-danger" disabled={loadDelete}>Enlever {loadDelete && <Spinner size="sm"/>}</button>
                 </Modal.Footer>
             </Modal>
         </>

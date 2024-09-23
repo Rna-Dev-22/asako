@@ -1,18 +1,23 @@
 import React, { useState } from "react";
-import { Modal } from "react-bootstrap";
+import { Modal, Spinner } from "react-bootstrap";
 import projectService from "services/projectService";
 
-const DeleteProjectModal = ({data, loadData}) => {
+const DeleteProjectModal = ({data, remove}) => {
     const [show, setShow] = useState(false);
+    const [loading, setLoading] = useState(false);
 
     const handleClose = () => setShow(false);
     const handleShow = () => setShow(true);
 
-    const handleDelete = () => {
+    const handleDelete = async () => {
+        
+        setLoading(true);
+        await new Promise(resolve => setTimeout(resolve, 2000));
         projectService.deleteProject(data.id)
-        .then(loadData())
+        .then(() => remove())
         .then(handleClose())
-        .catch(error => console.error(error));
+        .catch(error => console.error(error))
+        .finally(() => setLoading(false));
     };
 
 
@@ -33,7 +38,7 @@ const DeleteProjectModal = ({data, loadData}) => {
                 </Modal.Body>
                 <Modal.Footer>
                     <button className="asako-btn asako-btn-secondary" onClick={handleClose}>Fermer</button>
-                    <button className="asako-btn asako-btn-danger" onClick={handleDelete} type="submit">Supprimer</button>
+                    <button className="asako-btn asako-btn-danger" onClick={handleDelete} type="submit" disabled={loading}>Supprimer {loading && <Spinner size="sm"/>}</button>
                 </Modal.Footer>
             </Modal>
         </>

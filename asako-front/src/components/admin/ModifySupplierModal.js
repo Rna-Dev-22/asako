@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Col, Form, Modal, Row } from "react-bootstrap";
+import { Col, Form, Modal, Row, Spinner } from "react-bootstrap";
 import supplierService from "services/supplierService";
 
 const ModifySupplierModal = ({data, loadData, id}) => {
@@ -12,6 +12,8 @@ const ModifySupplierModal = ({data, loadData, id}) => {
         opening_time: data.opening_time || ""
     });
     const [errors, setErrors] = useState({});
+
+    const [loadSubmit, setLoadSubmit] = useState(false);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -44,6 +46,7 @@ const ModifySupplierModal = ({data, loadData, id}) => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        setLoadSubmit(true);
         const data = {
             name: formData.name,
             location: formData.location,
@@ -59,7 +62,8 @@ const ModifySupplierModal = ({data, loadData, id}) => {
             loadData();
             handleClose();
         })
-        .catch(error => setErrors(error.response.data.errors));
+        .catch(error => setErrors(error.response.data.errors))
+        .finally(() => setLoadSubmit(false));
     }
 
 
@@ -209,8 +213,8 @@ const ModifySupplierModal = ({data, loadData, id}) => {
                         <button className="asako-btn asako-btn-secondary" onClick={handleClose} type="button">
                             Fermer
                         </button>
-                        <button className="asako-btn asako-btn-primary" type="submit">
-                            Sauvegarder
+                        <button className="asako-btn asako-btn-primary" type="submit" disabled={loadSubmit}>
+                            Sauvegarder {loadSubmit && <Spinner size="sm"/>}
                         </button>
                     </Modal.Footer>
                 </Form>

@@ -11,11 +11,13 @@ import CashMovement from 'pages/projects/cashing/CashMovementPage';
 import CashMovementParameterPage from 'pages/projects/cashing/CashMovementParameterPage';
 import TaskPage from 'pages/projects/teams/TaskPage.jsx';
 import { TaskProvider } from 'contexts/TaskContext';
+import ProjectPage from 'pages/admin/ProjectPage';
 
 const ProjectRoute = () => {
     return (
         <ProjectLayout>
             <Switch>
+                <Route exact path="/projects" component={ ProjectPage } />
                 <Route exact path="/projects/:projectId/suppliers" component={ SupplierPage } />
                 <Route exact path="/projects/:projectId/suppliers" component={ SupplierPage } />
                 <Route exact path="/projects/:projectId/suppliers/:id" component={ SupplierDetailPage } />

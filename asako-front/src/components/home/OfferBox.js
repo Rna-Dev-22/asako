@@ -6,19 +6,19 @@ const OfferBox = ({ data }) => {
     
     return (
         <>
-            <div className="card-offer">
-                <div className="card-offer-header">
+            <div className="offer__card">
+                <div className="header">
                     <h1>{data.name}</h1>
                 </div>
-                <div className="card-offer-body">
+                <div className="body">
                     <ul>
                         {data.products.map((product, index) => 
-                            <li key={index}>{product}</li>
+                            <li key={index}> <i className="bi bi-check-circle"></i> {product}</li>
                         )}
                     </ul>
                 </div>
-                <div className="card-offer-footer">
-                    <button className="button-offer-order">Commander</button>
+                <div className="footer">
+                    <button className="asako-btn asako-btn-primary">Commander</button>
                 </div>
             </div>
         </>

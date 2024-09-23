@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Badge, Card, Col, Row } from "react-bootstrap";
 import ModifyMemberModal from "./ModifyMemberModal";
 import RemoveMemberModal from "./RemoveMemberModal";
@@ -9,6 +9,13 @@ const MemberCard = ({member, loadData, optionData}) => {
 
     const { isAdmin } = useProfil();
     const { projectId } = useParams();
+    const [admin, setAdmin] = useState(false);
+
+    useEffect(() => {
+        isAdmin(projectId)
+        .then(result => setAdmin(result))
+        .catch(error => console.log(error));
+    }, [isAdmin, projectId]);
 
     return (
         <Card className="member-card mb-4">
@@ -50,7 +57,7 @@ const MemberCard = ({member, loadData, optionData}) => {
                     </div>
                 </div>
             </Card.Body>
-            {isAdmin(projectId) && 
+            {admin && 
             <Card.Footer className="footer">
                 <ModifyMemberModal member={member} loadData={loadData} optionData={optionData}/>
                 <RemoveMemberModal member={member} loadData={loadData}/>

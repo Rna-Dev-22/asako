@@ -2,7 +2,6 @@ import React from "react"
 
 import { useEffect, useState } from "react"
 import OfferBox from "./OfferBox"
-import "../../assets/css/client/home/offer.css"
 
 const Offer = () => {
 
@@ -13,12 +12,10 @@ const Offer = () => {
 
     return (
         <>
-            <div className="offer-content">
-                <div className="offers">
-                    {offers.map((offer, index) => 
-                        <OfferBox data={offer} key={index}/>
-                    )}
-                </div>
+            <div className="offers">
+                {offers.map((offer, index) => 
+                    <OfferBox data={offer} key={index}/>
+                )}
             </div>
         </>
     )

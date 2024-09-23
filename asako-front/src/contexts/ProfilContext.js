@@ -7,12 +7,21 @@ const ProfilContext = createContext();
 export const ProfilProvider = ({ children }) => {
   const PROFIL_ADMIN_ID = 1;
 
+  const [onCheckAdmin, setOnCheckAdmin] = useState(false);
+
   const [profil, setProfil] = useState({
     id: undefined,
     name: undefined
   });
 
-  const [projectId, setProjectId] = useState(undefined);
+
+  const setProjectId = (projectId) => {
+    sessionStorage.setItem('AsakoProject', projectId);
+  }
+
+  const getProjectId = () => {
+    return sessionStorage.getItem('AsakoProject');
+  }
 
   const [userInfo, setUserInfo] = useState({
     id: undefined,
@@ -24,8 +33,10 @@ export const ProfilProvider = ({ children }) => {
   const loadUser = async () => {
     if (userInfo.id === undefined && clientService.connected()) {
       try {
-        const result = await clientService.me();
-        setUserInfo(result);
+        const result = clientService.me();
+        clientService.me()
+        .then(result => setUserInfo(result))
+        .catch(error => console.error(error));
         return result;
       } catch (error) {
         console.error("Erreur lors du chargement de l'utilisateur:", error);
@@ -40,27 +51,48 @@ export const ProfilProvider = ({ children }) => {
 
   const isAdmin = async (project_id) => {
     try {
-      const user = await loadUser();
-      if (project_id !== projectId) {
-        return projectService.getUserProfil(user.id, project_id)
-          .then(result => {
-            setProjectId(project_id);
-            setProfil({
-              id: result.profil_id,
-              name: result.profil_name
-            });
-            return result.profil_id === PROFIL_ADMIN_ID;
-          })
-          .catch(error => {
-            console.error(error);
-            return false;
+      const checkUserProfile = async (projId) => {
+        setOnCheckAdmin(true);
+        try {
+          const user = await loadUser();
+          const result = await projectService.getUserProfil(user.id, projId);
+          
+          setProfil({
+            id: result.profil_id,
+            name: result.profil_name
           });
+          return result.profil_id === PROFIL_ADMIN_ID;
+        } catch (error) {
+          console.error(error);
+          return false;
+        } finally {
+          setOnCheckAdmin(false);
+        }
+      };
+  
+      if (profil.id === undefined) {
+        if (!onCheckAdmin) {
+          return await checkUserProfile(project_id);
+        } else {
+          // Attendre que onCheckAdmin soit false
+        while (onCheckAdmin) {
+          await new Promise(resolve => setTimeout(resolve, 100)); // Attendre 100ms
+        }
+        return profil.id === PROFIL_ADMIN_ID;
+
+        return profil.id === PROFIL_ADMIN_ID;
+        }
       }
+  
+      return profil.id === PROFIL_ADMIN_ID;
     } catch (error) {
       console.error(error);
+      return false; 
     }
-    return profil.id === PROFIL_ADMIN_ID;
   };
+  
+  
+  
 
 
   const isThisProfilAdmin = (profil_id) => {
@@ -68,7 +100,7 @@ export const ProfilProvider = ({ children }) => {
   }
 
   return (
-    <ProfilContext.Provider value={{ profil,isThisProfilAdmin, setProfil, isAdmin, userInfo, setUserInfo, isMe }}>
+    <ProfilContext.Provider value={{ profil,isThisProfilAdmin, setProfil, isAdmin, userInfo, setUserInfo, isMe, setProjectId, getProjectId }}>
       {children}
     </ProfilContext.Provider>
   );

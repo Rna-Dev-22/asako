@@ -1,4 +1,8 @@
 .my-sidebar {
     background: var(--primary-color) !important;
     min-height: 100vh !important;
+    position: fixed;
+    top: 0;
+    left: 0;
 }
+

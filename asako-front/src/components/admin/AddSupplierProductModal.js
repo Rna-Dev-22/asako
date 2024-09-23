@@ -1,14 +1,19 @@
-import React, { useEffect, useState } from "react";
-import { Button, Form, InputGroup, Modal, OverlayTrigger } from "react-bootstrap";
+import React, { useEffect, useRef, useState } from "react";
+import { Button, Form, InputGroup, Modal, OverlayTrigger, Spinner } from "react-bootstrap";
 import supplierService from "services/supplierService";
 import CreatableSelect from "react-select/creatable";
 import productService from "services/productService";
 import DeletingNoticeTooltip from "components/DeletingNoticeTooltip";
 import { useParams } from "react-router-dom";
+import quillConfig from "config/quillConfig";
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
 
 const AddSupplierProductModal = ({loadData, id}) => {
     const { projectId } = useParams();
-    const [productOptions, setProductOptions] = useState([]);
+    const noticeRef = useRef(null);
+    const [productOptions, setProductOptions] = useState();
+    const [loadSubmit, setLoadSubmit] = useState(false);
     const [errors, setErrors] = useState({});
     const [formNotice, setFormNotice] = useState("");
     const [formData, setFormData] = useState({
@@ -17,6 +22,9 @@ const AddSupplierProductModal = ({loadData, id}) => {
         unit_price: 0,
         notices: []
     });
+
+    const quillModule = quillConfig.getQuillModuleForProductSupplier;
+    const quillFormat = quillConfig.getQuillFormatForProductSupplier;
 
     const showError = (field) => {
         if (errors[field] && errors[field].length > 0) {
@@ -67,8 +75,9 @@ const AddSupplierProductModal = ({loadData, id}) => {
         });
     }
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async(e) => {
         e.preventDefault();
+        setLoadSubmit(true);
         const data = {
             supplier_id: id,
             name: formData.name?.value || "",
@@ -83,7 +92,8 @@ const AddSupplierProductModal = ({loadData, id}) => {
             initValue();
             handleClose();
         })
-        .catch(error => setErrors(error.response.data.errors));
+        .catch(error => setErrors(error.response.data.errors))
+        .finally(() => setLoadSubmit(false));
     }
 
     const deleteNotice = (index) => {
@@ -104,6 +114,7 @@ const AddSupplierProductModal = ({loadData, id}) => {
             notices: [...formData.notices, formNotice]
         })
         setFormNotice("");
+        noticeRef.current.focus();
     }
 
     return (
@@ -112,7 +123,7 @@ const AddSupplierProductModal = ({loadData, id}) => {
                 <i className="bi bi-plus-circle-fill"></i>
             </button>
 
-            <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal">
+            <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal add-product__modal">
                 <Form onSubmit={handleSubmit}>
                     <Modal.Header className="header">
                         <Modal.Title>Ajout de service</Modal.Title>
@@ -146,14 +157,14 @@ const AddSupplierProductModal = ({loadData, id}) => {
                                 <span> <i className="bi bi-info-circle"></i> </span>
                                 Description
                             </Form.Label>
-                            <Form.Control
-                            as="textarea"
-                            rows={6}
-                            placeholder="description"
-                            name="description"
-                            value={formData.description}
-                            onChange={handleInputChange}
-                            isInvalid={!!showError('description')}
+                            <ReactQuill
+                                className="product-quill"
+                                theme="snow"
+                                value={formData.description}
+                                onChange={(value) => setFormData({...formData, description: value})}
+                                modules={quillModule}
+                                formats={quillFormat}
+                                placeholder="Écrivez la description ici..."
                             />
                             <Form.Control.Feedback type="invalid">
                                 {showError('description')}
@@ -184,7 +195,7 @@ const AddSupplierProductModal = ({loadData, id}) => {
                             </InputGroup>
                         </Form.Group>
 
-                        <Form.Group controlId="NoticeForm" className="mb-3 form-notice">
+                        <Form.Group controlId="NoticeForm" className="mb-3 form-notices">
                             <Form.Label>
                                 <span> 
                                     <i className="bi bi-chat-dots"></i> Vos avis
@@ -196,6 +207,7 @@ const AddSupplierProductModal = ({loadData, id}) => {
                                 onChange={e => setFormNotice(e.target.value)}
                                 placeholder="Nouvel avis ..."
                                 autoFocus
+                                ref={noticeRef}
                                 />
                                 <Button variant="outline-secondary" id="button-addon2" onClick={addNotice}>
                                 Ajouter
@@ -209,7 +221,7 @@ const AddSupplierProductModal = ({loadData, id}) => {
                                         delay={{ show: 250, hide: 400 }}
                                         overlay={DeletingNoticeTooltip}
                                     >
-                                        <i className="bi bi-x-lg" onClick={() => deleteNotice(index)}></i> 
+                                        <i className="bi bi-trash" onClick={() => deleteNotice(index)}></i> 
                                     </OverlayTrigger>
                                     {item}
                                     </li>
@@ -221,8 +233,8 @@ const AddSupplierProductModal = ({loadData, id}) => {
                         <button className="asako-btn asako-btn-secondary" onClick={handleClose} type="button">
                             Annuler
                         </button>
-                        <button className="asako-btn asako-btn-primary" type="submit">
-                            Ajouter
+                        <button className="asako-btn asako-btn-primary" type="submit" disabled={loadSubmit}>
+                            Ajouter {loadSubmit && <Spinner size="sm"/> }
                         </button>
                     </Modal.Footer>
                 </Form>

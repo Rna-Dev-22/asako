@@ -19,6 +19,13 @@ const MembersListPage = () => {
     const [members, setMembers] = useState([]);
     const [onAddLoad, setOnAddLoad] = useState(false);
     const [onLoad, setOnLoad] = useState(true);
+    const [admin, setAdmin] = useState(false);
+
+    useEffect(() => {
+        isAdmin(projectId)
+        .then(result => setAdmin(result))
+        .catch(error => console.log(error));
+    }, [projectId, isAdmin]);
 
     // Les différents options pour les selects
     const [optionData, setOptionData] = useState({
@@ -59,7 +66,7 @@ const MembersListPage = () => {
         <>
             <div className="members-list-container">
                 <h1>Listes des <span>responsables</span></h1>
-                {isAdmin(projectId) && 
+                {admin && 
                 <NewMemberModal projectId={projectId} loadData={loadData} optionData={optionData} onLoad={setOnAddLoad}/>
                 }
                 <Row>
