@@ -2,10 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Collapse } from 'react-bootstrap';
 import '../../assets/styles/sidebar.scss';
-import { useParams } from "react-router-dom";
 import { useProfil } from 'contexts/ProfilContext';
 
-const Sidebar = () => {
+const Sidebar = ({setSidebarWidth}) => {
   const { getProjectId } = useProfil();
   const projectId = getProjectId();
 
@@ -38,6 +37,7 @@ const Sidebar = () => {
 
   useEffect(() => {
     const onRouteChanged = () => {
+      setSidebarWidth(270);
       document.querySelector('#sidebar').classList.remove('active');
       setMenuState(prevState => {
         const newState = Object.keys(prevState).reduce((acc, key) => {

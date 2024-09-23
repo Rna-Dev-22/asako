@@ -16,7 +16,6 @@ const ProjectLayout = ({ children }) => {
 
     const needSidebar = () => {
         return !!getProjectId();
-        
     }
 
     useEffect(() => {
@@ -46,7 +45,7 @@ const ProjectLayout = ({ children }) => {
             <div className="container-scroller">
                 <Navbar changeSize={changeSize} fullWidth={!needSidebar()}/>
                 <div className="container-fluid page-body-wrapper">
-                    {needSidebar() && <Sidebar />}
+                    {needSidebar() && <Sidebar setSidebarWidth={setSidebarWidth}/>}
                     <div className="main-panel" style={{marginLeft: sidebarWidth}}>
                         <div className="content-wrapper">
                             { children }
