@@ -7,6 +7,7 @@ use App\Models\VCashRegistersFlowLib;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class CashRegisterRepository
 {
@@ -19,13 +20,13 @@ class CashRegisterRepository
         $this->modelFlow = $modelFlow;
     }
 
-    public function findFlowByProject(int $projectId, array $filter) : LengthAwarePaginator {
+    public function findFlowByProject(int $projectId, array $filter, int $per_page) : LengthAwarePaginator {
         $name = strtoupper($filter['name'] ?? '');
         return $this->modelFlow
         ->where(['project_id' => $projectId])
         ->where(DB::raw('UPPER(name)'), 'like', "%" . $name . "%")
         ->orderBy($filter['orderBy'] ?? 'name', $filter['order'] ?? 'asc')
-        ->paginate(CashRegister::CASH_REGISTER_PAGINATION);
+        ->paginate($per_page);
     }
 
     public function findByProject(int $projectId) : LengthAwarePaginator {

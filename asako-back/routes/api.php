@@ -104,6 +104,7 @@ Route::group([
     Route::get('/', [CashMovementController::class, 'getCashMovement']);
     Route::get('/options', [CashMovementController::class, 'getAllCashMovementOptionByProject']);
     Route::get('/filtered', [CashMovementController::class, 'getFilteredCashMovementByProject']);
+    Route::get('/{cashMovementId}', [CashMovementController::class, 'getCashMovementById']);
     Route::put('/{cashMovementId}', [CashMovementController::class, 'updateCashMovement']);
     Route::delete('/{cashMovementId}', [CashMovementController::class, 'deleteCashMovement']);
 });
@@ -115,6 +116,9 @@ Route::group([
     Route::post('/', [CashMovementTypeController::class, 'addNewCashMovementType']);
     Route::put('/{cashMovementTypeId}', [CashMovementTypeController::class, 'updateCashMovementType']);
 });
+
+Route::get('v1/projects/{projectId}/cash-registers-all', [CashRegisterController::class, 'getAllCashRegisterByProject']);
+Route::get('v1/projects/{projectId}/cash-movement-types-all', [CashMovementTypeController::class, 'getAllCashMovementTypeByProject']);
 
 Route::group([
     'prefix' => 'v1/projects/{projectId}/cash-registers'

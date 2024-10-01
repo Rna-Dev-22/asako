@@ -23,8 +23,8 @@ class CashRegisterService
      * @param  mixed $filter
      * @return LengthAwarePaginator
      */
-    public function getCashRegisterFlowByProject(int $projectId, array $filter) : LengthAwarePaginator {
-        return $this->cashRegisterRepository->findFlowByProject($projectId, $filter);
+    public function getCashRegisterFlowByProject(int $projectId, array $filter, int $per_page) : LengthAwarePaginator {
+        return $this->cashRegisterRepository->findFlowByProject($projectId, $filter, $per_page);
     }
         
     /**

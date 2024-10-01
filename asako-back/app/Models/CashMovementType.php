@@ -10,6 +10,10 @@ class CashMovementType extends Model
     use HasFactory;
 
     public const CASH_MOVEMENT_TYPE_PAGINATE = 6;
+    /**
+     * Définie les entrées et les sorties dans le systèmes
+     */
+    public const CASH_MOVEMENT_TYPE_DEFINITION = 10;
 
     public $timestamps = false;
 
