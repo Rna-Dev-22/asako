@@ -2,8 +2,11 @@ import React, { useEffect, useState } from "react";
 import { Form, Modal } from "react-bootstrap";
 import projectService from "services/projectService";
 import '../../assets/css/admin/project.scss';
+import 'react-quill/dist/quill.snow.css';
+import ReactQuill from "react-quill";
+import quillConfig from "config/quillConfig";
 
-const ModifyProjectModal = ({data, loadData}) => {
+const ModifyProjectModal = ({data, loadData, update}) => {
     const initialData = data;
     const [name, setName] = useState(data.name);
     const [description, setDescription] = useState(data.description);
@@ -13,6 +16,9 @@ const ModifyProjectModal = ({data, loadData}) => {
         description: [],
         type: []
     });
+    const quillModule = quillConfig.getQuillModuleForProject();
+    const quillFormat = quillConfig.getQuillFormatForProject();
+    
     
     const [types, setTypes] = useState([]);
 
@@ -53,7 +59,7 @@ const ModifyProjectModal = ({data, loadData}) => {
         };
         projectService.updateProject(data, initialData.id)
         .then(result => {
-            loadData();
+            update(data);
             setShow(false);
         })
         .catch(error => setErrors(error.response.data.errors));
@@ -67,7 +73,7 @@ const ModifyProjectModal = ({data, loadData}) => {
             </button>
 
             <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal">
-                <Form onSubmit={handleSubmit}>
+                <Form onSubmit={handleSubmit} className="project-form">
                     <Modal.Header className="header">
                         <Modal.Title>{initialData.name}</Modal.Title>
                         <i className="bi bi-x-lg" onClick={handleClose}></i>
@@ -108,21 +114,18 @@ const ModifyProjectModal = ({data, loadData}) => {
                             </Form.Select>
                         </Form.Group>
 
-                        <Form.Group controlId="UpdateProjectFormDescription" className="project__form--group mb-3">
+                        <Form.Group controlId="UpdateProjectFormDescription" className="project__form--group description-form mb-3">
                         <Form.Label>
                             <span> <i className="bi bi-info-circle"></i> </span>
                             Description
                         </Form.Label>
-                        <Form.Control
-                            type="text"
-                            name="description"
-                            className="project__form--input"
-                            placeholder="Description"
-                            as="textarea"
-                            rows="5"
+                        <ReactQuill
+                            theme="snow"
                             value={description}
-                            isInvalid={!!showError('description')}
-                            onChange={e => setDescription(e.target.value)}
+                            onChange={(value) => setDescription(value)}
+                            modules={quillModule}
+                            formats={quillFormat}
+                            placeholder="Écrivez la description ici..."
                         />
                         <Form.Control.Feedback type="invalid">
                             {showError('description')}

@@ -1,19 +1,27 @@
 import React, { useEffect, useState } from "react";
-import { Form, Modal } from "react-bootstrap";
+import { Form, Modal, Spinner } from "react-bootstrap";
+import 'react-quill/dist/quill.snow.css';
+import ReactQuill from "react-quill";
 import projectService from "services/projectService";
+import quillConfig from "config/quillConfig";
+import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 
 const AddProjectModal = ({loadData}) => {
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
     const [type, setType] = useState("");
+    const [loadingSubmit, setLoadingSubmit] = useState(false);
     const [errors, setErrors] = useState({
         name: [],
         description: [],
         type: []
     });
     
+    const history = useHistory();
+    const quillModule = quillConfig.getQuillModuleForProject();
+    const quillFormat = quillConfig.getQuillFormatForProject();
+    
     const [types, setTypes] = useState([]);
-
     useEffect(() => {
         projectService.getAllTypeProject()
         .then(result => setTypes(result))
@@ -27,25 +35,19 @@ const AddProjectModal = ({loadData}) => {
         setShow(false);
     };
     const handleShow = () => setShow(true);
-    const initValue = () => {
-        setName("");
-        setDescription("");
-        setType(0);
-        setErrors({});
-    };
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        setLoadingSubmit(true);
         const data = {name: name, description: description, project_type_id: type}
         projectService.createProject(data)
         .then(result => {
-            loadData();
-            initValue();
-            handleClose();
+            history.push(`/projects/${result.id}`);
         })
         .catch(error => {
-            setErrors(error.response.data.errors);
-        });
+            setErrors(error.response.data.errors || {});
+        })
+        .finally(() => setLoadingSubmit(false));
     }
 
     const showError = (field) => {
@@ -63,7 +65,7 @@ const AddProjectModal = ({loadData}) => {
             </button>
 
             <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal"> 
-                <Form onSubmit={handleSubmit}>
+                <Form onSubmit={handleSubmit} className="project-form">
                     <Modal.Header className="header">
                         <Modal.Title>Ajouter un Projet</Modal.Title>
                         <i className="bi bi-x-lg" onClick={handleClose}></i>
@@ -76,6 +78,7 @@ const AddProjectModal = ({loadData}) => {
                         </Form.Label>
                         <Form.Control
                             type="text"
+                            autoFocus
                             placeholder="Nom du projet"
                             value={name}
                             onChange={e => setName(e.target.value)}
@@ -108,22 +111,19 @@ const AddProjectModal = ({loadData}) => {
                             </Form.Control.Feedback>
                         </Form.Group>
 
-                        <Form.Group controlId="AddProjectFormDescription" className="project__form--group mb-3">
+                        <Form.Group controlId="AddProjectFormDescription" className="project__form--group description-form mb-3">
                         <Form.Label>
                             <span> <i className="bi bi-info-circle"></i> </span>
                             Description
                         </Form.Label>
-                        <Form.Control
-                            type="text"
-                            className="project__form--input"
-                            placeholder="Description"
-                            as="textarea"
-                            rows="5"
+                        <ReactQuill
+                            theme="snow"
                             value={description}
-                            isInvalid={!!showError('description')}
-                            onChange={e => setDescription(e.target.value)}
+                            onChange={(value) => setDescription(value)}
+                            modules={quillModule}
+                            formats={quillFormat}
+                            placeholder="Écrivez la description ici..."
                         />
-
                         <Form.Control.Feedback type="invalid">
                             {showError('description')}
                         </Form.Control.Feedback>
@@ -131,7 +131,7 @@ const AddProjectModal = ({loadData}) => {
                     </Modal.Body>
                     <Modal.Footer>
                         <button className="asako-btn asako-btn-secondary" onClick={handleClose} type="button" > Fermer </button>
-                        <button className="asako-btn asako-btn-primary" > Ajouter </button>
+                        <button className="asako-btn asako-btn-primary" disabled={loadingSubmit}> Ajouter {loadingSubmit && <Spinner size="sm"/>}</button>
                     </Modal.Footer>
                 </Form>
             </Modal>

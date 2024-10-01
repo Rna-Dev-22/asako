@@ -166,7 +166,7 @@ inputChangeHandler(event) {
   render() {
     return (
       <div>
-        {/* <div id="settings-trigger"><i className="mdi mdi-settings"></i></div> */}
+        <div id="settings-trigger"><i className="mdi mdi-settings"></i></div>
         <div id="right-sidebar" className="settings-panel right-sidebar">
           <i className="settings-close mdi mdi-close"  onClick={this.closeRightSidebar}></i>
           <Tabs defaultActiveKey="TODOLIST" className="bg-primary" id="uncontrolled-tab-example">

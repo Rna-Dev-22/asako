@@ -21,7 +21,7 @@ const RecapStepAddSupplier = ({ information, products }) => {
                             <tr>
                                 <th>Produit</th>
                                 <th>Détails</th>
-                                <th>Prix</th>
+                                <th>Prix (Ar)</th>
                                 <th>Avis</th>
                             </tr>
                         </thead>

@@ -1,8 +1,11 @@
-.contact {
+.contact-container {
+    height: calc(100vh - 50px);
+    padding-top: 50px;
     position: relative;
-    top: 50px;
     display: grid;
     justify-content: center;
+    background-color: var(--primary-color);
+    color: var(--font-color-light);
 }
 
 .contact__tabs {

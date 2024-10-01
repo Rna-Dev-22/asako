@@ -42,10 +42,16 @@ const supplierService = {
         const response = await getAxiosInstance().get('/v1/suppliers', {
             params: {
                 page: page,
-                products: JSON.stringify(products) ,
+                products: JSON.stringify(products),
                 project_id: projectId
             }
         });
+        const pagination = response.data
+        const suppliers = pagination.data;
+        suppliers.forEach(supplier => {
+            supplier.products = !!supplier.products ? supplier.products : [];
+        });
+        pagination.data = suppliers;
         return response.data;
     },
 

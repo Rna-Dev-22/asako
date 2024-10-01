@@ -1,0 +1,86 @@
+.contact-container {
+    height: calc(100vh - 50px);
+    padding-top: 50px;
+    position: relative;
+    display: grid;
+    justify-content: center;
+    background-color: var(--primary-color);
+    color: var(--font-color-light);
+
+    display: flex;
+
+    .card {
+        position: absolute;
+        top: 15%;
+        padding: 50px;
+        color: var(--font-color);
+        border-radius: 20px;
+        min-width: 200px;
+        width: 80vw;
+        height: fit-content;
+        .title {
+            text-align: center;
+            h3 {
+                span {
+                    color: var(--primary-color);
+                }
+                margin-bottom: 50px;
+            }
+        }
+
+        .nav-tabs {
+            justify-content: flex-start;
+
+            .nav-link.active {
+                text-decoration: underline;
+            }
+            
+        }
+    }
+}
+
+.tab-container {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+    .caption {
+        width: 800px;
+        height: auto;
+
+        img {
+            width: 100%; 
+            aspect-ratio: 1 / 1; 
+            object-fit: cover; 
+        }
+    }
+
+    .mail {
+        width: 100%;
+        .submit-group {
+            display: flex;
+            justify-content: center;
+        }
+        button[type="submit"] {
+            padding: 5px 100px;
+        }
+    }
+
+    .phone {
+        width: 100%;
+        display: grid;
+        justify-content: center;
+        ul {
+            list-style: none;
+            display: grid;
+            padding-top: 20px;
+            li {
+                font-size: 20pt;
+            }
+        }
+    }
+}
+
+
+
+

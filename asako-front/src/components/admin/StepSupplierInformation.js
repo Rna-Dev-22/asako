@@ -22,7 +22,7 @@ const StepSupplierInformation = ({formData, handleChange, errors}) => {
                             </Form.Label>
                             <Form.Control
                                 type="text"
-                                placeholder="Nom du projet"
+                                placeholder="Nom du fournisseur"
                                 name="name"
                                 value={formData.name}
                                 onChange={handleChange}

@@ -1,115 +1,126 @@
 
+:root {
+    --header-size: 90px;
+    --component-height: calc(100vh - var(--header-size));
+}
+
 body {
     color: var(--font-color);
 }
-
-.content {
+html {
+    scroll-behavior: smooth;
+}
+.land {
+    margin-top: 200px;
     display: flex;
-    justify-content: center;
-    position: relative;
-}
+    justify-content: space-around;
+    gap: 50px;
 
-.offer-content {
-    position: absolute;
-    top: 200px;
-    z-index: 1;
-}
-.basic-navbar-nav{
-    border-color: var(--primary-color);
-}
-.header {
-    left: 0 !important;
-    background: white;
-    .menu-right{
-        justify-content: flex-end;
-        .menu-right-item {
-            display: flex;
-            align-items: center;
-            .link {
-                color: black;
-            }
-            .link:hover {
-                color: var(--primary-color);
-                transition: color 0.3s;
-            }
-            .btn-connect {
-                background: var(--primary-color);
-                color: white;
-                border-color: white;
-                border-radius: 7px;
-                padding: 7px 24px;
-                font-weight: 500;
-                font-size: 15px;
-            }
-            .btn-connect:hover {
-                background: white;
-                color: var(--primary-color);
-                border-color: var(--primary-color);
-                transition: all 0.5s;
-            }
+    div{
+        width: 45vw;
+    }
+
+    .image {
+        background-image: url('/home/page.png');
+        background-repeat: no-repeat;
+        background-size: 100vw;
+        img {
+            width: 100%;
+        }
+
+    }
+
+    .presentation {
+        padding: 100px 50px;
+        h3 {
+            font-size: 50pt;
+            color: var(--primary-color);
+        }
+
+        p {
+            font-size: 20pt;
+        }
+
+        span {
+            color: var(--primary-color);
         }
     }
 }
 
-.image-carousel {
-    width: auto;
-    height: auto;
-}
-
-.offers {
-    display: flex;
+.features-container {
+    width: 100vw;
+    height: 100vh;
+    display: grid;
+    padding-top: 100px;
     justify-content: center;
-}
-
-.card-offer { 
-    border-radius: 10px;
-    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
-    width: 300px;
-    margin-inline: 20px;
-    overflow: hidden; 
     text-align: center;
-    background: white;
-    opacity: 0.85;
-}
+    padding: 100px;
+    position: relative;
+    background-color: white;
+    h3 {
+        font-size: 30pt;
+        span {
+            color: var(--primary-color);
+        }
+    }
 
-.card-offer:hover {
-    transform: scale(1.1);
-    transition: all 0.3s ease-in-out;
-}
+    .title-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
 
-.card-offer-header {
-    color: white;
-    background-image: linear-gradient(45deg, var(--primary-color), var(--primary-color-darker));
-    padding: 10px 0;
-    border: none;
-}
+    .feature {
+        &.inverse {
+            background-color: var(--primary-color);
+            box-shadow: 1px 1px 2px white;
 
-.card-offer-header h1{
-    font-size: 25px;
-}
+            .icon {
+                color: white;
+            }
+            h4 {
+                color: white;
+            }
+        }
+        &.inverse:hover {
+            background-color: white;
+            box-shadow: 1px 1px 2px var(--primary-color);
+
+            .icon {
+                color: var(--primary-color);
+            }
+            h4 {
+                color: var(--primary-color);
+            }
+            transition: all ease-in-out 0.3s;
+        }
 
 
+        background: white;
+        border-radius: 10px;
+        width: 300px;
+        height: 300px;
+        padding-block: 20%;
+        box-shadow: 1px 1px 5px var(--primary-color);
+        .icon{
+            color: var(--primary-color);
+            font-size: 50pt;
+        }
+        h4 {
+            font-size: 20pt;
+        }
+        .row {
+            display: flex;
+            gap: 20px;
+        }
+    }
 
-.card-offer-body {
-    text-align: left;
-    padding: 10px;
-    height: 70%;
-}
-
-.card-offer-footer {
-    text-align: center;
-    padding-bottom: 10px;
-}
-
-.button-offer-order {
-    padding: 10px 20px;
-    width: 90%;
-    border-radius: 10px;
-    background: var(--primary-color);
-    color: var(--font-color-light);
-}
-
-.button-offer-order:hover {
-    background: var(--primary-color-darker);
+    #about {
+        position: absolute;
+        top: 0;
+        z-index: -1;
+        width: 100vw;
+        height: 100vh;
+    }
 
 }
