@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CreateProjectRequest;
+use App\Http\Requests\FilterMemberRequest;
 use App\Http\Requests\MemberRequest;
 use App\Http\Requests\UpdateProjectRequest;
 use App\Services\ProjectService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
 
 class ProjectController extends ConnectedController
 {
@@ -44,6 +46,16 @@ class ProjectController extends ConnectedController
     public function getMembers(int $projectId) : JsonResponse {
         try {
             $members = $this->projectService->getMembers($projectId);
+            return response()->json($members);
+        } catch (\Exception $e) {
+            return response()->json([$e->getMessage()], 500);
+        }
+    }
+
+    public function getFilteredAndPaginatedMembers(int $projectId, FilterMemberRequest $request) : JsonResponse {
+        try {
+            $filters = $request->validated();
+            $members = $this->projectService->getFilteredAndPaginatedMember($projectId, $filters);
             return response()->json($members);
         } catch (\Exception $e) {
             return response()->json([$e->getMessage()], 500);

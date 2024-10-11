@@ -16,8 +16,6 @@ use App\Models\VTaskColumnWithNbCard;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 
 class TaskService {
@@ -27,6 +25,7 @@ class TaskService {
     protected $userService;
     protected $taskCardMemberService;
     protected $taskCardAttachmentService;
+    protected $notificationService;
 
     public function __construct(
         TaskCardService $taskCardService, 
@@ -34,6 +33,7 @@ class TaskService {
         TaskCardCommentService $taskCardCommentService, 
         UserService $userService, 
         TaskCardMemberService $taskCardMemberService,
+        NotificationService $notificationService,
         TaskCardAttachmentService $taskCardAttachmentService)
     {
         $this->taskCardService = $taskCardService;
@@ -42,6 +42,7 @@ class TaskService {
         $this->userService = $userService;
         $this->taskCardMemberService = $taskCardMemberService;
         $this->taskCardAttachmentService = $taskCardAttachmentService;
+        $this->notificationService = $notificationService;
     }
 
     public function deleteCard(int $cardId, $columnId) : void {
@@ -83,7 +84,7 @@ class TaskService {
     public function addAttachment($attachment, int $userId,  int $projectId, int $columnId, int $cardId) : void {
 
         $path = 'tasks/' . $projectId . '/' . $columnId . '/' . $cardId;
-        DB::transaction(function () use ($path, $attachment, $cardId, $userId) {
+        DB::transaction(function () use ($path, $attachment, $cardId, $userId, $projectId) {
             $filePath = $attachment['attachment']->store($path, 's3', 'public');
             $data = [
                 'attachment' => $filePath,
@@ -93,6 +94,8 @@ class TaskService {
                 'filename' => $attachment['attachment']->getClientOriginalName()
             ];
             $this->taskCardAttachmentService->addAttachmentToCard($data, $cardId);
+            $notification = $this->notificationService->getNewAttachmentNotif($cardId);
+            $this->notificationService->notifyMembers($projectId, $cardId, $notification);
         });
         
     }
@@ -118,8 +121,11 @@ class TaskService {
         return $this->taskColumnService->getByProject($projectId);
     }
 
-    public function addMemberToCard(int $userId, int $cardId) : TaskCardMember {
-        return $this->taskCardMemberService->addMemberToCard($userId, $cardId);
+    public function addMemberToCard(int $userId, int $cardId, int $projectId) : TaskCardMember {
+        $data = $this->taskCardMemberService->addMemberToCard($userId, $cardId);
+        $notification = $this->notificationService->getAttributionMemberNotif($cardId);
+        $this->notificationService->notifyMembers($projectId, $cardId, $notification);
+        return $data;
     }
 
     public function removeMemberFromCard(int $userId, int $cardId) : void {
@@ -169,8 +175,11 @@ class TaskService {
      * @param  mixed $cardId
      * @return VTaskCardCommentsLib
      */
-    public function addNewCommentToCard(array $comment, int $userId, int $cardId) : VTaskCardCommentsLib {
-        return $this->taskCardCommentService->addCommentToCard($comment, $userId, $cardId);
+    public function addNewCommentToCard(array $comment, int $userId, int $cardId, $projectId) : VTaskCardCommentsLib {
+        $data = $this->taskCardCommentService->addCommentToCard($comment, $userId, $cardId);
+        $notification = $this->notificationService->getNewCommentsNotif($cardId);
+        $this->notificationService->notifyMembers($projectId, $cardId, $notification);
+        return $data;
     }
 
     public function getCardComments(int $cardId) : Collection {

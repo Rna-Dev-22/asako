@@ -5,15 +5,16 @@ use App\Http\Controllers\CashMovementController;
 use App\Http\Controllers\CashMovementTypeController;
 use App\Http\Controllers\CashRegisterController;
 use App\Http\Controllers\FileController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectTypeController;
-use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\TaskController;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Http\Controllers\TeamController;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -170,3 +171,6 @@ Route::get('/v1/profils', [ProfilController::class, 'getAllProfil']);
 
 Route::get('v1/files', [FileController::class, 'getFilesUrl']);
 Route::get('v1/files/download', [FileController::class, 'downloadFiles']);
+Route::get('v1/notifications', [NotificationController::class, 'getUserNotification']);
+
+Route::get('v1/projects/{projectId}/members-filtered', [ProjectController::class, 'getFilteredAndPaginatedMembers']);

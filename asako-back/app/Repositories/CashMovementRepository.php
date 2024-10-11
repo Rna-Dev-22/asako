@@ -38,6 +38,10 @@ class CashMovementRepository
                 $query->where('movement_date', '<=', $filters['end_date']);
             }
         }
+        if (isset($filters['members'])) {
+            $query->whereIn('member_id', $filters['members']);
+        }
+
         if (isset($filters['cash_movement_types'])) {
             $query->whereIn('cash_movement_type_id', $filters['cash_movement_types']);
         }

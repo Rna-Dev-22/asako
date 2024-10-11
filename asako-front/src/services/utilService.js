@@ -1,3 +1,5 @@
+import getAxiosInstance from "config/axiosConfig";
+
 const utilService = {
     configureRoleOption (roles) {
         const roleOptions = [];
@@ -13,6 +15,16 @@ const utilService = {
             profilOptions.push({value: profil.id, label: profil.name})
         });
         return profilOptions;
+    },
+
+    getFile: async (filePath) => {
+        const response = await getAxiosInstance().get(`v1/files`, {params: {filepath: filePath}});
+        return response.data.url;
+    },
+    
+    downloadFile: async (filePath) => {
+        const response = await getAxiosInstance().get(`v1/files/download`, {responseType: 'blob',params: {filepath: filePath}});
+        return response.data;
     }
 }
 

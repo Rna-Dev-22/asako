@@ -1,0 +1,6 @@
+{
+    "require": {
+        "laravel-notification-channels/fcm": "^3.2",
+        "google/auth": "^1.42"
+    }
+}
