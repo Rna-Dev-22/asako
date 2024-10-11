@@ -10,7 +10,9 @@ use App\Models\VUsersWithProfilInProject;
 use App\Models\VUsersWithRoles;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 
 class UserRepository
 {
@@ -35,6 +37,12 @@ class UserRepository
         ->where('task_card_id', $cardId)
         ->where('first_name', 'like', '%'.$name.'%')
         ->whereOr('last_name', 'like', '%'.$name.'%')
+        ->get();
+    }
+
+    public function findUserInCard(int $cardId) : Collection {
+        return $this->vTaskCardMemberLib
+        ->where('task_card_id', $cardId)
         ->get();
     }
 
@@ -88,6 +96,43 @@ class UserRepository
     public function findByProject(int $projectId) : Collection {
         return $this->vUsersWithRoles->where(['project_id' => $projectId])->get();
     }
+
+    public function findFilteredAndPaginatedByProject(int $projectId, array $filters, int $perPage = User::USER_PAGINATION): LengthAwarePaginator {
+        // Initialise la requête pour filtrer par `project_id`
+        $query = $this->vUsersWithRoles->where('project_id', $projectId);
+    
+        // Filtre par nom si `name` est fourni
+        if (isset($filters['name'])) { 
+            $name = $filters['name'];
+            $query->where(function($q) use ($name) {
+                $q->where('first_name', 'like', '%' . $name . '%')
+                  ->orWhere('last_name', 'like', '%' . $name . '%');        
+            });
+        }
+    
+        // Filtre par profils si `profils` est fourni
+        if (isset($filters['profils'])) {
+            $query->whereIn('profil_id', $filters['profils']);
+        }
+    
+        // Filtre par rôles si `roles` est non vide
+        if (!empty($filters['roles'])) {
+            $query->where(function($q) use ($filters) {
+                foreach ($filters['roles'] as $roleId) {
+                    $q->orWhereJsonContains('roles', ['id' => (int)$roleId]);
+                }
+            });
+        }
+    
+        $sql = $query->toSql();
+        $bindings = $query->getBindings();
+        // Log pour vérifier la requête SQL générée (à des fins de débogage)
+        Log::info('PREPARED_STATMENT', [vsprintf(str_replace('?', '%s', $sql), $bindings)]);
+    
+        // Retourne les résultats paginés
+        return $query->paginate($perPage);
+    }
+    
 
 
     public function update(array $data, int $userId) : void {

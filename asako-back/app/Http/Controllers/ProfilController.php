@@ -22,7 +22,7 @@ class ProfilController extends ConnectedController
             $profils = $this->profilService->getAll();
             return response()->json($profils);
         } catch (\Exception $e) {
-            return responseWithErrorAndDefaultMessage($e);
+            return $this->responseWithErrorAndDefaultMessage($e);
         }
     }
 }

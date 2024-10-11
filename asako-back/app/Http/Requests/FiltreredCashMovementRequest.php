@@ -28,6 +28,7 @@ class FiltreredCashMovementRequest extends FormRequest
             'end_date' => '',
             'cash_registers' => 'array',
             'cash_movement_types' => 'array',
+            'members' => 'array',
         ];
     }
 }
