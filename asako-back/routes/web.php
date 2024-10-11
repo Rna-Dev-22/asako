@@ -16,9 +16,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FcmController;
 
 
-Route::get('/test-fcm-token', [FCMController::class, 'testFcmToken']);
 Route::put('/api/v1/update-device-token', [FcmController::class, 'updateDeviceToken']);
-Route::get('notify', [FcmController::class, 'sendFcmNotification']);
 
 Route::get('/', function () {
     return view('welcome');
