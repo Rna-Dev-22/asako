@@ -9,11 +9,13 @@ use App\Models\Profil;
 use App\Models\Project;
 use App\Models\ProjectUserProfil;
 use App\Models\Role;
+use App\Models\User;
 use App\Models\VProjectsFlow;
 use App\Models\VProjectsWithUserProfil;
 use App\Repositories\ProjectRepository;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -60,6 +62,10 @@ class ProjectService
         return $this->userService->getMembersByProject($projectId);
     }
 
+    public function getFilteredAndPaginatedMember(int $projectId, array $filters, int $perPage = User::USER_PAGINATION) : LengthAwarePaginator {
+        return $this->userService->getFilteredAndPaginatedMembersByProject($projectId, $filters, $perPage);
+    }
+
     /**
      * addMember Ajoute un membre au projet
      *
@@ -102,9 +108,7 @@ class ProjectService
      * @return void
      */
     public function updateMember(array $member, int $projectId, int $memberId) : void {
-        Log::info("updateMember - " . $projectId . " - " . $memberId);
         DB::transaction(function() use ($member, $projectId, $memberId) {
-            Log::info("updateMember - inside transaction - " . $projectId . " - " . $memberId);
             $this->userService->updateMember($member, $memberId);
             $this->projectUserProfilService->changeProfil($memberId, $projectId, $member['profil_id']);
             $this->projectUserRoleService->updateProjectUserRoles($member['roles'], $memberId, $projectId);

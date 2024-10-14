@@ -6,6 +6,7 @@ use App\Models\Member;
 use App\Models\VMemberWithRoles;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class MemberRepository
 {
@@ -48,6 +49,44 @@ class MemberRepository
      */
     public function findByProjectId(int $projectId) : Collection {
         return $this->vMemberWithRole->where(['project_id' => $projectId])->get();
+    }
+
+    /**
+     * findByProjectId Recherche les membres du projet
+     *
+     * @param  mixed $projectId
+     * @param  mixed $perPage
+     * @return LengthAwarePaginator
+     */
+    public function findPaginatedByProjectId(int $projectId, int $perPage = Member::MEMBER_PAGINATION) : LengthAwarePaginator {
+        return $this->vMemberWithRole
+        ->where(['project_id' => $projectId])
+        ->paginate($perPage);
+    }
+
+    /**
+     * findByProjectId Recherche les membres du projet
+     *
+     * @param  mixed $projectId
+     * @param  mixed $perPage
+     * @return LengthAwarePaginator
+     */
+    public function findFilteredAndPaginatedByProjectId(int $projectId, array $filters, int $perPage = Member::MEMBER_PAGINATION) : LengthAwarePaginator {
+        $query = $this->vMemberWithRole;
+        $query->where('projectId', $projectId);
+        if (isset($filters['name'])) { 
+            $name = $filters['name'];
+            $query
+            ->where('first_name', 'like', '%'.$name.'%')
+            ->whereOr('last_name', 'like', '%'.$name.'%');        
+        }
+        if (isset($filters['profils'])) {
+            $query->whereIn('profil_id', $filters['profils']);
+        }
+        if (isset($filters['roles'])) {
+            $query->whereJsonContains('roles->id', $filters['roles']);
+        }
+        return $query->paginate($perPage);
     }
 
 

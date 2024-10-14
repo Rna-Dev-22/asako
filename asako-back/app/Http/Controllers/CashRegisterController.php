@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CashRegisterRequest;
 use App\Services\CashRegisterService;
+use App\Models\CashRegister;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class CashRegisterController extends ConnectedController
 {
@@ -20,7 +22,8 @@ class CashRegisterController extends ConnectedController
     public function getCashRegisterFlowByProject(Request $request, int $projectId) : JsonResponse {
         try {
             $filter = $request->only(['name', 'order', 'orderBy']);
-            return response()->json($this->cashRegisterService->getCashRegisterFlowByProject($projectId, $filter));
+            $per_page = $request->input('per_page') ?? CashRegister::CASH_REGISTER_PAGINATION;
+            return response()->json($this->cashRegisterService->getCashRegisterFlowByProject($projectId, $filter, $per_page));
         } 
         catch (\Exception $e) {
             return response()->json(['message' => $e->getMessage(), 500]);

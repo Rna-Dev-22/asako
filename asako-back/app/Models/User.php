@@ -13,6 +13,7 @@ class User extends Authenticatable implements JWTSubject
 {
     use HasApiTokens, HasFactory, Notifiable;
 
+    public const USER_PAGINATION = 10;
     public $timestamps = false;
 
     /**
@@ -26,6 +27,7 @@ class User extends Authenticatable implements JWTSubject
         'mail',
         'contact',
         'password',
+        'fcm_token',
     ];
 
     /**
@@ -64,5 +66,15 @@ class User extends Authenticatable implements JWTSubject
     public function getJWTCustomClaims()
     {
         return [];
+    }
+
+    /**
+     * Specifies the user's FCM token
+     *
+     * @return string|array
+     */
+    public function routeNotificationForFcm()
+    {
+        return $this->fcm_token;
     }
 }

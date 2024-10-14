@@ -8,13 +8,15 @@
         "php": ">=8.0",
         "darkaonline/l5-swagger": "^8.6",
         "fruitcake/laravel-cors": "^2.0",
+        "google/apiclient": "^2.17",
         "guzzlehttp/guzzle": "^7.0.1",
+        "laravel-notification-channels/fcm": "^2.7",
         "laravel/framework": "^8.75",
         "laravel/sanctum": "^2.11",
         "laravel/tinker": "^2.5",
-        "tymon/jwt-auth": "^1.0",
-        "league/flysystem": "^1.1", 
-        "league/flysystem-aws-s3-v3": "^1.0" 
+        "league/flysystem": "^1.1",
+        "league/flysystem-aws-s3-v3": "^1.0",
+        "tymon/jwt-auth": "^1.0"
     },
     "require-dev": {
         "facade/ignition": "^2.5",

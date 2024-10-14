@@ -1,9 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\ProjectController;
-use App\Http\Controllers\ProjectTypeController;
 
 /*
 |--------------------------------------------------------------------------
@@ -15,6 +12,11 @@ use App\Http\Controllers\ProjectTypeController;
 | contains the "web" middleware group. Now create something great!
 |
 */
+
+use App\Http\Controllers\FcmController;
+
+
+Route::put('/api/v1/update-device-token', [FcmController::class, 'updateDeviceToken']);
 
 Route::get('/', function () {
     return view('welcome');

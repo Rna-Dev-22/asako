@@ -16,6 +16,15 @@ class CashMovementTypeController extends ConnectedController
         $this->cashMovementTypeService = $cashMovementTypeService;
     }
 
+    public function getAllCashMovementTypeByProject(int $projectId) : JsonResponse {
+        try {
+            $data = $this->cashMovementTypeService->getAllCashMovementTypeByProject($projectId);
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message'=>$e->getMessage()]);
+        }
+    }
+
     public function getCashMovementTypeByProject(int $projectId) : JsonResponse {
         try {
             $data = $this->cashMovementTypeService->getCashMovementTypeByProject($projectId);
@@ -35,8 +44,8 @@ class CashMovementTypeController extends ConnectedController
     public function addNewCashMovementType(CashMovementTypeRequest $request, int $projectId) : JsonResponse {
         try {
             $data = $request->validated();
-            $this->cashMovementTypeService->addNewCashMovementType($data, $projectId);
-            return response()->json();
+            $added = $this->cashMovementTypeService->addNewCashMovementType($data, $projectId);
+            return response()->json($added);
         } catch (\Exception $e) {
             return responseWithErrorAndDefaultMessage($e);
         }

@@ -1,8 +1,17 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Dropdown } from 'react-bootstrap';
 import clientService from 'services/clientService';
+import notificationService from 'services/notificationService';
 
 const Navbar = ({changeSize, fullWidth}) => {
+
+  const [notifications, setNotifications] = useState([]);
+  useEffect(() => {
+    notificationService.getUserNotification()
+    .then(result => setNotifications(result))
+    .catch(error => console.error());
+  }, []);
+
   const toggleOffcanvas = () => {
     document.querySelector('.sidebar-offcanvas').classList.toggle('active');
   };
@@ -84,32 +93,19 @@ const Navbar = ({changeSize, fullWidth}) => {
                   <span className="badge badge-pill badge-primary">View all</span>
                 </Dropdown.Item>
                 <div className="dropdown-divider"></div>
-                <Dropdown.Item className="dropdown-item preview-item d-flex align-items-center" href="!#" onClick={evt =>evt.preventDefault()}>
-                  <div className="preview-thumbnail">
-                    <img src={"../../assets/images/faces/face10.jpg"} alt="profile" className="img-sm profile-pic" /> </div>
-                  <div className="preview-item-content flex-grow py-2">
-                    <p className="preview-subject ellipsis font-weight-medium text-dark">Marian Garner </p>
-                    <p className="font-weight-light small-text"> The meeting is cancelled </p>
-                  </div>
-                </Dropdown.Item>
-                <div className="dropdown-divider"></div>
-                <Dropdown.Item className="dropdown-item preview-item d-flex align-items-center" href="!#" onClick={evt =>evt.preventDefault()}>
-                  <div className="preview-thumbnail">
-                    <img src={"../../assets/images/faces/face12.jpg"} alt="profile" className="img-sm profile-pic" /> </div>
-                  <div className="preview-item-content flex-grow py-2">
-                    <p className="preview-subject ellipsis font-weight-medium text-dark">David Grey </p>
-                    <p className="font-weight-light small-text"> The meeting is cancelled</p>
-                  </div>
-                </Dropdown.Item>
-                <div className="dropdown-divider"></div>
-                <Dropdown.Item className="dropdown-item preview-item d-flex align-items-center" href="!#" onClick={evt =>evt.preventDefault()}>
-                  <div className="preview-thumbnail">
-                    <img src={"../../assets/images/faces/face1.jpg"} alt="profile" className="img-sm profile-pic" /> </div>
-                  <div className="preview-item-content flex-grow py-2">
-                    <p className="preview-subject ellipsis font-weight-medium text-dark">Travis Jenkins </p>
-                    <p className="font-weight-light small-text"> The meeting is cancelled </p>
-                  </div>
-                </Dropdown.Item>
+                {notifications.map(notification => 
+                <>
+                  <Dropdown.Item className="dropdown-item preview-item d-flex align-items-center" href="!#" onClick={evt =>evt.preventDefault()}>
+                    <div className="preview-thumbnail">
+                      <img src={"../../assets/images/faces/face10.jpg"} alt="profile" className="img-sm profile-pic" /> </div>
+                    <div className="preview-item-content flex-grow py-2">
+                      <p className="preview-subject ellipsis font-weight-medium text-dark">{notification.project_name} </p>
+                      <p className="font-weight-light small-text"> {notification.body} </p>
+                    </div>
+                  </Dropdown.Item>
+                  <div className="dropdown-divider"></div>
+                </>
+                )}
               </Dropdown.Menu>
             </Dropdown>
           </li>

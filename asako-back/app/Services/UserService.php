@@ -8,6 +8,7 @@ use App\Models\PasswordReset;
 use App\Models\User;
 use App\Repositories\UserRepository;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -30,6 +31,10 @@ class UserService
 
     public function getUserInCardByName(string $name, int $cardId) : Collection {
         return $this->userRepository->findUserInCardByName($name, $cardId);
+    }
+
+    public function getUserInCard(int $cardId) : Collection {
+        return $this->userRepository->findUserInCard($cardId);
     }
 
     public function resetPassword(string $token, string $password) : string {
@@ -91,6 +96,10 @@ class UserService
 
     public function getMembersByProject(int $projectId) : Collection {
         return $this->userRepository->findByProject($projectId);
+    }
+
+    public function getFilteredAndPaginatedMembersByProject(int $projectId, array $filters, int $perPage = User::USER_PAGINATION) : LengthAwarePaginator {
+        return $this->userRepository->findFilteredAndPaginatedByProject($projectId, $filters, $perPage);
     }
 
     public function updateMember(array $member, int $memberId) : void {

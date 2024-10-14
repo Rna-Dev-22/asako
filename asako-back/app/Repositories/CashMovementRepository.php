@@ -6,6 +6,7 @@ use App\Models\CashMovement;
 use App\Models\VCashMovementsLib;
 use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Ramsey\Uuid\Type\Integer;
 
 class CashMovementRepository
 {
@@ -18,6 +19,10 @@ class CashMovementRepository
         $this->vCashMovementLib = $vCashMovementLib;
     }
 
+    public function findById (int $cashMovementId) : VCashMovementsLib {
+        return $this->vCashMovementLib->find($cashMovementId);
+    }
+
     public function findFilteredByProject(array $filters, int $projectId) : LengthAwarePaginator {
         $query = $this->vCashMovementLib->where('project_id', $projectId);
         if (isset($filters['member_id'])) { $query->where('member_id', $filters['member_id']); }
@@ -26,7 +31,17 @@ class CashMovementRepository
         }
         if (isset($filters['start_date']) && isset($filters['end_date'])) {
             $query->whereBetween('movement_date', [$filters['start_date'], $filters['end_date']]);
+        } else {
+            if (isset($filters['start_date'])) {
+                $query->where('movement_date', '>=', $filters['start_date']);
+            } else if (isset($filters['end_date'])){
+                $query->where('movement_date', '<=', $filters['end_date']);
+            }
         }
+        if (isset($filters['members'])) {
+            $query->whereIn('member_id', $filters['members']);
+        }
+
         if (isset($filters['cash_movement_types'])) {
             $query->whereIn('cash_movement_type_id', $filters['cash_movement_types']);
         }
@@ -64,6 +79,7 @@ class CashMovementRepository
             $query->where('project_id', $filters['project_id']);
         }
         $query->orderBy('movement_date', 'desc');
+        $query->orderBy('id','desc');
         return $query->paginate(CashMovement::CASH_MOVEMENT_PAGINATION);
     }
         
@@ -77,6 +93,7 @@ class CashMovementRepository
         return $this->vCashMovementLib
         ->where(['cash_register_id' => $cashRegisterId])
         ->orderBy('movement_date', 'desc')
+        ->orderBy('id' ,'desc')
         ->paginate(CashMovement::CASH_MOVEMENT_PAGINATION);
     }
 
@@ -90,6 +107,7 @@ class CashMovementRepository
         return $this->vCashMovementLib
         ->where(['project_id' => $projectId])
         ->orderBy('movement_date', 'desc')
+        ->orderBy('id' ,'desc')
         ->paginate(CashMovement::CASH_MOVEMENT_PAGINATION);
     }
     

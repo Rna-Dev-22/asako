@@ -39,7 +39,6 @@ class ProjectUserProfilRepository
      */
     public function update(array $data, int $userId, int $projectId) : void {
         $projectUserProfil = $this->model->where(['user_id' => $userId, 'project_id' => $projectId])->first();
-        Log::info($projectUserProfil);
         if (!$projectUserProfil) throw new Exception("Profil non trouvé");
         $projectUserProfil->update($data);
     }
