@@ -133,6 +133,7 @@ code {
   .header {
       background: var(--primary-color);
       color: var(--font-color-light);
+      box-shadow: none;
       i {
           position: absolute;
           right: 20px;
@@ -143,6 +144,12 @@ code {
       i:hover {
           color: var(--font-color-gray);
       }
+  }
+
+  .body {
+    span {
+      color: var(--primary-color);
+    }
   }
 }
 
