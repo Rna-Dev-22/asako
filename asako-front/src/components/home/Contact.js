@@ -7,8 +7,7 @@ import "../../assets/css/client/home/contact.scss";
 
 const Contact =() => {
     
-    const [key, setKey] = useState('contact-phone');
-
+    const [key, setKey] = useState('contact-mail');
     const isActive = (tabKey) => 'contact-'+tabKey === key;
 
     return (

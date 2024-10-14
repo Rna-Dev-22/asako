@@ -57,6 +57,26 @@
 
     .mail {
         width: 100%;
+        
+        .question-editor {
+            &.invalid {
+                .ql-container, .ql-toolbar {
+                    border: solid var(--danger-color) 1px;
+                }
+            }
+            
+            .ql-toolbar {
+                border-top-left-radius: 5px;   
+                border-top-right-radius: 5px;
+            }
+
+            .ql-container {
+                height: 150px;
+                border-bottom-left-radius: 5px;   
+                border-bottom-right-radius: 5px;
+            }
+        }
+
         .submit-group {
             display: flex;
             justify-content: center;
