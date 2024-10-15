@@ -9,7 +9,7 @@ class ContactService
 {
 
     public function sendQuestion($mail, $question) {
-        $adminMail = 'rnadev@yopmail.com';
+        $adminMail = env('ADMIN_MAIL');
         Mail::to($adminMail)->send(new ContactMail($mail, $question));
     }
 

@@ -2,20 +2,51 @@ import React from "react"
 
 import { useEffect, useState } from "react"
 import OfferBox from "./OfferBox"
+import offerService from "services/offerService"
+import UserInfoModal from "./UserInfoModal"
+import OrderSendedModal from "./OrderSendedModal"
 
 const Offer = () => {
 
-    const [offers, setOffers] = useState(fakeData)
+    const [offers, setOffers] = useState([]);
+    const [onOrder, setOrder] = useState(false);
+    const [showSendedModal, setShowSendedModal] = useState(false);
+    const [choosedOfferId, setChoosedOfferId] = useState(undefined);
+
     useEffect(() => {
-        setOffers(fakeData)
+        offerService.getAllOffers()
+        .then(result => setOffers(result))
+        .catch(error => console.error(error));
     }, [])
+
+    const handleChooseOffer = (offerId) => {
+        setChoosedOfferId(offerId);
+        setOrder(true);
+    }
+
+    const handleCloseChoosingModal = () => {
+        setOrder(false);
+        setChoosedOfferId(undefined);
+    }
+
+    const handleOrderSended = () => {
+        handleCloseChoosingModal();
+        setShowSendedModal(true);
+    }
 
     return (
         <>
             <div className="offers">
-                {offers.map((offer, index) => 
-                    <OfferBox data={offer} key={index}/>
+                {offers.map(offer => 
+                    <OfferBox data={offer} key={offer.id} choose={() => handleChooseOffer(offer.id)}/>
                 )}
+                <UserInfoModal 
+                show={onOrder} 
+                offerId={choosedOfferId}
+                close={() => handleCloseChoosingModal()}
+                sended={() => handleOrderSended()}
+                />
+                <OrderSendedModal show={showSendedModal} close={() => setShowSendedModal(false)}/>
             </div>
         </>
     )
@@ -23,17 +54,3 @@ const Offer = () => {
 }
 export default Offer
 
-const fakeData = [
-    {
-        name: "Perso",
-        products: [ "5go","8go RAM","Traitement long","faible","Lorem Ipsum","data1","data1","data1","data1","data1"  ]
-    }, 
-    {
-        name: "Pro",
-        products: [ "25go","500 utilisateurs","Rapide" ]
-    }, 
-    {
-        name: "Premium",
-        products: [ "100go","plus de 2 000 utilisateur simultanés" ]
-    }
-]

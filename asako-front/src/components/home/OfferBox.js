@@ -2,23 +2,23 @@
 import React from "react";
 import "../../assets/css/client/home/offerBox.css"
 
-const OfferBox = ({ data }) => {
+const OfferBox = ({ data, choose }) => {
     
     return (
         <>
             <div className="offer__card">
                 <div className="header">
-                    <h1>{data.name}</h1>
+                    <h1>{data.title}</h1>
                 </div>
                 <div className="body">
                     <ul>
-                        {data.products.map((product, index) => 
-                            <li key={index}> <i className="bi bi-check-circle"></i> {product}</li>
+                        {data.details.map(detail => 
+                            <li key={detail.id}> <i className="bi bi-check-circle"></i> {detail.label}</li>
                         )}
                     </ul>
                 </div>
                 <div className="footer">
-                    <button className="asako-btn asako-btn-primary">Commander</button>
+                    <button className="asako-btn asako-btn-primary" onClick={choose}>Commander</button>
                 </div>
             </div>
         </>

@@ -7,6 +7,7 @@ use App\Http\Controllers\CashRegisterController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\OfferController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ProjectController;
@@ -175,3 +176,6 @@ Route::get('v1/files/download', [FileController::class, 'downloadFiles']);
 Route::post('v1/contact', [ContactController::class, 'sendQuestion']);
 Route::get('v1/notifications', [NotificationController::class, 'getUserNotification']);
 Route::get('v1/projects/{projectId}/members-filtered', [ProjectController::class, 'getFilteredAndPaginatedMembers']);
+
+Route::get('v1/offers', [OfferController::class, 'getAllOffers']);
+Route::post('v1/offers/{offerId}', [OfferController::class, 'orderAnOffer']);
