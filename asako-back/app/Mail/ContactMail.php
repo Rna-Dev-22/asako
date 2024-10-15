@@ -11,7 +11,6 @@ class ContactMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public $adminMail = 'rnadev@yopmail.com';
     public $mail;
     public $question;
 

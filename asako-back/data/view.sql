@@ -420,3 +420,20 @@ SELECT
 FROM notifications n
 JOIN users u ON n.user_id = u.id
 JOIN projects p ON n.project_id = p.id;
+
+CREATE VIEW v_offers_full_info AS
+SELECT o.id, o.title, 
+    CASE 
+    WHEN count(d.id) = 0 THEN JSON_ARRAY()
+    ELSE 
+    JSON_ARRAYAGG(
+        JSON_OBJECT(
+            'id', d.id,
+            'label', d.label
+        )
+    ) 
+    END AS details
+FROM offers o
+JOIN offer_details d
+ON o.id = d.offer_id
+GROUP BY o.id;
