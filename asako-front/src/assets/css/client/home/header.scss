@@ -10,6 +10,7 @@
     left: 0 !important;
     background: white;
     box-shadow: 1px 1px 2px gray;
+    animation: fadeIn 2000ms ease-in-out forwards;
     .toggler {
         border-color: red;
         color: red;

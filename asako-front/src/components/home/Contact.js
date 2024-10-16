@@ -26,7 +26,7 @@ const Contact =() => {
                         <Tab eventKey="contact-mail" title="Email" tabClassName={isActive('mail') ? 'active' : undefined}>
                             <div className="tab-container">
                                 <div className="caption">
-                                    <img src="/assets/img/login.png" alt="mail"/>
+                                    <img src="/assets/img/email.png" alt="mail"/>
                                 </div>
                                 <ContactEmail />
                             </div>
@@ -34,7 +34,7 @@ const Contact =() => {
                         <Tab eventKey="contact-phone" title="Téléphone & Réseaux" tabClassName={isActive('phone') ? 'active' : undefined}> 
                             <div className="tab-container">
                                 <div className="caption">
-                                    <img src="/assets/img/login.png" alt="mail"/>
+                                    <img src="/assets/img/question.png" alt="mail"/>
                                 </div>
                                 <ContactPhone />
                             </div>

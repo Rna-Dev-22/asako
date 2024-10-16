@@ -48,70 +48,93 @@ html {
 }
 
 .features-container {
-    width: 100vw;
-    height: 100vh;
-    display: grid;
-    padding-top: 100px;
-    justify-content: center;
-    text-align: center;
-    padding: 100px;
-    position: relative;
     background-color: white;
-    h3 {
-        font-size: 30pt;
-        span {
-            color: var(--primary-color);
-        }
-    }
-
+    display: flex;
+    justify-content: space-evenly;
+    padding: 35px 0;
     .title-container {
         display: flex;
-        justify-content: center;
         align-items: center;
+        h2 {
+            font-size: 30px;
+            font-weight: 500;
+        }
+        .feature-item{
+            margin-top: 25px;
+            line-height: 20px;
+            p {
+                font-size: 17px;
+            }
+        }
     }
 
-    .feature {
-        &.inverse {
-            background-color: var(--primary-color);
-            box-shadow: 1px 1px 2px white;
-
-            .icon {
-                color: white;
+    .grid-container{
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+        .grid-item{
+            width: 300px;
+            height: 300px;
+            text-align: center;
+            .feature {
+                padding-left: 15px;
+                padding-right: 15px;
+                &.inverse {
+                    background-color: var(--primary-color);
+                    box-shadow: 1px 1px 2px white;
+        
+                    .icon, h4, p {
+                        color: white;
+                    }
+                    h4 {
+                        font-size: 20px;
+                    }
+                    p {
+                        margin-top: 20px;
+                        font-size: 16px;
+                        font-weight: 500;
+                    }
+                }
+                &.inverse:hover {
+                    background-color: white;
+                    box-shadow: 1px 1px 2px var(--primary-color);
+        
+                    .icon {
+                        color: var(--primary-color);
+                    }
+                    h4 {
+                        color: var(--primary-color);
+                    }
+                    p {
+                        color: black;
+                        font-weight: normal;
+                    }
+                    transition: all ease-in-out 0.3s;
+                }
+        
+        
+                background: white;
+                border-radius: 10px;
+                width: 300px;
+                height: 300px;
+                padding-block: 20%;
+                box-shadow: 1px 1px 5px var(--primary-color);
+                .icon{
+                    color: var(--primary-color);
+                    font-size: 50pt;
+                }
+                h4 {
+                    font-size: 20px;
+                    font-weight: 500;
+                }
+                p {
+                    font-size: 16px;
+                }
+                .row {
+                    display: flex;
+                    gap: 20px;
+                }
             }
-            h4 {
-                color: white;
-            }
-        }
-        &.inverse:hover {
-            background-color: white;
-            box-shadow: 1px 1px 2px var(--primary-color);
-
-            .icon {
-                color: var(--primary-color);
-            }
-            h4 {
-                color: var(--primary-color);
-            }
-            transition: all ease-in-out 0.3s;
-        }
-
-
-        background: white;
-        border-radius: 10px;
-        width: 300px;
-        height: 300px;
-        padding-block: 20%;
-        box-shadow: 1px 1px 5px var(--primary-color);
-        .icon{
-            color: var(--primary-color);
-            font-size: 50pt;
-        }
-        h4 {
-            font-size: 20pt;
-        }
-        .row {
-            display: flex;
-            gap: 20px;
         }
     }
 

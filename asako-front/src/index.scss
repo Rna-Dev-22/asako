@@ -1,5 +1,5 @@
 :root {
-  --primary-color: #5E17EB;
+  --primary-color: #4709c2;
   --secondary-color: #475252; 
   --warning-color: #FFC107; 
   --danger-color: #DC3545; 
@@ -55,7 +55,7 @@ code {
 
 .asako-btn {
   border-radius: 5px;
-  padding: 5px 30px;
+  padding: 10px 30px;
 }
 
 .asako-btn-icon {
@@ -65,17 +65,33 @@ code {
 
 .asako-btn-primary {
   background: var(--primary-color);
-  border-color: var(--neutral-color);
+  border: none;
   color: var(--font-color-light);
   &:not(:disabled):hover {
-    background: var(--neutral-color);
-    border-color: var(--primary-color);
+    background: white;
+    border: 1px solid var(--primary-color);
     color: var(--primary-color);
     transition: all 0.5s;
   }
   &:disabled {
     opacity: 0.7;
     background-color: (var(--primary-color-disabled));
+  }
+}
+
+.asako-btn-primary-reverse {
+  background: white;
+  border: 1px solid var(--primary-color);
+  color: var(--primary-color);
+  &:not(:disabled):hover {
+    background: var(--primary-color);
+    border-color: white;
+    color: white;
+    transition: all 0.5s;
+  }
+  &:disabled {
+    opacity: 0.7;
+    background-color: white;
   }
 }
 
@@ -221,3 +237,16 @@ code {
   color: white;
 }
 
+.purple-color {
+  color: var(--primary-color);
+}
+
+// animation
+@keyframes fadeIn {
+  0% {
+      opacity: 0;
+  }
+  100% {
+      opacity: 1;
+  }
+}

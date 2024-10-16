@@ -8,7 +8,7 @@ const OfferBox = ({ data, choose }) => {
         <>
             <div className="offer__card">
                 <div className="header">
-                    <h1>{data.title}</h1>
+                    <h2>{data.title}</h2>
                 </div>
                 <div className="body">
                     <ul>
