@@ -29,68 +29,60 @@
             display: none;
         }
     }
-
-    .offers {
-        position: absolute;
-        top: var(--header-size);
-        left: 0;
-        z-index: 2;
-        height: var(--component-height);
-        width: 100vw;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 20px;
-    }
-
 }
-
-.offer__card {
-    width: 25vw;
-    height: 600px;
-    max-width: 350px;
-    min-width: 250px;
-    background-color: white;
-    opacity: 0.90;
-    overflow: hidden;
-    border-radius: 10px;
-    position: relative;
-
-    .header {
-        background-color: var(--primary-color);
-        height: var(--header-size);
-        padding: 20px;
-        display: flex;
-        justify-content: center;
-        color: var(--font-color-light);
-    }
-
-    .body {
-        padding: 20px;
-        margin-bottom: 50px;
-        ul {
-            list-style: none;
-            li {
-                margin-bottom: 6px;
-            }
-
-            li:last-child {
-                margin-bottom: 0;
+.offers {
+    padding-top: 50px;
+    padding-bottom: 50px;
+    display: flex;
+    justify-content: center;
+    gap: 50px;
+    .offer__card {
+        width: 25vw;
+        height: 600px;
+        max-width: 350px;
+        min-width: 250px;
+        background-color: white;
+        opacity: 0.90;
+        overflow: hidden;
+        border-radius: 10px;
+        position: relative;
+        .header {
+            background-color: var(--primary-color);
+            text-align: center;
+            h2 {
+                color: var(--font-color-light);
+                font-size: 22px;
+                padding: 15px;
             }
         }
-    }
-
-    .footer {
-        background-color: transparent;
-        display: flex;
-        justify-content: center;
-        width: 100%;
-        position: absolute;
-        padding: 20px 10px;
-        bottom: 0;
-
-        button {
-            padding: 10px 40px;
+    
+        .body {
+            padding: 20px;
+            margin-bottom: 50px;
+            ul {
+                list-style: none;
+                li {
+                    margin-bottom: 6px;
+                }
+    
+                li:last-child {
+                    margin-bottom: 0;
+                }
+            }
+        }
+    
+        .footer {
+            background-color: transparent;
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            position: absolute;
+            padding: 20px 10px;
+            bottom: 0;
+    
+            button {
+                padding: 10px 40px;
+            }
         }
     }
 }

@@ -5,7 +5,7 @@ const Land = () => {
         <>
             <div className="land">
                 <div className="image">
-                    <img src="/assets/img/login.png" alt="" />
+                    <img src="/assets/img/explication.png" alt="" />
                 </div>
                 <div className="presentation">
                     <h3>Asa'ko</h3>

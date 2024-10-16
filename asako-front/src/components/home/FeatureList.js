@@ -5,27 +5,42 @@ import Feature from "./Feature";
 
 const FeatureList = () => {
     const features = [
-        {icon: 'bi bi-list-check', title: 'Tâches', inversed: true},
-        {icon: 'bi bi-gear', title: 'Gestions', inversed: true},
-        {icon: 'bi bi-people', title: 'Clients', inversed: true},
-        {icon: 'bi bi-graph-up-arrow', title: 'Évolutions', inversed: true},
+        {icon: 'bi bi-graph-up', title: 'Statistiques', inversed: false, desc: "Découvrez l'évolution de votre entreprise" },
+        {icon: 'bi bi-currency-dollar', title: 'Caisse', inversed: true, desc: "Total et historique des mouvements de votre argent"},
+        {icon: 'bi bi-person-lines-fill', title: 'Tâches', inversed: false, desc: "Suivre et affecter des tâches à vos équipes"},
+        {icon: 'bi bi-people', title: 'Equipe', inversed: true, desc: "Contacter, gérer votre équipe"},
+        {icon: 'bi bi-phone', title: 'Application mobile', inversed: false, desc: "Accessiblité sur votre téléphone"},
+        {icon: 'bi bi-list-check', title: 'Fonctionnalités modulables', inversed: true, desc: "Ajustés selon votre besoin"},
     ]
 
     return (
         <>
             <div className="features-container">
                 <div className="title-container">
-                    <h3>
-                        Gérer vos <span>projets</span> et votre <span>équipes</span> efficacement
-                    </h3>
+                    <div>
+                        <h2>
+                            <span className="purple-color">Services de bases</span> proposés
+                        </h2>
+                        <div className="feature-item">
+                            <p>** D'<span className="purple-color">autres fonctionnalités</span> sont disponibles selon votre type de société</p>
+                            <p>** Exemples de <span className="purple-color">types de société</span>: boutique, formation, ...</p>
+                        </div>
+                    </div>
                 </div>
-                <Row>
+                <div className="grid-container">
                     {features.map((feature, index) => 
-                    <Col key={index}>
-                        <Feature icon={feature.icon} title={feature.title} inverted={feature.inversed}/>
-                    </Col>
+                    <div className="grid-item" key={index}>
+                        <div>
+                            <Feature 
+                                icon={feature.icon} 
+                                title={feature.title} 
+                                inverted={feature.inversed}
+                                desc={feature.desc}
+                            />
+                        </div>
+                    </div>
                 )}
-                </Row>
+                </div>
                 <div id="about"/>
             </div>
         </>
