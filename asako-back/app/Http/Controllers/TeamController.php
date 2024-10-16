@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\FilterMemberRequest;
 use App\Http\Requests\MemberRequest;
 use App\Services\MemberService;
 use Exception;
@@ -13,6 +14,7 @@ class TeamController extends ConnectedController
     protected $memberService;
 
     public function __construct(MemberService $memberService) {
+        parent::__construct();
         $this->memberService = $memberService;
     }
         
@@ -60,10 +62,29 @@ class TeamController extends ConnectedController
             $data = $this->memberService->getMembersByProject($projectId);
             return response()->json($data);
         } catch (Exception $e) {
-            return responseWithErrorAndDefaultMessage($e);
+            return $this->responseWithErrorAndDefaultMessage($e);
         }
     }
     
+    public function getPaginatedMembersByProject($projectId) : JsonResponse {
+        try {
+            $data = $this->memberService->getPaginatedMembersByProject($projectId);
+            return response()->json($data);
+        } catch (Exception $e) {
+            return $this->responseWithErrorAndDefaultMessage($e);
+        }
+    }
+
+    public function getFilteredAndPaginatedMembersByProject($projectId, FilterMemberRequest $request) : JsonResponse {
+        try {
+            $filters = $request->validated();
+            $data = $this->memberService->getFilteredAndPaginatedMembersByProject($projectId, $filters);
+            return response()->json($data);
+        } catch (Exception $e) {
+            return $this->responseWithErrorAndDefaultMessage($e);
+        }
+    }
+
     /**
      * addMemberToProject Ajoute un nouveau membre au projet
      *
@@ -77,7 +98,9 @@ class TeamController extends ConnectedController
             $result = $this->memberService->addMemberToProject($data, $projectId);
             return response()->json($result);
         } catch (\Exception $e) {
-            return responseWithErrorAndDefaultMessage($e);
+            return $this->responseWithErrorAndDefaultMessage($e);
         }
     }
+
+    
 }

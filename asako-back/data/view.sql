@@ -402,3 +402,38 @@ SELECT card.*, col.title column_title
 FROM task_cards card
 JOIN task_columns col ON card.task_column_id = col.id
 ;
+
+CREATE VIEW v_notifications_lib AS
+SELECT 
+    n.id,
+    n.created_at,
+    n.title,
+    n.body,
+    n.is_read,
+    u.id user_id, 
+    u.first_name,
+    u.last_name,
+    u.mail,
+    u.contact,
+    p.id project_id,
+    p.name project_name
+FROM notifications n
+JOIN users u ON n.user_id = u.id
+JOIN projects p ON n.project_id = p.id;
+
+CREATE VIEW v_offers_full_info AS
+SELECT o.id, o.title, 
+    CASE 
+    WHEN count(d.id) = 0 THEN JSON_ARRAY()
+    ELSE 
+    JSON_ARRAYAGG(
+        JSON_OBJECT(
+            'id', d.id,
+            'label', d.label
+        )
+    ) 
+    END AS details
+FROM offers o
+JOIN offer_details d
+ON o.id = d.offer_id
+GROUP BY o.id;

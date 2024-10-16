@@ -107,7 +107,7 @@ const AddProjectModal = ({loadData}) => {
                                 )}                            
                             </Form.Select>
                             <Form.Control.Feedback type="invalid">
-                                    {showError('project_type_id')}
+                                {showError('project_type_id')}
                             </Form.Control.Feedback>
                         </Form.Group>
 
@@ -123,6 +123,10 @@ const AddProjectModal = ({loadData}) => {
                             modules={quillModule}
                             formats={quillFormat}
                             placeholder="Écrivez la description ici..."
+                        />
+                        <Form.Control
+                            isInvalid={!!showError('description')}
+                            style={{display: 'none'}}
                         />
                         <Form.Control.Feedback type="invalid">
                             {showError('description')}

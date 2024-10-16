@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 class Member extends Model
 {
     use HasFactory;
+
+    public const MEMBER_PAGINATION = 10;
     
     public $timestamps = false;
 

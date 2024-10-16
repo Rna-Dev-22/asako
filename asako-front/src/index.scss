@@ -23,6 +23,8 @@
   --primary-color-disabled: #BBA3F1;
 }
 
+$primary: var(--primary-color);
+
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
@@ -129,10 +131,45 @@ code {
 
 }
 
+.asako__popup {
+  .modal-header {
+    background: var(--primary-color);
+    color: var(--font-color-light);
+    box-shadow: none;
+    i {
+        position: absolute;
+        right: 20px;
+        top: 10px;
+        font-size: x-large;
+        color: var(--font-color-light);
+    }
+    i:hover {
+        color: var(--font-color-gray);
+    }
+}
+  .modal-body {
+    background-color: white;
+    position: relative;
+    span {
+      color: var(--primary-color);
+    }
+    i {
+      position: absolute;
+      right: 2px;
+      top: 0px;
+      font-size: x-large;
+    }
+    i:hover {
+      color: var(--font-color-gray);
+    }
+  }
+}
+
 .asako__modal {
   .header {
       background: var(--primary-color);
       color: var(--font-color-light);
+      box-shadow: none;
       i {
           position: absolute;
           right: 20px;
@@ -143,6 +180,13 @@ code {
       i:hover {
           color: var(--font-color-gray);
       }
+  }
+
+  .body {
+    background-color: white;
+    span {
+      color: var(--primary-color);
+    }
   }
 }
 

@@ -3,11 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\AddAttachmentRequest;
-use App\Http\Requests\AddCommentToCardRequest;
 use App\Http\Requests\CommentToCardRequest;
 use App\Http\Requests\MoveCardRequest;
 use App\Http\Requests\MoveColumnRequest;
-use App\Http\Requests\TaskCardCommentRequest;
 use App\Http\Requests\TaskCardPeriodeRequest;
 use App\Http\Requests\TaskCardRequest;
 use App\Http\Requests\TaskColumnRequest;
@@ -15,7 +13,6 @@ use App\Services\TaskService;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 
 class TaskController extends ConnectedController
 {
@@ -171,7 +168,7 @@ class TaskController extends ConnectedController
     public function addMemberToCard (Request $request, int $projectId, int $columnId, int $cardId) : JsonResponse {
         try {
             $userId = $request->input('user_id');
-            $data = $this->taskService->addMemberToCard($userId, $cardId);
+            $data = $this->taskService->addMemberToCard($userId, $cardId, $projectId);
             return response()->json($data);
         } catch (Exception $e) {
             return $this->responseWithErrorAndDefaultMessage($e);
@@ -229,7 +226,7 @@ class TaskController extends ConnectedController
         $comment = $request->validated();
         try {
             $userId = auth()->id();
-            $taskCardComment = $this->taskService->addNewCommentToCard($comment, $userId, $cardId);
+            $taskCardComment = $this->taskService->addNewCommentToCard($comment, $userId, $cardId, $projectId);
             return response()->json($taskCardComment, 201);
         } catch (Exception $e) {
             return $this->responseWithErrorAndDefaultMessage($e);
