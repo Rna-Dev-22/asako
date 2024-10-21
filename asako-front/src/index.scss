@@ -56,10 +56,12 @@ code {
 .asako-btn {
   border-radius: 5px;
   padding: 5px 30px;
+  border: 1px solid;
 }
 
 .asako-btn-icon {
   padding: 5px 15px;
+  border: 1px solid;
   border-radius: 5px;
 }
 
@@ -166,7 +168,7 @@ code {
 }
 
 .asako__modal {
-  .header {
+  .header, .modal-header {
       background: var(--primary-color);
       color: var(--font-color-light);
       box-shadow: none;
@@ -182,7 +184,7 @@ code {
       }
   }
 
-  .body {
+  .body, .modal-body {
     background-color: white;
     span {
       color: var(--primary-color);

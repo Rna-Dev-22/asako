@@ -1,0 +1,196 @@
+import ClientItem from "components/projects/clients/ClientItem";
+import React, { useEffect, useState } from "react";
+import { Badge, Button, Card, Col, Modal, Row, Table } from "react-bootstrap";
+import '../../../assets/css/projects/clients/order-page.scss';
+import { useHistory, useParams } from "react-router-dom/cjs/react-router-dom.min";
+import orderService from "services/orderService";
+import { changeDateFormat } from "utils/DateFormatter";
+import OrderFilter from "components/projects/clients/OrderFilter";
+import AsakoPagination from "components/AsakoPagination";
+import UnPaidModal from "components/projects/clients/UnpaidModal";
+
+const OrderPage = () => {
+    const history = useHistory();
+    const {projectId} = useParams();
+    const [pagination, setPagination] = useState({});
+    const [filters, setFilters] = useState({});
+    const [orders, setOrders] = useState([]);
+    const [options, setOptions] = useState({
+        orderStatus: []
+    });
+    const [selected, setSelected] = useState(undefined);
+    const [page, setPage] = useState(1);
+    const [show, setShow] = useState({
+       unPaid: false 
+    });
+
+    const isPaid = (order) => {
+        return order.is_paid !== 0;
+    }
+
+    const getOrderStatusLabel = (order) => {
+        return options.orderStatus[order.state];
+    }
+
+    const getOrderStatusColor = (order) => {
+        const number = order.state;
+        if (number >= 0 && number < 5) {
+            return '#ff6258';
+        } else if (number >= 5 && number < 10) {
+            return '#ffaf00';
+        } else if (number >= 10 && number < 15) {
+            return '#8862e0';
+        } else if (number >= 15 && number < 19) {
+            return '#5E17EB';
+        } else {
+            return '#19d895';
+        }
+    }
+
+    const handleShowUnPaidModal = (value) => {
+        setShow({unPaid: true});
+        setSelected(value);
+    }
+    
+
+    useEffect(() => {
+        orderService.getOrderStatus()
+        .then(result => {
+            setOptions({
+                ...options,
+                orderStatus: result
+            });
+        })
+        .catch(error => console.error(error));
+    }, []);
+
+    useEffect(() => {
+        orderService.getFilteredOrderByProject(projectId, filters)
+        .then(result => {
+            setPagination(result);
+            setOrders(result.data);
+        })
+        .catch(error => console.error(error));
+    }, []);
+
+    const handleChangePage = (page) => {
+        setPage(page);
+        orderService.getFilteredOrderByProject(projectId, filters, page)
+        .then(result => {
+            setPagination(result);
+            setOrders(result.data);
+        })
+        .catch(error => console.error(error));
+    }
+
+    const seeDetail = (orderId) => {
+        history.push(`/projects/${projectId}/orders/${orderId}`);
+    }
+
+    const markAsPaid = async (paid = 0, index = selected) => {
+        try {
+            const tempOrders = [...orders];
+            tempOrders[index].is_paid = paid === 0 ? 1 : 0;
+            setOrders(tempOrders);
+            await orderService.updateOrder(projectId, tempOrders[index].id, tempOrders[index]);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    
+    const handleFilter = async (data) => {
+        orderService.getFilteredOrderByProject(projectId, data)
+        .then(result => {
+            setPagination(result);
+            setFilters(data);
+            setOrders(result.data);
+        })
+        .catch(error => console.error(error));
+    }
+
+    const newCommand = () => {
+        history.push(`/projects/${projectId}/new-order`);
+    }
+    return (
+        <>
+            <div>
+                <OrderFilter filtered={handleFilter}/>
+                <Card className="order-card">
+                    <Card.Header>
+                        <h2>
+                            Listes des commandes
+                        </h2>
+                        <button onClick={() => newCommand()} className="asako-btn asako-btn-primary">
+                            Nouvelle commande
+                        </button>
+                    </Card.Header>
+                    <Card.Body>
+                        <ul>
+                            <li><strong>PT: </strong> Prix Total</li>
+                            <li><strong>Devise: </strong> Ariary (Ar)</li>
+                        </ul>
+                        <Table hover>
+                            <thead>
+                            <tr>
+                                <th>Client</th>
+                                <th>Contact</th>
+                                <th>Responsable</th>
+                                <th>Produit</th>
+                                <th>Date de livraison</th>
+                                <th>Lieu de livraison</th>
+                                <th>PT</th>
+                                <th>Observation</th>
+                                <th>Status</th>
+                                <th>Payé</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                                {orders.map((order, orderIndex)=>
+                                <>
+                                <tr key={order.id}>
+                                    <td onClick={() => seeDetail(order.id)}>{order.client_name}</td>
+                                    <td onClick={() => seeDetail(order.id)}>{order.contact}</td>
+                                    <td onClick={() => seeDetail(order.id)}>{`${order.member_first_name} ${order.member_last_name}`}</td>
+                                    <td onClick={() => seeDetail(order.id)}>
+                                    {order.products.map((product, index) => 
+                                        <React.Fragment key={index}>
+                                            <span>{product.product_type}</span>
+                                            {order.products.length-1 > index && <span>, </span>}
+                                        </React.Fragment>
+                                    )}
+                                    </td>
+                                    <td onClick={() => seeDetail(order.id)}>{changeDateFormat(order.delivery_date, 'll')}</td>
+                                    <td onClick={() => seeDetail(order.id)}>{order.location}</td>
+                                    <td onClick={() => seeDetail(order.id)} style={{textAlign: 'right'}}>{order.total_price.toLocaleString()}</td>
+                                    <td onClick={() => seeDetail(order.id)} className="description"><div dangerouslySetInnerHTML={{__html: order.notice}}/></td>
+                                    <td>
+                                        <div className="badge"style={{backgroundColor: getOrderStatusColor(order)}} >{getOrderStatusLabel(order)}</div>
+                                    </td>
+                                    <td className="is-paid">
+                                    <Badge
+                                        onClick={() => 
+                                        isPaid(order) 
+                                            ? handleShowUnPaidModal(orderIndex)
+                                            : markAsPaid(order.is_paid, orderIndex)
+                                        }
+                                        pill
+                                        bg={isPaid(order) ? 'success' : 'danger'}
+                                    >
+                                        {isPaid(order) ? 'Payé' : 'Non Payé'}
+                                    </Badge>
+                                    </td>                                </tr>
+                                </>
+                                )}
+                            </tbody>
+                        </Table>
+                        <AsakoPagination pagination={pagination} page={page} setPage={handleChangePage}/>
+                        <UnPaidModal show={show.unPaid} close={() => setShow({unPaid: false})} index={1}  markAsPaid={markAsPaid} />
+                    </Card.Body>
+                </Card>
+            </div>
+        </>
+    );
+}
+export default OrderPage;
+
