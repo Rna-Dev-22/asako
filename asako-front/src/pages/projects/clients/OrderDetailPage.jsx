@@ -8,6 +8,7 @@ import orderService from "services/orderService";
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
 import { changeDateFormat } from "utils/DateFormatter";
 import UpdateOrderModal from "components/projects/clients/UpdateOrderModal";
+import UnPaidModal from "components/projects/clients/UnpaidModal";
 
 const OrderDetailPage = () => {
     const {projectId, orderId} = useParams();
@@ -28,7 +29,8 @@ const OrderDetailPage = () => {
         add: false,
         update: false,
         updateOrder: false,
-        delete: false
+        delete: false,
+        unPaid: false
     });
     const [selected, setSelected] = useState(undefined);
 
@@ -103,11 +105,6 @@ const OrderDetailPage = () => {
         setShow({...show, update: true});
     }
 
-    const handleOpenDeleteModal = (index) => {
-        setSelected(index);
-        setShow({...show, delete: true});
-    }
-
     const handleOpenAddModal = () => {
         setShow({...show, add: true});
     }
@@ -156,10 +153,30 @@ const OrderDetailPage = () => {
             console.error(error);
         }
     }
+    const handleShowUnPaidModal = (value) => {
+        setShow({unPaid: true});
+        setSelected(value);
+    }
+
+    const markAsPaid = async (paid = 0) => {
+        try {
+            const tempOrder = {...order, is_paid: paid === 0 ? 1 : 0};
+            setOrder(tempOrder);
+            await orderService.updateOrder(projectId, tempOrder.id, tempOrder);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+
+    const isPaid = (order) => {
+        return order.is_paid !== 0;
+    }
     
     
     return (
         <div className="order-detail-container">
+            <UnPaidModal show={show.unPaid} close={() => setShow({...show, unPaid: false})} markAsPaid={markAsPaid} />
             <UpdateOrderModal show={show.updateOrder} close={()=> setShow({...show, updateOrder: false})} updated={handleUpdateOrder} oldData={order}/>
             <AddProductOrderModal show={show.add} close={() => setShow({...show, add: false})} added={handleAddProduct}/>
             <UpdateProductOrderModal show={show.update} close={() => setShow({...show, update: false})} updated={handleUpdateProduct} oldData={order.products[selected]}/>
@@ -178,6 +195,20 @@ const OrderDetailPage = () => {
                         <li><strong>Contact: </strong>{order.contact}</li>
                         <li><strong>Lieu de livraison: </strong>{order.location}</li>
                         <li><strong>Date de livraison: </strong>{changeDateFormat(order.delivery_date, 'll') }</li>
+                        <li>
+                        <Badge
+                        style={{cursor: 'pointer'}}
+                        onClick={() => 
+                        isPaid(order) 
+                        ? setShow({...show, unPaid: true})
+                        : markAsPaid(order.is_paid)
+                        }
+                        pill
+                        bg={isPaid(order) ? 'success' : 'danger'}
+                        >
+                        {isPaid(order) ? 'Payé' : 'Non Payé'}
+                        </Badge>
+                        </li>
                     </ul>
                 </Card.Body>
             </Card>
