@@ -31,7 +31,8 @@ class UpdateOrderRequest extends FormRequest
             'notice' => '',
             'products' => 'array|required',
             'member_id' => 'required',
-            'is_paid' => ''
+            'is_paid' => '',
+            'client_facebook_link' => '',
         ];
     }
 

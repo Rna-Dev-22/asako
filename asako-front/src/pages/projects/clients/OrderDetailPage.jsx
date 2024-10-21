@@ -21,6 +21,7 @@ const OrderDetailPage = () => {
         member_last_name: '',
         products: [],
         notice: '',
+        client_facebook_link: '',
     });
     const [options, setOptions] = useState({
         orderStatus: []
@@ -195,6 +196,7 @@ const OrderDetailPage = () => {
                         <li><strong>Contact: </strong>{order.contact}</li>
                         <li><strong>Lieu de livraison: </strong>{order.location}</li>
                         <li><strong>Date de livraison: </strong>{changeDateFormat(order.delivery_date, 'll') }</li>
+                        <li><strong>Facebook: </strong><a href={order.client_facebook_link} target="_blank" rel="noopener noreferrer">{order.client_facebook_link}</a></li>
                         <li>
                         <Badge
                         style={{cursor: 'pointer'}}

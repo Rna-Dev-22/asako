@@ -29,7 +29,8 @@ class Order extends Model
         'is_paid',
         'created_at',
         'total_price',
-        'state'
+        'state',
+        'client_facebook_link'
     ];
 
     public $casts = [
