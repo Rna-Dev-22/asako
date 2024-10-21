@@ -110,11 +110,6 @@ const OrderDetailPage = () => {
         setShow({...show, add: true});
     }
 
-
-    const getOrderStatusLabel = (product) => {
-        return options.orderStatus[product.state];
-    }
-
     const getOrderStatusColor = (product) => {
         const number = product.state;
         if (number >= 0 && number < 5) {
@@ -153,10 +148,6 @@ const OrderDetailPage = () => {
         } catch (error) {
             console.error(error);
         }
-    }
-    const handleShowUnPaidModal = (value) => {
-        setShow({unPaid: true});
-        setSelected(value);
     }
 
     const markAsPaid = async (paid = 0) => {
