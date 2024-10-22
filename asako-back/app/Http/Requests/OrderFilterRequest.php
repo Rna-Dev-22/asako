@@ -30,7 +30,9 @@ class OrderFilterRequest extends FormRequest
             'delivery_date' => '',
             'location' => '',
             'member' => '',
+            'is_paid' => '',
             'per_page' => '',
+            'orders' => '',
         ];
     }
 }

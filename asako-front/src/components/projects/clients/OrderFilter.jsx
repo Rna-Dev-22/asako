@@ -17,7 +17,8 @@ const OrderFilter = ({filtered}) => {
         start_delivery_date: '',
         end_delivery_date: '',
         location: '',
-        states: undefined,
+        states: '',
+        is_paid: ''
     });
     const [options, setOptions] = useState({
         members: [],
@@ -179,6 +180,22 @@ const OrderFilter = ({filtered}) => {
                                     {Object.entries(options.status).map(([key, value]) =>
                                         <option value={key} key={key}>{value}</option>
                                     )}
+                                </Form.Select>
+                            </Form.Group>
+                        </Col>
+                        <Col md={2}>
+                            <Form.Group controlId="filterFormPaid">
+                                <Form.Label>
+                                    Status du paiement
+                                </Form.Label>
+                                <Form.Select
+                                value={filters.statesis_paid}
+                                className="form-control"
+                                onChange={e => setFilters({...filters, is_paid: e.target.value})}
+                                >
+                                    <option value={''}>Payé et non-payé</option>
+                                    <option value={1}>Payé</option>
+                                    <option value={0}>Non-payé</option>
                                 </Form.Select>
                             </Form.Group>
                         </Col>

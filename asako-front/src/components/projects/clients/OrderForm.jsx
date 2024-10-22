@@ -1,3 +1,4 @@
+import FormRequired from "components/FormRequired";
 import ValidationError from "errors/ValidationError";
 import React, { useEffect, useRef, useState } from "react";
 import { Col, Form, Row, Spinner } from "react-bootstrap";
@@ -57,7 +58,7 @@ const OrderForm = ({submit, oldData}) => {
         <Form onSubmit={handleSubmit}>
             <Form.Group className="mb-3" controlId="orderFormContact">
                 <Form.Label>
-                    Contact
+                    Contact<FormRequired/>
                 </Form.Label>
                 <Form.Control
                     placeholder="03x xx xxx xx"
@@ -71,7 +72,7 @@ const OrderForm = ({submit, oldData}) => {
             </Form.Group>
             <Form.Group className="mb-3" controlId="orderFormContact">
                 <Form.Label>
-                    Nom du client
+                    Nom du client<FormRequired/>
                 </Form.Label>
                 <Form.Control
                 placeholder="Nom du client"
@@ -99,7 +100,7 @@ const OrderForm = ({submit, oldData}) => {
             </Form.Group>
             <Form.Group className="mb-3" controlId="orderFormContact">
                 <Form.Label>
-                    Date de livraison
+                    Date de livraison<FormRequired/>
                 </Form.Label>
                 <Form.Control
                 placeholder="JJ/MM/AAAA"
@@ -113,7 +114,7 @@ const OrderForm = ({submit, oldData}) => {
             </Form.Group>
             <Form.Group className="mb-3" controlId="orderFormContact">
                 <Form.Label>
-                    Lieu de livraison
+                    Lieu de livraison<FormRequired/>
                 </Form.Label>
                 <Form.Control
                 placeholder="Lieu de livraison"
@@ -127,7 +128,7 @@ const OrderForm = ({submit, oldData}) => {
             </Form.Group>
             <Form.Group className="mb-3" controlId="orderFormContact">
                 <Form.Label>
-                    Responsable
+                    Responsable<FormRequired/>
                 </Form.Label>
                 <Form.Select
                 placeholder="Lieu de livraison"

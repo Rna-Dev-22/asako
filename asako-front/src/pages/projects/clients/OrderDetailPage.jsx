@@ -19,6 +19,7 @@ const OrderDetailPage = () => {
         location: '',
         member_first_name: '',
         member_last_name: '',
+        total_price: 0,
         products: [],
         notice: '',
         client_facebook_link: '',
@@ -176,38 +177,44 @@ const OrderDetailPage = () => {
             
             <Card className="mb-4 order-info-card">
                 <Card.Header>
-                    Information de la commande
+                    <div style={{display: 'flex'}}>
+                        <h2>
+                            Information du client
+                        </h2>
+                        <div style={{display: "flex", alignItems: 'center', marginLeft: '20px'}}>
+                            <Badge
+                            style={{cursor: 'pointer'}}
+                            onClick={() => 
+                            isPaid(order) 
+                            ? setShow({...show, unPaid: true})
+                            : markAsPaid(order.is_paid)
+                            }
+                            pill
+                            bg={isPaid(order) ? 'success' : 'danger'}
+                            >
+                            {isPaid(order) ? 'Payé' : 'Non Payé'}
+                            </Badge>
+                        </div>
+                    </div>
                     <button className="asako-btn-icon asako-btn-primary" onClick={() => setShow({...show, updateOrder: true})}>
                         <i className="bi bi-pencil"></i>
                     </button>
                 </Card.Header>
                 <Card.Body>
                     <ul>
-                        <li><strong>Nom du Client: </strong>{order.client_name}</li>
+                        <li><h4><strong>Montant de la commande: </strong>{order.total_price.toLocaleString()} Ar</h4></li>
+                        <li><strong>Nom du Client: </strong><a href={order.client_facebook_link} target="_blank" rel="noopener noreferrer">{order.client_name}</a></li>
                         <li><strong>Contact: </strong>{order.contact}</li>
                         <li><strong>Lieu de livraison: </strong>{order.location}</li>
                         <li><strong>Date de livraison: </strong>{changeDateFormat(order.delivery_date, 'll') }</li>
-                        <li><strong>Facebook: </strong><a href={order.client_facebook_link} target="_blank" rel="noopener noreferrer">{order.client_facebook_link}</a></li>
-                        <li>
-                        <Badge
-                        style={{cursor: 'pointer'}}
-                        onClick={() => 
-                        isPaid(order) 
-                        ? setShow({...show, unPaid: true})
-                        : markAsPaid(order.is_paid)
-                        }
-                        pill
-                        bg={isPaid(order) ? 'success' : 'danger'}
-                        >
-                        {isPaid(order) ? 'Payé' : 'Non Payé'}
-                        </Badge>
-                        </li>
+                        <li><strong>Remarque: </strong></li>
+                        <div style={{borderLeft: '5px solid gray', paddingLeft: '10px'}} dangerouslySetInnerHTML={{__html: order.notice}}/>
                     </ul>
                 </Card.Body>
             </Card>
             <Card className="mb-4">
                 <Card.Header>
-                    Détails de la commande
+                    <h2>Les produits</h2>
                     <button className="asako-btn-icon asako-btn-primary" onClick={handleOpenAddModal}>
                         <i className="bi bi-plus-lg"></i>
                     </button>

@@ -49,11 +49,31 @@ class OrderRepository
         if (!empty($filters['product'])) {
             $query->whereRaw("JSON_SEARCH(products, 'one', ?, NULL, '$[*].product_type') IS NOT NULL", [$filters['product']]);
         }
-        if (!empty($filters['states'])) {
+        if (isset($filters['states'])) {
             $query->where('state', $filters['states']); 
         }
-        $query->orderBy('delivery_date', 'desc');
-        $query->orderBy('state', 'asc');
+        if (isset($filters['is_paid'])) {
+            $query->where('is_paid', $filters['is_paid']); 
+        }
+        if (isset($filters['orders'])) {
+            switch ($filters['orders']) {
+                case Order::SORT_BY_CREATION_DATE_ASC:
+                    $query->orderBy('created_at', 'asc');
+                    break;
+                case Order::SORT_BY_CREATION_DATE_DESC:
+                    $query->orderBy('created_at', 'desc');
+                    break;
+                case Order::SORT_BY_DELIVERY_DATE_ASC:
+                    $query->orderBy('delivery_date', 'asc');
+                    break;
+                case Order::SORT_BY_DELIVERY_DATE_DESC:
+                    $query->orderBy('delivery_date', 'desc');
+                    break;
+                default:
+                    $query->orderBy('created_at', 'asc');
+                    break;
+            }
+        }
         return $query->paginate($per_page);
     }
 

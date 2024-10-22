@@ -1,6 +1,6 @@
 import ClientItem from "components/projects/clients/ClientItem";
 import React, { useEffect, useState } from "react";
-import { Badge, Button, Card, Col, Modal, Row, Table } from "react-bootstrap";
+import { Badge, Button, Card, Col, Form, Modal, OverlayTrigger, Row, Table, Tooltip } from "react-bootstrap";
 import '../../../assets/css/projects/clients/order-page.scss';
 import { useHistory, useParams } from "react-router-dom/cjs/react-router-dom.min";
 import orderService from "services/orderService";
@@ -13,7 +13,9 @@ const OrderPage = () => {
     const history = useHistory();
     const {projectId} = useParams();
     const [pagination, setPagination] = useState({});
-    const [filters, setFilters] = useState({});
+    const [filters, setFilters] = useState({
+        orders: 1
+    });
     const [orders, setOrders] = useState([]);
     const [options, setOptions] = useState({
         orderStatus: []
@@ -71,7 +73,7 @@ const OrderPage = () => {
             setOrders(result.data);
         })
         .catch(error => console.error(error));
-    }, []);
+    }, [filters]);
 
     const handleChangePage = (page) => {
         setPage(page);
@@ -100,13 +102,7 @@ const OrderPage = () => {
 
     
     const handleFilter = async (data) => {
-        orderService.getFilteredOrderByProject(projectId, data)
-        .then(result => {
-            setPagination(result);
-            setFilters(data);
-            setOrders(result.data);
-        })
-        .catch(error => console.error(error));
+        setFilters({...filters, ...data});
     }
 
     const newCommand = () => {
@@ -130,16 +126,27 @@ const OrderPage = () => {
                             <li><strong>PT: </strong> Prix Total</li>
                             <li><strong>Devise: </strong> Ariary (Ar)</li>
                         </ul>
+                        <Form.Select
+                        className="form-control"
+                        value={filters.orders}
+                        onChange={e => setFilters({...filters, orders: e.target.value})}
+                        >
+                            <option value="1">Tri par date de création croissant</option>
+                            <option value="2">Tri par date de création décroissant</option>
+                            <option value="3">Tri par date de livraison croissant</option>
+                            <option value="4">Tri par date de livraison décroissant</option>
+                        </Form.Select>
+
                         <Table hover>
                             <thead>
                             <tr>
                                 <th>Client</th>
-                                <th>Contact</th>
                                 <th>Responsable</th>
+                                <th>Étiquette</th>
                                 <th>Produit</th>
                                 <th>Date de livraison</th>
                                 <th>Lieu de livraison</th>
-                                <th>PT</th>
+                                <th style={{textAlign: 'right'}}>PT</th>
                                 <th>Observation</th>
                                 <th>Status</th>
                                 <th>Payé</th>
@@ -147,11 +154,27 @@ const OrderPage = () => {
                             </thead>
                             <tbody>
                                 {orders.map((order, orderIndex)=>
-                                <>
-                                <tr key={order.id}>
-                                    <td onClick={() => seeDetail(order.id)}>{order.client_name}</td>
-                                    <td onClick={() => seeDetail(order.id)}>{order.contact}</td>
+                                <React.Fragment key={order.id}>
+                                <tr>
+                                    <td onClick={() => seeDetail(order.id)}>
+                                        <OverlayTrigger
+                                        placement="bottom"
+                                        delay={{ show: 250, hide: 400 }}
+                                        overlay={<Tooltip>{order.contact}</Tooltip>}
+                                        >
+                                            <span>
+                                            {order.client_name}
+                                            </span>
+                                        </OverlayTrigger>
+                                    </td>
                                     <td onClick={() => seeDetail(order.id)}>{`${order.member_first_name} ${order.member_last_name}`}</td>
+                                    <td>
+                                        <ul style={{marginBottom: 0}}>
+                                            {order.products.map((product, index) => 
+                                                <li key={index}>{product.name}</li>
+                                            )}
+                                        </ul>
+                                    </td>
                                     <td onClick={() => seeDetail(order.id)}>
                                     {order.products.map((product, index) => 
                                         <React.Fragment key={index}>
@@ -179,8 +202,9 @@ const OrderPage = () => {
                                     >
                                         {isPaid(order) ? 'Payé' : 'Non Payé'}
                                     </Badge>
-                                    </td>                                </tr>
-                                </>
+                                    </td>
+                                </tr>
+                                </React.Fragment>
                                 )}
                             </tbody>
                         </Table>

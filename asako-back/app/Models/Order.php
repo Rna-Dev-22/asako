@@ -17,6 +17,11 @@ class Order extends Model
     public const ORDER_STATUS_DELIVRABLE = 15;
     public const ORDER_STATUS_DELIVERED = 20;
 
+    public const SORT_BY_CREATION_DATE_ASC = 1;
+    public const SORT_BY_CREATION_DATE_DESC = 2;
+    public const SORT_BY_DELIVERY_DATE_ASC = 3;
+    public const SORT_BY_DELIVERY_DATE_DESC = 4;
+
     public $fillable = [
         'project_id',
         'member_id',

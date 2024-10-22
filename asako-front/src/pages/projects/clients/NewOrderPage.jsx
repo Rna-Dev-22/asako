@@ -88,7 +88,7 @@ const NewOrderPage = () => {
                 <Col md={8}>
                     <Card className="product-card mb-4">
                         <Card.Header>
-                            <h2>COMMANDES</h2>
+                            <h2>Les produits à commander</h2>
                             <button className="asako-btn asako-btn-primary" onClick={() => setShow({...show, add: true})}>
                                 Ajouter un produit
                             </button>
@@ -162,7 +162,7 @@ const NewOrderPage = () => {
                 <Col md={4}>
                     <Card>
                         <Card.Header>
-                            <h2>TOTAL</h2>
+                            <h2>Informations du client</h2>
                         </Card.Header>
                         <Card.Body>
                             <OrderForm submit={handleSubmit}/>
