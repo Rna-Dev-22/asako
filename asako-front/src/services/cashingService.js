@@ -3,6 +3,10 @@ import getAxiosInstance from "config/axiosConfig";
 
 const cashingService = {
 
+    isInflow: (cashMovement) => {
+        return cashMovement.cash_movement_type_movement >= 10;
+    },
+
     /**
      * Récupère les mouvements de caisse filtré d'un projet.
      * 

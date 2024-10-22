@@ -94,7 +94,7 @@ const Navbar = ({changeSize, fullWidth}) => {
                 </Dropdown.Item>
                 <div className="dropdown-divider"></div>
                 {notifications.map(notification => 
-                <>
+                <React.Fragment key={notification.id}>
                   <Dropdown.Item className="dropdown-item preview-item d-flex align-items-center" href="!#" onClick={evt =>evt.preventDefault()}>
                     <div className="preview-thumbnail">
                       <img src={"../../assets/images/faces/face10.jpg"} alt="profile" className="img-sm profile-pic" /> </div>
@@ -104,7 +104,7 @@ const Navbar = ({changeSize, fullWidth}) => {
                     </div>
                   </Dropdown.Item>
                   <div className="dropdown-divider"></div>
-                </>
+                </React.Fragment>
                 )}
               </Dropdown.Menu>
             </Dropdown>

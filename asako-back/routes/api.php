@@ -8,6 +8,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfferController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ProjectController;
@@ -179,3 +180,14 @@ Route::get('v1/projects/{projectId}/members-filtered', [ProjectController::class
 
 Route::get('v1/offers', [OfferController::class, 'getAllOffers']);
 Route::post('v1/offers/{offerId}', [OfferController::class, 'orderAnOffer']);
+
+
+Route::group([
+    'prefix' => 'v1/projects/{projectId}/orders'
+], function ($router) {
+    Route::post('', [OrderController::class, 'addOrder']);
+    Route::get('', [OrderController::class, 'getFilteredOrderByProject']);
+    Route::get('/{orderId}', [OrderController::class, 'getOrderById']);
+    Route::put('/{orderId}', [OrderController::class, 'updateOrder']);
+});
+Route::get('v1/order-status', [OrderController::class, 'getOrderStatus']);

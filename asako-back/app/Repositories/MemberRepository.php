@@ -89,6 +89,7 @@ class MemberRepository
         return $query->paginate($perPage);
     }
 
+    
 
     /**
      * Enregistre un nouveau member dans le projet.

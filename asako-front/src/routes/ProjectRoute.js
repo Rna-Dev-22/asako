@@ -12,6 +12,9 @@ import CashMovementParameterPage from 'pages/projects/cashing/CashMovementParame
 import TaskPage from 'pages/projects/teams/TaskPage.jsx';
 import { TaskProvider } from 'contexts/TaskContext';
 import ProjectPage from 'pages/admin/ProjectPage';
+import OrderPage from 'pages/projects/clients/OrderPage';
+import NewOrderPage from 'pages/projects/clients/NewOrderPage';
+import OrderDetailPage from 'pages/projects/clients/OrderDetailPage';
 
 const ProjectRoute = () => {
     return (
@@ -27,6 +30,9 @@ const ProjectRoute = () => {
                 <Route exact path="/projects/:projectId/cash-movements" component={ CashMovement } />
                 <Route exact path="/projects/:projectId/cash-movement-parameters/{detail}" component={ CashMovementParameterPage } />
                 <Route exact path="/projects/:projectId/cash-movement-parameters" component={ CashMovementParameterPage } />
+                <Route exact path="/projects/:projectId/orders" component={ OrderPage } />
+                <Route exact path="/projects/:projectId/new-order" component={ NewOrderPage } />
+                <Route exact path="/projects/:projectId/orders/:orderId" component={ OrderDetailPage } />
                 <TaskProvider>
                     <Route exact path="/projects/:projectId/teams/tasks" component={ TaskPage } />
                 </TaskProvider>

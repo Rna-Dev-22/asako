@@ -58,5 +58,10 @@ const teamService = {
         const response = await getAxiosInstance().get(`/v1/projects/${projectId}/members`);
         return response.data;
     }
+
 }
 export default teamService;
+
+export const getMemberFullName = (member) => {
+    return member.first_name + " " + member.last_name;
+}
