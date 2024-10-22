@@ -153,6 +153,11 @@ const OrderPage = () => {
                             </tr>
                             </thead>
                             <tbody>
+                                {orders.length === 0 && 
+                                    <tr>
+                                        <td colSpan={10} style={{textAlign: 'center'}}> Aucune commande enregistré</td>
+                                    </tr>
+                                }
                                 {orders.map((order, orderIndex)=>
                                 <React.Fragment key={order.id}>
                                 <tr>

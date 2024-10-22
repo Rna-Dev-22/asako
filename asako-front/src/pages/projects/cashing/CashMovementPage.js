@@ -202,6 +202,11 @@ const CashMovement = () => {
                                 <AddCashMovementLine options={options} loadData={loadData}/>
                             </tr>
                             }
+                            {cashMovements.length === 0 && 
+                                <tr>
+                                    <td colSpan={11} style={{textAlign: 'center'}}>Aucun mouvement</td>
+                                </tr>
+                            }
                             {cashMovements.map((cashMovement) => (
                                 <CashMovementLine key={cashMovement.id} cashMovement={cashMovement} options={options} loadData={loadData}/>
                             ))}
