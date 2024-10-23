@@ -1,7 +1,9 @@
 import React from 'react';
 import { Switch, Route } from 'react-router-dom';
 
-import Dashboard from 'pages/admin/Dashboard';
+// import Dashboard from 'templates/dashboard/Dashboard';
+// import Dashboard from 'templates/dashboard/Dashboard';
+import Dashboard from 'pages/admin/Dashboard.jsx';
 import SupplierPage from '../pages/admin/SupplierPage';
 import SupplierDetailPage from '../pages/admin/SupplierDetailPage';
 import AddSupplierPage from '../pages/admin/AddSupplierPage';
@@ -21,7 +23,6 @@ const ProjectRoute = () => {
         <ProjectLayout>
             <Switch>
                 <Route exact path="/projects" component={ ProjectPage } />
-                <Route exact path="/projects/:projectId/suppliers" component={ SupplierPage } />
                 <Route exact path="/projects/:projectId/suppliers" component={ SupplierPage } />
                 <Route exact path="/projects/:projectId/suppliers/:id" component={ SupplierDetailPage } />
                 <Route exact path="/projects/:projectId/add-suppliers" component={ AddSupplierPage } />

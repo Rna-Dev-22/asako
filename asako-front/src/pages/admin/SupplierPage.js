@@ -95,7 +95,13 @@ const SupplierPage = () => {
     return (
         <>
             <div className="suppliers-container">
-                <h1>Fournisseurs</h1>
+                <div className="row page-title-header">
+                    <div className="col-12">
+                        <div className="page-header">
+                        <h4 className="page-title">Fournisseur</h4>
+                        </div>
+                    </div>
+                </div>
                 <p className="description">
                     <em>
                         ”Un fournisseur est <span>une entreprise ou une personne</span> qui vend <span>des biens ou des services</span> qui vous sont utiles. Les fournisseurs jouent un rôle clé dans <span>la chaîne d'approvisionnement</span>, car ils fournissent <span>les produits ou services</span> nécessaires”

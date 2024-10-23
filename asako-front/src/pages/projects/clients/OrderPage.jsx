@@ -110,6 +110,13 @@ const OrderPage = () => {
     }
     return (
         <>
+            <div className="row page-title-header">
+                <div className="col-12">
+                    <div className="page-header">
+                        <h4 className="page-title">Commandes</h4>
+                    </div>
+                </div>
+            </div>
             <div>
                 <OrderFilter filtered={handleFilter}/>
                 <Card className="order-card">

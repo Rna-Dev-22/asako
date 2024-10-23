@@ -446,3 +446,74 @@ FROM orders o
 JOIN users u ON o.member_id = u.id;
 
 
+CREATE VIEW v_all_months_index AS
+(SELECT 1 AS m UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL 
+SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL 
+SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL 
+SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12);
+
+CREATE OR REPLACE VIEW v_all_cash_movements_year as
+SELECT project_id, YEAR(movement_date) AS y
+FROM cash_movements
+GROUP BY 
+    project_id,
+    YEAR(movement_date);
+
+CREATE OR REPLACE VIEW v_init_cash_movement_dashboard AS
+SELECT project_id, y.y, m.m, 0 total_inflow, 0 total_outflow, 0 total_profit
+FROM v_all_cash_movements_year as y, v_all_months_index as m
+
+
+CREATE OR REPLACE VIEW v_cash_movements_dashboard AS
+SELECT project_id, year_movement, month_movement, sum(total_inflow) total_inflow, sum(total_outflow) total_outflow, sum(total_profit) total_profit
+FROM (
+    SELECT
+        project_id,
+        YEAR(movement_date) AS year_movement,
+        MONTH(movement_date) AS month_movement,
+        SUM(total_inflow) AS total_inflow,
+        SUM(total_outflow) AS total_outflow,
+        SUM(total_inflow) - SUM(total_outflow) AS total_profit
+    FROM v_active_cash_movements
+    GROUP BY 
+        project_id,
+        YEAR(movement_date),
+        MONTH(movement_date)
+    UNION ALL
+    SELECT project_id, y, m, total_inflow, total_outflow, total_profit
+    FROM v_init_cash_movement_dashboard
+) as t
+GROUP BY project_id, year_movement, month_movement;
+
+
+
+CREATE VIEW v_project_init_count AS
+SELECT id project_id, 0 nb
+FROM projects;
+
+
+CREATE OR REPLACE VIEW v_nb_orders_in_project AS
+SELECT t.project_id, sum(nb) as nb
+FROM (
+    SELECT project_id, count(*) nb 
+    FROM orders
+    GROUP BY project_id
+    UNION ALL 
+    SELECT project_id, nb
+    FROM v_project_init_count
+) as t
+GROUP BY t.project_id;
+
+CREATE OR REPLACE VIEW v_nb_members_in_project AS
+SELECT t.project_id, sum(t.nb) nb
+FROM (
+    SELECT 
+        project_id,
+        count(*) nb 
+    FROM v_active_project_user_profils 
+    GROUP BY project_id
+    UNION ALL
+    SELECT project_id, nb
+    FROM v_project_init_count
+) AS t
+GROUP BY t.project_id;

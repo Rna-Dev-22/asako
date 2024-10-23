@@ -5,6 +5,7 @@ use App\Http\Controllers\CashMovementController;
 use App\Http\Controllers\CashMovementTypeController;
 use App\Http\Controllers\CashRegisterController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfferController;
@@ -16,8 +17,6 @@ use App\Http\Controllers\ProjectTypeController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\TaskController;
-use App\Http\Controllers\TeamController;
-use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -191,3 +190,12 @@ Route::group([
     Route::put('/{orderId}', [OrderController::class, 'updateOrder']);
 });
 Route::get('v1/order-status', [OrderController::class, 'getOrderStatus']);
+
+Route::group([
+    'prefix' => 'v1/projects/{projectId}'
+], function ($router) {
+    Route::get('valide-year', [DashboardController::class, 'getAllValideYear']);
+    Route::get('profits-graphe', [DashboardController::class, 'getProfitDashboardByYear']);
+    Route::get('nb-orders', [DashboardController::class, 'getNbOrderInProject']);
+    Route::get('nb-members', [DashboardController::class, 'getNbMemberInProject']);
+});
