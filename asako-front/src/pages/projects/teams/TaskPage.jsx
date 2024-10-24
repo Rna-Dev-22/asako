@@ -157,6 +157,13 @@ const TaskPage = () => {
 
     return (
         <>
+            <div className="row page-title-header">
+                <div className="col-12">
+                    <div className="page-header">
+                        <h1>Tâches</h1>
+                    </div>
+                </div>
+            </div>
             <div className="task-container">
                 {onInitLoad &&
                     <>

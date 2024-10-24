@@ -26,6 +26,7 @@ const AddCashMovementLine = ({ options, loadData }) => {
     const [optionsCashRegisters, setOptionsCashRegisters] = useState([]);
     const [optionsCashMovementTypes, setOptionsCashMovemenTypes] = useState([]);
     const [cashMovementTypes, setCashMovementsTypes] = useState([]);
+    const [addSupplier, setAddSupplier] = useState(true);
 
     useEffect(() => {
         setOptionsMembers(options.members.map(member => ({ label: `${member.first_name} ${member.last_name}`, value: member.id })));
@@ -89,6 +90,20 @@ const AddCashMovementLine = ({ options, loadData }) => {
         setErrors({});
     };
 
+    const handleChangeTypeMovement = (event) => {
+        const value = event.target.value;
+        const cashMovementType = cashMovementTypes.find(
+            (element) => element.id === Number(value)
+        );
+        const canAddSupplier = cashMovementType?.movement < 10;
+        setFormData(prevData => ({
+            ...prevData,
+            cash_movement_type_id: value,
+            supplier_id: canAddSupplier ? prevData.supplier_id : null // Optional chaining to avoid potential errors
+        }));
+        setAddSupplier(canAddSupplier);
+    }
+
     return (
         <>
             <td className="movement_date">
@@ -130,7 +145,7 @@ const AddCashMovementLine = ({ options, loadData }) => {
                     name="cash_movement_type_id"
                     value={formData.cash_movement_type_id || ""}
                     placeholder="Type"
-                    handleChange={handleChange}
+                    handleChange={handleChangeTypeMovement}
                     options={optionsCashMovementTypes}
                     error={showError(errors, "cash_movement_type_id")}
                 />
@@ -154,6 +169,7 @@ const AddCashMovementLine = ({ options, loadData }) => {
                     handleChange={handleChange}
                     options={optionsSuppliers}
                     error={showError(errors, "supplier_id")}
+                    disabled={!addSupplier}
                 />
             </td>
             <td className="quantity">

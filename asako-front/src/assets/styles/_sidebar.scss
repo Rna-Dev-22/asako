@@ -66,7 +66,7 @@
           display: block;
           max-width: 100%;
           .nav-link {
-            padding: 10px 0px 10px 70px; 
+            padding: 10px 0px 10px 60px; 
             position: relative;
             color: rgba($sidebar-light-menu-color, 0.8);
             font-size: calc(#{$sidebar-menu-font-size} - 2px);
@@ -96,6 +96,9 @@
 
             &:hover {
               color: $sidebar-light-menu-color;
+              .menu-icon {
+                color: $sidebar-light-menu-color;
+              }
 
               &:before {
                 background: #fff;
@@ -162,7 +165,7 @@
         }
 
         .menu-icon {
-          display: none;
+          // display: none;
           margin-right: 1.25rem;
           width: $sidebar-icon-size;
           line-height: 1;
@@ -195,8 +198,9 @@
 
       &.active {
         >.nav-link {
+          // color: black;
           color: $sidebar-light-menu-active-color;
-
+          background: $sidebar-light-menu-active-bg;
           .menu-title,
           i {
             color: inherit;
@@ -271,7 +275,6 @@
         position: relative;
 
         &:before {
-          content: "";
           position: absolute;
           left: 30px;
           right: 50%;
@@ -292,7 +295,7 @@
     &:not(.sub-menu) {
       >.nav-item {
         >.nav-link {
-          background: transparent;
+          // background: transparent;
           transition-duration: 0.3s;
           transition-timing-function: "ease-in-out";
           transition-property: "background", "color", "box-shadow", "padding";
@@ -302,7 +305,7 @@
           &:not(.nav-profile):not(.hover-open) {
             >.nav-link:not([aria-expanded="true"]) {
               background: $sidebar-light-menu-hover-bg;
-              padding-left: 65px;
+              padding-left: 40px;
 
               .rtl & {
                 padding-left: 30px;
@@ -314,6 +317,10 @@
               }
 
               .menu-title {
+                color: $sidebar-light-menu-hover-color;
+              }
+              
+              .menu-icon {
                 color: $sidebar-light-menu-hover-color;
               }
 

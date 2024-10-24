@@ -1,8 +1,17 @@
 .my-sidebar {
-    background: var(--primary-color) !important;
     min-height: 100vh !important;
     position: fixed;
     top: 0;
     left: 0;
+
+    .logo {
+
+        font-size: xx-large;
+        color: var(--font-color);
+
+        span {
+            color: var(--primary-color);
+        }
+    }
 }
 

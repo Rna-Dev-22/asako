@@ -47,37 +47,39 @@ const MembersListPage = () => {
 
     
     useEffect(() => {
-        teamService.getAllRole()
-            .then(result => setOptionData(prevOptionData => ({
-                ...prevOptionData,
-                roles: utilService.configureRoleOption(result)
-            })))
-            .catch(error => console.error(error));
-        profilService.getAllProfil()
-            .then(result => setOptionData(prevOptionData => ({
-                ...prevOptionData,
-                profils: utilService.configureProfilOption(result)
-            })))
-            .catch(error => console.error(error));
+        Promise.all([
+            teamService.getAllRole(),
+            profilService.getAllProfil()
+        ])
+        .then(([roles, profils]) => {
+            setOptionData({
+                roles: utilService.configureRoleOption(roles),
+                profils: utilService.configureRoleOption(profils)
+            })
+        })
+        .catch(error => console.error(error));
     }, [projectId]);
 
 
     return (
         <>
             <div className="members-list-container">
-                <h1>Listes des <span>responsables</span></h1>
-                {admin && 
-                <NewMemberModal projectId={projectId} loadData={loadData} optionData={optionData} onLoad={setOnAddLoad}/>
-                }
+                <div className="row page-title-header">
+                    <div className="col-12">
+                        <div className="page-header">
+                            <h1>Listes des <span style={{color: 'var(--primary-color)'}}>responsables</span></h1>
+                            {admin && 
+                            <NewMemberModal projectId={projectId} loadData={loadData} optionData={optionData} onLoad={setOnAddLoad}/>
+                            }
+                        </div>
+                    </div>
+                </div>
                 <Row>
                     {onLoad && 
                         <>
-                            <Col md={3}><MemberLoader/></Col>
-                            <Col md={3}><MemberLoader/></Col>
-                            <Col md={3}><MemberLoader/></Col>
-                            <Col md={3}><MemberLoader/></Col>
-                            <Col md={3}><MemberLoader/></Col>
-                            <Col md={3}><MemberLoader/></Col>
+                            {Array(6).fill(null).map((_, index) => (
+                            <Col md={3} key={index}><MemberLoader /></Col>
+                            ))}
                         </>
                     }
                     {members.map(member => 

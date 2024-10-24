@@ -34,7 +34,7 @@ const CashMovementTypeCRUD = () => {
 
     return (
         <>
-            <h1>Listes des types de mouvements de caisse</h1>
+            <h2>Listes des types de mouvements de caisse</h2>
             <Table striped className="cash-movement-type">
                 <thead>
                     <tr>

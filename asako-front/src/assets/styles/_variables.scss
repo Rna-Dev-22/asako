@@ -109,16 +109,16 @@ $sidebar-width-lg: 270px;
 $sidebar-width-mini: 185px;
 $sidebar-width-icon: 70px;
 
-$sidebar-light-bg: #fff;
-$sidebar-light-menu-color: #fff;
+$sidebar-light-bg: theme-color(primary); 
+$sidebar-light-menu-color: #343a40; 
 $sidebar-light-submenu-color: $sidebar-light-menu-color;
-$sidebar-light-menu-active-bg: #0f25d5;
-$sidebar-light-menu-active-color:#fff;
+$sidebar-light-menu-active-bg: theme-color(primary); 
+$sidebar-light-menu-active-color: white; 
 $sidebar-light-menu-hover-bg: $sidebar-light-menu-active-bg;
-$sidebar-light-menu-hover-color: $sidebar-light-menu-color;
+$sidebar-light-menu-hover-color: white; 
 $sidebar-light-submenu-hover-bg: initial;
-$sidebar-light-submenu-hover-color: #000;
-$sidebar-light-icon-active-color: theme-color(success);
+$sidebar-light-submenu-hover-color: #111; 
+$sidebar-light-icon-active-color: theme-color(success); 
 $sidebar-light-menu-icon-color: $sidebar-light-menu-color;
 $sidebar-light-menu-arrow-color: #bfccda;
 $sidebar-light-menu-border-color: #c0bfcf;
@@ -128,8 +128,9 @@ $sidebar-light-profile-title-color: #8d9498;
 
 
 
-$sidebar-gradient-color-1:#5768f3;
-$sidebar-gradient-color-2:#1c45ef;
+
+$sidebar-gradient-color-1: white;
+$sidebar-gradient-color-2:white;
 $sidebar-gradient:linear-gradient(to top, $sidebar-gradient-color-1, $sidebar-gradient-color-2);
 $navbar-dropdown-toggle-arrow-color:grey;
 
@@ -170,7 +171,7 @@ $sidebar-menu-font-size: 15px;
 $sidebar-menu-padding-y: 12px;
 $sidebar-menu-padding-x: 2.25rem;
 
-$sidebar-menu-padding: 15px 30px 15px 55px;
+$sidebar-menu-padding: 15px 30px 15px 30px;
 $sidebar-icon-size: 16px;
 
 $sidebar-submenu-font-size: .75rem;

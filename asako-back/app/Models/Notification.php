@@ -9,7 +9,7 @@ class Notification extends Model
 {
     use HasFactory;
 
-    public final const NOTIFICATION_PAGINATION = 20;
+    public final const NOTIFICATION_PAGINATION = 7;
 
     public $timestamps = false;
 

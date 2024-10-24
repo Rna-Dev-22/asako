@@ -16,15 +16,6 @@
         opacity: 1; 
         transition: max-height 1s ease-out, opacity 0.2s, padding 1s;
 
-        .multi-select {
-            height: 122px;
-            .select__value-container {
-                display: flex;
-                justify-content: flex-start;
-                align-content: flex-start;
-                height: 122px;
-            }
-        }
     }
     .body.show {
         max-height: 500px; 
