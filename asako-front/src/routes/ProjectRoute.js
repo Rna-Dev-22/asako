@@ -1,8 +1,6 @@
 import React from 'react';
 import { Switch, Route } from 'react-router-dom';
 
-// import Dashboard from 'templates/dashboard/Dashboard';
-// import Dashboard from 'templates/dashboard/Dashboard';
 import Dashboard from 'pages/admin/Dashboard.jsx';
 import SupplierPage from '../pages/admin/SupplierPage';
 import SupplierDetailPage from '../pages/admin/SupplierDetailPage';

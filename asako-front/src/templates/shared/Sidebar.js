@@ -113,7 +113,6 @@ const Sidebar = ({setSidebarWidth}) => {
       </div>
       <ul className="nav">
 
-        {/* Add menu items as per the class component */}
         <li className={isPathActive(`/projects/${projectId}/dashboard`) ? 'nav-item active' : 'nav-item'}>
           <Link className="nav-link" to={`/projects/${projectId}/dashboard`}>
             <i className="bi bi-graph-up menu-icon"></i>
