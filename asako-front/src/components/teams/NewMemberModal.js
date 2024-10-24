@@ -104,7 +104,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad }) => {
     return (
         <>
             <button 
-            className="asako-btn asako-btn-primary mb-4"
+            className="asako-btn asako-btn-primary"
             onClick={handleShow}
             >Ajouter un nouveau membre</button>
         

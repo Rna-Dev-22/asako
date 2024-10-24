@@ -20,7 +20,7 @@ class CashMovementRequest extends FormRequest
             'cash_movement_type_id' => 'required',
             'movement_date' => 'required|date|before_or_equal:today',
             'product' => 'required|string',
-            'supplier_id' => 'required',
+            'supplier_id' => '',
             'quantity' => 'required|numeric',
             'unit_price' => 'required|numeric'
         ];

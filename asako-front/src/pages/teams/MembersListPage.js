@@ -67,12 +67,10 @@ const MembersListPage = () => {
                 <div className="row page-title-header">
                     <div className="col-12">
                         <div className="page-header">
-                            <h4 className="page-title">Listes des <span style={{color: 'var(--primary-color)'}}>responsables</span></h4>
-                            <div>
-                                {admin && 
-                                <NewMemberModal projectId={projectId} loadData={loadData} optionData={optionData} onLoad={setOnAddLoad}/>
-                                }
-                            </div>
+                            <h1>Listes des <span style={{color: 'var(--primary-color)'}}>responsables</span></h1>
+                            {admin && 
+                            <NewMemberModal projectId={projectId} loadData={loadData} optionData={optionData} onLoad={setOnAddLoad}/>
+                            }
                         </div>
                     </div>
                 </div>

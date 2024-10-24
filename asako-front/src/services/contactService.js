@@ -17,7 +17,6 @@ export const contactService = {
                         throw new ValidationError(response.data.errors);
                     default:
                         throw error;
-                        break;
                 }
             }
         }   

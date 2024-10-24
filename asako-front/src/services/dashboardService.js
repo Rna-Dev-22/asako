@@ -9,7 +9,7 @@ const dashboardService = {
             throw error;
         }
     },
-    getProfitsGraphe: async (projectId, year = 2024) => {
+    getProfitsGraphe: async (projectId, year = new Date().getFullYear()) => {
         try {
             const response = await getAxiosInstance().get(`v1/projects/${projectId}/profits-graphe`, {params: {year: year}});
             return response.data;

@@ -1,9 +1,7 @@
 import React, { useState } from "react";
-import { Alert, Card, Col, Form, Modal, Row, Table } from "react-bootstrap";
+import { Alert, Card, Col, Row, Table } from "react-bootstrap";
 import '../../../assets/css/projects/clients/new-order-page.scss';
-import ReactQuill from "react-quill";
 import AddProductOrderModal from "components/projects/clients/AddProductOrderModal";
-import ProductOrderForm from "components/projects/clients/ProductOrderForm";
 import OrderForm from "components/projects/clients/OrderForm";
 import UpdateProductOrderModal from "components/projects/clients/UpdateProductOrderModal";
 import orderService from "services/orderService";
@@ -11,7 +9,6 @@ import { useHistory, useParams } from "react-router-dom/cjs/react-router-dom.min
 import ValidationError from "errors/ValidationError";
 import RemoveProductOrderModal from "components/projects/clients/RemoveProductOrderModal";
 import { showError } from "utils/error";
-import { changeDateFormat } from "utils/DateFormatter";
 
 const NewOrderPage = () => {
     const history = useHistory();

@@ -1,6 +1,5 @@
-import ClientItem from "components/projects/clients/ClientItem";
 import React, { useEffect, useState } from "react";
-import { Badge, Button, Card, Col, Form, Modal, OverlayTrigger, Row, Table, Tooltip } from "react-bootstrap";
+import { Badge, Card, Form, OverlayTrigger, Table, Tooltip } from "react-bootstrap";
 import '../../../assets/css/projects/clients/order-page.scss';
 import { useHistory, useParams } from "react-router-dom/cjs/react-router-dom.min";
 import orderService from "services/orderService";
@@ -113,7 +112,7 @@ const OrderPage = () => {
             <div className="row page-title-header">
                 <div className="col-12">
                     <div className="page-header">
-                        <h4 className="page-title">Commandes</h4>
+                        <h1>Commandes</h1>
                     </div>
                 </div>
             </div>
@@ -121,9 +120,9 @@ const OrderPage = () => {
                 <OrderFilter filtered={handleFilter}/>
                 <Card className="order-card">
                     <Card.Header>
-                        <h2>
+                        <h4>
                             Listes des commandes
-                        </h2>
+                        </h4>
                         <button onClick={() => newCommand()} className="asako-btn asako-btn-primary">
                             Nouvelle commande
                         </button>

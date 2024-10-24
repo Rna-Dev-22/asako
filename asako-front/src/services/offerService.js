@@ -1,4 +1,3 @@
-import axios from "axios";
 import axiosNotAuthentified from "config/axiosNotAuthentified"
 import ValidationError from "errors/ValidationError";
 

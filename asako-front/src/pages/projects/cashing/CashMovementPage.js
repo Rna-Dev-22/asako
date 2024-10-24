@@ -110,6 +110,13 @@ const CashMovement = () => {
 
     return (
         <>
+            <div className="row page-title-header">
+                <div className="col-12">
+                    <div className="page-header">
+                        <h1>Caisses</h1>
+                    </div>
+                </div>
+            </div>
             <Row>
                 <Col md={8}>
                     <CashRegisterFlow loadData={loadData}/>
@@ -142,7 +149,7 @@ const CashMovement = () => {
                                     handleChange={handleChangeFilter}
                                 />
                             </Col>
-                            <Col md={4}>
+                            <Col md={8}>
                                 <FormMultiSelect 
                                     name={"cash_registers"}
                                     label={"Caisse"}
@@ -152,8 +159,6 @@ const CashMovement = () => {
                                     formClass={"multi-select"}
                                     value={selectedFilters.cash_registers}
                                 />
-                            </Col>
-                            <Col md={4}>
                                 <FormMultiSelect
                                     name={"cash_movements_types"}
                                     label={"Type de Mouvement"}

@@ -98,7 +98,7 @@ const SupplierPage = () => {
                 <div className="row page-title-header">
                     <div className="col-12">
                         <div className="page-header">
-                        <h4 className="page-title">Fournisseur</h4>
+                            <h1>Fournisseur</h1>
                         </div>
                     </div>
                 </div>

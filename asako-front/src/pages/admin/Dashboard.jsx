@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from "react";  
-import { Card, Col, Dropdown, ProgressBar, Row } from "react-bootstrap";
-import { Bar, Line } from "react-chartjs-2";
-import { VectorMap } from "react-jvectormap"
-import GaugeChart from "react-gauge-chart";
+import { Card, Col, Dropdown, Row } from "react-bootstrap";
+import { Bar } from "react-chartjs-2";
 import dashboardService from "services/dashboardService";
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
 
@@ -39,21 +37,22 @@ const Dashboard = () => {
     .catch(error => console.error(error));
   }, [selectedYear]);
 
-  const getMaxProfit = () => {
-    let max = 0;
-    const maxPossible = ['100000', '']
-    profitsOverview.forEach(item => max = item.total_profit < max ? max : item.profit);
-    return max;
-  }
-  
+
 
   const marketingOverviewData= {
       labels: ["Janv", "Févr", "Mars", "Avr", "Mai", "Juin", "Juil", "Août", "Sept", "Oct", "Nov", "Déc"],
       datasets: [{
-          label: 'CHIFFRES D\'AFFAIRE',
-          data: profitsOverview.map(item => item.total_profit),
-          backgroundColor: profitsOverview.map(item => item.total_profit < 0 ? '#DC3545' : '#4709c2'),
+          label: 'BÉNÉFICE',
+          data: profitsOverview.map(item => item.total_profit > 0 ? item.total_profit : 0),
+          backgroundColor: '#4709c2',
           borderColor: '#4709c2',
+          borderWidth: 0
+        },
+        {
+          label: 'PERTE',
+          data: profitsOverview.map(item => item.total_profit < 0 ? item.total_profit : 0),
+          backgroundColor: '#DC3545',
+          borderColor: '#DC3545',
           borderWidth: 0
         }
       ]
@@ -114,7 +113,7 @@ const Dashboard = () => {
         <div className="row page-title-header">
           <div className="col-12">
             <div className="page-header">
-              <h4 className="page-title">Dashboard</h4>
+              <h1>Tableau de bord</h1>
             </div>
           </div>
         </div>
@@ -126,7 +125,7 @@ const Dashboard = () => {
                 <div className="card">
                   <div className="card-body pb-0">
                     <div className="d-flex justify-content-between">
-                      <h4 className="card-title mb-0">Nombres de membres</h4>
+                      <h4 className="card-title mb-0">Nombres d'équipes</h4>
                     </div>
                     <h3 className="font-weight-medium mb-4">{overview.members.toLocaleString()}</h3>
                   </div>
@@ -145,17 +144,17 @@ const Dashboard = () => {
               <Col md={12} className="grid-margin">
                 <Card>
                   <Card.Body>
-                    <h4 className="card-title mb-0">Vue des bénéfices</h4>
                     <div className="d-flex align-items-center justify-content-between w-100">
-                      <p className="mb-0">Graphe montrant les <span style={{color: 'var(--primary-color)'}}>bénéfices</span> obtenues pendant l'<span style={{color: 'var(--primary-color)'}}>année {selectedYear}</span></p>
+                      <h4 className="card-title mb-0">Évolution des bénéfices au cours de l'année <span style={{color: 'var(--primary-color)'}}>{selectedYear}</span></h4>
                       <div className="dropdown">
                         <Dropdown>
                           <Dropdown.Toggle variant="btn btn-outline-secondary dropdown-toggle" id="dropdownMenuButton4">
-                          Année
+                          {selectedYear}
                           </Dropdown.Toggle>
                           <Dropdown.Menu>
+                            <Dropdown.Header>Année</Dropdown.Header>
                             {years.map(year => 
-                              <Dropdown.Item onClick={() => setSelectedYear(year)}>{year}</Dropdown.Item>
+                              <Dropdown.Item key={year} onClick={() => setSelectedYear(year)}>{year}</Dropdown.Item>
                             )}
                           </Dropdown.Menu>
                         </Dropdown>

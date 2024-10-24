@@ -32,7 +32,7 @@ const CashRegisterCRUD = () => {
 
     return (
         <>
-            <h1>Listes des caisses</h1>
+            <h2>Listes des caisses</h2>
             <Table striped className="cash-register">
                 <thead>
                     <tr>

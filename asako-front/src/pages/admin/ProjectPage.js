@@ -48,9 +48,15 @@ const ProjectPage = () => {
     return (
         <>
             <div className="projects-container">
-                <h1>Configuration <span>des projets</span></h1>
+                <div className="row page-title-header">
+                    <div className="col-12">
+                        <div className="page-header">
+                        <h1>Configuration <span style={{color: 'var(--primary-color)'}}>des projets</span></h1>
+                        </div>
+                    </div>
+                </div>                
                 <AddProjectModal loadData={loadData}/>
-                <h3 className="mt-3 mb-4">Vos projets (<span>{nbProject}</span>)</h3>
+                <h5 className="mt-3 mb-4">Vos projets (<span>{nbProject}</span>)</h5>
                 <Row>
                     {loading ? (
                         <>

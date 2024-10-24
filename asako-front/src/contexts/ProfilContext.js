@@ -79,8 +79,6 @@ export const ProfilProvider = ({ children }) => {
           await new Promise(resolve => setTimeout(resolve, 100)); // Attendre 100ms
         }
         return profil.id === PROFIL_ADMIN_ID;
-
-        return profil.id === PROFIL_ADMIN_ID;
         }
       }
   

@@ -93,7 +93,7 @@ FROM v_active_cash_movements AS v
 JOIN users m ON v.member_id = m.id    
 JOIN cash_registers cr ON v.cash_register_id = cr.id
 JOIN cash_movement_types cmt ON v.cash_movement_type_id = cmt.id
-JOIN suppliers s ON v.supplier_id = s.id;
+LEFT JOIN suppliers s ON v.supplier_id = s.id;
 
 
 CREATE VIEW v_active_project_user_roles AS 

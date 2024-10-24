@@ -100,11 +100,15 @@ const Sidebar = ({setSidebarWidth}) => {
   return (
     <nav className="sidebar sidebar-offcanvas my-sidebar" id="sidebar">
       <div className="text-center sidebar-brand-wrapper d-flex align-items-center">
-        <a className="sidebar-brand brand-logo" href="index.html">
-          <img src={"../../assets/images/logo.svg"} alt="logo" />
+        <a className="sidebar-brand brand-logo" href="#">
+          <div className='logo'>
+              Asa'<span>ko</span>
+          </div>
         </a>
-        <a className="sidebar-brand brand-logo-mini pt-3" href="index.html">
-          <img src={"../../assets/images/logo-mini.svg"} alt="logo" />
+        <a className="sidebar-brand brand-logo-mini pt-3" href="#">
+          <div className='mini-logo'>
+            Asa'ko
+          </div>
         </a>
       </div>
       <ul className="nav">
@@ -112,26 +116,26 @@ const Sidebar = ({setSidebarWidth}) => {
         {/* Add menu items as per the class component */}
         <li className={isPathActive(`/projects/${projectId}/dashboard`) ? 'nav-item active' : 'nav-item'}>
           <Link className="nav-link" to={`/projects/${projectId}/dashboard`}>
-            <i className="bi bi-briefcase menu-icon"></i>
+            <i className="bi bi-graph-up menu-icon"></i>
             <span className="menu-title">Tableaux de bord</span>
           </Link>
         </li>
         {admin ? 
         <li className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-item active' : 'nav-item'}>
           <div className={menuState.cashMovements ? 'nav-link menu-expanded' : 'nav-link'} onClick={() => toggleMenuState('cashMovements')} data-toggle="collapse">
-            <i className="mdi mdi-crosshairs-gps menu-icon"></i>
+            <i className="bi bi-wallet-fill menu-icon"></i>
             <span className="menu-title">Caisse</span>
             <i className="menu-arrow"></i>
           </div>
           <Collapse in={menuState.cashMovements}>
             <ul className="nav flex-column sub-menu">
               <li className="nav-item">
-                <Link className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-link active' : 'nav-link'} to={`/projects/${projectId}/cash-movements`}>
+                <Link className={isPathActive(`/projects/${projectId}/cash-movements/flows`) ? 'nav-link active' : 'nav-link'} to={`/projects/${projectId}/cash-movements/flows`}>
                   Mouvement de caisse
                 </Link>
               </li>
               <li className="nav-item">
-                <Link className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-link active' : 'nav-link'} to={`/projects/${projectId}/cash-movement-parameters`}>
+                <Link className={isPathActive(`/projects/${projectId}/cash-movements/parameters`) ? 'nav-link active' : 'nav-link'} to={`/projects/${projectId}/cash-movements/parameters`}>
                   Paramétrage des caisses
                 </Link>
               </li>
@@ -141,14 +145,14 @@ const Sidebar = ({setSidebarWidth}) => {
         :
         <li className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-item active' : 'nav-item'}>
           <Link className="nav-link" to={`/projects/${projectId}/cash-movements`}>
-            <i className="bi bi-people menu-icon"></i>
+            <i className="bi bi-cash-fill menu-icon"></i>
             <span className="menu-title">Mouvement de caisse</span>
           </Link>
         </li>
         }
         <li className={isPathActive(`/projects/${projectId}/teams`) ? 'nav-item active' : 'nav-item'}>
           <div className={menuState.teams ? 'nav-link menu-expanded' : 'nav-link'} onClick={() => toggleMenuState('teams')} data-toggle="collapse">
-            <i className="mdi mdi-crosshairs-gps menu-icon"></i>
+            <i className="bi bi-people-fill menu-icon"></i>
             <span className="menu-title">Équipes</span>
             <i className="menu-arrow"></i>
           </div>
@@ -169,19 +173,19 @@ const Sidebar = ({setSidebarWidth}) => {
         </li>
         <li className={isPathActive(`/projects/${projectId}/suppliers`) ? 'nav-item active' : 'nav-item'}>
           <Link className="nav-link" to={`/projects/${projectId}/suppliers`}>
-            <i className="bi bi-people menu-icon"></i>
+            <i className="bi bi-person-fill menu-icon"></i>
             <span className="menu-title">Fournisseurs</span>
           </Link>
         </li>
         <li className={isPathActive(`/projects/${projectId}/orders`) ? 'nav-item active' : 'nav-item'}>
           <Link className="nav-link" to={`/projects/${projectId}/orders`}>
-            <i className="bi bi-people menu-icon"></i>
+            <i className="bi bi-bag-fill menu-icon"></i>
             <span className="menu-title">Commandes</span>
           </Link>
         </li>
-        <li className={isPathActive(`/projects`) ? 'nav-item active' : 'nav-item'}>
-          <Link className="nav-link" to={`/projects`}>
-            <i className="bi bi-people menu-icon"></i>
+        <li className={isPathActive(`/projects/choose`) ? 'nav-item active' : 'nav-item'}>
+          <Link className="nav-link" to={`/projects/choose`}>
+            <i className="bi bi-kanban-fill menu-icon"></i>
             <span className="menu-title">Mes Projets</span>
           </Link>
         </li>

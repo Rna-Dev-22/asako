@@ -26,7 +26,7 @@ const Login = () => {
                     setUserInfo(result);
                 })
                 .catch(error => console.error(error));
-                history.push('/projects'); 
+                history.push('/projects/choose'); 
             }
         } catch (error) {
             setError(error.response?.data?.error || "Information de connexion erronée");

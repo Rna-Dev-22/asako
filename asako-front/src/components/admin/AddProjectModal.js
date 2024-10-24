@@ -60,7 +60,7 @@ const AddProjectModal = ({loadData}) => {
 
     return (
         <>
-            <button className="asako-btn asako-btn-primary mt-4" onClick={handleShow}>
+            <button className="asako-btn asako-btn-primary" onClick={handleShow}>
                 <i className="bi bi-plus"></i> Ajouter un projet
             </button>
 
