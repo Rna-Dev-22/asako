@@ -189,10 +189,16 @@ const CashMovement = () => {
                         <li><strong>Qte: </strong>Quantité</li>
                         <li><strong>PU: </strong>Prix Unitaire</li>
                         {(options.cash_movements_types.length === 0) &&
-                        <>
+                        <li>
                         Aucun type de mouvement n'est encore enregistrée.
                         Veuillez en créer dans <em onClick={()=>redirectToParameter()} style={{color: '#3498db', cursor: 'pointer'}}>paramétrage caisse</em> 
-                        </>
+                        </li>
+                        }
+                        {(options.cash_registers.length === 0) &&
+                        <li>
+                        Aucune caisse n'est encore enregistrée.
+                        Veuillez en créer dans <em onClick={()=>redirectToParameter()} style={{color: '#3498db', cursor: 'pointer'}}>paramétrage caisse</em> 
+                        </li>
                         }
                     </ul>
                     <Table bordered striped className="cash-movement__table">
