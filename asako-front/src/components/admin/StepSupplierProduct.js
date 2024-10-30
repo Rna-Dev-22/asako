@@ -212,7 +212,7 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
                             <tr>
                                 <th className="name">Produit</th>
                                 <th className="unit_price">Prix (Ar)</th>
-                                <th className="notices">Avis</th>
+                                <th className="description">Description</th>
                                 <th className="action-icons">Action</th>
                             </tr>
                         </thead>
@@ -223,17 +223,17 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
                                 <tr>
                                     <td className="name">{product.name}</td>
                                     <td className="unit_price">{formatMGA(product.unit_price)}</td>
-                                    <td className="notices">
-                                        <ul>
-                                            {product.notices.map((notice, index) => <li key={index}>{notice}</li>)}
-                                        </ul>
+                                    <td className="description">
+                                        <div
+                                            dangerouslySetInnerHTML={{ __html: product.description }}
+                                        />
                                     </td>
                                     <td className="action-icons">
                                         <OverlayTrigger
-                                        overlay={<Tooltip>{activeKey === index ? 'Cacher la description' : 'Voir la description'}</Tooltip>}
+                                        overlay={<Tooltip>{activeKey === index ? 'Cacher les avis' : 'Voir les avis'}</Tooltip>}
                                         placement="bottom"
                                         >
-                                            <div className="description" onClick={() => handleToggle(index)}>
+                                            <div className="notices-button" onClick={() => handleToggle(index)}>
                                                 <i className="bi bi-justify-left"></i>
                                             </div>
                                         </OverlayTrigger>
@@ -244,14 +244,10 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
                                 </tr>
                                 {activeKey === index && (
                                 <tr>
-                                    <td colSpan="4">
-                                        <Card>
-                                            <Card.Body>
-                                            <div
-                                                dangerouslySetInnerHTML={{ __html: product.description }}
-                                            />
-                                            </Card.Body>
-                                        </Card>
+                                    <td colSpan="4" className="notices">
+                                        <ul>
+                                            {product.notices.map((notice, index) => <li key={index}>{notice}</li>)}
+                                        </ul>
                                     </td>
                                 </tr>
                                 )}

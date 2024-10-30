@@ -53,6 +53,7 @@ const AddSupplierPage = () => {
         } else {
             setStep(step + 1);
         }
+        setLoading(false);
         
     }
     const previousStep = () => setStep(step - 1);

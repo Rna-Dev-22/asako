@@ -9,6 +9,7 @@
     width: 100%;
 }
 
+
 .form-notices {
     ul {
         list-style: circle;
@@ -72,6 +73,7 @@
     .unit_price {
         cursor: pointer;
         width: 20%;
+        text-align: right;
     }
 
     .notice {
@@ -100,10 +102,22 @@
 .add-supplier-card {
     text-align: center;
     cursor: pointer;
+    .asako-btn-primary {
+        border-radius: 5px;
+        &:hover {
+            text-decoration: none;
+        }
+    }
+}
+
+.add-supplier-link {
+    a:hover {
+        text-decoration: none;
+    }
 }
 
 .add-supplier-card:hover {
-    transform: scale(1.1);
-    transition: 0.3s all;
+    transform: scale(1.02);
+    transition: 0.1s all ease-in-out;
     text-decoration: none;
 }
