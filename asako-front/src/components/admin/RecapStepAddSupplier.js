@@ -21,12 +21,13 @@ const RecapStepAddSupplier = ({ information, products }) => {
                         <thead>
                             <tr>
                                 <th className="name">Produit</th>
-                                <th className="description">Détails</th>
+                                <th className="description">Description</th>
                                 <th className="unit_price">Prix (Ar)</th>
                                 <th className="notices">Avis</th>
                             </tr>
                         </thead>
                         <tbody>
+                            {products.length === 0 && <tr><td colSpan={5} style={{textAlign: 'center'}}>Aucun produit ajouté</td></tr>}
                             {products.map((product, index)=> 
                             <tr key={index}>
                                 <td className="name">{product.name}</td>

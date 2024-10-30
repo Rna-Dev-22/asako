@@ -211,23 +211,23 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
                         <thead>
                             <tr>
                                 <th className="name">Produit</th>
-                                <th className="unit_price">Prix (Ar)</th>
                                 <th className="description">Description</th>
-                                <th className="action-icons">Action</th>
+                                <th className="unit_price">Prix (Ar)</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {supplierProductsData.length === 0 && <tr><td colSpan={5}>Veuillez ajouté un produit</td></tr>}
+                            {supplierProductsData.length === 0 && <tr><td colSpan={5} style={{textAlign: "center"}}>Veuillez ajouter un produit</td></tr>}
                             {supplierProductsData.map((product, index)=> 
                             <React.Fragment key={index}>
                                 <tr>
                                     <td className="name">{product.name}</td>
-                                    <td className="unit_price">{formatMGA(product.unit_price)}</td>
                                     <td className="description">
                                         <div
                                             dangerouslySetInnerHTML={{ __html: product.description }}
                                         />
                                     </td>
+                                    <td className="unit_price">{formatMGA(product.unit_price)}</td>
                                     <td className="action-icons">
                                         <OverlayTrigger
                                         overlay={<Tooltip>{activeKey === index ? 'Cacher les avis' : 'Voir les avis'}</Tooltip>}
