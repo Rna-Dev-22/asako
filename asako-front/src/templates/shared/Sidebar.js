@@ -102,17 +102,14 @@ const Sidebar = ({setSidebarWidth}) => {
       <div className="text-center sidebar-brand-wrapper d-flex align-items-center">
         <a className="sidebar-brand brand-logo" href="#">
           <div className='logo'>
-              Asa'<span>ko</span>
+            <img src={'/assets/img/Asako.png'} alt='asako logo'/>
           </div>
         </a>
         <a className="sidebar-brand brand-logo-mini pt-3" href="#">
-          <div className='mini-logo'>
-            Asa'ko
-          </div>
+          <img src={'/assets/img/Asako.png'} alt='asako logo'/>
         </a>
       </div>
       <ul className="nav">
-
         <li className={isPathActive(`/projects/${projectId}/dashboard`) ? 'nav-item active' : 'nav-item'}>
           <Link className="nav-link" to={`/projects/${projectId}/dashboard`}>
             <i className="bi bi-graph-up menu-icon"></i>

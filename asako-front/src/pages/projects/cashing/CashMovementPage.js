@@ -11,8 +11,10 @@ import FormMultiSelect from "components/FormMultiSelect";
 import FormText from "components/FormText";
 import CashMovementDashboard from "components/projects/cashing/CashMovementDashboard";
 import CashRegisterFlow from "components/projects/cashing/CashRegisterFlow";
+import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 
 const CashMovement = () => {
+    const history = useHistory();
     const { isAdmin } = useProfil();
     const { projectId } = useParams();
     const [cashMovements, setCashMovements] = useState([]);
@@ -108,6 +110,10 @@ const CashMovement = () => {
         loadData();
     };
 
+    const redirectToParameter = () => {
+        history.push('parameters');
+    }
+
     return (
         <>
             <div className="row page-title-header">
@@ -182,6 +188,12 @@ const CashMovement = () => {
                     <ul>
                         <li><strong>Qte: </strong>Quantité</li>
                         <li><strong>PU: </strong>Prix Unitaire</li>
+                        {(options.cash_movements_types.length === 0) &&
+                        <>
+                        Aucun type de mouvement n'est encore enregistrée.
+                        Veuillez en créer dans <em onClick={()=>redirectToParameter()} style={{color: '#3498db', cursor: 'pointer'}}>paramétrage caisse</em> 
+                        </>
+                        }
                     </ul>
                     <Table bordered striped className="cash-movement__table">
                         <thead>

@@ -56,7 +56,7 @@ const ProjectPage = () => {
                     </div>
                 </div>                
                 <AddProjectModal loadData={loadData}/>
-                <h5 className="mt-3 mb-4">Vos projets (<span>{nbProject}</span>)</h5>
+                <h3 className="mt-3 mb-4">Vos projets (<span>{nbProject}</span>)</h3>
                 <Row>
                     {loading ? (
                         <>

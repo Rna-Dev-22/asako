@@ -4,7 +4,7 @@ import { Col, Row, Table } from "react-bootstrap";
 const RecapStepAddSupplier = ({ information, products }) => {
     return (
         <>
-            <Row>
+            <Row className="recap-step-add-supplier-container">
                 <Col md={4}>
                     <p><strong>Name:</strong> {information.name}</p>
                     <p><strong>Location:</strong> {information.location}</p>
@@ -29,7 +29,11 @@ const RecapStepAddSupplier = ({ information, products }) => {
                             {products.map((product, index)=> 
                             <tr key={index}>
                                 <td>{product.name}</td>
-                                <td>{product.description}</td>
+                                <td className="description">
+                                    <div
+                                        dangerouslySetInnerHTML={{__html: product.description}}
+                                    />
+                                </td>
                                 <td>{product.unit_price}</td>
                                 <td>
                                     <ul>

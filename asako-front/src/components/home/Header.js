@@ -11,8 +11,9 @@ const Header = () => {
                 <Navbar.Toggle aria-controls="basic-navbar-nav" className="toggler"/>
                 <Navbar.Collapse id="basic-navbar-nav" className="menu-right"> 
                     <Nav className="ml-auto menu-right-item">
-                        <Nav.Link className="link" href="#offer">Offres</Nav.Link>
                         <Nav.Link className="link" href="#about">À propos</Nav.Link>
+                        <Nav.Link className="link" href="#offer">Offres</Nav.Link>
+                        <Nav.Link className="link" href="#feature">Fonctionnalités</Nav.Link>
                         <Nav.Link className="link" href="#contact">Nous contacter</Nav.Link>
                         <Nav.Link className="link" href="/login">
                             <button className="btn-connect" >
