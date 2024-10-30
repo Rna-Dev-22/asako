@@ -19,7 +19,7 @@ class CreateCashMovementsTable extends Migration
             $table->unsignedInteger('cash_register_id');
             $table->unsignedInteger('cash_movement_type_id');
             $table->text('product'); 
-            $table->unsignedBigInteger('supplier_id');
+            $table->unsignedBigInteger('supplier_id')->nullable();
             $table->double('quantity');
             $table->double('unit_price');
             $table->double('total_inflow');
@@ -43,10 +43,6 @@ class CreateCashMovementsTable extends Migration
                   ->onUpdate('no action');
             
             $table->foreign('project_id')->references('id')->on('projects') 
-                  ->onDelete('no action')
-                  ->onUpdate('no action');
-            
-            $table->foreign('supplier_id')->references('id')->on('suppliers') 
                   ->onDelete('no action')
                   ->onUpdate('no action');
             
