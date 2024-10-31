@@ -246,7 +246,7 @@ const OrderDetailPage = () => {
                                 <td>{product.name}</td>
                                 <td>{product.product_type}</td>
                                 <td>{product.quantity.toLocaleString()}</td>
-                                <td>{product.unit_price.toLocaleString()}</td>
+                                <td>{Number(product.unit_price).toLocaleString()}</td>
                                 <td className="description">
                                     <div dangerouslySetInnerHTML={{__html: product.description}}/>
                                 </td>

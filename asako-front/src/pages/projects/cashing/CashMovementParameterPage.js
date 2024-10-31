@@ -1,10 +1,11 @@
 import React from "react";
 
-import { Card, Col, Row } from 'react-bootstrap';
+import { Button, Card, Col, Row } from 'react-bootstrap';
 
 import CashRegisterCRUD from "components/projects/cashing/CashRegisterCRUD";
 import CashMovementTypeCRUD from "components/projects/cashing/CashMovementTypeCRUD";
 import "../../../assets/css/projects/cashing/cash-movement-parameter-page.scss";
+import { Link } from "react-router-dom/cjs/react-router-dom.min";
 
 const CashMovementParameterPage = () => {
     return (
@@ -16,6 +17,11 @@ const CashMovementParameterPage = () => {
                     </div>
                 </div>
             </div>
+            <Link to={'flows'}>
+                <Button className="mb-4">
+                    Mouvement de caisse
+                </Button>
+            </Link>
             <Row className="cash-movement-parameter">
                 <Col md={6}>
                     <Card className="card">
