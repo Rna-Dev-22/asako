@@ -1,10 +1,11 @@
 import React from "react";
 import { Col, Row, Table } from "react-bootstrap";
+import { formatMGA } from "utils/NumberFormatter";
 
 const RecapStepAddSupplier = ({ information, products }) => {
     return (
         <>
-            <Row>
+            <Row className="recap-step-add-supplier-container">
                 <Col md={4}>
                     <p><strong>Name:</strong> {information.name}</p>
                     <p><strong>Location:</strong> {information.location}</p>
@@ -16,22 +17,27 @@ const RecapStepAddSupplier = ({ information, products }) => {
                     <p><strong>Heure d'ouverture: </strong> {information.opening_time}</p>
                 </Col>
                 <Col md={8}>
-                    <Table striped bordered>
+                    <Table striped bordered className="product-table">
                         <thead>
                             <tr>
-                                <th>Produit</th>
-                                <th>Détails</th>
-                                <th>Prix (Ar)</th>
-                                <th>Avis</th>
+                                <th className="name">Produit</th>
+                                <th className="description">Description</th>
+                                <th className="unit_price">Prix (Ar)</th>
+                                <th className="notices">Avis</th>
                             </tr>
                         </thead>
                         <tbody>
+                            {products.length === 0 && <tr><td colSpan={5} style={{textAlign: 'center'}}>Aucun produit ajouté</td></tr>}
                             {products.map((product, index)=> 
                             <tr key={index}>
-                                <td>{product.name}</td>
-                                <td>{product.description}</td>
-                                <td>{product.unit_price}</td>
-                                <td>
+                                <td className="name">{product.name}</td>
+                                <td className="description">
+                                    <div
+                                        dangerouslySetInnerHTML={{__html: product.description}}
+                                    />
+                                </td>
+                                <td className="unit_price">{formatMGA(product.unit_price)}</td>
+                                <td className="notices">
                                     <ul>
                                         {product.notices.map((notice, index) => <li key={index}>{notice}</li>)}
                                     </ul>

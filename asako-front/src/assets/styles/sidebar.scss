@@ -5,13 +5,27 @@
     left: 0;
 
     .logo {
-
         font-size: xx-large;
         color: var(--font-color);
-
-        span {
-            color: var(--primary-color);
+        
+        img {
+            height: auto !important;
+            object-fit: cover;
         }
     }
+
+    .nav {
+        margin-top: 70px;
+    }
+
+    .sidebar-brand {
+        margin-top: auto !important;
+        img {
+            object-fit: cover;
+        }
+        
+    }
+
+    
 }
 

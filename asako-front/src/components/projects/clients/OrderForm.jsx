@@ -103,6 +103,7 @@ const OrderForm = ({submit, oldData}) => {
                     Date de livraison<FormRequired/>
                 </Form.Label>
                 <Form.Control
+                type="date"
                 placeholder="JJ/MM/AAAA"
                 value={formData.delivery_date}
                 isInvalid={!!showError('delivery_date')}

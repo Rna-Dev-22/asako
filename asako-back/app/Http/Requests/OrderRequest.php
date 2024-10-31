@@ -26,7 +26,7 @@ class OrderRequest extends FormRequest
         return [
             'client_name' => 'required|string',
             'contact' => 'required',
-            'delivery_date' => ['required', 'date_format:d/m/Y', 'after_or_equal:today'],
+            'delivery_date' => 'required|after_or_equal:today',
             'location' => 'required|string',
             'notice' => '',
             'products' => 'array|required',
@@ -43,7 +43,6 @@ class OrderRequest extends FormRequest
             'client_name.string' => 'Nom invalide',
             'contact.required' => 'Contact du client requis',
             'delivery_date.required' => 'Date de livraison requis',
-            'delivery_date.date_format' => 'Date Invalid',
             'delivery_date.after_or_equal' => 'Date Invalid',
             'location.required' => 'Lieu de livraison requis',
             'products.required' => 'Vous deviez définir au moins un produit',

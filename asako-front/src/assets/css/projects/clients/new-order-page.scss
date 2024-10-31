@@ -34,8 +34,11 @@ $total-width: 20%;
             width: $quantity-width;
         }
 
-        .detail {
+        .details {
             width: $detail-width;
+            ul, p {
+                margin-bottom: 0;
+            }
         }
 
         .total {

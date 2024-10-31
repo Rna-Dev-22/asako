@@ -17,6 +17,13 @@ const utilService = {
         return profilOptions;
     },
 
+    parseDateFromDatePicker(date) {
+        if (!date) {
+            return "";  
+        }
+        return date.toLocaleString().split(' ')[0];
+    },
+
     getFile: async (filePath) => {
         const response = await getAxiosInstance().get(`v1/files`, {params: {filepath: filePath}});
         return response.data.url;

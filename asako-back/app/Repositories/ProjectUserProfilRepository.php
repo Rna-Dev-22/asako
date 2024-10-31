@@ -25,7 +25,18 @@ class ProjectUserProfilRepository
      * @return ProjectUserProfil
      */
     public function create(array $data) : ProjectUserProfil {
-        return $this->model->create($data);
+        $userProfils = $this->model->where([
+            'user_id' => $data['user_id'],
+            'profil_id' => $data['profil_id']
+        ])->first();
+        if ($userProfils !== null) {
+            $data['deleted_at'] = null;
+            $userProfils->update($data);
+            return $userProfils;
+        } else {
+            return $this->model->create($data);
+        }
+        
     }
 
         

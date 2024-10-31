@@ -136,7 +136,7 @@ const NewOrderPage = () => {
                                         </td>
                                         <td className="product">{product.name}</td>
                                         <td className="type">{product.product_type}</td>
-                                        <td className="unit_price">{product.unit_price.toLocaleString()}</td>
+                                        <td className="unit_price">{Number(product.unit_price).toLocaleString()}</td>
                                         <td className="quantity" style={{textAlign: 'right'}}>{product.quantity.toLocaleString()}</td>
                                         <td className="details">
                                         <div

@@ -211,29 +211,29 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
                         <thead>
                             <tr>
                                 <th className="name">Produit</th>
+                                <th className="description">Description</th>
                                 <th className="unit_price">Prix (Ar)</th>
-                                <th className="notices">Avis</th>
-                                <th className="action-icons">Action</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {supplierProductsData.length === 0 && <tr><td colSpan={5}>Veuillez ajouté un produit</td></tr>}
+                            {supplierProductsData.length === 0 && <tr><td colSpan={5} style={{textAlign: "center"}}>Veuillez ajouter un produit</td></tr>}
                             {supplierProductsData.map((product, index)=> 
                             <React.Fragment key={index}>
                                 <tr>
                                     <td className="name">{product.name}</td>
-                                    <td className="unit_price">{formatMGA(product.unit_price)}</td>
-                                    <td className="notices">
-                                        <ul>
-                                            {product.notices.map((notice, index) => <li key={index}>{notice}</li>)}
-                                        </ul>
+                                    <td className="description">
+                                        <div
+                                            dangerouslySetInnerHTML={{ __html: product.description }}
+                                        />
                                     </td>
+                                    <td className="unit_price">{formatMGA(product.unit_price)}</td>
                                     <td className="action-icons">
                                         <OverlayTrigger
-                                        overlay={<Tooltip>{activeKey === index ? 'Cacher la description' : 'Voir la description'}</Tooltip>}
+                                        overlay={<Tooltip>{activeKey === index ? 'Cacher les avis' : 'Voir les avis'}</Tooltip>}
                                         placement="bottom"
                                         >
-                                            <div className="description" onClick={() => handleToggle(index)}>
+                                            <div className="notices-button" onClick={() => handleToggle(index)}>
                                                 <i className="bi bi-justify-left"></i>
                                             </div>
                                         </OverlayTrigger>
@@ -244,14 +244,10 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
                                 </tr>
                                 {activeKey === index && (
                                 <tr>
-                                    <td colSpan="4">
-                                        <Card>
-                                            <Card.Body>
-                                            <div
-                                                dangerouslySetInnerHTML={{ __html: product.description }}
-                                            />
-                                            </Card.Body>
-                                        </Card>
+                                    <td colSpan="4" className="notices">
+                                        <ul>
+                                            {product.notices.map((notice, index) => <li key={index}>{notice}</li>)}
+                                        </ul>
                                     </td>
                                 </tr>
                                 )}

@@ -42,7 +42,7 @@ const AddProjectModal = ({loadData}) => {
         const data = {name: name, description: description, project_type_id: type}
         projectService.createProject(data)
         .then(result => {
-            history.push(`/projects/${result.id}`);
+            history.push(`/projects/${result.id}/dashboard`);
         })
         .catch(error => {
             setErrors(error.response.data.errors || {});

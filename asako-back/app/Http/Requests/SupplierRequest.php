@@ -25,19 +25,19 @@ class SupplierRequest extends FormRequest
     {
         return [
             'name'=>'required',
-            'contact'=>'required|array',
-            'contact.phone'=>'required',
+            'contact'=>'',
+            'contact.phone'=>'',
             'contact.facebook_username'=>'',
             'contact.facebook_link'=>'',
             'opening_time'=>'',
-            'location'=>''
+            'location'=>'required'
         ];
     }
 
     public function messages() {
         return [
             'name.required' => 'Nom du fournisseur requis',
-            'contact.phone.required' => 'Numéro de téléphone requis'
+            'location.required' => 'Lieu requis'
         ];
     }
 }

@@ -1,3 +1,4 @@
+import FormRequired from "components/FormRequired";
 import React from "react";
 import { Col, Form, Row } from "react-bootstrap";
 
@@ -18,7 +19,7 @@ const StepSupplierInformation = ({formData, handleChange, errors}) => {
                         <Form.Group controlId="StepSupplierInformationName" className="mb-2">
                             <Form.Label>
                                 <span> <i className="bi bi-house"></i> </span>
-                                Nom
+                                Nom<FormRequired/>
                             </Form.Label>
                             <Form.Control
                                 type="text"
@@ -61,7 +62,7 @@ const StepSupplierInformation = ({formData, handleChange, errors}) => {
                         <Form.Group controlId="StepSupplierInformationLocation" className="mb-2">
                             <Form.Label>
                                 <span> <i className="bi bi-map"></i> </span>
-                                Lieu
+                                Lieu<FormRequired/>
                             </Form.Label>
                             <Form.Control
                                 type="text"

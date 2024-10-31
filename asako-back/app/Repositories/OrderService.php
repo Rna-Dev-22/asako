@@ -33,7 +33,6 @@ class OrderService
     public function addOrder(array $order, int $projectId) : Order {
         $order['project_id'] = $projectId;
         $order['created_at'] = Carbon::now();
-        $order['delivery_date'] = Carbon::createFromFormat('d/m/Y', $order['delivery_date'])->format('Y-m-d');
         $order['state'] = Order::ORDER_STATUS_PENDING;
         $total_price = 0;
         foreach ($order['products'] as $index => $product) {

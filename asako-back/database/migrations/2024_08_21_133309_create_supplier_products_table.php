@@ -14,14 +14,13 @@ class CreateSupplierProductsTable extends Migration
     public function up()
     {
         Schema::create('supplier_products', function (Blueprint $table) {
+            $table->id()->unsigned();
             $table->unsignedBigInteger('supplier_id'); 
             $table->unsignedBigInteger('product_id'); 
             $table->text('description')->nullable(); 
             $table->double('unit_price'); 
             $table->json('notices');
             $table->dateTime('deleted_at')->nullable(); 
-
-            $table->primary(['supplier_id', 'product_id']); 
 
             $table->index('product_id');
 

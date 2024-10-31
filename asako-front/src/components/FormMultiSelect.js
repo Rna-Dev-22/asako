@@ -1,9 +1,10 @@
 import React from "react";
 import { Form } from "react-bootstrap";
 import Select from "react-select";
+import FormRequired from "./FormRequired";
 
 const FormMultiSelect = ({
-    placeholder, value, error, handleChange, classIcon, label, options, name, formClass
+    placeholder, value, error, handleChange, classIcon, label, options, name, formClass, required
 }) => {
     return (
         <>
@@ -11,7 +12,7 @@ const FormMultiSelect = ({
             ? 
             <Form.Group>
                 <Form.Label>
-                    <i className={classIcon}></i> <span>{label}</span>
+                    <i className={classIcon}></i> <span>{label}</span> {required && <FormRequired/>}
                 </Form.Label>
                 <Select
                     isMulti
@@ -30,7 +31,7 @@ const FormMultiSelect = ({
             :
             <Form.Group>
                 <Form.Label>
-                    <i className={classIcon}></i> <span>{label}</span>
+                    <i className={classIcon}></i> <span>{label}</span>{required && <FormRequired/>}
                 </Form.Label>
                 <Select
                     isMulti

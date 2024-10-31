@@ -31,7 +31,8 @@ const Navbar = ({changeSize, fullWidth}) => {
         className="navbar-menu-wrapper d-flex align-items-center justify-content-between"
         style={fullWidth ? { width: '100%' } : {}}
       >
-      <a className="navbar-brand brand-logo-mini align-self-center d-lg-none" href="!#" onClick={evt =>evt.preventDefault()}><img src={"../../assets/images/logo-mini.svg"} alt="logo" /></a>
+      <a className="navbar-brand brand-logo-mini align-self-center d-lg-none" href="!#" onClick={evt =>evt.preventDefault()}>            
+      </a>
         {!fullWidth && 
         <button className="navbar-toggler navbar-toggler align-self-center" type="button" onClick={ () => changeSidebarForm() }>
           <i className="mdi mdi-menu"></i>

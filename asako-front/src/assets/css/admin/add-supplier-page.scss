@@ -54,21 +54,28 @@
     }
 
     .unit_price {
+        text-align: right;
         width: 20%;
     }
 
-    .notices {
+    .description {
         width: 30%;
+        ul, p {
+            margin-bottom: 0;
+        }
     }
 
-    .action-icons {
+    .notices {
+        ul {
+            margin-bottom: 0;
+        }
     }
 
     .action-icons {
         display: flex;
         justify-content: center;
         gap: 10px;
-        .description, .remove {
+        .notices-button, .remove {
             padding: 5px;
             display: flex;
             justify-content: center;
@@ -76,12 +83,12 @@
             border-radius: 50%;
         }
 
-        .description {
+        .notices-button {
             background-color: transparent;
             border: 2px solid var(--primary-color);
             color: var(--primary-color);
         }
-        .description:hover {
+        .notices-button:hover {
             background-color: var(--primary-color);
             border: 2px solid white;
             color: white;
@@ -95,6 +102,14 @@
             background-color: var(--danger-color);
             border: 2px solid white;
             color: white;
+        }
+    }
+}
+
+.recap-step-add-supplier-container {
+    .description {
+        ul, p {
+            margin-bottom: 0;
         }
     }
 }

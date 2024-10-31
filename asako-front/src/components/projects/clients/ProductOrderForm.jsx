@@ -47,7 +47,7 @@ const ProductOrderForm = ({oldData, submit}) => {
                     <span>
                         <i className="bi bi-cart"></i>
                     </span>
-                    Name
+                    Produit
                 </Form.Label>
                 <Form.Control
                     required
@@ -61,7 +61,7 @@ const ProductOrderForm = ({oldData, submit}) => {
             <Form.Group className="mb-3" controlId="productOrderFormProduct">
                 <Form.Label>
                     <span> <i className="bi bi-cart"></i> </span>
-                    Produit
+                    Catégorie
                 </Form.Label>
                 <CreatableSelect
                     required
@@ -69,7 +69,7 @@ const ProductOrderForm = ({oldData, submit}) => {
                     value={formData.type}
                     options={options.products}
                     onChange={(selected) => setFormData({...formData, type: selected})}
-                    placeholder="Produit ..."
+                    placeholder="Catégorie ..."
                     formatCreateLabel={(value) => `Nouveau "${value}"`}
                     noOptionsMessage={() => "Aucun produit disponible"}
                     loadingMessage={() => "Chargement..."} 
@@ -86,21 +86,21 @@ const ProductOrderForm = ({oldData, submit}) => {
                 value={formData.unit_price}
                 onChange={e => setFormData({...formData, unit_price: e.target.value})}
                 type="number"
-                placeholder="Quantity ..."
+                placeholder="Prix unitaire"
                 />
             </Form.Group>
 
             <Form.Group className="mb-3" controlId="productOrderFormQuantity">
                 <Form.Label>
                     <span> <i className="bi bi-cart"></i> </span>
-                    Quantity
+                    Quantité
                 </Form.Label>
                 <Form.Control
                 required
                 value={formData.quantity}
                 onChange={e => setFormData({...formData, quantity: e.target.value})}
                 type="number"
-                placeholder="Quantity ..."
+                placeholder="Quantité ..."
                 />
             </Form.Group>
 

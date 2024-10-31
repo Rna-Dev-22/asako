@@ -1,8 +1,9 @@
 import React from "react";
 import { Form, OverlayTrigger, Tooltip } from "react-bootstrap";
+import FormRequired from "./FormRequired";
 
 const FormText = ({
-    name, placeholder, value, error, handleChange, classIcon, label, autoFocus = false, type = "text", disabled=false, formClass=undefined, tooltipPosition = 'top'
+    name, placeholder, value, error, handleChange, classIcon, label, autoFocus = false, type = "text", disabled=false, formClass=undefined, tooltipPosition = 'top', required
 }) => {
 
     const renderTooltip = (props) => (
@@ -19,7 +20,7 @@ const FormText = ({
             {!!label ? 
             <>
                 <Form.Label>
-                    <i className={classIcon}></i> <span>{label}</span>
+                    <i className={classIcon}></i> <span>{label}</span> {required && <FormRequired/>}
                 </Form.Label>
                 <Form.Control
                 className={formClass}

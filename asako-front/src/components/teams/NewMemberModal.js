@@ -1,6 +1,6 @@
 import FormText from "components/FormText";
 import FormMultiSelect from "components/FormMultiSelect";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Col, Form, Modal, Row, Spinner } from "react-bootstrap";
 import teamService from "services/teamService";
 import { formatMemberForm } from "utils/FormFormatter";
@@ -31,6 +31,23 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad }) => {
 
     // Les erreurs de validation du formulaire
     const [errors, setErrors] = useState({});
+
+    useEffect(() => {
+        setFormData({
+            first_name: "",
+            last_name: "",
+            name: "",
+            roles: [],
+            phone: "",
+            mail: "",
+            facebook_link: "",
+            facebook_username: "",
+            profil_id: ""
+        });
+        setSelectedOptions({
+            roles: []
+        });
+    }, []);
 
     // Changer la valeur d'une input
     const handleInputChange = (e) => {
@@ -128,6 +145,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad }) => {
                                 handleChange={handleInputChange}
                                 error={showError("first_name")}
                                 autoFocus={true}
+                                required
                                 />
                             </Col>
 
@@ -141,6 +159,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad }) => {
                                 handleChange={handleInputChange}
                                 error={showError("last_name")}
                                 autoFocus={true}
+                                required
                                 />
                             </Col>
                             
@@ -155,6 +174,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad }) => {
                                 options={optionData.roles}
                                 handleChange={handleRolesChange}
                                 error={showError("roles")}
+                                required
                                 />
                             </Col>
 
@@ -168,6 +188,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad }) => {
                                 options={optionData.profils}
                                 handleChange={handleInputChange}
                                 value={formData.profil_id}
+                                required
                                 />
                             </Col>
 
@@ -181,6 +202,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad }) => {
                                 value={formData.phone}
                                 handleChange={handleInputChange}
                                 error={showError("contact.phone")}
+                                required
                                 />
                             </Col>
 
@@ -193,6 +215,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad }) => {
                                 value={formData.mail}
                                 handleChange={handleInputChange}
                                 error={showError("contact.mail")}
+                                required
                                 />
                             </Col>
 

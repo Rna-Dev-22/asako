@@ -24,12 +24,12 @@ class CreateOrdersTable extends Migration
             $table->unsignedBigInteger('project_id');
             $table->string('notice', 100)->nullable();
             $table->json('products');
-            $table->dateTime('create_at');
+            $table->dateTime('created_at');
             $table->double('total_price', 15, 2)->unsigned();
             $table->integer('state')->default(5);
             $table->string('client_facebook_link', 50)->nullable();
 
-            $table->foreign('member_id')->references('id')->on('members')->onDelete('cascade');
+            $table->foreign('member_id')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('project_id')->references('id')->on('projects')->onDelete('cascade');
         
         });

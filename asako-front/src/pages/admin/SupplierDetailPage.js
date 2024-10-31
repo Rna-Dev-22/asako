@@ -53,13 +53,15 @@ const SupplierDetailPage = () => {
 
     return (
         <Container>
-            <Link to={`/projects/${projectId}/add-suppliers`}>
-                <Card className="mb-4 add-supplier-card">
-                    <Card.Body>
-                        <Card.Text>Appuyez ici pour ajouter un nouveau fournisseur</Card.Text>
-                    </Card.Body>
-                </Card>
-            </Link>
+            <div className="add-supplier-link">
+                <Link to={`/projects/${projectId}/add-suppliers`}>
+                    <Card className="mb-4 add-supplier-card">
+                        <Card.Body className="asako-btn-primary">
+                            Appuyez ici pour ajouter un nouveau fournisseur
+                        </Card.Body>
+                    </Card>
+                </Link>
+            </div>
             <Card>
                 <Card.Body className="supplier-detail__card-title">
                     <Card.Title>
@@ -113,7 +115,7 @@ const SupplierDetailPage = () => {
                                 <thead>
                                     <tr>
                                         <th>Produit</th>
-                                        <th>Prix (Ar)</th>
+                                        <th className="unit_price">Prix (Ar)</th>
                                         <th>Description</th>
                                         <th>Avis</th>
                                         <th>Action</th>

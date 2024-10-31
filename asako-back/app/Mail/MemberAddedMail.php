@@ -15,6 +15,7 @@ class MemberAddedMail extends Mailable
     public $member;
     public $project;
     public $token;
+    public $frontendurl;
     /**
      * Create a new message instance.
      *
@@ -26,6 +27,7 @@ class MemberAddedMail extends Mailable
         $this->project = $project;
         $this->member = $member;
         $this->token = $token;
+        $this->frontendurl = env('APP_FRONTEND_URL');
     }
 
     /**
@@ -42,7 +44,8 @@ class MemberAddedMail extends Mailable
             'sender' => $this->sender,
             'member' => $this->member,
             'project' => $this->project,
-            'token' => $this->token
+            'token' => $this->token,
+            'base_url' => $this->frontendurl
         ]);
     }
 }

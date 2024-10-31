@@ -53,6 +53,7 @@ const AddSupplierPage = () => {
         } else {
             setStep(step + 1);
         }
+        setLoading(false);
         
     }
     const previousStep = () => setStep(step - 1);
@@ -98,8 +99,8 @@ const AddSupplierPage = () => {
                         {step === 2 && <RecapStepAddSupplier information={formData} products={supplierProductsData}/>}
                     </Card.Body>
                     <Card.Footer className="--footer" style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                        {step > 0 && <button className="asako-btn asako-btn-primary" onClick={previousStep}>Précédent</button>}
-                        {step < 2 && <button className="asako-btn asako-btn-primary" onClick={nextStep} disabled={loading}>Suivant {loading && <Spinner size="sm"/>}</button>}
+                        {step > 0 && <button className="asako-btn asako-btn-primary mr-2" onClick={previousStep}>Précédent</button>}
+                        {step < 2 && <button className="asako-btn asako-btn-primary mr-2" onClick={nextStep} disabled={loading}>Suivant {loading && <Spinner size="sm"/>}</button>}
                         {step >= 2 && <button className="asako-btn asako-btn-primary" onClick={handleFinish} disabled={loadingFinish}>Terminer {loadingFinish && <Spinner size="sm"/>}</button>}
                     </Card.Footer>
                 </Card>
