@@ -43,7 +43,7 @@ class CreateVUsersWithRolesView extends Migration
             LEFT JOIN roles r ON p.role_id=r.id
             JOIN v_active_project_user_profils v ON v.user_id=u.id AND p.project_id=v.project_id
             JOIN profils pr ON v.profil_id = pr.id
-            GROUP BY u.id, u.first_name, u.last_name, u.mail, u.contact, u.password, p.project_id;
+            GROUP BY u.id, u.first_name, u.last_name, u.mail, u.contact, u.password, p.project_id, pr.id, pr.name;
 
         ");
     }
