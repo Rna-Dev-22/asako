@@ -94,7 +94,10 @@ class UserRepository
 
 
     public function findByProject(int $projectId) : Collection {
-        return $this->vUsersWithRoles->where(['project_id' => $projectId])->get();
+        return $this->vUsersWithRoles
+            ->where(['project_id' => $projectId])
+            ->orderBy('first_name', 'asc')
+            ->get();
     }
 
     public function findFilteredAndPaginatedByProject(int $projectId, array $filters, int $perPage = User::USER_PAGINATION): LengthAwarePaginator {
