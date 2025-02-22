@@ -139,23 +139,25 @@ const CashMovement = () => {
                 <Card.Body className={`body ${showFilter ? 'show' : 'hide'}`}>
                     <Form onSubmit={handleFilter}>
                         <Row>
-                            <Col md={4}>
+                            <Col md={3}>
                                 <FormText 
                                     type="date" 
-                                    label={"Date avant:"}
-                                    name={"start_date"}
-                                    value={filters.start_date}
-                                    handleChange={handleChangeFilter}
-                                />
-                                <FormText 
-                                    type="date" 
-                                    label={"Date après:"}
+                                    label={"Avant le:"}
                                     name={"end_date"}
                                     value={filters.end_date}
                                     handleChange={handleChangeFilter}
                                 />
                             </Col>
-                            <Col md={8}>
+                            <Col md={3}>
+                                <FormText 
+                                    type="date" 
+                                    label={"Après le:"}
+                                    name={"start_date"}
+                                    value={filters.start_date}
+                                    handleChange={handleChangeFilter}
+                                />
+                            </Col>
+                            <Col md={3}>
                                 <FormMultiSelect 
                                     name={"cash_registers"}
                                     label={"Caisse"}
@@ -165,6 +167,8 @@ const CashMovement = () => {
                                     formClass={"multi-select"}
                                     value={selectedFilters.cash_registers}
                                 />
+                            </Col>
+                            <Col md={3}>
                                 <FormMultiSelect
                                     name={"cash_movements_types"}
                                     label={"Type de Mouvement"}
