@@ -42,7 +42,10 @@ class CashRegisterRepository
      * @return Collection
      */
     public function findAllByProject($projectId) : Collection {
-        return $this->model->where(['project_id' => $projectId])->get();
+        return $this->model
+            ->where(['project_id' => $projectId])
+            ->orderBy('name', 'asc')
+            ->get();
     }
 
     
