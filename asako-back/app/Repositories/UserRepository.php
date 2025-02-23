@@ -126,7 +126,7 @@ class UserRepository
                 }
             });
         }
-    
+        $query->orderBy('first_name','asc');
         $sql = $query->toSql();
         $bindings = $query->getBindings();
         // Log pour vérifier la requête SQL générée (à des fins de débogage)
