@@ -62,7 +62,7 @@ Route::group([
     Route::put('/{projectId}/members/{memberId}', [ProjectController::class, 'updateMember']);
     Route::delete('/{projectId}/members/{memberId}', [ProjectController::class, 'removeMember']);
     Route::get('/{projectId}/cash-registers-flow', [CashRegisterController::class, 'getCashRegisterFlowByProject']);
-    Route::get('/{projectId}/flow', [ProjectController::class, 'getProjectFlowById']);
+    Route::get('/{projectId}/flow', [CashRegisterController::class, 'getProjectTotalFlowById']);
     Route::get('/{projectId}/profil', [AuthController::class, 'getProfil']);
 });
 
