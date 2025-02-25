@@ -29,6 +29,13 @@ class CashRegisterRepository
         ->paginate($per_page);
     }
 
+    public function getProjectTotalFlowById(int $projectId) : ?VCashRegistersFlowLib {
+        return $this->modelFlow
+        ->selectRaw('project_id, SUM(total_inflow) as total_inflow, SUM(total_outflow) as total_outflow, SUM(total_profit) as total_profit')
+        ->where(['project_id' => $projectId])
+        ->first();
+    }
+
     public function findByProject(int $projectId) : LengthAwarePaginator {
         return $this->model
         ->where('project_id', $projectId)
