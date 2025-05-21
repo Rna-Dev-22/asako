@@ -1,6 +1,7 @@
 
 
 .members-list-container {
+    
     h1 {
         span {
             color: var(--primary-color);
@@ -49,10 +50,12 @@
                 }
             }
             .other {
+                          
                 div {
                     height: 25px;
                     margin-bottom: 2px;
                     background-color: var(--loader-gray-color);
+                    
                 }
                 .mail {
                     width: 50%;
@@ -61,13 +64,14 @@
                     width: 45%;
                 }
                 .phone{
-                    width: 30%;
+                    width: 30%;                    
                 }
                 .roles {
                     margin-bottom: 20px;
                     height: 50px;
                 }
             }
+                               
         }
         .footer {
             display: flex;
@@ -77,16 +81,21 @@
     }
 
     .member-card {
-        line-height: 10px;
+              
+        flex: 1 1 calc(25% - 1rem);
+        min-width: 240px;
+        box-sizing: border-box;
+        line-height: 1.5;
         
         .body {
-            padding: 10px 20px;
-            height: 280px;
+            padding: 3% 10%;
+            height: auto;
 
+           
             .member-information {
                 .member-image {
                     width: 80px;
-                    height: 80px;
+                    height: 88px;
                     border-radius: 50%;
                     text-align: center;
                     display: flex;
@@ -115,13 +124,26 @@
             }
             .roles {
                 width: 100%;
-                overflow-y: scroll;
+                max-height: 160px; // Hauteur maximale pour le scroll
+                overflow-y: scroll; // Scroll vertical uniquement si nécessaire
                 padding-bottom: 5px;
-                height: 50px;
-
+                display: block;
+                flex-wrap: wrap; // Permet aux badges de passer à la ligne
+                gap: 8px; // Espace uniforme entre les badges (horizontal et vertical)
+                background-color: #edf2fa;
+                padding: 1em 1em 1em 1em;
+                padding-right: -5px;
+                border-radius: 4px;
+                .mail-container{
+                    display: flex;  
+                }
+                .mail-container i {
+                    margin-right: 0.5rem;  /* Ajuste la valeur selon ton goût */
+                }
+         
                 .role-badge {
                     padding: 7px 15px;
-                    font-size: 0.8rem;
+                    font-size: 0.9rem;
                 }
             }
         }
