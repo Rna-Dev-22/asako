@@ -130,7 +130,7 @@
                 display: block;
                 flex-wrap: wrap; // Permet aux badges de passer à la ligne
                 gap: 8px; // Espace uniforme entre les badges (horizontal et vertical)
-                background-color: #edf2fa;
+                background-color: var(--primary-color-light);
                 padding: 1em 1em 1em 1em;
                 padding-right: -5px;
                 border-radius: 4px;
