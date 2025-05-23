@@ -78,10 +78,11 @@ class SupplierRepository
      * @return Collection
      */
     public function findAllByProjectId(int $projectId) : Collection {
-        return $this->vSuppliersWithJsonProducts
-        ->where(['project_id' => $projectId])
+    return $this->vSuppliersWithJsonProducts
+        ->where('project_id', $projectId)
+        ->orderBy('name', 'asc')
         ->get();
-    }
+}
 
     
     /**
