@@ -12,8 +12,8 @@
     <p>Vos informations:</p><br>
     <ul>
         <li>Nom : {{ $member->first_name }} {{ $member->last_name }}</li>
-        <li>Poste : {{ $profilName }}</li>
-        <li>Rôle : {{ implode(', ', $roles) }}</li>
+        <li>Profil : {{ $profilName }}</li>
+        <li>Poste : {{ implode(', ', $roles) }}</li>
         <li>Téléphone :
             <?php
                 $contacts = is_array($member['contact']) ? array_filter($member['contact']) : [$member['contact']];
