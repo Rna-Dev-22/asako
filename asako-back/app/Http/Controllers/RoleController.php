@@ -25,4 +25,16 @@ class RoleController extends ConnectedController
             return response()->json(['message' => $e->getMessage(), 500]);
         }
     }
+
+
+    public function show($id): Response
+    {
+        $roles = $this->roleService->getRoleName($id);
+
+        if (!$roles) {
+            return response('Rôle non trouvé', 404);
+        }
+
+        return response("Nom du rôle : $roles", 200);
+    }
 }
