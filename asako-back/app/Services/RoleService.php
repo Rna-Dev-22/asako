@@ -22,4 +22,8 @@ class RoleService
         return $this->roleRepository->findAll();
     }
 
+    public function getRoleName(int $id): ?string
+    {
+        return $this->roleRepository->getRoleNameById($id);
+    }
 }

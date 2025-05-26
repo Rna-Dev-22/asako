@@ -6,8 +6,24 @@
     <title>Demande d'ajouter</title>
 </head>
 <body>
-    <h1>{{ $sender->first_name }} vous invite à rejoindre le projet {{ $project->name }}: </h1>
-    <h3>Poste:</h3>
-    <p> Veuillez cliquez <a href="{{ $base_url }}/members/define-password/{{ $token }}" target="_blank" rel="noopener noreferrer">ici</a> pour définir un mot de passe </p>
+    <h1><strong>Objet: Asa'ko - Bienvenue dans {{ $project->name }}</strong></h1>
+    <h3>Bonjour {{ $member->first_name }},</h3>
+    <p>Je vous informe que vous avez été ajouté à l’équipe du projet {{ $project->name }}.</p><br>
+    <p>Vos informations:</p><br>
+    <ul>
+        <li>Nom : {{ $member->first_name }} {{ $member->last_name }}</li>
+        <li>Poste : {{ $profilName }}</li>
+        <li>Rôle : {{ implode(', ', $roles) }}</li>
+        <li>Téléphone :
+            <?php
+                $contacts = is_array($member['contact']) ? array_filter($member['contact']) : [$member['contact']];
+                $contacts = array_map(function($c) {
+                    return preg_replace('/[^\d+]/', '', $c);
+                }, $contacts);
+            ?>
+            {{ count($contacts) > 0 ? implode(' ', $contacts) : 'Non renseigné' }}
+        </li>
+    </ul>
+    <p>Vous pouvez définir votre mot de passe ici: <strong>mbola hovaina</strong></p>    
 </body>
 </html>
