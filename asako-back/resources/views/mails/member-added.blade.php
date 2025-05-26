@@ -13,7 +13,7 @@
     <ul>
         <li>Nom : {{ $member->first_name }} {{ $member->last_name }}</li>
         <li>Profil : {{ $profilName }}</li>
-        <li>Poste : {{ implode(', ', $roles) }}</li>
+        <li>Poste(s) : {{ implode(', ', $roles) }}</li>
         <li>Téléphone :
             <?php
                 $contacts = is_array($member['contact']) ? array_filter($member['contact']) : [$member['contact']];
