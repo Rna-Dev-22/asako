@@ -19,6 +19,8 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use App\Repositories\RoleRepository;
+use App\Http\Controllers\ContactController;
 
 class ProjectService
 {
@@ -27,15 +29,19 @@ class ProjectService
     protected $userService;
     protected $projectUserProfilService;
     protected $passwordResetService;
+    protected $roleRepository;
+    protected $contactService;
 
     public function __construct(
-        ProjectRepository $projectRepository, ProjectUserRoleService $projectUserRoleService, UserService $userService, ProjectUserProfilService $projectUserProfilService, PasswordResetService $passwordResetService)
+        ProjectRepository $projectRepository, ProjectUserRoleService $projectUserRoleService, UserService $userService, ProjectUserProfilService $projectUserProfilService, PasswordResetService $passwordResetService, RoleRepository $roleRepository, ContactService $contactService)
     {
         $this->projectRepository = $projectRepository;
         $this->projectUserRoleService = $projectUserRoleService;
         $this->userService = $userService;
         $this->projectUserProfilService = $projectUserProfilService;
         $this->passwordResetService = $passwordResetService;
+        $this->roleRepository = $roleRepository;
+        $this->contactService = $contactService;
     }
 
     public function getUserProfilInProject(int $project, int $userId) : VProjectsWithUserProfil {
@@ -81,7 +87,10 @@ class ProjectService
             $sender = auth()->user();
             $project = $this->projectRepository->findById($projectId);
             $token = $this->passwordResetService->createPasswordResetToken($newMember->id);
-            Mail::to($newMember->mail)->send(new MemberAddedMail($sender, $newMember, $project, $token));
+            $roles = $this->roleRepository->getRoleNameById($member['roles']);
+            $contact = $this->contactService->getContact($member['contact']);
+            $profilName = Profil::find($member['profil_id'])?->name ?? 'Poste inconnu';
+            Mail::to($newMember->mail)->send(new MemberAddedMail($sender, $newMember, $project, $token, $roles, $contact, $profilName));
         });
     }
     
