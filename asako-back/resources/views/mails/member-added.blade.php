@@ -7,23 +7,20 @@
 </head>
 <body>
     <h1><strong>Objet: Asa'ko - Bienvenue dans {{ $project->name }}</strong></h1>
-    <h3>Bonjour {{ $member->first_name }},</h3>
-    <p>Je vous informe que vous avez été ajouté à l’équipe du projet {{ $project->name }}.</p><br>
-    <p>Vos informations:</p><br>
+    <p>Bonjour {{ $member->first_name }},<p><br>
+    <p>Je vous informe que vous avez été ajouté à l’équipe du projet <strong>{{ $project->name }}</strong>.</p>
+    <p><a href="{{ $base_url }}" style="color: #0000EE;"><i><u>Cliquez ici pour accéder au site web</u></i></a></p>
+    <p>Vos informations:</p>
     <ul>
-        <li>Nom : {{ $member->first_name }} {{ $member->last_name }}</li>
-        <li>Profil : {{ $profilName }}</li>
-        <li>Poste(s) : {{ implode(', ', $roles) }}</li>
-        <li>Téléphone :
-            <?php
-                $contacts = is_array($member['contact']) ? array_filter($member['contact']) : [$member['contact']];
-                $contacts = array_map(function($c) {
-                    return preg_replace('/[^\d+]/', '', $c);
-                }, $contacts);
-            ?>
-            {{ count($contacts) > 0 ? implode(' ', $contacts) : 'Non renseigné' }}
-        </li>
+        <li>Nom : <strong>{{ $member->first_name }} {{ $member->last_name }}</strong></li>
+        <li>Profil : <strong>{{ $profilName }}</strong></li>
+        <li>Poste(s) : <strong>{{ implode(', ', $roles) }}</strong></li>
+        <li>Téléphone : <strong>{{ $contact }}</strong></li>
     </ul>
-    <p>Vous pouvez définir votre mot de passe ici: <strong>mbola hovaina</strong></p>    
+    <p>Vous pouvez définir votre mot de passe ici: <strong>mbola hovaina</strong></p><br>
+    <p>Cordialement,</p>
+    <p>Rna Dev<br>
+    <a href="https://rna-dev.mg/" style="color: #0000EE;">rna-dev.mg</a><br>
+    <a href="mailto:rnadev22@gmail.com">rnadev22@gmail.com</a></p>
 </body>
 </html>
