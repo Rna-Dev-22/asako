@@ -112,7 +112,7 @@ const ModifyMemberModal = ({ member, loadData, optionData }) => {
             <Modal show={show} centered dialogClassName="asako__modal new-member__modal" size={"xl"}>
                 <Modal.Header className="header">
                     <Modal.Title>
-                        <h4>Ajouter un nouveau membre</h4>
+                        <h4>Modifier un membre</h4>
                     </Modal.Title>
                     <i className="bi bi-x-lg" onClick={handleClose}></i>
                 </Modal.Header>

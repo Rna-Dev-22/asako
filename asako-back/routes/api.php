@@ -168,8 +168,17 @@ Route::group([
 });
 
 Route::get('v1/projects/{projectId}/tasks', [TaskController::class, 'getTasks']);
+// Route::get('v1/profils', [ProfilController::class, 'getAllProfil']);
 
-Route::get('/v1/profils', [ProfilController::class, 'getAllProfil']);
+
+Route::group([
+    'prefix' => 'v1/profils'
+], function () {
+    Route::put('/{profilId}', [ProfilController::class, 'updateProfil']);
+    Route::get('/', [ProfilController::class, 'getAllProfil']);
+    
+});
+
 
 Route::get('v1/files', [FileController::class, 'getFilesUrl']);
 Route::get('v1/files/download', [FileController::class, 'downloadFiles']);

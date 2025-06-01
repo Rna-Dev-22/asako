@@ -135,9 +135,14 @@ class UserRepository
         // Retourne les résultats paginés
         return $query->paginate($perPage);
     }
-    
-
-
+     /**
+     * update Met à jour les informations d'un profil
+     *
+     * @param array
+     * @param int
+     * @return void
+     * @throws ModelNotFoundException Si le profil n'est pas trouvé
+     */
     public function update(array $data, int $userId) : void {
         $user = $this->model->findOrFail($userId);
         $user->update($data);
