@@ -12,6 +12,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\VProjectsFlow;
 use App\Models\VProjectsWithUserProfil;
+use App\Models\ViewActiveProjectsWithUser;
 use App\Repositories\ProjectRepository;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
@@ -44,7 +45,7 @@ class ProjectService
         $this->contactService = $contactService;
     }
 
-    public function getUserProfilInProject(int $project, int $userId) : VProjectsWithUserProfil {
+    public function getUserProfilInProject(int $project, int $userId) : ?VProjectsWithUserProfil {
         return $this->projectRepository->findUserProfilInProject($project, $userId);
     }
     
@@ -150,13 +151,26 @@ class ProjectService
      *
      * @return Array les projets du client connecté et le nombre de projet
      */
-    public function getClientConnectedProject() : Array {
-        $projects = $this->projectRepository->findLabelledByClient(auth()->user()->id);
+    public function getClientConnectedProject(): array {
+    $projects = $this->projectRepository->findLabelledByClient(auth()->user()->id);
+
+    $formatted = $projects->map(function ($project) {
         return [
-            'projects' => $projects,
-            'nb_project' => count($projects)
+            'id' => $project->id,
+            'name' => $project->project_name,
+            'project_type' => $project->name, 
+            'description' => $project->description,
+            'profil_id' => $project->profil_id,
+            'profil' => $project->profil,
+            'user_id' => $project->user_id,
         ];
-    }
+    });
+
+    return [
+        'projects' => $formatted,
+        'nb_project' => count($formatted)
+    ];
+}
 
     /**
      * Met à jour le projet
