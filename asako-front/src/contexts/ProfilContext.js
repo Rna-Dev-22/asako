@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState } from 'react';
 import clientService from 'services/clientService';
 import projectService from 'services/projectService';
+import { useCallback } from 'react';
 
 const ProfilContext = createContext();
 
@@ -28,7 +29,25 @@ export const ProfilProvider = ({ children }) => {
     first_name: undefined,
     last_name: undefined,
     mail: undefined,
+    contact: {
+      phone: undefined,
+    },
+    contact: {
+      facebook_username: undefined,
+    },
   });
+
+  const refreshUserInfo = useCallback(async () => {
+  try {
+    const result = await clientService.me();
+    setUserInfo(result);
+    return result;
+  } catch (error) {
+    console.error('Erreur lors du chargement de l\'utilisateur :', error);
+    return null;
+  }
+}, []);
+
 
   const loadUser = async () => {
     if (userInfo.id === undefined && clientService.connected()) {
@@ -98,7 +117,7 @@ export const ProfilProvider = ({ children }) => {
   }
 
   return (
-    <ProfilContext.Provider value={{ profil,isThisProfilAdmin, setProfil, isAdmin, userInfo, setUserInfo, isMe, setProjectId, getProjectId }}>
+    <ProfilContext.Provider value={{ profil,isThisProfilAdmin, setProfil, isAdmin, userInfo, setUserInfo, isMe, setProjectId, getProjectId, loadUser, refreshUserInfo }}>
       {children}
     </ProfilContext.Provider>
   );

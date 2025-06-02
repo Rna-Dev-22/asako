@@ -102,8 +102,8 @@ class UserService
         return $this->userRepository->findFilteredAndPaginatedByProject($projectId, $filters, $perPage);
     }
 
-    public function updateMember(array $member, int $memberId) : void {
-        $this->userRepository->update($member, $memberId);
+    public function updateMember(array $data, int $userId) : void {
+        $this->userRepository->update($data, $userId);
     }
 
 }
