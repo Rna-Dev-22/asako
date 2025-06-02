@@ -1,4 +1,4 @@
-import getAxiosInstance from "config/axiosConfig"
+import getAxiosInstance from "config/axiosConfig";
 
 const profilService = {
   /**

@@ -34,14 +34,8 @@ class ProfilService
      * @param  array $data
      * @return void
      */
-    public function updateProfil(int $profilid, array $data) : void {
-        // $profil = $this->profilRepository->update($data, $profilId);
-        // if (!$profil) {
-        //     throw new \Exception("Profil not found");
-        // }
-        // $profil->updateProfil($data);
-        // Mail::to($profil->user->email)->send(new RegisterMail($profil));
-        $this->userRepository->update($data, $profilid);
+    public function updateProfil(int $profilId, array $data) : void {        
+        $this->userRepository->update($data, $profilId);
     }
     
 }

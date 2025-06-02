@@ -168,8 +168,6 @@ Route::group([
 });
 
 Route::get('v1/projects/{projectId}/tasks', [TaskController::class, 'getTasks']);
-// Route::get('v1/profils', [ProfilController::class, 'getAllProfil']);
-
 
 Route::group([
     'prefix' => 'v1/profils'
