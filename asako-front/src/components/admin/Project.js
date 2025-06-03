@@ -39,12 +39,12 @@ const Project = ({ data, loadData, projectIndex, remove, update }) => {
                     />
                 </Card.Body>
                 <Card.Footer>
-                    {isThisProfilAdmin(data.profil_id) &&
+                    {/* {isThisProfilAdmin(data.profil_id) && */}
                     <>
                         <ModifyProjectModal data={data} loadData={loadData} update={handleUpdate}/>
                         <DeleteProjectModal data={data} remove={handleRemove}/>
                     </> 
-                    }
+                    {/* } */}
                 </Card.Footer>
             </Card>
         </>
