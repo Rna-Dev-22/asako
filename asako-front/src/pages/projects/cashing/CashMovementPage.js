@@ -12,6 +12,7 @@ import FormText from "components/FormText";
 import CashMovementDashboard from "components/projects/cashing/CashMovementDashboard";
 import CashRegisterFlow from "components/projects/cashing/CashRegisterFlow";
 import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
+import CashMovementModalBilletage from "./CashMovementModalBilletage";
 
 const CashMovement = () => {
     const history = useHistory();
@@ -19,6 +20,7 @@ const CashMovement = () => {
     const { projectId } = useParams();
     const [cashMovements, setCashMovements] = useState([]);
     const [page, setPage] = useState(1);
+    const [showBilletageModal, setShowBilletageModal] = useState(false);
     const [pagination, setPagination] = useState({
         per_page: 1,
         total: 0,
@@ -118,8 +120,14 @@ const CashMovement = () => {
         <>
             <div className="row page-title-header">
                 <div className="col-12">
-                    <div className="page-header">
+                    <div className="page-header d-flex justify-content-between align-items-center">
                         <h1>Caisses</h1>
+                        <button 
+                            className="btn-billetage"
+                            onClick={() => setShowBilletageModal(true)}
+                        >
+                            Billetage
+                        </button>
                     </div>
                 </div>
             </div>
@@ -242,6 +250,12 @@ const CashMovement = () => {
                     <AsakoPagination page={page} setPage={setPage} pagination={pagination}/>
                 </Card.Body>
             </Card>
+            <CashMovementModalBilletage 
+                show={showBilletageModal}
+                handleClose={() => setShowBilletageModal(false)}
+                onSave={(billetageData) => {
+                }}
+            />
         </>
     );
 };
