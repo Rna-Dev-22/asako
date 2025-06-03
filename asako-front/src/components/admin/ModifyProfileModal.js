@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Modal, Form, Row, Col, Spinner } from 'react-bootstrap';
 import FormText from 'components/FormText';
 import profilService from 'services/profilService';
+import 'assets/css/admin/modify-profile-modal.scss';
 
 const ModifyProfileModal = ({ show, onHide, user }) => {
   const [formData, setFormData] = useState({
@@ -16,7 +17,6 @@ const ModifyProfileModal = ({ show, onHide, user }) => {
   const [errors, setErrors] = useState({});
   const [userId, setUserId] = useState(0);
 
-  // Initialisation dès que le modal s’ouvre
   useEffect(() => {
     if (show && user) {
       setUserId(user.id);
@@ -45,12 +45,32 @@ const ModifyProfileModal = ({ show, onHide, user }) => {
     e.preventDefault();
     setLoading(true);
     setErrors({});
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    // Autoriser uniquement les chiffres, les espaces et le signe "+"
+    const phonePattern = /^[\d+\s]+$/;
+    const validationErrors = {};
+
+    // Vérification format email
+    if (!emailPattern.test(formData.mail)) {
+      validationErrors.mail = ['Veuillez saisir une adresse email valide.'];
+    }
+    // Vérification format téléphone (seuls chiffres, espaces et "+")
+    if (!phonePattern.test(formData.phone)) {
+      validationErrors.phone = ['Veuillez saisir un numéro de téléphone valide.'];
+    }
+    // Si on a trouvé au moins une erreur, on les affiche et on arrête la soumission
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      setLoading(false);
+      return;
+    }
+    // Si tout est valide, on envoie le payload à l’API
     try {
-      // Vérifions que “mail” correspond bien au champ dans la base
       const payload = {
         first_name: formData.first_name,
         last_name: formData.last_name,
-        mail: formData.mail, // on renomme si nécessaire
+        mail: formData.mail,
         contact: {
           phone: formData.phone,
           facebook_username: formData.facebook_username,
@@ -72,10 +92,13 @@ const ModifyProfileModal = ({ show, onHide, user }) => {
   };
 
   return (
-    <Modal show={show} onHide={() => onHide(false)} centered size="lg">
-      <Modal.Header className="bg-primary text-white">
-        <Modal.Title><i className="bi bi-person-fill me-2" />Modifier mon profil</Modal.Title>
-        <i className="bi bi-x-lg" onClick={() => onHide(false)} style={{ cursor: 'pointer' }}></i>
+    <Modal show={show} onHide={() => onHide(false)} centered size="md">
+      <Modal.Header className="modify-header-modal">
+        <Modal.Title>
+          <i className="bi bi-person-fill" style={{ marginRight: '10px' }} />
+          Modifier mon profil
+        </Modal.Title>
+        <i className="bi bi-x-lg" onClick={() => onHide(false)} style={{ cursor: 'pointer' }} />
       </Modal.Header>
 
       <Modal.Body>
@@ -156,10 +179,10 @@ const ModifyProfileModal = ({ show, onHide, user }) => {
             </Col>
           </Row>
 
-          <div className="d-flex justify-content-center">            
+          <div className="d-flex justify-content-center">
             <button
               type="submit"
-              className="btn btn-primary w-50"
+              className="btn-modify-profil w-50"
               disabled={loading}
             >
               {loading ? (
