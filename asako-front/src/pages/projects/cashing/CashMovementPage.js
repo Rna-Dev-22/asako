@@ -254,7 +254,6 @@ const CashMovement = () => {
                 show={showBilletageModal}
                 handleClose={() => setShowBilletageModal(false)}
                 onSave={(billetageData) => {
-                console.log("Données du billetage:", billetageData);
                 }}
             />
         </>
