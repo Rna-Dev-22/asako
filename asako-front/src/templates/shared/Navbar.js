@@ -147,14 +147,19 @@ const Navbar = ({ changeSize, fullWidth }) => {
                     className="preview-item d-flex align-items-center border-0"
                     onClick={handleProfileClick}
                   >
-                    <i className="bi bi-person me-1"></i> Mon Profil
+                  <i 
+                    className="bi bi-person me-1" 
+                    style={{ fontSize: '1rem' }}
+                  ></i>Mon Profil
                   </Dropdown.Item>
                   <Dropdown.Divider />
                   <Dropdown.Item
                     className="preview-item d-flex align-items-center border-0"
                     onClick={() => clientService.logout()}
                   >
-                    <i className="bi bi-box-arrow-right me-1"></i> Déconnexion
+                    <i className="bi bi-box-arrow-right me-1"
+                    style={{ fontSize: '1rem' }}
+                    ></i> Déconnexion
                   </Dropdown.Item>
                 </Dropdown.Menu>
               </Dropdown>
