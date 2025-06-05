@@ -107,11 +107,6 @@ export const ProfilProvider = ({ children }) => {
       return false; 
     }
   };
-  
-  
-  
-
-
   const isThisProfilAdmin = (profil_id) => {
     return profil_id === PROFIL_ADMIN_ID;
   }

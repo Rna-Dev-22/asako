@@ -16,7 +16,7 @@ const Project = ({ data, loadData, projectIndex, remove, update }) => {
             name: data.profil,
         });
         setProjectId(data.id);
-        history.push(`/projects/${data.id}/dashboard`);
+        window.location.href = `/projects/${data.id}/dashboard`;
     }
 
     const handleRemove = () => {
