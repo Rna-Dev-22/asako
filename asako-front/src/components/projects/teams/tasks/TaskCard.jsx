@@ -6,6 +6,7 @@ import moment from "moment";
 import taskService from "services/taskService";
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
 import CardMoveOption from "./CardMoveOption";
+import "assets/css/projects/teams/task-page.scss";
 
 const InfoCardModal = lazy(() => import("./InfoCardModal"));
 
@@ -106,13 +107,10 @@ const TaskCard = ({checkCard, taskCard, index, update, moveCard, columnIndex, re
                         <i className="bi bi-pencil"></i>
                     </div>
                 </div>
-                <div className="task-card-content" style={ hasContent() ? {minHeight: '70px'} : undefined } onClick={handleShowInfo}>
-
+                <div className="task-card-content"onClick={handleShowInfo}>
                     <h5 className="title">
                         {taskCard.name} 
                     </h5>
-
-
                 </div>
                 <div className="content-icons">
 
