@@ -107,10 +107,13 @@ const TaskCard = ({checkCard, taskCard, index, update, moveCard, columnIndex, re
                         <i className="bi bi-pencil"></i>
                     </div>
                 </div>
-                <div className="task-card-content"onClick={handleShowInfo}>
+                <div className="task-card-content" style={ hasContent() ? {minHeight: '70px'} : undefined } onClick={handleShowInfo}>
+
                     <h5 className="title">
                         {taskCard.name} 
                     </h5>
+
+
                 </div>
                 <div className="content-icons">
 
