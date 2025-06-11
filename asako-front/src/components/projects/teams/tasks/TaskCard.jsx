@@ -111,6 +111,8 @@ const TaskCard = ({checkCard, taskCard, index, update, moveCard, columnIndex, re
                     <h5 className="title">
                         {taskCard.name} 
                     </h5>
+
+
                 </div>
                 <div className="content-icons">
 
