@@ -9,6 +9,7 @@ use App\Http\Requests\UpdateProjectRequest;
 use App\Services\ProjectService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
+use App\Models\Project;
 
 class ProjectController extends ConnectedController
 {
@@ -152,5 +153,22 @@ class ProjectController extends ConnectedController
         }
     }
 
-
+    /**
+     * API pour récupérer un projet par son identifiant.
+     * 
+     * @param integer $projectId l'identifiant du projet à récupérer
+     * @return JsonResponse
+     */
+    public function getProject($projectId): JsonResponse{
+        $project = Project::find($projectId);
+        if (!$project) {
+            return response()->json([
+                'message' => 'Projet non trouvé',
+            ], 404);
+        }
+        return response()->json([
+            'id' => $project->id,
+            'project_type_id' => $project->project_type_id,
+        ]);
+    }
 }

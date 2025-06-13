@@ -1,5 +1,5 @@
 import React from 'react';
-import { Switch, Route } from 'react-router-dom';
+import { Switch, Route, useRouteMatch } from 'react-router-dom';
 
 import Dashboard from 'pages/admin/Dashboard.jsx';
 import SupplierPage from '../pages/admin/SupplierPage';
@@ -11,32 +11,32 @@ import CashMovement from 'pages/projects/cashing/CashMovementPage';
 import CashMovementParameterPage from 'pages/projects/cashing/CashMovementParameterPage';
 import TaskPage from 'pages/projects/teams/TaskPage.jsx';
 import { TaskProvider } from 'contexts/TaskContext';
-import ProjectPage from 'pages/admin/ProjectPage';
 import OrderPage from 'pages/projects/clients/OrderPage';
 import NewOrderPage from 'pages/projects/clients/NewOrderPage';
 import OrderDetailPage from 'pages/projects/clients/OrderDetailPage';
 
 const ProjectRoute = () => {
-    return (
-        <ProjectLayout>
-            <Switch>
-                <Route exact path="/projects/choose" component={ ProjectPage } />
-                <Route exact path="/projects/:projectId/suppliers" component={ SupplierPage } />
-                <Route exact path="/projects/:projectId/suppliers/:id" component={ SupplierDetailPage } />
-                <Route exact path="/projects/:projectId/add-suppliers" component={ AddSupplierPage } />
-                <Route exact path="/projects/:projectId/dashboard" component={ Dashboard } />
-                <Route exact path="/projects/:projectId/teams/members" component={ MembersListPage } />
-                <Route exact path="/projects/:projectId/cash-movements/flows" component={ CashMovement } />
-                <Route exact path="/projects/:projectId/cash-movements/parameters" component={ CashMovementParameterPage } />
-                <Route exact path="/projects/:projectId/orders" component={ OrderPage } />
-                <Route exact path="/projects/:projectId/new-order" component={ NewOrderPage } />
-                <Route exact path="/projects/:projectId/orders/:orderId" component={ OrderDetailPage } />
-                <TaskProvider>
-                    <Route exact path="/projects/:projectId/teams/tasks" component={ TaskPage } />
-                </TaskProvider>
-            </Switch>
-        </ProjectLayout>
-    );
-}
+  const { path } = useRouteMatch();
+
+  return (
+    <ProjectLayout>
+      <Switch>
+        <Route exact path={`${path}/suppliers`} component={SupplierPage} />
+        <Route exact path={`${path}/suppliers/:id`} component={SupplierDetailPage} />
+        <Route exact path={`${path}/add-suppliers`} component={AddSupplierPage} />
+        <Route exact path={`${path}/dashboard`} component={Dashboard} />
+        <Route exact path={`${path}/teams/members`} component={MembersListPage} />
+        <Route exact path={`${path}/cash-movements/flows`} component={CashMovement} />
+        <Route exact path={`${path}/cash-movements/parameters`} component={CashMovementParameterPage} />
+        <Route exact path={`${path}/orders`} component={OrderPage} />
+        <Route exact path={`${path}/new-order`} component={NewOrderPage} />
+        <Route exact path={`${path}/orders/:orderId`} component={OrderDetailPage} />
+        <TaskProvider>
+          <Route exact path={`${path}/teams/tasks`} component={TaskPage} />
+        </TaskProvider>
+      </Switch>
+    </ProjectLayout>
+  );
+};
 
 export default ProjectRoute;

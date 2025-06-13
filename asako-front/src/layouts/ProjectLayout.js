@@ -8,15 +8,30 @@ import Footer from "templates/shared/Footer";
 import { useProfil } from "contexts/ProfilContext";
 import { unescape } from "lodash";
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
+import projectService from "../services/projectService";
 
 const ProjectLayout = ({ children }) => {
     const [sidebarWidth, setSidebarWidth] = useState(270);
-    const {getProjectId} = useProfil();
+    const {setProjectType, projectType} = useProfil();
     const {projectId} = useParams();
 
     const needSidebar = () => {
-        return !!getProjectId();
+        return projectType !== null;
     }
+
+    useEffect(() => {
+        const fetchProjectType = async () => {
+            if (!projectId) return;
+            try {
+                const type = await projectService.getProjectType(projectId);
+                setProjectType(type);
+            } catch (error) {
+                console.error("Erreur lors de la récupération du type de projet", error);
+            }
+        }
+
+        fetchProjectType();
+    }, [projectId]);
 
     useEffect(() => {
         if (!needSidebar()) {

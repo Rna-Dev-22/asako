@@ -12,6 +12,7 @@ import Sign from './pages/client/home/Sign';
 import ProjectRoute from './routes/ProjectRoute';
 import DefinePassword from 'pages/client/home/DefinePassword';
 import { ProfilProvider } from 'contexts/ProfilContext';
+import ProjectPage from 'pages/admin/ProjectPage';
 
 export default function App() {
   return (
@@ -23,7 +24,8 @@ export default function App() {
             <Route path="/members/define-password/:token" component={ DefinePassword } />
             <Route path="/login" component={ Login } />
             <Route path="/sign" component={ Sign } />
-            <Route path="/projects/:path?" component={ ProjectRoute } />
+            <Route exact path="/projects/choose" component={ProjectPage} />
+            <Route path="/projects/:projectId" component={ProjectRoute} />
             <Redirect to="/home"/>  
         </Switch>
       </ProfilProvider>
