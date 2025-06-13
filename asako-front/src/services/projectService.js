@@ -66,9 +66,18 @@ const projectService = {
         } catch (error) {
             throw error;
         }
+    },
+
+
+    getProjectType: async (id) => {
+        try {
+            const response = await getAxiosInstance().get(`/v1/projects/${id}`);
+            return response.data.project_type_id;
+        }catch (error) {
+            console.error("Erreur dans getProjectType:", error);
+            throw error;
+        }
     }
-
-
 
 }
 
