@@ -9,6 +9,7 @@ export const ProfilProvider = ({ children }) => {
   const PROFIL_ADMIN_ID = 1;
 
   const [onCheckAdmin, setOnCheckAdmin] = useState(false);
+  const [projectType, setProjectType] = useState(null);
 
   const [profil, setProfil] = useState({
     id: undefined,
@@ -24,6 +25,22 @@ export const ProfilProvider = ({ children }) => {
     return sessionStorage.getItem('AsakoProject');
   }
 
+  const getProjectType = async () => {
+    const projectId = getProjectId();
+    if (!projectId) {
+      return null;
+    }
+    try {
+      const type = await projectService.getProjectType(projectId);
+      setProjectType(type);
+      return type;
+    } catch (error) {
+      console.error("Erreur lors de la récupération du type de projet profil context:", error);
+      setProjectType(null);
+      return null;
+    }
+  };
+  
   const [userInfo, setUserInfo] = useState({
     id: undefined,
     first_name: undefined,
@@ -112,7 +129,7 @@ export const ProfilProvider = ({ children }) => {
   }
 
   return (
-    <ProfilContext.Provider value={{ profil,isThisProfilAdmin, setProfil, isAdmin, userInfo, setUserInfo, isMe, setProjectId, getProjectId, loadUser, refreshUserInfo }}>
+    <ProfilContext.Provider value={{ profil,isThisProfilAdmin, setProfil, isAdmin, userInfo, setUserInfo, isMe, setProjectId, getProjectId, loadUser, refreshUserInfo, getProjectType, projectType, setProjectType }}>
       {children}
     </ProfilContext.Provider>
   );

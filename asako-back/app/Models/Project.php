@@ -18,4 +18,8 @@ class Project extends Model
     protected $hidden = [
         'deleted_at'
     ];
+
+    public function type(){
+        return $this->belongsTo(ProjectType::class, 'project_type_id');
+    }
 }
