@@ -54,6 +54,7 @@ Route::group([
     Route::get('/{projectId}/task-count', [TaskController::class, 'getNbColumn']);
     Route::get('/', [ProjectController::class, 'getClientConnectedProject']);
     Route::get('/types', [ProjectTypeController::class, 'getAllProjectType']);
+    Route::get('/{projectId}', [ProjectController::class, 'getProject']);
     Route::post('/', [ProjectController::class, 'createProject']);
     Route::put('/{id}', [ProjectController::class, 'updateProject']);
     Route::delete('/{id}', [ProjectController::class, 'deleteProject']);

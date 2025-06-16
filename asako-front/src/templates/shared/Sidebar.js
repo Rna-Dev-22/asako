@@ -5,7 +5,8 @@ import '../../assets/styles/sidebar.scss';
 import { useProfil } from 'contexts/ProfilContext';
 
 const Sidebar = ({setSidebarWidth}) => {
-  const { getProjectId } = useProfil();
+  const { getProjectId, getProjectType } = useProfil();
+  const [profilTypeId, setProfilTypeId] = useState(null);
   const projectId = getProjectId();
 
   const { isAdmin } = useProfil();
@@ -14,10 +15,21 @@ const Sidebar = ({setSidebarWidth}) => {
   const [admin, setAdmin] = useState(false);
 
   useEffect(() => {
-      isAdmin(projectId)
+    if (!projectId) {
+      return;
+    }
+    getProjectType()
+      .then(type => {
+        setProfilTypeId(type);
+      })
+      .catch(error => {
+        console.error("Erreur lors de la récupération du type de projet sidebar:", error);
+      });
+
+    isAdmin(projectId)
       .then(result => setAdmin(result))
       .catch(error => console.log(error));
-  }, []);
+  }, [projectId]);
 
   const toggleMenuState = (menuStateKey) => {
     if (menuState[menuStateKey]) {
@@ -167,18 +179,22 @@ const Sidebar = ({setSidebarWidth}) => {
             </ul>
           </Collapse>
         </li>
-        <li className={isPathActive(`/projects/${projectId}/suppliers`) ? 'nav-item active' : 'nav-item'}>
-          <Link className="nav-link" to={`/projects/${projectId}/suppliers`}>
-            <i className="bi bi-person-fill menu-icon"></i>
-            <span className="menu-title">Fournisseurs</span>
-          </Link>
-        </li>
-        <li className={isPathActive(`/projects/${projectId}/orders`) ? 'nav-item active' : 'nav-item'}>
-          <Link className="nav-link" to={`/projects/${projectId}/orders`}>
-            <i className="bi bi-bag-fill menu-icon"></i>
-            <span className="menu-title">Commandes</span>
-          </Link>
-        </li>
+        {profilTypeId === 2 && (
+          <>
+            <li className={isPathActive(`/projects/${projectId}/suppliers`) ? 'nav-item active' : 'nav-item'}>
+              <Link className="nav-link" to={`/projects/${projectId}/suppliers`}>
+                <i className="bi bi-person-fill menu-icon"></i>
+                <span className="menu-title">Fournisseurs</span>
+              </Link>
+            </li>
+            <li className={isPathActive(`/projects/${projectId}/orders`) ? 'nav-item active' : 'nav-item'}>
+              <Link className="nav-link" to={`/projects/${projectId}/orders`}>
+                <i className="bi bi-bag-fill menu-icon"></i>
+                <span className="menu-title">Commandes</span>
+              </Link>
+            </li>
+          </>
+        )}
         <li className={isPathActive(`/projects/choose`) ? 'nav-item active' : 'nav-item'}>
           <Link className="nav-link" to={`/projects/choose`}>
             <i className="bi bi-kanban-fill menu-icon"></i>
