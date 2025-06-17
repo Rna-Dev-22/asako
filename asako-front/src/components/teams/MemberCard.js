@@ -36,10 +36,10 @@ const MemberCard = ({member, loadData, optionData}) => {
                     </Row>
                     <hr/>
                     <div className="other">                      
-                            <p className="roles">
-                               <p> {member.roles.map(role => <Badge bg="secondary" key={role.id} pill className="m-1 role-badge">{role.name}</Badge>)}</p>
+                        <div className="roles">
+                                <p> {member.roles.map(role => <Badge bg="secondary" key={role.id} pill className="m-1 role-badge">{role.name}</Badge>)}</p>
                                 <p className="mail-container"> <i className="bi bi-envelope-fill"> </i> {member.mail||"Non renseigné"}</p>                            
-                               <p> {member.contact.facebook_username ?
+                                <p> {member.contact.facebook_username ?
                                     <>
                                         <i className="bi bi-facebook"></i> <a href={member.contact.facebook_link} target="_blank" rel="noopener noreferrer">
                                         {member.contact.facebook_username || "Non renseigné"}
@@ -51,12 +51,8 @@ const MemberCard = ({member, loadData, optionData}) => {
                                     </>
                                 } 
                                 </p>
-                                <p><i className="bi bi-phone-fill"></i> {member.contact.phone || "Non renseigné"}</p>   
-                            <p>
-                            </p>
-                                                        
-                        </p>
-                                                                                             
+                                <p><i className="bi bi-phone-fill"></i> {member.contact.phone || "Non renseigné"}</p>
+                        </div>                                          
                     </div>
                 </div>
             </Card.Body>
