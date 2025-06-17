@@ -5,6 +5,10 @@ import '../../assets/styles/sidebar.scss';
 import { useProfil } from 'contexts/ProfilContext';
 
 const Sidebar = ({setSidebarWidth}) => {
+  const TYPE_PROJET = {
+    FORMATION: 1,
+    BOUTIQUE: 2
+  };
   const { getProjectId, getProjectType } = useProfil();
   const [profilTypeId, setProfilTypeId] = useState(null);
   const projectId = getProjectId();
@@ -13,6 +17,7 @@ const Sidebar = ({setSidebarWidth}) => {
   const [menuState, setMenuState] = useState({});
   const location = useLocation();
   const [admin, setAdmin] = useState(false);
+  const [canShowCaisseSidebar, setCanShowCaisseSidebar] = useState(false);
 
   useEffect(() => {
     if (!projectId) {
@@ -27,8 +32,13 @@ const Sidebar = ({setSidebarWidth}) => {
       });
 
     isAdmin(projectId)
-      .then(result => setAdmin(result))
-      .catch(error => console.log(error));
+      .then(result => {
+        setAdmin(result)
+      })
+      .catch(error => console.log(error))
+      .finally(() => {
+        setCanShowCaisseSidebar(true);
+      });
   }, [projectId]);
 
   const toggleMenuState = (menuStateKey) => {
@@ -128,35 +138,36 @@ const Sidebar = ({setSidebarWidth}) => {
             <span className="menu-title">Tableaux de bord</span>
           </Link>
         </li>
-        {admin ? 
-        <li className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-item active' : 'nav-item'}>
-          <div className={menuState.cashMovements ? 'nav-link menu-expanded' : 'nav-link'} onClick={() => toggleMenuState('cashMovements')} data-toggle="collapse">
-            <i className="bi bi-wallet-fill menu-icon"></i>
-            <span className="menu-title">Caisse</span>
-            <i className="menu-arrow"></i>
-          </div>
-          <Collapse in={menuState.cashMovements}>
-            <ul className="nav flex-column sub-menu">
-              <li className="nav-item">
-                <Link className={isPathActive(`/projects/${projectId}/cash-movements/flows`) ? 'nav-link active' : 'nav-link'} to={`/projects/${projectId}/cash-movements/flows`}>
-                  Mouvement de caisse
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link className={isPathActive(`/projects/${projectId}/cash-movements/parameters`) ? 'nav-link active' : 'nav-link'} to={`/projects/${projectId}/cash-movements/parameters`}>
-                  Paramétrage des caisses
-                </Link>
-              </li>
-            </ul>
-          </Collapse>
-        </li>
-        :
-        <li className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-item active' : 'nav-item'}>
-          <Link className="nav-link" to={`/projects/${projectId}/cash-movements`}>
-            <i className="bi bi-cash-fill menu-icon"></i>
-            <span className="menu-title">Mouvement de caisse</span>
-          </Link>
-        </li>
+        { canShowCaisseSidebar && (
+            admin ? 
+            <li className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-item active' : 'nav-item'}>
+              <div className={menuState.cashMovements ? 'nav-link menu-expanded' : 'nav-link'} onClick={() => toggleMenuState('cashMovements')} data-toggle="collapse">
+                <i className="bi bi-wallet-fill menu-icon"></i>
+                <span className="menu-title">Caisse</span>
+                <i className="menu-arrow"></i>
+              </div>
+              <Collapse in={menuState.cashMovements}>
+                <ul className="nav flex-column sub-menu">
+                  <li className="nav-item">
+                    <Link className={isPathActive(`/projects/${projectId}/cash-movements/flows`) ? 'nav-link active' : 'nav-link'} to={`/projects/${projectId}/cash-movements/flows`}>
+                      Mouvement de caisse
+                    </Link>
+                  </li>
+                  <li className="nav-item">
+                    <Link className={isPathActive(`/projects/${projectId}/cash-movements/parameters`) ? 'nav-link active' : 'nav-link'} to={`/projects/${projectId}/cash-movements/parameters`}>
+                      Paramétrage des caisses
+                    </Link>
+                  </li>
+                </ul>
+              </Collapse>
+            </li>
+            :
+            <li className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-item active' : 'nav-item'}>
+              <Link className="nav-link" to={`/projects/${projectId}/cash-movements`}>
+                <i className="bi bi-cash-fill menu-icon"></i>
+                <span className="menu-title">Mouvement de caisse</span>
+              </Link>
+            </li> )
         }
         <li className={isPathActive(`/projects/${projectId}/teams`) ? 'nav-item active' : 'nav-item'}>
           <div className={menuState.teams ? 'nav-link menu-expanded' : 'nav-link'} onClick={() => toggleMenuState('teams')} data-toggle="collapse">
@@ -179,7 +190,7 @@ const Sidebar = ({setSidebarWidth}) => {
             </ul>
           </Collapse>
         </li>
-        {profilTypeId === 2 && (
+        {profilTypeId === TYPE_PROJET.BOUTIQUE && (
           <>
             <li className={isPathActive(`/projects/${projectId}/suppliers`) ? 'nav-item active' : 'nav-item'}>
               <Link className="nav-link" to={`/projects/${projectId}/suppliers`}>
