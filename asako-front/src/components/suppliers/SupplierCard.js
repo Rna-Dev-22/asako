@@ -17,7 +17,7 @@ const SupplierCard = ({ data }) => {
                         <h5><strong>Location:</strong> <span>{data.location}</span></h5>
                         <h5><strong>Produit et service:</strong></h5>
                         <ul>
-                            {data.products.map((product) => <li key={product.id}>{product.name}</li>)}
+                            {data.products.map((product, index) => <li key={`product-${product.id}-${index}`}>{product.name}</li>)}
                         </ul>
                         <h5><strong>Contact:</strong></h5>
                         <ul>
