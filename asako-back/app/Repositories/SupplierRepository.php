@@ -38,11 +38,15 @@ class SupplierRepository
      * @return Collection
      */
     public function findByProduct(array $products) : LengthAwarePaginator {
-        return $this->vSuppliersWithProducts
-        ->select('id', 'name', 'contact', 'location', 'opening_time', 'products')
-        ->whereIn('product_id', $products)
-        ->groupBy('id', 'name', 'contact', 'location', 'opening_time', 'products')
-        ->paginate(Supplier::SUPPLIER_PAGINATION);
+        $data = $this->vSuppliersWithProducts
+            ->select('id', 'name', 'contact', 'location', 'opening_time', 'products')
+            ->whereIn('product_id', $products)
+            ->groupBy('id', 'name', 'contact', 'location', 'opening_time', 'products')
+            ->paginate(Supplier::SUPPLIER_PAGINATION);
+
+        $this->transformProducts($data);
+
+        return $data;
     }
     
     /**
@@ -56,6 +60,14 @@ class SupplierRepository
         ->groupBy('id', 'name', 'contact', 'location', 'opening_time', 'products')
         ->paginate(Supplier::SUPPLIER_PAGINATION);
     }
+
+    private function transformProducts($data) {
+        $data->getCollection()->transform(function ($supplier) {
+            $products = collect($supplier->products ?? []);
+            $supplier->products = $products->unique('id')->values()->all(); // supprime doublons par id
+            return $supplier;
+        });
+    }
     
     /**
      * findByProjectId Recherche par rapport au projet
@@ -64,11 +76,15 @@ class SupplierRepository
      * @return LengthAwarePaginator
      */
     public function findByProjectId(int $projectId) : LengthAwarePaginator {
-        return $this->vSuppliersWithJsonProducts
-        ->where(['project_id' => $projectId])
-        ->select('id', 'name', 'contact', 'location', 'opening_time', 'products')
-        ->groupBy('id', 'name', 'contact', 'location', 'opening_time', 'products')
-        ->paginate(Supplier::SUPPLIER_PAGINATION);
+        $data = $this->vSuppliersWithJsonProducts
+            ->where(['project_id' => $projectId])
+            ->select('id', 'name', 'contact', 'location', 'opening_time', 'products')
+            ->groupBy('id', 'name', 'contact', 'location', 'opening_time', 'products')
+            ->paginate(Supplier::SUPPLIER_PAGINATION);
+
+        $this->transformProducts($data);
+
+        return $data;
     }
     
     /**
