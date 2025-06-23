@@ -23,9 +23,9 @@ const MembersListPage = () => {
 
     useEffect(() => {
         isAdmin(projectId)
-        .then(result => setAdmin(result))
-        .catch(error => console.log(error));
-    }, [projectId, isAdmin]);
+            .then(result => setAdmin(result))
+            .catch(error => console.log(error));
+    }, [projectId]);
 
     // Les différents options pour les selects
     const [optionData, setOptionData] = useState({
