@@ -55,15 +55,15 @@ export const ProfilProvider = ({ children }) => {
   });
 
   const refreshUserInfo = useCallback(async () => {
-  try {
-    const result = await clientService.me();
-    setUserInfo(result);
-    return result;
-  } catch (error) {
-    console.error('Erreur lors du chargement de l\'utilisateur :', error);
-    return null;
-  }
-}, []);
+    try {
+      const result = await clientService.me();
+      setUserInfo(result);
+      return result;
+    } catch (error) {
+      console.error('Erreur lors du chargement de l\'utilisateur :', error);
+      return null;
+    }
+  }, []);
 
 
   const loadUser = async () => {
