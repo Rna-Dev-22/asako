@@ -149,17 +149,20 @@ const SupplierPage = () => {
                             </Col>
                             :
                             <>
-                                {suppliers.map(supplier =>
-                                    <Col md={3} key={supplier.id}>
-                                        <SupplierCard data={supplier}/>
-                                    </Col> 
-                                )}
+                                { 
+                                    suppliers.map(supplier => 
+                                        <Col md={3} key={`supplier-${supplier.id}`}>
+                                            <SupplierCard data={supplier}/>
+                                        </Col> 
+                                    )
+                                }
                             </>
                             }
                         </Row>
                         <AsakoPagination 
-                        page={page}
-                        pagination={pagination}
+                            page={page}
+                            setPage={setPage}
+                            pagination={pagination}
                         />
                         </>
                         :
