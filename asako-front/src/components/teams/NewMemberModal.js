@@ -99,6 +99,9 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad }) => {
         .then(result => {
             loadData();
             handleClose();
+            setSelectedOptions({
+                roles: []
+            });
         })
         .catch(error => {
             setErrors(error.response?.data?.errors);
