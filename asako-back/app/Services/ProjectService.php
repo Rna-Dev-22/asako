@@ -2,26 +2,28 @@
 
 namespace App\Services;
 
-use App\Http\Requests\CreateProjectRequest;
-use App\Http\Requests\UpdateProjectRequest;
-use App\Mail\MemberAddedMail;
-use App\Models\Profil;
-use App\Models\Project;
-use App\Models\ProjectUserProfil;
+use Exception;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\Profil;
+use App\Models\Project;
+use App\Mail\MemberAddedMail;
 use App\Models\VProjectsFlow;
-use App\Models\VProjectsWithUserProfil;
-use App\Models\ViewActiveProjectsWithUser;
-use App\Repositories\ProjectRepository;
-use Exception;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\LengthAwarePaginator;
+use App\Models\ProjectUserRole; 
+use App\Models\ProjectUserProfil;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use App\Repositories\RoleRepository;
+use Illuminate\Support\Facades\Mail;
+use App\Models\VProjectsWithUserProfil;
+use App\Repositories\ProjectRepository;
+use App\Models\ViewActiveProjectsWithUser;
 use App\Http\Controllers\ContactController;
+use App\Http\Requests\CreateProjectRequest;
+use App\Http\Requests\UpdateProjectRequest;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
+use App\Repositories\ProjectUserProfilRepository;
 
 class ProjectService
 {
@@ -32,9 +34,18 @@ class ProjectService
     protected $passwordResetService;
     protected $roleRepository;
     protected $contactService;
+    protected $projectUserProfilRepository;
 
     public function __construct(
-        ProjectRepository $projectRepository, ProjectUserRoleService $projectUserRoleService, UserService $userService, ProjectUserProfilService $projectUserProfilService, PasswordResetService $passwordResetService, RoleRepository $roleRepository, ContactService $contactService)
+        ProjectRepository $projectRepository, 
+        ProjectUserRoleService $projectUserRoleService, 
+        UserService $userService, 
+        ProjectUserProfilService $projectUserProfilService, 
+        PasswordResetService $passwordResetService, 
+        RoleRepository $roleRepository, 
+        ContactService $contactService,
+        ProjectUserProfilRepository $projectUserProfilRepository
+    )
     {
         $this->projectRepository = $projectRepository;
         $this->projectUserRoleService = $projectUserRoleService;
@@ -43,6 +54,7 @@ class ProjectService
         $this->passwordResetService = $passwordResetService;
         $this->roleRepository = $roleRepository;
         $this->contactService = $contactService;
+        $this->projectUserProfilRepository = $projectUserProfilRepository;
     }
 
     public function getUserProfilInProject(int $project, int $userId) : ?VProjectsWithUserProfil {
@@ -81,18 +93,26 @@ class ProjectService
      * @return void
      */
     public function addMember(array $member, int $projectId) : void {
-        DB::transaction(function() use ($member, $projectId) {
-            $newMember = $this->userService->registerFromAddingMemberToProject($member);
-            $this->projectUserProfilService->attributeProfil($newMember->id, $projectId, $member['profil_id']);
-            $this->projectUserRoleService->updateProjectUserRoles($member['roles'], $newMember->id, $projectId);
-            $sender = auth()->user();
-            $project = $this->projectRepository->findById($projectId);
-            $token = $this->passwordResetService->createPasswordResetToken($newMember->id);
-            $roles = $this->roleRepository->getRoleNameById($member['roles']);
-            $contact = $this->contactService->getContact($member['contact']);
-            $profilName = Profil::find($member['profil_id'])?->name ?? 'Poste inconnu';
-            Mail::to($newMember->mail)->send(new MemberAddedMail($sender, $newMember, $project, $token, $roles, $contact, $profilName));
-        });
+        try {
+            DB::transaction(function() use ($member, $projectId) {
+                $newMember = $this->userService->registerFromAddingMemberToProject($member);
+                $this->projectUserProfilService->attributeProfil($newMember->id, $projectId, $member['profil_id']);
+                $profileExists = $this->projectUserProfilRepository->checkExistProjectUserProfil($projectId, $newMember->id);
+                if (!$profileExists) {
+                    throw new \Exception("Profile not persisted in database");
+                }
+                $this->projectUserRoleService->updateProjectUserRoles($member['roles'], $newMember->id, $projectId);
+                $sender = auth()->user();
+                $project = $this->projectRepository->findById($projectId);
+                $token = $this->passwordResetService->createPasswordResetToken($newMember->id);
+                $roles = $this->roleRepository->getRoleNameById($member['roles']);
+                $contact = $this->contactService->getContact($member['contact']);
+                $profilName = Profil::find($member['profil_id'])?->name ?? 'Poste inconnu';
+                Mail::to($newMember->mail)->send(new MemberAddedMail($sender, $newMember, $project, $token, $roles, $contact, $profilName));
+            });
+        } catch (\Exception $e) {
+            throw $e;
+        }
     }
     
     /**
@@ -133,16 +153,22 @@ class ProjectService
      */
     public function createProject(CreateProjectRequest $request) : Project {
         $data = $request->validated();
-        return DB::transaction (function() use ($data) {
-            $userId = auth()->user()->id;
-            $data['client_id'] = $userId;
-            $project = $this->projectRepository->create($data);
-            $this->projectUserProfilService->attributeProfil($userId, $project->id, Profil::PROFIL_ADMIN_ID);
-            $roles = [
-                Role::PROJECT_ADMIN_ROLE
-            ];
-            $this->projectUserRoleService->updateProjectUserRoles($roles, $data['client_id'], $project->id);
-            return $project;
+        return DB::transaction(function() use ($data) {
+            try {
+                $creator = auth()->user();
+                $data['client_id'] = $creator->id;
+                $project = $this->projectRepository->create($data);
+                $member = [
+                    'mail' => $creator->mail,
+                    'profil_id' => Profil::PROFIL_ADMIN_ID,
+                    'roles' => [Role::PROJECT_ADMIN_ROLE],
+                    'contact' => []
+                ];
+                $this->addMember($member, $project->id);
+                return $project;
+            } catch (\Exception $e) {
+                throw $e;
+            }
         });
     }
 

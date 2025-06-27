@@ -21,8 +21,12 @@ class ProjectUserRoleService
      * @param  int $memberId
      * @return void
      */
-    public function updateProjectUserRoles(array $roles, int $memberId, int $projectId) : void {
-        $this->projectUserRoleRepository->updateProjectUserRoles($roles, $memberId, $projectId);
+    public function updateProjectUserRoles(array $roles, int $memberId, int $projectId) : void{
+        try {
+            $this->projectUserRoleRepository->updateProjectUserRoles($roles, $memberId, $projectId);
+        } catch (\Exception $e) {
+            throw $e;
+        }
     }
     
     /**
