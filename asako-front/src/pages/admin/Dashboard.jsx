@@ -3,6 +3,7 @@ import { Card, Col, Dropdown, Row } from "react-bootstrap";
 import { Bar } from "react-chartjs-2";
 import dashboardService from "services/dashboardService";
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
+import { useProfil } from "contexts/ProfilContext";
 
 const Dashboard = () => {
   const {projectId} = useParams();
@@ -13,8 +14,10 @@ const Dashboard = () => {
     orders: 0
   })
   const [years, setYears] = useState([]);
+  const { setProjectId } = useProfil(); 
 
   useEffect(() => {
+    setProjectId(projectId);
     Promise.all([
       dashboardService.getValideYear(projectId),
       dashboardService.getNbOrderInProject(projectId),
