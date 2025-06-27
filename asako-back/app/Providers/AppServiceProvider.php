@@ -50,7 +50,9 @@ class AppServiceProvider extends ServiceProvider
                 $app->make(ProjectUserProfilService::class),
                 $app->make(PasswordResetService::class),
                 $app->make(RoleRepository::class),
-                $app->make(ContactService::class) 
+                $app->make(ContactService::class),
+                $app->make(ProjectUserProfilRepository::class) 
+
             );
         });
         $this->app->singleton(ProjectTypeService::class, function ($app) {

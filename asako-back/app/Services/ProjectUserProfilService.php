@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Repositories\ProjectUserProfilRepository;
+use App\Models\ProjectUserProfil;
 
 class ProjectUserProfilService
 {
@@ -20,13 +21,19 @@ class ProjectUserProfilService
      * @param  mixed $profilId l'ID du profil
      * @return void
      */
-    public function attributeProfil(int $userId,int $projectId,int $profilId) : void {
-        $data=[
-            'user_id' => $userId,
-            'project_id' => $projectId,
-            'profil_id' => $profilId
-        ];
-        $this->projectUserProfilRepository->create($data);
+    public function attributeProfil(int $userId, int $projectId, int $profilId) : void
+    {
+        try {
+            $data=[
+                'user_id' => $userId,
+                'project_id' => $projectId,
+                'profil_id' => $profilId,
+                'deleted_at' => null
+            ];
+            $this->projectUserProfilRepository->create($data);
+        } catch (\Exception $e) {
+            throw $e;
+        }
     }
     
     /**
