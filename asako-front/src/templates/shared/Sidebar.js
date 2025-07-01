@@ -117,7 +117,15 @@ const Sidebar = ({setSidebarWidth}) => {
     };
   }, []);
 
-  const isPathActive = (path) => location.pathname.startsWith(path);
+  const isPathActive = (path) => {
+    const currentPath = location.pathname;
+    if (path === `/projects/${projectId}/teams`) {
+      // "Équipes" est actif uniquement pour /teams/members ou /teams/tasks
+      return currentPath === `/projects/${projectId}/teams/members` || currentPath === `/projects/${projectId}/teams/tasks`;
+    }
+    // "Formateurs" est actif uniquement pour /teams/trainers
+    return currentPath === path;
+  };
 
   return (
     <nav className="sidebar sidebar-offcanvas my-sidebar" id="sidebar">
@@ -206,15 +214,25 @@ const Sidebar = ({setSidebarWidth}) => {
             </li>
           </>
         )}
+        {profilTypeId === TYPE_PROJET.FORMATION && (
+          <>
+            <li className={isPathActive(`/projects/${projectId}/teams/trainers`) ? 'nav-item active formateurs-item' : 'nav-item formateurs-item'}>
+              <Link className="nav-link" to={`/projects/${projectId}/teams/trainers`}>
+                <i className="bi bi-person-fill menu-icon"></i>
+                <span className="menu-title">Formateurs</span>
+              </Link>
+            </li>
+          </>
+        )}
         <li className={isPathActive(`/projects/choose`) ? 'nav-item active' : 'nav-item'}>
           <Link className="nav-link" to={`/projects/choose`}>
             <i className="bi bi-kanban-fill menu-icon"></i>
             <span className="menu-title">Mes Projets</span>
           </Link>
         </li>
-        
 
-        
+
+
       </ul>
     </nav>
   );
