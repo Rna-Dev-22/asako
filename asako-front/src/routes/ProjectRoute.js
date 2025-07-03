@@ -26,6 +26,7 @@ const ProjectRoute = () => {
         <Route exact path={`${path}/add-suppliers`} component={AddSupplierPage} />
         <Route exact path={`${path}/dashboard`} component={Dashboard} />
         <Route exact path={`${path}/teams/members`} component={MembersListPage} />
+        <Route exact path={`${path}/teams/trainers`} component={MembersListPage} />
         <Route exact path={`${path}/cash-movements/flows`} component={CashMovement} />
         <Route exact path={`${path}/cash-movements/parameters`} component={CashMovementParameterPage} />
         <Route exact path={`${path}/orders`} component={OrderPage} />
