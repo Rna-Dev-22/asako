@@ -10,6 +10,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
     // State pour montrer ou non le modal
     const [show, setShow] = useState(false);
     const [loadSubmit, setLoadSubmit] = useState(false);
+    const ROLE_PERSONNEL_ADMIN = "3";
 
     // Les informations controllées du formulaire
     const [formData, setFormData] = useState({
@@ -44,11 +45,11 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
             mail: "",
             facebook_link: "",
             facebook_username: "",
-            profil_id: isTrainersRoute ? "3" : ""
+            profil_id: isTrainersRoute ? ROLE_PERSONNEL_ADMIN : ""
         });
         setSelectedOptions({
             roles: isTrainersRoute ? [{ value: formateurRoleId, label: "Formateur" }] : [],
-            profil_id: isTrainersRoute ? "3" : ""
+            profil_id: isTrainersRoute ? ROLE_PERSONNEL_ADMIN : ""
         });
     }, [optionData, isTrainersRoute]);
 
@@ -102,11 +103,11 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
             mail: "",
             facebook_link: "",
             facebook_username: "",
-            profil_id: isTrainersRoute ? "3" : ""
+            profil_id: isTrainersRoute ? ROLE_PERSONNEL_ADMIN : ""
         });
         setSelectedOptions({
             roles: isTrainersRoute ? [{ value: formateurRoleId, label: "Formateur" }] : [],
-            profil_id: isTrainersRoute ? "3" : ""
+            profil_id: isTrainersRoute ? ROLE_PERSONNEL_ADMIN : ""
         });
     }
 
@@ -130,7 +131,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
         const userId = generateUserIdFromForm(formData);
         try {
             const existingMembers = await teamService.getMemberByProjectId(projectId);
-            const profileId = isTrainersRoute ? "3" : formData.profil_id;
+            const profileId = isTrainersRoute ? ROLE_PERSONNEL_ADMIN : formData.profil_id;
             const userExists = existingMembers.some(member =>
                 member.user_id === userId &&
                 member.project_id === parseInt(projectId) &&

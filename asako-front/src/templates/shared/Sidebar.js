@@ -230,9 +230,6 @@ const Sidebar = ({setSidebarWidth}) => {
             <span className="menu-title">Mes Projets</span>
           </Link>
         </li>
-
-
-
       </ul>
     </nav>
   );
