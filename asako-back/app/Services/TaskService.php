@@ -7,16 +7,20 @@ use App\Models\TaskCardAttachment;
 use App\Models\TaskCardComment;
 use App\Models\TaskCardMember;
 use App\Models\TaskColumn;
+use App\Models\TaskCardResponsibleMember;
 use App\Models\VTaskCardCommentLib;
 use App\Models\VTaskCardCommentsLib;
 use App\Models\VTaskCardFullInfo;
 use App\Models\VTaskCardsLib;
 use App\Models\VTaskColumnsGlobalInfo;
 use App\Models\VTaskColumnWithNbCard;
+use App\Repositories\TaskCardResponsibleRepository;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
+use App\Repositories\TaskRepository; 
+
 
 class TaskService {
     protected $taskCardService;
@@ -26,6 +30,8 @@ class TaskService {
     protected $taskCardMemberService;
     protected $taskCardAttachmentService;
     protected $notificationService;
+    protected $taskCardResponsibleRepository;
+    protected $taskRepository;
 
     public function __construct(
         TaskCardService $taskCardService, 
@@ -34,7 +40,9 @@ class TaskService {
         UserService $userService, 
         TaskCardMemberService $taskCardMemberService,
         NotificationService $notificationService,
-        TaskCardAttachmentService $taskCardAttachmentService)
+        TaskCardAttachmentService $taskCardAttachmentService,
+        TaskCardResponsibleRepository $taskCardResponsibleRepository,
+        TaskRepository $taskRepository)
     {
         $this->taskCardService = $taskCardService;
         $this->taskColumnService = $taskColumnService;
@@ -43,6 +51,8 @@ class TaskService {
         $this->taskCardMemberService = $taskCardMemberService;
         $this->taskCardAttachmentService = $taskCardAttachmentService;
         $this->notificationService = $notificationService;
+        $this->taskCardResponsibleRepository = $taskCardResponsibleRepository;
+        $this->taskRepository = $taskRepository;
     }
 
     public function deleteCard(int $cardId, $columnId) : void {
@@ -81,8 +91,7 @@ class TaskService {
         return $this->taskCardAttachmentService->getAttachmentsByCard($cardId);
     }
 
-    public function addAttachment($attachment, int $userId,  int $projectId, int $columnId, int $cardId) : void {
-
+    public function addAttachment($attachment, int $userId,  int $projectId, int $columnId, int $cardId) : void {     
         $path = 'tasks/' . $projectId . '/' . $columnId . '/' . $cardId;
         DB::transaction(function () use ($path, $attachment, $cardId, $userId, $projectId) {
             $filePath = $attachment['attachment']->store($path, 's3', 'public');
@@ -97,7 +106,6 @@ class TaskService {
             $notification = $this->notificationService->getNewAttachmentNotif($cardId);
             $this->notificationService->notifyMembers($projectId, $cardId, $notification);
         });
-        
     }
 
     public function changeColumnPosition(int $columnId, int $projectId, int $position) : void {
@@ -108,10 +116,22 @@ class TaskService {
         return $this->taskColumnService->getColumnNumberInProject($projectId);
     }    
     
-
-    public function moveCard(int $cardId, int $columnId, int $position) : void {
+    /**
+     * Déplace une carte et met à jour la colonne des responsables associés
+     *
+     * @param int $cardId
+     * @param int $columnId
+     * @param int $position
+     * @return void
+     */
+    public function moveCard(int $cardId, int $columnId, int $position) : void
+    {
+        // 1️⃣ Déplace la carte
         $this->taskCardService->moveCard($cardId, $columnId, $position);
-    } 
+
+        // 2️⃣ Mets à jour la colonne des responsables de cette carte
+        // $this->taskCardResponsibleRepository->updateColumnForCard($cardId, $columnId);
+    }
 
     public function getTaskColumnById($columnId) : VTaskColumnWithNbCard {
         return $this->taskColumnService->getById($columnId);
@@ -261,4 +281,59 @@ class TaskService {
         $data['position'] = $this->taskColumnService->getById($columnId)->nb_card + 1;
         return $this->taskCardService->AddNewTaskCard($data);
     }
+    
+    public function addResponsible(array $data): TaskCardResponsibleMember
+    {
+    
+        $responsible = $this->taskCardResponsibleRepository->createOrRestore($data);
+        return $responsible;
+    }
+    
+    /**
+     * getResponsibleMembers Récupère les membres responsables pour une carte
+     *
+     * @param int $projectId
+     * @param int $columnId
+     * @param int $cardId
+     * @return Collection|TaskCardResponsibleMember[]
+     */
+    public function getResponsibleMembers(int $projectId, int $columnId, int $cardId): array
+    {
+        $responsibles = $this->taskCardResponsibleRepository
+            ->findByCardDetails($projectId, $columnId, $cardId);
+
+        return $responsibles
+            ->map(function (TaskCardResponsibleMember $item) {
+                return [
+                    'user_id'        => $item->user_id,
+                    'first_name'     => $item->user->first_name,
+                    'last_name'      => $item->user->last_name,
+                    'point'          => (int) $item->point,
+                    'column_title'   => $item->taskColumn->title,
+                    'task_column_id' => $item->task_column_id,                        // ← Ajouté
+                    'created_at'     => $item->created_at
+                                        ? Carbon::parse($item->created_at)->toDateTimeString()
+                                        : null,
+                ];
+            })
+            ->toArray();
+    }
+    
+
+   public function updateResponsiblePoint(float $point, int $projectId, int $columnId, int $cardId, int $userId): bool
+    {
+        // Mise à jour des points via le repository
+        $updated = $this->taskCardResponsibleRepository->updatePoint($cardId, $userId, $columnId, $point);
+
+        DB::commit();
+        return $updated;
+    }
+    public function deleteResponsible(int $cardId, int $userId, int $taskColumnId): bool
+{
+    // On appelle le repository pour faire la suppression soft
+    return $this->taskCardResponsibleRepository->deleteResponsible($cardId, $userId, $taskColumnId);
+}
+
+    
+
 }

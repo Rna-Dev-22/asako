@@ -77,6 +77,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ProjectUserProfilService::class, function ($app) {
             return new ProjectUserProfilService($app->make(ProjectUserProfilRepository::class));
         });
+        $this->app->bind(
+        \App\Repositories\TaskRepository::class,
+        function ($app) {
+            return new \App\Repositories\TaskRepository();
+        }
+    );
     }
 
     /**

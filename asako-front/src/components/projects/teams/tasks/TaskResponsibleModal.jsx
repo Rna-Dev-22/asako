@@ -1,0 +1,168 @@
+import React, { useEffect, useState, useCallback } from 'react';
+import { Modal, Spinner } from 'react-bootstrap';
+import { useParams } from 'react-router-dom';
+import taskService from 'services/taskService';
+import teamService from 'services/teamService';
+import FormSelect from 'components/FormSelect';
+import FormText from 'components/FormText';
+import { showError } from 'utils/error';
+import notifyService from "services/notifyService";
+import "assets/css/projects/teams/taskResponsibleModal.scss";
+import 'bootstrap/dist/css/bootstrap.min.css';
+import 'bootstrap-icons/font/bootstrap-icons.css';
+
+
+
+const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadData }) => {
+  const { projectId } = useParams();
+  
+  const [formData, setFormData] = useState({
+    user_id: '',
+    task_card_id: '',
+    task_column_id: '',
+    point: '1',
+  });
+  
+  const [errors, setErrors] = useState({});
+  const [optionsMembers, setOptionsMembers] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
+
+  // Synchroniser taskCardId et taskColumnId dans formData quand les props changent
+  useEffect(() => {
+    if (taskCardId && taskColumnId) {
+      setFormData(prev => ({
+        ...prev,
+        task_card_id: taskCardId,
+        task_column_id: taskColumnId,
+      }));
+    }
+  }, [taskCardId, taskColumnId]);
+
+  // Charger les membres du projet
+  const loadMembers = useCallback(async () => {
+    if (!show) return;
+    setIsLoading(true);
+    try {
+      const result = await teamService.getMemberByProjectId(projectId);
+      setOptionsMembers(result.map(member => ({
+        label: `${member.first_name} ${member.last_name}`,
+        value: member.id
+      })));
+    } catch (err) {
+      setErrors({ general: 'Erreur lors du chargement des membres' });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [projectId, show]);
+
+  useEffect(() => {
+    if (show) {
+      loadMembers();
+    }
+  }, [show, loadMembers]);
+
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: name === 'point' 
+        ? Math.max(1, Math.min(10, parseInt(value) || 1)).toString()
+        : value,
+    }));
+  };
+
+  const handleAdd = async () => {
+    if (!formData.user_id) {
+      setErrors({ user_id: 'Veuillez sélectionner un membre' });
+      return;
+    }
+
+    if (!formData.task_card_id || !formData.task_column_id) {
+      setErrors({ general: 'ID de la carte ou de la colonne manquant ou invalide' });
+      return;
+    }
+
+    setErrors({});
+    setSubmitting(true);
+    try {
+      const currentDate = new Date().toISOString().split('T')[0];
+      await taskService.addResponsible({
+        task_card_id: formData.task_card_id,
+        user_id: formData.user_id,
+        task_column_id: formData.task_column_id,
+        point: parseInt(formData.point),
+        created_at: currentDate,
+        updated_at: currentDate,
+      });
+      loadData();
+      notifyService.success(
+        <div>
+          <strong>Le responsable a été bien assigné à la carte.</strong>
+        </div>
+      );
+       onClose();
+    } finally {
+      setSubmitting(false);
+    }
+  };  
+
+  return (
+    <Modal show={show} onHide={onClose} centered size="sm">
+      <Modal.Header className="modal_header fs-6 fw-bold" >
+        <Modal.Title>
+          <i className="bi bi-person-check me-2"></i> {/* Icône Bootstrap Icons */}
+          Assigner un Responsable
+        </Modal.Title>
+      </Modal.Header>
+      <Modal.Body className="pt-3">
+        {isLoading ? (
+          <Spinner animation="border" size="sm" />
+        ) : errors.general || successMessage ? (
+          <div className={successMessage ? 'text-success' : 'text-danger'}>
+            {successMessage || errors.general}
+          </div>
+        ) : (
+          <>
+            <div className="mb-4">
+              <FormSelect
+                formClass="input"
+                name="user_id"
+                value={formData.user_id}
+                placeholder="Sélectionner un membre"
+                handleChange={handleChange}
+                options={optionsMembers}
+                error={showError(errors, 'user_id')}
+              />
+            </div>
+            <div className="mb-4">
+              <FormText
+                formClass="input"
+                type="number"
+                name="point"
+                value={formData.point}
+                placeholder="Points attribués"
+                handleChange={handleChange}
+                error={showError(errors, 'point')}
+                min="1"
+                
+              />
+            </div>
+            <div className="d-flex justify-content-end border-top pt-3">
+              <button className="btn btn-secondary" onClick={onClose} disabled={submitting}>
+                Annuler
+              </button>
+              <div className="mx-2"></div>
+              <button className="btn btn-primary" onClick={handleAdd} disabled={submitting}>
+                {submitting ? <Spinner animation="border" size="sm" /> : 'Confirmer'}
+              </button>
+            </div>
+          </>
+        )}
+      </Modal.Body>
+    </Modal>
+  );
+};
+
+export default TaskResponsibleModal;
