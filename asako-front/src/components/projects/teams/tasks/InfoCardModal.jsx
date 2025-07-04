@@ -287,8 +287,8 @@ const handleDeleteResponsible = async () => {
           </Col>
 
             {/* === SECTION DROITE : Responsables assignés === */}
-            <Col md={7} className="history-column">
-              <h5 className="mb-3">Responsables assignés</h5>
+            <Col md={7} className="history-column right-section">
+              <h3 className="mb-3">Responsables assignés</h3>
               <div className="table-responsive">
                 <table className="table table-striped table-hover" style={{ borderCollapse: 'separate', borderSpacing: '0 10px' }}>
                   <thead>
@@ -354,9 +354,6 @@ const handleDeleteResponsible = async () => {
                   </tbody>
                 </table>
               </div>
-              <button className="btn btn-primary mt-3" onClick={() => setShowResponsibleModal(true)}>
-                Ajouter un responsable
-              </button>
             </Col>
           </Row>
         </Modal.Body>
@@ -434,7 +431,7 @@ const handleDeleteResponsible = async () => {
         setShowEditPointModal(false);
       } catch (error) {
         notifyService.error(<div>
-            <strong>eeeeeeeeeeeeeer{editingResponsible.first_name} {editingResponsible.last_name}</strong> ont bien été modifiés 
+            <strong>Erreur lors de la modification des points</strong>
           </div>);
       }
     }}>

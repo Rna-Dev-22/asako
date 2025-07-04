@@ -366,10 +366,9 @@ class TaskController extends ConnectedController
      */
    public function deleteResponsible(int $projectId, $columnId, int $cardId, $userId): JsonResponse
     {
-        $userId = (int) $userId;  // cast
+        $userId = (int) $userId;
         $columnId = (int) $columnId;
         try {
-            // On n’utilise plus $columnId ici
             $success = $this->taskService->deleteResponsible($cardId, $userId, $columnId);
             if ($success) {
                 return response()->json(['message' => 'Responsable supprimé avec succès'], 200);
@@ -402,12 +401,6 @@ class TaskController extends ConnectedController
                 : response()->json(['message' => 'Responsible member or card not found'], 404);
                 
         } catch (Exception $e) {
-            Log::error("Failed to update responsible point", [
-                'projectId' => $projectId,
-                'cardId' => $cardId,
-                'userId' => $userId,
-                'error' => $e->getMessage()
-            ]);
             return response()->json(['message' => 'Internal server error'], 500);
         }
     }

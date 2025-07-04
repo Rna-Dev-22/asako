@@ -6,10 +6,6 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class TaskResponsibleRequest extends FormRequest
 {
-    public function authorize()
-    {
-        return true; // Ajuster selon vos besoins d'autorisation (ex. vérifier si l'utilisateur est authentifié)
-    }
 
     public function rules()
     {
@@ -19,7 +15,7 @@ class TaskResponsibleRequest extends FormRequest
         'created_at' => 'required|date',
         'updated_at' => 'required|date',
         'task_card_id' => 'required|exists:task_cards,id',
-        'task_column_id' => 'required|exists:task_columns,id', // Ajouter cette règle
+        'task_column_id' => 'required|exists:task_columns,id',
     ];
     }
 
