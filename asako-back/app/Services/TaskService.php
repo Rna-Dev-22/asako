@@ -306,10 +306,10 @@ class TaskService {
             ->map(function (TaskCardResponsibleMember $item) {
                 return [
                     'user_id'        => $item->user_id,
-                    'first_name'     => $item->user->first_name  ?? 'N/A',
-                    'last_name'      => $item->user->last_name   ?? 'N/A',
+                    'first_name'     => $item->user->first_name,
+                    'last_name'      => $item->user->last_name,
                     'point'          => (int) $item->point,
-                    'column_title'   => $item->taskColumn->title ?? 'N/A',
+                    'column_title'   => $item->taskColumn->title,
                     'task_column_id' => $item->task_column_id,                        // ← Ajouté
                     'created_at'     => $item->created_at
                                         ? Carbon::parse($item->created_at)->toDateTimeString()
