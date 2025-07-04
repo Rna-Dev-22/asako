@@ -165,6 +165,10 @@ Route::group([
     Route::get('/{cardId}/attachments', [TaskController::class, 'getAttachmentsByCard']);
     Route::post('/{taskCardId}/attachments', [TaskController::class, 'addAttachment']);
     Route::delete('/{taskCardId}/attachments/{attachementId}', [TaskController::class, 'removeAttachment']);
+    Route::post('/{cardId}/responsible-members', [TaskController::class, 'addResponsible']);
+    Route::get('/{cardId}/responsible-members', [TaskController::class, 'getResponsibleMembers']);
+    Route::put('/{cardId}/responsible-members/{userId}/{point}', [TaskController::class, 'updateResponsiblePoint']);
+    Route::delete('/{cardId}/responsible-members/{userId}', [TaskController::class, 'deleteResponsible']);
 });
 
 Route::get('v1/projects/{projectId}/tasks', [TaskController::class, 'getTasks']);

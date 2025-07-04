@@ -123,6 +123,35 @@ const taskService = {
         const response = await getAxiosInstance().post(`v1/projects/${projectId}/task-columns/${columnId}/task-cards`, data);
         return response.data;
     },
+    addResponsible: async (data, projectId, columnId, cardId) => {
+
+    const response = await getAxiosInstance().post(
+        `v1/projects/${projectId}/task-columns/${columnId}/task-cards/${cardId}/responsible-members`,
+        data
+    );
+    return response.data;
+    },
+  
+    getResponsibleMembers: async (projectId, columnId, cardId) => {
+        const response = await getAxiosInstance().get(
+            `v1/projects/${projectId}/task-columns/${columnId}/task-cards/${cardId}/responsible-members`
+        );
+        return response.data;
+    },
+    deleteResponsible: async (projectId, columnId, cardId, userId) => {
+        return (await getAxiosInstance().delete(
+            `v1/projects/${projectId}/task-columns/${columnId}/task-cards/${cardId}/responsible-members/${userId}`
+        )).data;
+    },
+
+
+    updateResponsiblePoint: async (projectId, columnId, cardId, userId, point) => {
+    return (await getAxiosInstance().put(
+        `v1/projects/${projectId}/task-columns/${columnId}/task-cards/${cardId}/responsible-members/${userId}/point`,
+        { point }
+    )).data;
+    },
+
 
     getTasks: async(projectId) => {
         const response = await getAxiosInstance().get(`v1/projects/${projectId}/tasks`)
