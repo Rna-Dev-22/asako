@@ -3,7 +3,7 @@ import { Card, Col, Dropdown, Row } from "react-bootstrap";
 import { Bar } from "react-chartjs-2";
 import dashboardService from "services/dashboardService";
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
-import { useProfil } from "contexts/ProfilContext";
+import { useProfil } from "contexts/ProfilContext.jsx";
 
 const Dashboard = () => {
   const {projectId} = useParams();
