@@ -1,4 +1,4 @@
-import { useProfil } from "contexts/ProfilContext";
+import { useProfil } from "contexts/ProfilContext.jsx";
 import React, { useState } from "react"
 import moment from 'moment';
 import 'moment/locale/fr';

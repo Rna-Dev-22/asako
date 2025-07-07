@@ -11,11 +11,11 @@ import AddTaskComment from "./AddTaskComment";
 import TaskAttachmentModal from "./TaskAttachmentModal";
 import 'moment/locale/fr';
 import TaskAttachmentWrapper from "./TaskAttachmentWrapper";
-import FormText from "components/FormText";
+import FormText from "components/FormText.jsx";
 import DeleteTaskCardModal from "./DeleteTaskCardModal";
 import TaskResponsibleModal from "./TaskResponsibleModal";
 import "assets/css/projects/teams/infoCardModal.scss";
-import { useProfil } from "contexts/ProfilContext";
+import { useProfil } from "contexts/ProfilContext.jsx";
 import notifyService from "services/notifyService";
 import 'react-quill/dist/quill.snow.css';
 

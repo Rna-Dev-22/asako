@@ -1,0 +1,42 @@
+import React from 'react';
+import { Switch, Route, useRouteMatch } from 'react-router-dom';
+
+import Dashboard from 'pages/admin/Dashboard.jsx';
+import SupplierPage from '../pages/admin/SupplierPage.jsx';
+import SupplierDetailPage from '../pages/admin/SupplierDetailPage.jsx';
+import AddSupplierPage from '../pages/admin/AddSupplierPage.jsx';
+import MembersListPage from 'pages/teams/MembersListPage.jsx';
+import ProjectLayout from 'layouts/ProjectLayout.jsx';
+import CashMovement from 'pages/projects/cashing/CashMovementPage.jsx';
+import CashMovementParameterPage from 'pages/projects/cashing/CashMovementParameterPage.jsx';
+import TaskPage from 'pages/projects/teams/TaskPage.jsx';
+import { TaskProvider } from 'contexts/TaskContext.jsx';
+import OrderPage from 'pages/projects/clients/OrderPage';
+import NewOrderPage from 'pages/projects/clients/NewOrderPage';
+import OrderDetailPage from 'pages/projects/clients/OrderDetailPage';
+
+const ProjectRoute = () => {
+  const { path } = useRouteMatch();
+
+  return (
+    <ProjectLayout>
+      <Switch>
+        <Route exact path={`${path}/suppliers`} component={SupplierPage} />
+        <Route exact path={`${path}/suppliers/:id`} component={SupplierDetailPage} />
+        <Route exact path={`${path}/add-suppliers`} component={AddSupplierPage} />
+        <Route exact path={`${path}/dashboard`} component={Dashboard} />
+        <Route exact path={`${path}/teams/members`} component={MembersListPage} />
+        <Route exact path={`${path}/cash-movements/flows`} component={CashMovement} />
+        <Route exact path={`${path}/cash-movements/parameters`} component={CashMovementParameterPage} />
+        <Route exact path={`${path}/orders`} component={OrderPage} />
+        <Route exact path={`${path}/new-order`} component={NewOrderPage} />
+        <Route exact path={`${path}/orders/:orderId`} component={OrderDetailPage} />
+        <TaskProvider>
+          <Route exact path={`${path}/teams/tasks`} component={TaskPage} />
+        </TaskProvider>
+      </Switch>
+    </ProjectLayout>
+  );
+};
+
+export default ProjectRoute;
