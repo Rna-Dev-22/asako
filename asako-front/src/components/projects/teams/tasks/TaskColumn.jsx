@@ -6,7 +6,7 @@ import taskService from "services/taskService";
 import { useParams } from "react-router-dom";
 import ColumnOptionModal from "./ColumnOptionModal";
 import TaskColumnMoveModal from "./TaskColumnMoveModal";
-import FormText from "components/FormText";
+import FormText from "components/FormText.jsx";
 import notifyService from "services/notifyService";
 import "assets/css/projects/teams/task-page.scss";
 
