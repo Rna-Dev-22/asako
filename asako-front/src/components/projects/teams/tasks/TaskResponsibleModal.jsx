@@ -13,7 +13,7 @@ import 'bootstrap-icons/font/bootstrap-icons.css';
 
 
 
-const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadData }) => {
+const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadData,currentUser, columnName}) => {
   const { projectId } = useParams();
   
   const [formData, setFormData] = useState({
@@ -28,6 +28,34 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
   const [isLoading, setIsLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
+
+  // Synchroniser taskCardId et taskColumnId dans formData quand les props changent
+  useEffect(() => {
+    if (taskCardId && taskColumnId) {
+      setFormData(prev => ({
+        ...prev,
+        task_card_id: taskCardId,
+        task_column_id: taskColumnId,
+      }));
+    }
+  }, [taskCardId, taskColumnId]);
+// Initialiser les options des membres
+  useEffect(() => {
+  if (show && optionsMembers.length && currentUser?.id) {
+    const isInList = optionsMembers.some(m => m.value === currentUser.id);
+    if (isInList) {
+      setFormData(prev => ({
+        ...prev,
+        user_id: currentUser.id,
+      }));
+    } else {
+      setFormData(prev => ({
+        ...prev,
+        user_id: optionsMembers[0]?.value || '',
+      }));
+    }
+  }
+}, [show, optionsMembers, currentUser]);
 
   // Synchroniser taskCardId et taskColumnId dans formData quand les props changent
   useEffect(() => {
@@ -112,11 +140,16 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
     <Modal show={show} onHide={onClose} centered size="sm">
       <Modal.Header className="modal_header fs-6 fw-bold" >
         <Modal.Title>
-          <i className="bi bi-person-check me-2"></i> {/* Icône Bootstrap Icons */}
+          <i className="bi bi-person-check me-2"></i>{'  '}
           Assigner un Responsable
         </Modal.Title>
       </Modal.Header>
       <Modal.Body className="pt-3">
+         {columnName && (
+              <div className="text-muted small mt-1">
+                <h5 style={{position: 'relative', top: '-6px'}}><i className="bi bi-layout-sidebar-inset-reverse me-2 mt-n1," ></i>  {columnName}</h5>
+              </div>
+            )}
         {isLoading ? (
           <Spinner animation="border" size="sm" />
         ) : errors.general || successMessage ? (
@@ -126,6 +159,7 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
         ) : (
           <>
             <div className="mb-4">
+              <label htmlFor="task-user-select" className="form-label fw-semibold mb-1">Responsable</label>
               <FormSelect
                 formClass="input"
                 name="user_id"
@@ -137,6 +171,7 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
               />
             </div>
             <div className="mb-4">
+              <label htmlFor="task-point-input" className="form-label fw-semibold mb-1">Point</label>
               <FormText
                 formClass="input"
                 type="number"

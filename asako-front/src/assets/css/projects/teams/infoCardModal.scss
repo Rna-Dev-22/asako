@@ -50,8 +50,10 @@
 
 //modal editpoints
 .edit-point-modal {
-  max-width: 300px;
-  margin: 1rem auto;
+  display: flex !important;
+  justify-content: flex-start !important;
+  gap: 12px;
+  padding-left: 0 !important;
 }
 
 .edit-point-modal .modal-content {
@@ -72,4 +74,37 @@
     background-color: var(--primary-color);
     color: var(--font-color-light);
     border: none;
+}
+
+.table td, .table th {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.edit-point-modal .modal-content {
+  border-radius: 5px !important;
+  overflow: hidden;
+  padding: 0;
+  
+}
+
+.edit-point-modal .modal_header {
+  background-color: var(--primary-color);
+  color: var(--font-color-light);
+  border-radius: 5px 5px 0 0 !important;
+  padding: 18px 24px 14px 24px;
+  margin: 0;
+}
+
+.edit-point-modal .modal-title {
+    
+  font-weight: 600;
+  font-size: 1.25rem;
+  letter-spacing: 0.01em;
+}
+.edit-point-modal input[type="number"] {
+  font-size: 1rem;
+  font-weight: 500;
+  padding: 0.7rem 0.6rem;
+
 }
