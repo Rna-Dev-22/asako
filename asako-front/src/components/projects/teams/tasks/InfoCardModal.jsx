@@ -47,6 +47,7 @@ const InfoCardModal = ({
   const [showEditPointModal, setShowEditPointModal] = useState(false);
   const [newPoint, setNewPoint] = useState(0);
   const [loadingRowId, setLoadingRowId] = useState(null);
+  const [loadingResponsibles, setLoadingResponsibles] = useState(false);
 
   useEffect(() => {
     isAdmin(projectId)
@@ -70,7 +71,7 @@ const InfoCardModal = ({
     loadResponsibleMembers();
   }, [showInfo, projectId, card.task_column_id, card.id]);
 
- // Membres non assignés
+  // Membres non assignés
   const loadMembersNotInCard = () => {
     taskService.getMemberInAndNotInCardByName("", projectId, card.task_column_id, card.id)
       .then(result => setMemberNotInCard(result.user_not_in_card))
@@ -93,9 +94,11 @@ const InfoCardModal = ({
 
   // Responsables assignés
   const loadResponsibleMembers = () => {
+    setLoadingResponsibles(true);
     return taskService.getResponsibleMembers(projectId, card.task_column_id, card.id)
       .then(setResponsibleMembers)
-      .catch(err => console.error('Erreur récupération responsables :', err));
+      .catch(err => console.error('Erreur récupération responsables :', err))
+      .finally(() => setLoadingResponsibles(false));
   };
 
   const handleToggleOption = field => setShowOption(prev => (prev === field ? "" : field));
@@ -134,7 +137,8 @@ const InfoCardModal = ({
   const handleRemove = () => remove(cardIndex);
   const toggleDeleteModal = () => setShowDeleteModal(prev => !prev);
   const handleResponsibleAdded = () => loadResponsibleMembers();
-// ← Étape intermédiaire avant suppression
+
+  // Étape intermédiaire avant suppression
   const confirmDeleteResponsible = (userId, taskColumnId) => {
     setResponsibleToDelete({ userId, taskColumnId });
     setShowDeleteResponsibleConfirm(true);
@@ -155,7 +159,11 @@ const InfoCardModal = ({
         editingResponsible.user_id,
         newPoint
       );
-      await loadResponsibleMembers();
+      setResponsibleMembers(prev =>
+        prev.map(m =>
+          m.id === editingResponsible.id ? { ...m, point: newPoint } : m
+        )
+      );
       notifyService.success(
         <div>
           <strong>Les points de {editingResponsible.first_name} {editingResponsible.last_name}</strong> ont bien été modifiés
@@ -236,17 +244,7 @@ const InfoCardModal = ({
                 <button className="action-button" onClick={() => handleToggleOption("member")}><i className="bi bi-person"/> Membre</button>
                 <button className="action-button" onClick={() => handleToggleOption("date")}><i className="bi bi-calendar-check"/> Dates</button>
                 <button className="action-button" onClick={() => handleToggleOption("move")}><i className="bi bi-arrow-right"/> Déplacer</button>
-                <button
-                  className="action-button"
-                  onClick={() => setShowResponsibleModal(true)}
-                  disabled={!admin}
-                  style={{
-                    opacity: admin ? 1 : 0.5,
-                    cursor: admin ? 'pointer' : 'not-allowed',
-                  }}
-                >
-                  <i className="bi bi-person-check"/> Responsable
-                </button>
+                <button className="action-button" onClick={() => setShowResponsibleModal(true)}><i className="bi bi-person-check"/> Responsable</button>
                 <button className="action-button" onClick={() => handleToggleOption("attachment")}><i className="bi bi-paperclip"/> Pièces Jointes</button>
                 <button className="action-button" onClick={toggleDeleteModal}><i className="bi bi-archive"/> Archiver</button>
               </div>
@@ -348,7 +346,16 @@ const InfoCardModal = ({
                     </tr>
                   </thead>
                   <tbody>
-                    {responsibleMembers.length === 0 ? (
+                    {loadingResponsibles ? (
+                      <tr>
+                        <td colSpan={admin ? 5 : 4} className="text-center py-4">
+                          <div className="spinner-border text-primary" role="status">
+                            <span className="visually-hidden"></span>
+                          </div>
+                          <p className="">chargement des responsables</p>
+                        </td>
+                      </tr>
+                    ) : responsibleMembers.length === 0 ? (
                       <tr>
                         <td colSpan={admin ? 5 : 4} className="text-center py-3">Aucun responsable</td>
                       </tr>
@@ -433,6 +440,7 @@ const InfoCardModal = ({
         members={memberNotInCard}
         columnName={cardCompleteInfo.column_title}
         currentUser={userInfo}
+        admin={admin}
       />
 
       {/* Modal de confirmation de suppression de responsable */}

@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Modal, Spinner } from 'react-bootstrap';
+import { Modal, Spinner, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import taskService from 'services/taskService';
 import teamService from 'services/teamService';
@@ -11,18 +11,17 @@ import "assets/css/projects/teams/taskResponsibleModal.scss";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 
-
-
-const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadData,currentUser, columnName}) => {
+const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadData, currentUser, columnName, admin }) => {
+  const isAdmin = admin;
   const { projectId } = useParams();
-  
+
   const [formData, setFormData] = useState({
     user_id: '',
     task_card_id: '',
     task_column_id: '',
     point: '1',
   });
-  
+
   const [errors, setErrors] = useState({});
   const [optionsMembers, setOptionsMembers] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -39,34 +38,24 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
       }));
     }
   }, [taskCardId, taskColumnId]);
-// Initialiser les options des membres
+  
+  // Initialiser les options des membres
   useEffect(() => {
-  if (show && optionsMembers.length && currentUser?.id) {
-    const isInList = optionsMembers.some(m => m.value === currentUser.id);
-    if (isInList) {
-      setFormData(prev => ({
-        ...prev,
-        user_id: currentUser.id,
-      }));
-    } else {
-      setFormData(prev => ({
-        ...prev,
-        user_id: optionsMembers[0]?.value || '',
-      }));
+    if (show && optionsMembers.length && currentUser?.id) {
+      const isInList = optionsMembers.some(m => m.value === currentUser.id);
+      if (isInList) {
+        setFormData(prev => ({
+          ...prev,
+          user_id: currentUser.id,
+        }));
+      } else {
+        setFormData(prev => ({
+          ...prev,
+          user_id: optionsMembers[0]?.value || '',
+        }));
+      }
     }
-  }
-}, [show, optionsMembers, currentUser]);
-
-  // Synchroniser taskCardId et taskColumnId dans formData quand les props changent
-  useEffect(() => {
-    if (taskCardId && taskColumnId) {
-      setFormData(prev => ({
-        ...prev,
-        task_card_id: taskCardId,
-        task_column_id: taskColumnId,
-      }));
-    }
-  }, [taskCardId, taskColumnId]);
+  }, [show, optionsMembers, currentUser]);
 
   // Charger les membres du projet
   const loadMembers = useCallback(async () => {
@@ -147,7 +136,9 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
       <Modal.Body className="pt-3">
          {columnName && (
               <div className="text-muted small mt-1">
-                <h5 style={{position: 'relative', top: '-6px'}}><i className="bi bi-layout-sidebar-inset-reverse me-2 mt-n1," ></i>  {columnName}</h5>
+            <h5 style={{ position: 'relative', top: '-6px' }}>
+              <i className="bi bi-layout-sidebar-inset-reverse me-2 mt-n1"></i>  {columnName}
+            </h5>
               </div>
             )}
         {isLoading ? (
@@ -172,17 +163,31 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
             </div>
             <div className="mb-4">
               <label htmlFor="task-point-input" className="form-label fw-semibold mb-1">Point</label>
-              <FormText
-                formClass="input"
-                type="number"
-                name="point"
-                value={formData.point}
-                placeholder="Points attribués"
-                handleChange={handleChange}
-                error={showError(errors, 'point')}
-                min="1"
-                
-              />
+              <OverlayTrigger
+                placement="top"
+                overlay={
+                  !isAdmin ? (
+                    <Tooltip id="point-tooltip">
+                      Ce champ est réservé aux administrateurs.
+                    </Tooltip>
+                  ) : <></>
+                }
+              >
+                <span style={{ display: "block" }}>
+                  <FormText
+                    formClass={`input form-control${!isAdmin ? " bg-light text-muted" : ""}`}
+                    type="number"
+                    name="point"
+                    value={formData.point}
+                    placeholder="Points attribués"
+                    error={showError(errors, 'point')}
+                    min="1"
+                    disabled={!isAdmin}
+                    readOnly={!isAdmin}
+                    {...(isAdmin ? { handleChange } : {})}
+                  />
+                </span>
+              </OverlayTrigger>
             </div>
             <div className="d-flex justify-content-end border-top pt-3">
               <button className="btn btn-secondary" onClick={onClose} disabled={submitting}>
