@@ -3,6 +3,7 @@ import { useParams, useLocation } from "react-router-dom";
 import MemberCard from "components/teams/MemberCard.jsx";
 import { Col, Row } from "react-bootstrap";
 import NewMemberModal from "components/teams/NewMemberModal.jsx";
+import NewFormateurModal from "components/teams/NewFormateurModal.jsx";
 import teamService from "services/teamService";
 import utilService from "services/utilService";
 import profilService from "services/profilService";
@@ -36,10 +37,11 @@ const MembersListPage = () => {
         teamService.getMemberByProjectId(projectId)
             .then(result => {
                 const filteredMembers = isTrainersRoute 
-                    ? result.filter(member => 
-                        member.profil_id === 3 && 
-                        member.roles.some(role => role.name.toLowerCase() === 'formateur')
-                      )
+                    ? result.filter(member => {
+                        const isTrainer = member.profil_id === 3 && 
+                                         member.roles.some(role => role.name.toLowerCase() === 'formateur');
+                        return isTrainer;
+                      })
                     : result;
                 setMembers(filteredMembers);
             })
@@ -65,7 +67,7 @@ const MembersListPage = () => {
             })
             .catch(error => console.error(error));
     }, [projectId]);
-    
+
 
     return (
         <>
@@ -75,25 +77,33 @@ const MembersListPage = () => {
                         <div className="page-header">
                             <h1>Listes des <span style={{color: 'var(--primary-color)'}}>{isTrainersRoute ? 'formateurs' : 'responsables'}</span></h1>
                             {admin && 
-                            <NewMemberModal projectId={projectId} loadData={loadData} optionData={optionData} onLoad={setOnAddLoad} isTrainersRoute={isTrainersRoute} />
+                                (isTrainersRoute ? 
+                                    <NewFormateurModal projectId={projectId} loadData={loadData} optionData={optionData} onLoad={setOnAddLoad} /> :
+                                    <NewMemberModal projectId={projectId} loadData={loadData} optionData={optionData} onLoad={setOnAddLoad} isTrainersRoute={isTrainersRoute} />
+                                )
                             }
                         </div>
                     </div>
                 </div>
                 <Row>
-                    {onLoad && 
-                        <>
-                            {Array(6).fill(null).map((_, index) => (
+                    {onLoad ? (
+                        Array(8).fill(null).map((_, index) => (
                             <Col md={3} key={index}><MemberLoader /></Col>
-                            ))}
+                        ))
+                    ) : members.length === 0 ? (
+                        <div className="empty-message">
+                            {isTrainersRoute ? "Aucun formateur disponible" : "Aucun membre disponible"}
+                        </div>
+                    ) : (
+                        <>
+                            {members.map(member => 
+                                <Col md={3} key={member.id}>
+                                    <MemberCard member={member} loadData={loadData} optionData={optionData} isTrainersRoute={isTrainersRoute}/>
+                                </Col>
+                            )}
+                            {onAddLoad && <Col md={3}><MemberLoader/></Col>}
                         </>
-                    }
-                    {members.map(member => 
-                    <Col md={3} key={member.id}>
-                        <MemberCard member={member} loadData={loadData} optionData={optionData}/>
-                    </Col>
                     )}
-                    {onAddLoad && <Col md={3}><MemberLoader/></Col>}
                 </Row>
             </div>
         </>
