@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Col, Form, Modal, Row, Spinner } from "react-bootstrap";
 import teamService from "services/teamService";
 import { formatMemberForm } from "utils/FormFormatter";
@@ -13,12 +13,13 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
     const ROLE_PERSONNEL_ADMIN = "3";
 
     // Les informations controllées du formulaire
-    const formateurRoleId = optionData.roles.find(role => role.label.toLowerCase() === "formateur")?.value || "";
+    const formateurRole = optionData.roles.find(role => role.label === "formateur");
+    const formateurRoleId = formateurRole?.value || null;
 
     const [formData, setFormData] = useState({
         first_name: "",
         last_name: "",
-        roles: [formateurRoleId],
+        roles: formateurRoleId ? [formateurRoleId] : [],
         phone: "",
         mail: "",
         facebook_username: "",
@@ -26,13 +27,25 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
         profil_id: ROLE_PERSONNEL_ADMIN,
     });
 
-    // Les options selectionnés dans les multi-selects
+    // Les options sélectionnées dans les multi-selects
     const [selectedOptions, setSelectedOptions] = useState({
         roles: formateurRoleId ? [{ value: formateurRoleId, label: "Formateur" }] : [],
     });
 
     // Les erreurs de validation du formulaire
     const [errors, setErrors] = useState({});
+
+    useEffect(() => {
+        if (formateurRoleId) {
+            setFormData(prev => ({
+                ...prev,
+                roles: [formateurRoleId],
+            }));
+            setSelectedOptions({
+                roles: [{ value: formateurRoleId, label: "Formateur" }],
+            });
+        }
+    }, [formateurRoleId]);
 
     // Changer la valeur d'une input
     const handleInputChange = (e) => {
@@ -43,6 +56,12 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
         });
     };
 
+    // Mettre à jour les options sélectionnées dans le multi-select
+    const handleMultiSelectChange = (name, selected) => {
+        setSelectedOptions({ ...selectedOptions, [name]: selected });
+        setFormData({ ...formData, roles: selected.map(option => option.value) });
+    };
+
     // Montrer le modal
     const handleShow = () => {
         setShow(true);
@@ -50,7 +69,7 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
         setFormData({
             first_name: "",
             last_name: "",
-            roles: [formateurRoleId],
+            roles: formateurRoleId ? [formateurRoleId] : [],
             phone: "",
             mail: "",
             facebook_username: "",
@@ -81,6 +100,13 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
             return;
         }
 
+        if (!formateurRoleId) {
+            setErrors({ general: "Le rôle 'formateur' n'est pas disponible dans les options." });
+            onLoad(false);
+            setLoadSubmit(false);
+            return;
+        }
+
         const userId = generateUserIdFromForm(formData);
         try {
             const existingMembers = await teamService.getMemberByProjectId(projectId);
@@ -99,11 +125,17 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
             }
 
             const formattedData = formatMemberForm(formData);
-            await teamService.addNewMemberToProject(formattedData, projectId);
+            console.log("Formatted data sent to API:", formattedData); // Débogage
+            if (!formattedData.roles || formattedData.roles.length === 0 || formattedData.roles[0] === '') {
+                throw new Error("Le rôle 'formateur' est manquant ou invalide.");
+            }
+            const result = await teamService.addNewMemberToProject(formattedData, projectId);
+            console.log("API response:", result); // Débogage
             loadData();
             handleClose();
         } catch (error) {
-            setErrors(error.response?.data?.errors || { general: "Une erreur est survenue." });
+            console.error("Error adding formateur:", error.response?.data || error.message);
+            setErrors(error.response?.data?.errors || { general: error.message || "Une erreur est survenue." });
         } finally {
             onLoad(false);
             setLoadSubmit(false);
@@ -129,6 +161,7 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
             <button
                 className="asako-btn asako-btn-primary"
                 onClick={handleShow}
+                disabled={!formateurRoleId}
             >
                 Ajouter un nouveau formateur
             </button>
@@ -183,6 +216,7 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
                                     placeholder={"Poste"}
                                     value={selectedOptions.roles}
                                     options={optionData.roles}
+                                    onChange={(selected) => handleMultiSelectChange("roles", selected)}
                                     error={showError("roles")}
                                     isDisabled={true}
                                     required

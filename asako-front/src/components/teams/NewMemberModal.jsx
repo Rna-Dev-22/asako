@@ -92,7 +92,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
     const handleShow = () => {
         setShow(true);
         onLoad(true);
-        const formateurRoleId = optionData.roles.find(role => role.label.toLowerCase() === "formateur")?.value || "";
+        const formateurRoleId = optionData.roles.find(role => role.label === "formateur")?.value || "";
         setFormData({
             first_name: "",
             last_name: "",
