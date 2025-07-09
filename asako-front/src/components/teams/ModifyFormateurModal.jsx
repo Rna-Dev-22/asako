@@ -143,7 +143,7 @@ const ModifyFormateurModal = ({ member, loadData, optionData }) => {
                                     value={selectedOptions.roles}
                                     options={optionData.roles}
                                     error={showError("roles")}
-                                    isDisabled={true} // react-select convention
+                                    isDisabled={true}
                                 />
                             </Col>
 
@@ -156,7 +156,7 @@ const ModifyFormateurModal = ({ member, loadData, optionData }) => {
                                     error={showError("profil_id")}
                                     options={optionData.profils}
                                     value={formData.profil_id}
-                                    disabled={true} // Bootstrap select convention
+                                    disabled={true}
                                 />
                             </Col>
 
