@@ -3,7 +3,7 @@ import { Badge, Card, Col, Row } from "react-bootstrap";
 import ModifyMemberModal from "./ModifyMemberModal.jsx";
 import ModifyFormateurModal from "./ModifyFormateurModal.jsx";
 import RemoveMemberModal from "./RemoveMemberModal.jsx";
-import RemoveFormateurModal from "./RemoveFormateurModal.jsx"; // Ajouté
+import RemoveFormateurModal from "./RemoveFormateurModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import { useParams } from "react-router-dom";
 
@@ -49,7 +49,7 @@ const MemberCard = ({member, loadData, optionData, isTrainersRoute}) => {
                             <p className="mail-container"> <i className="bi bi-envelope-fill"> </i> {member.mail||"Non renseigné"}</p>
                             <p> {member.contact.facebook_username ?
                                     <>
-                                        <i className="bi bi-facebook"></i>{" "}<a href={member.contact.facebook_link} target="_blank" rel="noopener noreferrer">
+                                        <i className="bi bi-facebook"></i><a href={member.contact.facebook_link} target="_blank" rel="noopener noreferrer">
                                             {member.contact.facebook_username || "Non renseigné"}
                                         </a>
                                     </>
