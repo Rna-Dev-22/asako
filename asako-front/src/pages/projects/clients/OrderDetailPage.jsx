@@ -3,12 +3,12 @@ import RemoveProductOrderModal from "components/projects/clients/RemoveProductOr
 import UpdateProductOrderModal from "components/projects/clients/UpdateProductOrderModal";
 import React, { useEffect, useState } from "react";
 import { Badge, Card, Table } from "react-bootstrap";
-import '../../../assets/css/projects/clients/order-detail-page.scss';
 import orderService from "services/orderService";
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
 import { changeDateFormat } from "utils/DateFormatter";
 import UpdateOrderModal from "components/projects/clients/UpdateOrderModal";
 import UnPaidModal from "components/projects/clients/UnpaidModal";
+import '../../../assets/css/projects/clients/order-detail-page.scss';
 
 const OrderDetailPage = () => {
     const {projectId, orderId} = useParams();

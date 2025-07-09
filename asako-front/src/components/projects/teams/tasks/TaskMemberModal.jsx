@@ -5,6 +5,7 @@ import taskService from "services/taskService";
 import debounce from 'lodash.debounce';
 import notifyService from "services/notifyService";
 import OptionModal from "./OptionModal";
+import "assets/css/projects/teams/TaskMemberModal.scss";
 
 const TaskMemberModal = ({ card, close }) => {
     const { projectId } = useParams();
@@ -81,65 +82,81 @@ const TaskMemberModal = ({ card, close }) => {
 
 
     return (
-        <OptionModal close={close} title={"Membres"}>
-            <div className="member-container">
-                <div className="input">
+        <OptionModal 
+            close={close} 
+            title={"Membres"}
+            dialogClassName="member-modal-dialog"
+            contentClassName="member-modal-content"
+        >
+            <div className="member-modal-container compact-view">
+                <div className="search-input-container">
                     <Form.Control 
-                    autoFocus
-                    placeholder="Rechercher un membre"
-                    value={filterName}
-                    onChange={(event) => setFilterName(event.target.value)}
+                        autoFocus
+                        placeholder="Rechercher un membre..."
+                        value={filterName}
+                        onChange={(event) => setFilterName(event.target.value)}
+                        className="member-search-input"
                     />
-                </div>
-                <div className="list-member">
-                    <h6>Membre dans la carte</h6>
-                    {onLoad && 
-                    <>
-                        <div className="member-loader"></div>
-                        <div className="member-loader"></div>
-                        <div className="member-loader"></div>
-                    </>
-                    }
-                    {(memberInCard.length === 0 && !onLoad)&& <p>Aucun membre</p>}
-                    {memberInCard.map((member, index) => 
-                    <Row className="member" key={member.id} onClick={()=>removeFromCard(index)}>
-                        <Col md={1}>
-                            <div className="img">
-                                <i className="bi bi-person"></i>
-                            </div>
-                        </Col>
-                        <Col md={10} className="name">
-                        {`${member.first_name} ${member.last_name}`} {member.load && <Spinner size="sm"/>}
-                        </Col>
-                        <Col md={1} className="remove">
-                            <i className="bi bi-x-lg"></i>
-                        </Col>
-                    </Row>
-                    )}
+                    <i className="bi bi-search search-icon"></i>
                 </div>
 
-                <div className="list-member">
-                    <h6>Membre du projet</h6>
-                    {onLoad && 
-                    <>
-                        {Array.from({ length: loaderCount }, (_, index) => (
-                            <div className="member-loader" key={index}></div>
-                        ))}
-                    </>
-                    }
-                    {(memberNotInCard.length === 0 && !onLoad)&& <p>Aucun membre</p>}
-                    {memberNotInCard.map((member, index) => 
-                    <Row key={member.id} className="member" onClick={()=>addToCard(index)}>
-                        <Col md={1}>
-                            <div className="img">
-                                <i className="bi bi-person"></i>
+                <div className="members-section">
+                    <div className="members-list">
+                        <h6 className="section-title">Membres dans la carte</h6>
+                        {onLoad && (
+                            <div className="loader-container">
+                                {Array.from({ length: loaderCount }).map((_, index) => (
+                                    <div className="member-skeleton" key={index}></div>
+                                ))}
                             </div>
-                        </Col>
-                        <Col md={10} className="name">
-                            {`${member.first_name} ${member.last_name}`} {member.load && <Spinner size="sm"/>}
-                        </Col>
-                    </Row>
-                    )}
+                        )}
+                        {!onLoad && memberInCard.length === 0 && (
+                            <div className="empty-state">Aucun membre dans cette carte</div>
+                        )}
+                        {memberInCard.map((member, index) => (
+                            <div className="member-card" >
+                                <div className="member-avatar">
+                                    <i className="bi bi-person-fill"></i>
+                                </div>
+                                <div className="member-info">
+                                    <span className="member-name">
+                                        {`${member.first_name} ${member.last_name}`}
+                                    </span>
+                                    {member.load && <Spinner size="sm" className="member-spinner" />}
+                                </div>
+                                <div className="member-action">
+                                    <i className="bi bi-x remove-icon" key={member.id} onClick={() => removeFromCard(index)}></i>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="members-list">
+                        <h6 className="section-title">Membres du projet</h6>
+                        {onLoad && (
+                            <div className="loader-container">
+                                {Array.from({ length: loaderCount }).map((_, index) => (
+                                    <div className="member-skeleton" key={index}></div>
+                                ))}
+                            </div>
+                        )}
+                        {!onLoad && memberNotInCard.length === 0 && (
+                            <div className="empty-state">Aucun autre membre disponible</div>
+                        )}
+                        {memberNotInCard.map((member, index) => (
+                            <div className="member-card" key={member.id} onClick={() => addToCard(index)}>
+                                <div className="member-avatar">
+                                    <i className="bi bi-person"></i>
+                                </div>
+                                <div className="member-info">
+                                    <span className="member-name">
+                                        {`${member.first_name} ${member.last_name}`}
+                                    </span>
+                                    {member.load && <Spinner size="sm" className="member-spinner" />}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             </div>
         </OptionModal>
