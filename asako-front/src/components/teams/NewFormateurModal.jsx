@@ -13,7 +13,7 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
     const ROLE_PERSONNEL_ADMIN = "3";
 
     // Les informations controllées du formulaire
-    const formateurRole = optionData.roles.find(role => role.label === "formateur");
+    const formateurRole = optionData.roles.find(role => role.label.toLowerCase() === "formateur");
     const formateurRoleId = formateurRole?.value || null;
 
     const [formData, setFormData] = useState({
@@ -161,7 +161,6 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
             <button
                 className="asako-btn asako-btn-primary"
                 onClick={handleShow}
-                disabled={!formateurRoleId}
             >
                 Ajouter un nouveau formateur
             </button>
