@@ -157,6 +157,18 @@
     .member-card:hover {
         text-decoration: none;
     }
+
+    .empty-message {
+        width: 100%;
+        text-align: center;
+        padding: 40px 0;
+        color: var(--font-color);
+        font-size: 1.2rem;
+        font-weight: 500;
+        background-color: var(--primary-color-light);
+        border-radius: 5px;
+        margin: 10px 0;
+    }
 }
 
 .new-member__modal {

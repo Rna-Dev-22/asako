@@ -4,7 +4,17 @@ import Select from "react-select";
 import FormRequired from "./FormRequired";
 
 const FormMultiSelect = ({
-    placeholder, value, error, handleChange, classIcon, label, options, name, formClass, required
+    placeholder,
+    value,
+    error,
+    handleChange,
+    classIcon,
+    label,
+    options,
+    name,
+    formClass,
+    required,
+    isDisabled
 }) => {
     return (
         <>
@@ -23,6 +33,7 @@ const FormMultiSelect = ({
                     className={`${!!error ? 'basic-multi-select form-has-error' : 'basic-multi-select'} ${formClass}`}
                     classNamePrefix="select"
                     isInvalid={!!error}
+                    isDisabled={isDisabled}
                 />
                 <div className={!!error ? 'form-error' : ''}>
                     {error}
@@ -42,6 +53,7 @@ const FormMultiSelect = ({
                     className={!!error ? 'basic-multi-select form-has-error' : 'basic-multi-select'}
                     classNamePrefix="select"
                     isInvalid={!!error}
+                    isDisabled={isDisabled}
                 />
                 <div className={!!error ? 'form-error' : ''}>
                     {error}
