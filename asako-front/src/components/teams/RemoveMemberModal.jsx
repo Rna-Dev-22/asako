@@ -42,12 +42,12 @@ const RemoveMemberModal = ({ member, loadData }) => {
             <Modal show={show} centered dialogClassName="asako__modal delete-member__modal">
                 <Modal.Header className="header">
                     <Modal.Title>
-                        <h4>Enlever un nouveau membre</h4>
+                        <h4>Retirer un membre</h4>
                     </Modal.Title>
                     <i className="bi bi-x-lg" onClick={handleClose}></i>
                 </Modal.Header>
                 <Modal.Body className="delete-body">
-                    <p>Êtes-vous sûres de vouloir enlever <span> {member.name}</span> du projet?</p>
+                    <p>Êtes-vous sûres de vouloir enlever <span> {member.first_name}</span> du projet?</p>
                 </Modal.Body>
                 <Modal.Footer>
                     <button onClick={handleSubmit} className="asako-btn asako-btn-danger" disabled={loadDelete}>Enlever {loadDelete && <Spinner size="sm"/>}</button>

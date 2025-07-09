@@ -89,14 +89,14 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
         }
     }
 
-    // Montrer le modal
     const handleShow = () => {
         setShow(true);
-        const formateurRoleId = optionData.roles.find(role => role.label === "Formateur")?.value || "";
+        onLoad(true);
+        const formateurRoleId = optionData.roles.find(role => role.label.toLowerCase() === "formateur")?.value || "";
         setFormData({
-            ...formData,
             first_name: "",
             last_name: "",
+            name: "",
             roles: isTrainersRoute ? [formateurRoleId] : [],
             phone: "",
             mail: "",
@@ -111,8 +111,10 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
     }
 
     // Fermer le modal
-    const handleClose = () => setShow(false);
-
+    const handleClose = () => {
+        setShow(false);
+        onLoad(false);
+    };
 
     // Submitter le formulaire
     const handleSubmit = async (e) => {
@@ -144,7 +146,8 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                 setLoadSubmit(false);
                 return;
             }
-            const result = await teamService.addNewMemberToProject(formatMemberForm(formData), projectId);
+            const formattedData = formatMemberForm(formData);
+            await teamService.addNewMemberToProject(formattedData, projectId);
             loadData();
             handleClose();
         } catch (error) {
@@ -171,7 +174,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
         }
         return errors[field] || (errors.general ? errors.general : null);
     };
-    
+
 
     return (
         <>
@@ -215,39 +218,24 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                                     value={formData.last_name}
                                     handleChange={handleInputChange}
                                     error={showError("last_name")}
-                                    autoFocus={true}
                                     required
                                 />
                             </Col>
 
-                            {isTrainersRoute ? (
-                                <Col md={10} className="mb-3">
-                                    <FormText
-                                        name={"roles"}
-                                        label={"Poste"}
-                                        classIcon={"bi bi-person-badge"}
-                                        placeholder={""}
-                                        value={"Formateur"}
-                                        handleChange={() => {}}
-                                        disabled={true}
-                                        required
-                                    />
-                                </Col>
-                            ) : (
-                                <Col md={10} className="mb-3">
-                                    <FormMultiSelect
-                                        name={"roles"}
-                                        label={"Poste"}
-                                        classIcon={"bi bi-person-badge"}
-                                        placeholder={"Poste"}
-                                        value={selectedOptions.roles}
-                                        options={optionData.roles}
-                                        handleChange={handleRolesChange}
-                                        error={showError("roles")}
-                                        required
-                                    />
-                                </Col>
-                            )}
+                            <Col md={10} className="mb-3">
+                                <FormMultiSelect
+                                    name={"roles"}
+                                    label={"Poste"}
+                                    classIcon={"bi bi-person-badge"}
+                                    placeholder={"Poste"}
+                                    value={selectedOptions.roles}
+                                    options={optionData.roles}
+                                    handleChange={isTrainersRoute ? () => {} : handleRolesChange}
+                                    error={showError("roles")}
+                                    isDisabled={isTrainersRoute}
+                                    required
+                                />
+                            </Col>
 
                             <Col md={2} className="mb-3">
                                 <FormSelect
@@ -257,13 +245,13 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                                     placeholder={"Profil"}
                                     error={showError("profil_id")}
                                     options={optionData.profils}
-                                    handleChange={handleProfilChange}
+                                    handleChange={isTrainersRoute ? () => {} : handleProfilChange}
                                     value={formData.profil_id}
                                     disabled={isTrainersRoute}
                                     required
                                 />
                             </Col>
-                            
+
 
                             <Col md={6} className="mb-3">
                                 <FormText
@@ -314,7 +302,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                                     error={showError("contact.facebook_link")}
                                 />
                             </Col>
-                            
+
                         </Row>
                         <button className="asako-btn asako-btn-primary w-50" disabled={loadSubmit}>Enregistrer {loadSubmit && <Spinner size="sm"/>}</button>
                         {errors.general && <p style={{ color: "red" }}>{errors.general}</p>}
