@@ -126,11 +126,7 @@ class TaskService {
      */
     public function moveCard(int $cardId, int $columnId, int $position) : void
     {
-        // 1️⃣ Déplace la carte
         $this->taskCardService->moveCard($cardId, $columnId, $position);
-
-        // 2️⃣ Mets à jour la colonne des responsables de cette carte
-        // $this->taskCardResponsibleRepository->updateColumnForCard($cardId, $columnId);
     }
 
     public function getTaskColumnById($columnId) : VTaskColumnWithNbCard {
@@ -284,19 +280,9 @@ class TaskService {
     
     public function addResponsible(array $data): TaskCardResponsibleMember
     {
-    
         $responsible = $this->taskCardResponsibleRepository->createOrRestore($data);
         return $responsible;
     }
-    
-    /**
-     * getResponsibleMembers Récupère les membres responsables pour une carte
-     *
-     * @param int $projectId
-     * @param int $columnId
-     * @param int $cardId
-     * @return Collection|TaskCardResponsibleMember[]
-     */
     public function getResponsibleMembers(int $projectId, int $columnId, int $cardId): array
     {
         $responsibles = $this->taskCardResponsibleRepository
@@ -310,7 +296,7 @@ class TaskService {
                     'last_name'      => $item->user->last_name,
                     'point'          => (int) $item->point,
                     'column_title'   => $item->taskColumn->title,
-                    'task_column_id' => $item->task_column_id,                        // ← Ajouté
+                    'task_column_id' => $item->task_column_id,
                     'created_at'     => $item->created_at
                                         ? Carbon::parse($item->created_at)->toDateTimeString()
                                         : null,
@@ -329,11 +315,25 @@ class TaskService {
         return $updated;
     }
     public function deleteResponsible(int $cardId, int $userId, int $taskColumnId): bool
-{
-    // On appelle le repository pour faire la suppression soft
-    return $this->taskCardResponsibleRepository->deleteResponsible($cardId, $userId, $taskColumnId);
-}
+    {
+        return $this->taskCardResponsibleRepository->deleteResponsible($cardId, $userId, $taskColumnId);
+    }
 
-    
+    public function searchResponsibleMembers($projectId, $columnId, $cardId, $search, $column)
+    {
+        return $this->taskCardResponsibleRepository->searchResponsibleMembers($projectId, $columnId, $cardId, $search, $column);
+    }
+
+    public function getPointsByResponsible($cardId)
+    {
+        return $this->taskCardResponsibleRepository->getPointsByResponsible($cardId);
+    }
+
+    public function getResponsibleMembersPaginated($projectId, $taskColumnId, $taskCardId, $search = '', $perPage = 5)
+    {
+        return $this->taskCardResponsibleRepository->findByCardPaginated(
+            $projectId, $taskColumnId, $taskCardId, $search, $perPage
+        );
+    }    
 
 }
