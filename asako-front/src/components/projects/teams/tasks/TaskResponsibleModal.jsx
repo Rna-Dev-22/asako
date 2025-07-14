@@ -38,6 +38,17 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
       }));
     }
   }, [taskCardId, taskColumnId]);
+
+  // Synchroniser le point à 1 quand le modal s'ouvre
+  useEffect(() => {
+    if (show) {
+      setFormData(prev => ({
+        ...prev,
+        point: '1'
+      }));
+    }
+  }, [show]);
+
   
   // Initialiser les options des membres
   useEffect(() => {
@@ -85,7 +96,7 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
     setFormData((prev) => ({
       ...prev,
       [name]: name === 'point' 
-        ? Math.max(1, Math.min(10, parseInt(value) || 1)).toString()
+        ? Math.max(1, parseInt(value) || 1).toString()
         : value,
     }));
   };

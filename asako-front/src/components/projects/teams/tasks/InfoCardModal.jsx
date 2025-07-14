@@ -14,9 +14,10 @@ import TaskAttachmentWrapper from "./TaskAttachmentWrapper";
 import FormText from "components/FormText.jsx";
 import DeleteTaskCardModal from "./DeleteTaskCardModal";
 import TaskResponsibleModal from "./TaskResponsibleModal";
-import "assets/css/projects/teams/infoCardModal.scss";
+import AsakoPagination from "components/AsakoPagination.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import notifyService from "services/notifyService";
+import "assets/css/projects/teams/infoCardModal.scss";
 import 'react-quill/dist/quill.snow.css';
 
 const InfoCardModal = ({
@@ -24,10 +25,6 @@ const InfoCardModal = ({
 }) => {
   const { projectId } = useParams();
   const { isAdmin, userInfo } = useProfil();
-  const [admin, setAdmin] = useState(false);
-  const [showResponsibleModal, setShowResponsibleModal] = useState(false);
-  const [responsibleMembers, setResponsibleMembers] = useState([]);
-  const [memberNotInCard, setMemberNotInCard] = useState([]);
   const [cardCompleteInfo, setCardCompleteInfo] = useState({
     name: "",
     column_title: "",
@@ -35,29 +32,71 @@ const InfoCardModal = ({
     comments: [],
     attachments: []
   });
-  const [showDescriptionInput, setShowDescriptionInput] = useState(false);
-  const [showCommentInput, setShowCommentInput] = useState(false);
   const [showNameInput, setShowNameInput] = useState(false);
-  const [showOption, setShowOption] = useState("");
+  const [showDescriptionInput, setShowDescriptionInput] = useState(false);
   const [formData, setFormData] = useState({ description: "", name: "" });
+  const [showOption, setShowOption] = useState("");
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [showDeleteResponsibleConfirm, setShowDeleteResponsibleConfirm] = useState(false);
-  const [responsibleToDelete, setResponsibleToDelete] = useState(null);
+  const [showCommentInput, setShowCommentInput] = useState(false);
+  const [memberNotInCard, setMemberNotInCard] = useState([]);
+
+  // Etat responsables (section droite)
+  const [admin, setAdmin] = useState(false);
+  const [responsibleMembers, setResponsibleMembers] = useState([]);
+  const [responsiblesTotal, setResponsiblesTotal] = useState([]);
+  const [loadingResponsibles, setLoadingResponsibles] = useState(false);
+  const [loadingRowId, setLoadingRowId] = useState(null);
   const [editingResponsible, setEditingResponsible] = useState(null);
   const [showEditPointModal, setShowEditPointModal] = useState(false);
   const [newPoint, setNewPoint] = useState(0);
-  const [loadingRowId, setLoadingRowId] = useState(null);
-  const [loadingResponsibles, setLoadingResponsibles] = useState(false);
+  const [showResponsibleModal, setShowResponsibleModal] = useState(false);
+  const [showDeleteResponsibleConfirm, setShowDeleteResponsibleConfirm] = useState(false);
+  const [responsibleToDelete, setResponsibleToDelete] = useState(null);
 
-  useEffect(() => {
-    isAdmin(projectId)
-      .then(result => setAdmin(result))
-      .catch(error => console.log(error));
-  }, [isAdmin, projectId]);
+  // Pagination & recherche responsables
+  const [searchValue, setSearchValue] = useState('');
+  const [page, setPage] = useState(1);
+  const [perPage] = useState(5);
+  const [pagination, setPagination] = useState({
+    current_page: 1,
+    last_page: 1,
+    per_page: 5,
+    total: 0
+  });
 
+  // Récupération responsable (paginated)
+  const loadResponsibleMembers = (newPage = page, newSearch = searchValue) => {
+    setLoadingResponsibles(true);
+    taskService
+      .getResponsibleMembersPaginated(
+        projectId,
+        card.task_column_id,
+        card.id,
+        { search: newSearch, page: newPage, perPage }
+      )
+      .then(res => {
+        setResponsibleMembers(res.data);
+        setPagination({
+          current_page: res.current_page,
+          last_page: res.last_page,
+          per_page: res.per_page,
+          total: res.total,
+        });
+      })
+      .catch(err => console.error('Erreur récupération responsables :', err))
+      .finally(() => setLoadingResponsibles(false));
+  };
+
+  // Récupération du total des points par responsable
+  const loadResponsiblesTotal = () => {
+    taskService
+      .getPointsByResponsible(projectId, card.task_column_id, card.id)
+      .then(setResponsiblesTotal)
+      .catch(console.error);  
+  };
+  // chargement complet de la carte gache
   useEffect(() => {
     if (!showInfo) return;
-
     taskService.getCardById(projectId, card.task_column_id, card.id)
       .then(result => {
         setCardCompleteInfo(result);
@@ -68,10 +107,24 @@ const InfoCardModal = ({
     loadMembersNotInCard();
     loadAttachments();
     loadComments();
-    loadResponsibleMembers();
+    loadResponsibleMembers(1, '');
+    setPage(1);
+    setSearchValue('');
+    loadResponsiblesTotal();
   }, [showInfo, projectId, card.task_column_id, card.id]);
 
-  // Membres non assignés
+  // Pagination et recherche responsables
+  useEffect(() => {
+    if (!showInfo) return;
+    loadResponsibleMembers(page, searchValue);
+  }, [page, searchValue]);
+
+  useEffect(() => {
+    isAdmin(projectId)
+      .then(result => setAdmin(result))
+      .catch(error => console.log(error));
+  }, [isAdmin, projectId]);
+
   const loadMembersNotInCard = () => {
     taskService.getMemberInAndNotInCardByName("", projectId, card.task_column_id, card.id)
       .then(result => setMemberNotInCard(result.user_not_in_card))
@@ -91,16 +144,6 @@ const InfoCardModal = ({
       .then(result => setCardCompleteInfo(prev => ({ ...prev, comments: result })))
       .catch(console.error);
   };
-
-  // Responsables assignés
-  const loadResponsibleMembers = () => {
-    setLoadingResponsibles(true);
-    return taskService.getResponsibleMembers(projectId, card.task_column_id, card.id)
-      .then(setResponsibleMembers)
-      .catch(err => console.error('Erreur récupération responsables :', err))
-      .finally(() => setLoadingResponsibles(false));
-  };
-
   const handleToggleOption = field => setShowOption(prev => (prev === field ? "" : field));
   const handleAddComment = comment => {
     setCardCompleteInfo(prev => ({ ...prev, comments: [comment, ...prev.comments] }));
@@ -136,9 +179,10 @@ const InfoCardModal = ({
 
   const handleRemove = () => remove(cardIndex);
   const toggleDeleteModal = () => setShowDeleteModal(prev => !prev);
-  const handleResponsibleAdded = () => loadResponsibleMembers();
-
-  // Étape intermédiaire avant suppression
+  const handleResponsibleAdded = () => {
+    loadResponsibleMembers(page, searchValue);
+    loadResponsiblesTotal();
+  };
   const confirmDeleteResponsible = (userId, taskColumnId) => {
     setResponsibleToDelete({ userId, taskColumnId });
     setShowDeleteResponsibleConfirm(true);
@@ -159,11 +203,8 @@ const InfoCardModal = ({
         editingResponsible.user_id,
         newPoint
       );
-      setResponsibleMembers(prev =>
-        prev.map(m =>
-          m.id === editingResponsible.id ? { ...m, point: newPoint } : m
-        )
-      );
+      loadResponsibleMembers(page, searchValue);
+      loadResponsiblesTotal();
       notifyService.success(
         <div>
           <strong>Les points de {editingResponsible.first_name} {editingResponsible.last_name}</strong> ont bien été modifiés
@@ -186,7 +227,8 @@ const InfoCardModal = ({
       const deletedMember = responsibleMembers.find(member => member.user_id === userId);
       if (!deletedMember) throw new Error("Membre non trouvé");
       await taskService.deleteResponsible(projectId, taskColumnId, card.id, userId);
-      await loadResponsibleMembers();
+      loadResponsibleMembers(page, searchValue);
+      loadResponsiblesTotal();
       notifyService.success(
         <div>
           <strong>{deletedMember.first_name} {deletedMember.last_name}</strong> a bien été supprimé de la carte <strong>{cardCompleteInfo.name}</strong>
@@ -241,20 +283,19 @@ const InfoCardModal = ({
 
               {/* Boutons d’action */}
               <div className="horizontal-actions">
-                <button className="action-button" onClick={() => handleToggleOption("member")}><i className="bi bi-person"/> Membre</button>
-                <button className="action-button" onClick={() => handleToggleOption("date")}><i className="bi bi-calendar-check"/> Dates</button>
-                <button className="action-button" onClick={() => handleToggleOption("move")}><i className="bi bi-arrow-right"/> Déplacer</button>
-                <button className="action-button" onClick={() => setShowResponsibleModal(true)}><i className="bi bi-person-check"/> Responsable</button>
-                <button className="action-button" onClick={() => handleToggleOption("attachment")}><i className="bi bi-paperclip"/> Pièces Jointes</button>
-                <button className="action-button" onClick={toggleDeleteModal}><i className="bi bi-archive"/> Archiver</button>
+                <button className="action-button" onClick={() => handleToggleOption("member")}><i className="bi bi-person" /> Membre</button>
+                <button className="action-button" onClick={() => handleToggleOption("date")}><i className="bi bi-calendar-check" /> Dates</button>
+                <button className="action-button" onClick={() => handleToggleOption("move")}><i className="bi bi-arrow-right" /> Déplacer</button>
+                <button className="action-button" onClick={() => setShowResponsibleModal(true)}><i className="bi bi-person-check" /> Responsable</button>
+                <button className="action-button" onClick={() => handleToggleOption("attachment")}><i className="bi bi-paperclip" /> Pièces Jointes</button>
+                <button className="action-button" onClick={toggleDeleteModal}><i className="bi bi-archive" /> Archiver</button>
               </div>
 
               {/* Sous-modals */}
-              {showOption === "member"     && <TaskMemberModal    close={handleToggleOption} card={card} refreshMembers={loadMembersNotInCard}/>}
-              {showOption === "date"       && <TaskDateModal      update={update} card={card} close={handleToggleOption}/>}
-              {showOption === "move"       && <TaskMoveModal      move={moveCard} close={handleToggleOption} card={card} cardIndex={cardIndex} columnIndex={columnIndex}/>}
-              {showOption === "attachment" && <TaskAttachmentModal cardIndex={cardIndex} card={card} close={handleToggleOption} added={loadAttachments} update={update}/>}
-
+              {showOption === "member" && <TaskMemberModal close={handleToggleOption} card={card} refreshMembers={loadMembersNotInCard} />}
+              {showOption === "date" && <TaskDateModal update={update} card={card} close={handleToggleOption} />}
+              {showOption === "move" && <TaskMoveModal move={moveCard} close={handleToggleOption} card={card} cardIndex={cardIndex} columnIndex={columnIndex} />}
+              {showOption === "attachment" && <TaskAttachmentModal cardIndex={cardIndex} card={card} close={handleToggleOption} added={loadAttachments} update={update} />}
               {/* Pièces jointes */}
               <div className="item attachment-container-info">
                 <div className="attachment-header" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -333,16 +374,51 @@ const InfoCardModal = ({
 
             {/* === SECTION DROITE : Responsables assignés === */}
             <Col md={7} className="history-column right-section">
-              <h3 className="mb-3">Responsables assignés</h3>
+              {responsiblesTotal.length > 0 && (
+              <div className="responsibles-total-container">
+                <h4>Total des points par responsable</h4>
+                <ul className="responsibles-total-list">
+                  {[...responsiblesTotal]
+                  .sort((a, b) => b.total_points - a.total_points)
+                  .map(r => (
+                    <li key={r.user_id} className="responsibleMemberItem">
+                      <span className="memberName">
+                        {r.first_name} {r.last_name}
+                      </span>
+                      <span className="memberPoints">
+                        {r.total_points} point{r.total_points > 1 ? "s" : ""}
+                      </span>
+                    </li>
+                  ))}
+
+                </ul>
+              </div>
+              )}
+              <div className="d-flex align-items-center justify-content-between mb-4">
+              <h4 className="m-0">Responsables assignés</h4>
+              {responsiblesTotal.length > 0 && (
+                <Form.Control
+                  type="text"
+                  placeholder="Rechercher par nom, prénom ou colonne"
+                  value={searchValue}
+                  className="search-input"
+                  onChange={e => {
+                    setSearchValue(e.target.value);
+                    setPage(1);
+                  }}
+                />
+              )}
+            </div>
+
               <div className="table-responsive">
-                <table className="table table-striped table-hover w-100" style={{ tableLayout: "fixed" }}>
+                <table className="table table-striped table-hover w-100 table-fixed">
                   <thead>
                     <tr>
-                      <th style={{ ...thStyle, width: admin ? "22%" : "25%" }}>Date & Heure</th>
-                      <th style={{ ...thStyle, width: admin ? "22%" : "25%" }}>Responsable</th>
-                      <th style={{ ...thStyle, width: admin ? "22%" : "30%" }}>Colonne</th>
-                      <th style={{ ...thStyle, width: admin ? "14%" : "20%", textAlign: "center" }}>Points</th>
-                      {admin && <th style={{ ...thStyle, width: "20%" }}>Action</th>}
+                      <th style={{ ...thStyle }}>Date & Heure</th>
+                      <th style={{ ...thStyle }}>Responsable</th>
+                      <th style={{ ...thStyle }}>Colonne</th>
+                      <th style={{ ...thStyle }}>Points</th>
+                      {admin && <th style={{ ...thStyle }}>Action</th>}
                     </tr>
                   </thead>
                   <tbody>
@@ -352,7 +428,7 @@ const InfoCardModal = ({
                           <div className="spinner-border text-primary" role="status">
                             <span className="visually-hidden"></span>
                           </div>
-                          <p className="">chargement des responsables</p>
+                          <p>chargement des responsables</p>
                         </td>
                       </tr>
                     ) : responsibleMembers.length === 0 ? (
@@ -360,44 +436,33 @@ const InfoCardModal = ({
                         <td colSpan={admin ? 5 : 4} className="text-center py-3">Aucun responsable</td>
                       </tr>
                     ) : (
-                      responsibleMembers.map(m => (
-                        <tr key={m.id} style={{ backgroundColor: '#fff', marginBottom: '10px' }} className="my-2">
-                          <td style={{ whiteSpace: 'normal', padding: '12px' }}>
-                            <div>{m.created_at.split(' ')[0]}</div>
-                            <div className="text-muted small">{m.created_at.split(' ')[1]}</div>
+                      responsibleMembers.map((m, idx) => (
+                        <tr key={idx}  className="my-2 bg-white">
+                          <td className="text-wrap p-3">
+                            <div>                            
+                              {m.created_at
+                                ? m.created_at.split('.')[0].replace('T', ' ')
+                                : <span className="text-muted">—</span>}
+                            </div>
                           </td>
-                          <td className="text-center" style={{ wordWrap: 'break-word', whiteSpace: 'normal', padding: '12px' }}>
+                          <td className="responsable-cell"> 
                             {m.first_name} {m.last_name}
                           </td>
-                          <td
-                            className="text-center"
-                            style={{
-                              maxWidth: 130,
-                              whiteSpace: "normal",
-                              wordBreak: "break-word",
-                              color: "var(--font-color-dark)",
-                              letterSpacing: "0.01em",
-                              padding: '12px',
-                            }}
-                          >
-                            {m.column_title}
+                          <td className="responsable-cell">
+                            {m.column_title ?? <span className="text-muted">—</span>}
                           </td>
-                          <td className="text-center" style={{ padding: '19px' }}>
-                            {loadingRowId === m.id ? (
-                              <span className="spinner-border spinner-border-sm text-primary" />
-                            ) : (
-                              m.point
-                            )}
+                          <td className="responsable-point">
+                            {m.point !== undefined && m.point !== null ? m.point : <span className="text-danger">—</span>}
                           </td>
+
                           {admin && (
-                            <td style={{ padding: '12px' }}>
+                            <td className="px-3 py-2">
                               <div className="d-flex gap-2">
                                 <button
-                                  className="btn btn-sm btn-primary"
-                                  style={{ marginRight: '8px' }}
+                                  className="btn btn-sm btn-primary me-2"                                  
                                   onClick={() => {
                                     setEditingResponsible(m);
-                                    setNewPoint(m.point);
+                                    setNewPoint(m.point ?? 0);
                                     setShowEditPointModal(true);
                                   }}
                                   title="Éditer"
@@ -420,6 +485,7 @@ const InfoCardModal = ({
                   </tbody>
                 </table>
               </div>
+              <AsakoPagination page={pagination.current_page} setPage={setPage} pagination={pagination} />
             </Col>
           </Row>
         </Modal.Body>

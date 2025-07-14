@@ -156,6 +156,32 @@ const taskService = {
     getTasks: async(projectId) => {
         const response = await getAxiosInstance().get(`v1/projects/${projectId}/tasks`)
         return response.data;
-    }
+    },
+    searchResponsibleMembers: async (projectId, columnId, cardId, search = '', column = '') => {
+    const params = {};
+        if (search) params.search = search;
+        if (column) params.column = column;
+        const response = await getAxiosInstance().get(
+            `v1/projects/${projectId}/task-columns/${columnId}/task-cards/${cardId}/responsible-members/search`,
+            { params }
+        );
+        return response.data;
+    },
+    getPointsByResponsible: async (projectId, columnId, cardId) => {
+    const response = await getAxiosInstance().get(
+        `v1/projects/${projectId}/task-columns/${columnId}/task-cards/${cardId}/responsible-members/points`
+    );
+    return response.data;
+    },
+    
+    getResponsibleMembersPaginated: async (projectId, taskColumnId, cardId, { search = '', page = 1, perPage = 5 }) => {
+    const params = { search, page, per_page: perPage };
+    const { data } = await getAxiosInstance().get(
+      `/v1/projects/${projectId}/task-columns/${taskColumnId}/task-cards/${cardId}/responsible-members-paginated`,
+      { params }
+    );
+    return data;
+    },
+
 }
 export default taskService;
