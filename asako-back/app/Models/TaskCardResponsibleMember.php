@@ -13,7 +13,7 @@ class TaskCardResponsibleMember extends Model
     // Activer les timestamps pour gérer created_at et updated_at automatiquement
     public $timestamps = true;
 
-    public const RESPONSIBLE_PAGINATION = 50;
+    public const RESPONSIBLE_PAGINATION = 5;
 
     protected $table = 'task_card_responsible_members';
 
