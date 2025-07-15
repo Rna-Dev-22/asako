@@ -11,7 +11,7 @@ class TaskResponsibleRequest extends FormRequest
     {
         return [
         'user_id' => 'required|exists:users,id',
-        'point' => 'required|integer|between:1,10',
+        'point' => 'required|integer|min:1',
         'created_at' => 'required|date',
         'updated_at' => 'required|date',
         'task_card_id' => 'required|exists:task_cards,id',
@@ -25,7 +25,7 @@ class TaskResponsibleRequest extends FormRequest
             'user_id.required' => 'L\'identifiant de l\'utilisateur est requis.',
             'user_id.exists' => 'L\'utilisateur spécifié n\'existe pas.',
             'point.required' => 'Les points sont requis.',
-            'point.between' => 'Les points doivent être compris entre 1 et 10.',
+            'point.min' => 'Les points doivent être au moins 1.',
             'created_at.required' => 'La date de création est requise.',
             'created_at.date' => 'La date de création doit être valide.',
             'updated_at.required' => 'La date de mise à jour est requise.',

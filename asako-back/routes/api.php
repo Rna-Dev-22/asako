@@ -162,12 +162,15 @@ Route::group([
     Route::get('/{cardId}/all-members', [TaskController::class, 'getMemberInAndNotInCard']);
     Route::post('/{cardId}/members', [TaskController::class, 'addMemberToCard']);
     Route::delete('/{cardId}/members/{userId}', [TaskController::class, 'removeMemberFromCard']);
+    Route::get('/{cardId}/responsible-members/points', [TaskController::class, 'getPointsByResponsible']);
     Route::get('/{taskCardId}', [TaskController::class, 'getTaskCardById']);
     Route::get('/{cardId}/attachments', [TaskController::class, 'getAttachmentsByCard']);
     Route::post('/{taskCardId}/attachments', [TaskController::class, 'addAttachment']);
     Route::delete('/{taskCardId}/attachments/{attachementId}', [TaskController::class, 'removeAttachment']);
     Route::post('/{cardId}/responsible-members', [TaskController::class, 'addResponsible']);
     Route::get('/{cardId}/responsible-members', [TaskController::class, 'getResponsibleMembers']);
+    Route::get('/{taskCardId}/responsible-members-paginated', [TaskController::class, 'getResponsibleMembersPaginated']);
+    Route::get('/{cardId}/responsible-members/search', [TaskController::class, 'searchResponsibleMembers']);    
     Route::put('/{cardId}/responsible-members/{userId}/{point}', [TaskController::class, 'updateResponsiblePoint']);
     Route::delete('/{cardId}/responsible-members/{userId}', [TaskController::class, 'deleteResponsible']);
 });
