@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\CashMovement;
 use App\Models\CashMovementType;
 use App\Models\VCashMovementsLib;
+use App\Models\Project;
 use App\Repositories\CashMovementRepository;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -82,6 +83,9 @@ class CashMovementService
     public function addCashMovement(array $data, int $projectId) : CashMovement {
         $data['project_id'] = $projectId;
         $cashMovementType = $this->cashMovementTypeService->getCashMovementTypeById($data['cash_movement_type_id']);
+        if (strtolower($cashMovementType->name) === 'formation') {
+            $data['supplier_id'] = null;
+        }
         $cash = $data['quantity'] * $data['unit_price'];
         if ($cashMovementType->movement < CashMovementType::CASH_MOVEMENT_TYPE_DEFINITION) {
             $data['total_inflow'] = 0;
@@ -101,7 +105,12 @@ class CashMovementService
      * @return void
      */
     public function updateCashMovement(array $data, int $cashMovementId) : void {
+        $projectId = $data['project_id'] ?? null;
+        $project = $projectId ? Project::find($projectId) : null;
         $cashMovementType = $this->cashMovementTypeService->getCashMovementTypeById($data['cash_movement_type_id']);
+        if ($project && $project->project_type_id == 1) {
+            $data['supplier_id'] = null;
+        }
         $cash = $data['quantity'] * $data['unit_price'];
         if ($cashMovementType->movement < CashMovementType::CASH_MOVEMENT_TYPE_DEFINITION) {
             $data['total_inflow'] = 0;
