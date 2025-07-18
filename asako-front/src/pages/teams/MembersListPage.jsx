@@ -37,11 +37,9 @@ const MembersListPage = () => {
         teamService.getMemberByProjectId(projectId)
             .then(result => {
                 const filteredMembers = isTrainersRoute 
-                    ? result.filter(member => {
-                        const isTrainer = member.profil_id === 3 && 
-                                         member.roles.some(role => role.name.toLowerCase() === 'formateur');
-                        return isTrainer;
-                      })
+                    ? result.filter(member =>
+                        member.roles.some(role => role.name.toLowerCase() === 'formateur')
+                    )
                     : result;
                 setMembers(filteredMembers);
             })
