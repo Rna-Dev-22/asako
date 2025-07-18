@@ -21,6 +21,8 @@ const CashMovement = () => {
     const [cashMovements, setCashMovements] = useState([]);
     const [page, setPage] = useState(1);
     const [showBilletageModal, setShowBilletageModal] = useState(false);
+    const { projectType, getProjectType } = useProfil();
+    const FORMATION = 1;
     const [pagination, setPagination] = useState({
         per_page: 1,
         total: 0,
@@ -115,6 +117,15 @@ const CashMovement = () => {
     const redirectToParameter = () => {
         history.push('parameters');
     }
+
+    useEffect(() => {
+        if (!projectType) {
+            getProjectType();
+        }
+    }, []);
+
+    const hideSupplierColumn = projectType === FORMATION;
+    const isFormationProject = projectType === FORMATION;
 
     return (
         <>
@@ -220,8 +231,8 @@ const CashMovement = () => {
                                 <th className="responsable">Responsable</th>
                                 <th className="cash_register">Caisse</th>
                                 <th className="type">Type</th>
-                                <th className="product">Produit</th>
-                                <th className="supplier">Fournisseur</th>
+                                <th className={`product ${isFormationProject ? 'product-wide' : ''}`}>Produit</th>
+                                {!hideSupplierColumn && <th>Fournisseur</th>}
                                 <th className="quantity">Qte</th>
                                 <th className="unit_price">(Ar) PU</th>
                                 <th className="total_inflow">(Ar) Entrée totale</th>
@@ -234,7 +245,7 @@ const CashMovement = () => {
                         <tbody>
                             {admin && 
                             <tr className="input-line">
-                                <AddCashMovementLine options={options} loadData={loadData}/>
+                                    <AddCashMovementLine options={options} loadData={loadData} hideSupplierColumn={hideSupplierColumn} />
                             </tr>
                             }
                             {cashMovements.length === 0 && 
@@ -243,7 +254,7 @@ const CashMovement = () => {
                                 </tr>
                             }
                             {cashMovements.map((cashMovement) => (
-                                <CashMovementLine key={cashMovement.id} cashMovement={cashMovement} options={options} loadData={loadData}/>
+                                <CashMovementLine key={cashMovement.id} cashMovement={cashMovement} options={options} loadData={loadData} hideSupplierColumn={hideSupplierColumn}/>
                             ))}
                         </tbody>
                     </Table>
