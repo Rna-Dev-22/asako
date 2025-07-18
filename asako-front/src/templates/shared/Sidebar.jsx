@@ -222,6 +222,12 @@ const Sidebar = ({setSidebarWidth}) => {
                 <span className="menu-title">Formateurs</span>
               </Link>
             </li>
+            <li className={isPathActive(`/projects/${projectId}/trainings`) ? 'nav-item active' : 'nav-item'}>
+              <Link className="nav-link" to={`/projects/${projectId}/trainings`}>
+                <i className="bi bi-backpack-fill menu-icon"></i>
+                <span className="menu-title">Formation</span>
+              </Link>
+            </li>
           </>
         )}
         <li className={isPathActive(`/projects/choose`) ? 'nav-item active' : 'nav-item'}>
