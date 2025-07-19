@@ -210,7 +210,7 @@ const CashMovement = () => {
                     </Card.Title>
                     <ul>
                         <li><strong>Qte: </strong>Quantité</li>
-                        <li><strong>PU: </strong>Prix Unitaire</li>
+                        <li><strong>PU: </strong>Prix Unitaire ( en Ariary )</li>
                         {(options.cash_movements_types.length === 0) &&
                         <li>
                         Aucun type de mouvement n'est encore enregistrée.
@@ -234,9 +234,9 @@ const CashMovement = () => {
                                 <th className={`product ${isFormationProject ? 'product-wide' : ''}`}>Produit</th>
                                 {!hideSupplierColumn && <th>Fournisseur</th>}
                                 <th className="quantity">Qte</th>
-                                <th className="unit_price">(Ar) PU</th>
-                                <th className="total_inflow">(Ar) Entrée totale</th>
-                                <th className="total_outflow">(Ar) Sortie totale</th>
+                                <th className="unit_price">PU</th>
+                                <th className="total_inflow">Entrée totale</th>
+                                <th className="total_outflow">Sortie totale</th>
                                 {admin && 
                                 <th>Action</th>
                                 }

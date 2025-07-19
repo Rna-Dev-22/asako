@@ -182,7 +182,7 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn }) => {
                 <FormText
                     formClass="input"
                     name="quantity"
-                    value={formData.quantity}
+                    value={formData.quantity || 1}
                     placeholder="Quantité"
                     handleChange={handleChange}
                     error={showError(errors, "quantity")}
