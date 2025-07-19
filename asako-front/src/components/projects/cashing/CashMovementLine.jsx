@@ -223,10 +223,15 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
                 <>
                     <td className="movement_date">{formatDate(cashMovement.movement_date)}</td>
                     <td className="responsable">{cashMovement.member_first_name}</td>
-                    <td className="cash_register">{cashMovement.cash_register_name || "N/A"}</td>
-                    <td className="type"><Badge pill bg={cashingService.isInflow(cashMovement) ? 'success' : 'danger'} style={{padding: '5px 10px'}}>{cashMovement.cash_movement_type_name || "N/A"}</Badge></td>
+                    <td className="cash_register">{cashMovement.cash_register_name || "Non renseigné"}</td>
+                    <td className="type"><Badge pill bg={cashingService.isInflow(cashMovement) ? 'success' : 'danger'} style={{padding: '5px 10px', textWrap: 'wrap'}}>{cashMovement.cash_movement_type_name || "Non renseigné"}</Badge></td>
                     <td className={`product ${hideSupplierColumn ? 'product-wide' : ''}`}>
                         {cashMovement.product || "Non renseigné"}
+                    </td>
+                    <td className="supplier">
+                        <Link to={`/projects/${projectId}/suppliers/${cashMovement.supplier_id}`}>
+                        {cashMovement.supplier_name}
+                        </Link>
                     </td>
                     {!hideSupplierColumn && (
                         <td className="supplier">

@@ -43,9 +43,7 @@
 .cash-movement__card {
     .body {
         .cash-movement__table {
-            position: relative;
             table-layout: fixed;
-            max-width: inherit;
             tr {
                 width: inherit;
             }
@@ -70,40 +68,45 @@
             }
             .movement_date {
                 width: 8%;
-                text-align: end;
+                text-align: center;
             }
             .responsable {
-                width: 8%;
+                width: 125px;
+                text-wrap: wrap;
             }
             .cash_register {
-                width: 10%;
+                width: 100px;
+                text-align: center;
             }
             .type {
                 width: 7%;
+                text-align: center;
             }
             .product {
-                width: 20%;
+                width: 250px;
+                text-wrap: wrap;
             }
             .product-wide {
                 width: 27%;
             }
             .supplier {
-                width: 8%;
+                width: 110px;
+                text-wrap: wrap;
             }
             .quantity {
-                width: 4%;
+                width: 70px;
                 text-align: end;
             }
             .unit_price {
-                width: 8%;
+                width: 100px;
                 text-align: end;
             }
             .total_inflow {
-                width: 10%;
+                width: 115px;
                 text-align: end;
             }
             .total_outflow {
-                width: 10%;
+                width: 115px;
                 text-align: end;
             }
             .action {
