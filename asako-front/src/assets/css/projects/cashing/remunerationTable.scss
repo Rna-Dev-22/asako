@@ -1,0 +1,64 @@
+.reset{
+    height: 3rem;
+    margin-left: 20%;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.cursor-not-allowed {
+  cursor: not-allowed !important;
+}
+.form-label{
+  font-weight: 500;
+}
+
+.header-modal-inactifs {
+  background-color: var(--primary-color);
+  color: var(--font-color-light);
+}
+
+.table-inactifs td,
+.table-inactifs th {
+  white-space: normal !important;
+  word-break: break-word;
+  vertical-align: middle;
+  max-width: 15.62rem;
+}
+
+.table-inactifs td:nth-child(2),
+.table-inactifs th:nth-child(2) {
+  white-space: nowrap !important;
+  word-break: normal !important;
+  max-width: none;
+}
+.btn-calcul{
+  margin-right: 5%;
+}
+.btn-innactif{
+  background-color:var(--primary-color);
+}
+.asako-btn{
+  background-color:var(--primary-color);
+  color: var(--font-color-light);
+  border: none;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 0.25rem;
+  transition: background-color 0.3s ease;
+}
+.same-width-badge {
+  min-width: 4rem;
+  display: inline-block;
+  text-align: center;
+  border-radius: 1rem;  
+}
+.table-scroll-4 {
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+
+

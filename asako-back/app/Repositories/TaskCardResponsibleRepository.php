@@ -166,7 +166,140 @@ class TaskCardResponsibleRepository
             });
         }
 
-        return $query->orderByDesc('created_at')->paginate($perPage);
+            return $query->orderByDesc('created_at')->paginate($perPage);
+    }
+
+  public function getRemunerationsByProjectForCurrentMonthPaginated($projectId, $perPage = 5, $page = 1, $filters = [])
+    {
+        $subQuery = \DB::table('task_card_responsible_members as tcrm')
+            ->join('task_cards as tc', 'tcrm.task_card_id', '=', 'tc.id')
+            ->join('task_columns as tcol', 'tc.task_column_id', '=', 'tcol.id')
+            ->where('tcol.project_id', $projectId)
+            ->whereNull('tcrm.deleted_at')
+            ->whereNull('tc.deleted_at')
+            ->whereNull('tcol.deleted_at')
+            ->whereYear('tcrm.created_at', date('Y'))
+            ->whereMonth('tcrm.created_at', date('m'))
+            ->groupBy('tcrm.user_id')
+            ->select(
+                'tcrm.user_id',
+                \DB::raw('SUM(tcrm.point) as total_points')
+            );
+
+        $query = \DB::table('users as u')
+            ->join('project_user_profils as pup', function ($join) use ($projectId) {
+                $join->on('pup.user_id', '=', 'u.id')
+                    ->where('pup.project_id', '=', $projectId)
+                    ->whereNull('pup.deleted_at');
+            })
+            ->join('profils as p', 'pup.profil_id', '=', 'p.id')
+            ->leftJoinSub($subQuery, 'points', function ($join) {
+                $join->on('points.user_id', '=', 'u.id');
+            })
+            ->join('project_user_roles as pur', function ($join) use ($projectId) {
+                $join->on('pur.user_id', '=', 'u.id')
+                    ->where('pur.project_id', '=', $projectId)
+                    ->whereNull('pur.deleted_at');
+            })
+            ->join('roles as r', 'pur.role_id', '=', 'r.id')
+            ->select(
+                'u.id as user_id',
+                'u.first_name',
+                'u.last_name',
+                'p.name as profil',
+                \DB::raw("GROUP_CONCAT(DISTINCT r.name ORDER BY r.name SEPARATOR ', ') as roles"),
+                \DB::raw('COALESCE(points.total_points, 0) as total_points')
+            )
+            ->groupBy('u.id', 'u.first_name', 'u.last_name', 'p.name', 'points.total_points')
+            ->having('total_points', '>', 0)
+            ->orderByDesc('total_points');
+
+        // FILTRES
+        if (!empty($filters['name'])) {
+            $query->where(function($q) use ($filters) {
+                $q->where('u.first_name', 'like', '%'.$filters['name'].'%')
+                ->orWhere('u.last_name', 'like', '%'.$filters['name'].'%')
+                ->orWhereRaw("CONCAT(u.first_name, ' ', u.last_name) LIKE ?", ['%'.$filters['name'].'%']);
+            });
+        }
+        if (!empty($filters['profil']) && $filters['profil'] !== 'Tous') {
+            $query->where('p.name', $filters['profil']);
+        }
+        if (!empty($filters['role']) && $filters['role'] !== 'Tous') {
+            $query->havingRaw("FIND_IN_SET(?, roles)", [$filters['role']]);
+        }
+
+        $pagination = $query->paginate($perPage, ['*'], 'page', $page);
+
+        $totalPointsMois = \DB::table('task_card_responsible_members as tcrm')
+            ->join('task_cards as tc', 'tcrm.task_card_id', '=', 'tc.id')
+            ->join('task_columns as tcol', 'tc.task_column_id', '=', 'tcol.id')
+            ->where('tcol.project_id', $projectId)
+            ->whereNull('tcrm.deleted_at')
+            ->whereNull('tc.deleted_at')
+            ->whereNull('tcol.deleted_at')
+            ->whereYear('tcrm.created_at', date('Y'))
+            ->whereMonth('tcrm.created_at', date('m'))
+            ->sum('tcrm.point');
+
+        return [
+            'data' => $pagination->items(),
+            'current_page' => $pagination->currentPage(),
+            'last_page' => $pagination->lastPage(),
+            'per_page' => $pagination->perPage(),
+            'total' => $pagination->total(),
+            'total_points_mois' => $totalPointsMois // AJOUT ICI
+        ];
+    }
+
+
+    // Récupération des options de filtre pour la rémunération
+    public function getRemunerationFilterOptions($projectId)
+    {
+        // Noms (concaténer prénom + nom
+        $names = \DB::table('users as u')
+            ->join('project_user_profils as pup', function ($join) use ($projectId) {
+                $join->on('pup.user_id', '=', 'u.id')
+                    ->where('pup.project_id', '=', $projectId)
+                    ->whereNull('pup.deleted_at');
+            })
+            ->select(\DB::raw("CONCAT(u.first_name, ' ', u.last_name) as name"))
+            ->distinct()
+            ->orderBy('name')
+            ->pluck('name')
+            ->toArray();
+
+        // Profils
+        $profils = \DB::table('profils as p')
+            ->join('project_user_profils as pup', function ($join) use ($projectId) {
+                $join->on('pup.profil_id', '=', 'p.id')
+                    ->where('pup.project_id', '=', $projectId)
+                    ->whereNull('pup.deleted_at');
+            })
+            ->select('p.name')
+            ->distinct()
+            ->orderBy('p.name')
+            ->pluck('name')
+            ->toArray();
+
+        // Rôles
+        $roles = \DB::table('roles as r')
+            ->join('project_user_roles as pur', function ($join) use ($projectId) {
+                $join->on('pur.role_id', '=', 'r.id')
+                    ->where('pur.project_id', '=', $projectId)
+                    ->whereNull('pur.deleted_at');
+            })
+            ->select('r.name')
+            ->distinct()
+            ->orderBy('r.name')
+            ->pluck('name')
+            ->toArray();
+
+        return [
+            'names' => $names,
+            'profils' => $profils,
+            'roles' => $roles
+        ];
     }
 
 }

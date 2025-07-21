@@ -1,0 +1,99 @@
+import React, { useEffect, useState } from "react";
+import { Modal, Button, Spinner, Table } from "react-bootstrap";
+import { useParams } from "react-router-dom";
+import teamService from "services/teamService";
+import taskService from "services/taskService";
+import "../../../assets/css/projects/cashing/remunerationTable.scss";
+
+const ModalMembresInactifs = ({ show, onClose }) => {
+  const { projectId } = useParams();
+  const [loading, setLoading] = useState(false);
+  const [inactifs, setInactifs] = useState([]);
+
+  useEffect(() => {
+    if (!show) return;
+    setLoading(true);
+
+    Promise.all([
+      teamService.getMemberByProjectId(projectId),
+      taskService.getPaginated(projectId, 1, 100, {})
+    ])
+      .then(([allMembers, remunData]) => {
+        const activeUserIds = Array.isArray(remunData.data)
+          ? remunData.data.map(r => String(r.user_id))
+          : [];
+        const inactifs = Array.isArray(allMembers)
+          ? allMembers.filter(member => !activeUserIds.includes(String(member.id)))
+          : [];
+        setInactifs(inactifs);
+      })
+      .catch(() => setInactifs([]))
+      .finally(() => setLoading(false));
+  }, [show, projectId]);
+
+
+  const getRoles = (user) => {
+    if (Array.isArray(user.roles)) {
+      return user.roles
+        .map(r => typeof r === "string" ? r : (r?.name ?? "-"))
+        .join(", ");
+    }
+    if (typeof user.roles === "object" && user.roles !== null) {
+      return user.roles.name ?? "-";
+    }
+    if (user.role) {
+      return typeof user.role === "string"
+        ? user.role
+        : (user.role.name ?? "-");
+    }
+    return "-";
+  };
+
+  return (
+    <Modal show={show} onHide={onClose} centered size="md">
+      <Modal.Header className="header-modal-inactifs">
+        <Modal.Title className="fw-bold">Membres inactifs ce mois-ci</Modal.Title>
+      </Modal.Header>
+      <Modal.Body>
+        {loading ? (
+          <div className="text-center py-4">
+            <Spinner animation="border" size="sm" className="me-2" /> Chargement…
+          </div>
+        ) : !inactifs.length ? (
+          <div className="text-muted text-center py-2">
+            Aucun membre inactif ce mois-ci.
+          </div>
+        ) : (
+          <div className="table-responsive table-scroll-4">
+            <Table striped hover bordered className="mb-0 align-middle table-inactifs">
+              <thead className="table-light">
+                <tr>
+                  <th className="text-capitalize">Nom Complet</th>
+                  <th className="text-capitalize">Profil</th>
+                  <th className="text-capitalize">Rôle</th>
+                </tr>
+              </thead>
+              <tbody>
+                {inactifs.map((user, idx) => (
+                  <tr key={user.id || idx}>
+                    <td className="fw-semibold">
+                      <i className="bi bi-person-dash me-2 text-secondary" />
+                      {user.first_name} {user.last_name}
+                    </td>
+                    <td>{user.profil ?? "-"}</td>
+                    <td>{getRoles(user)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </div>
+        )}
+      </Modal.Body>
+      <Modal.Footer>
+        <Button className="btn-lg px-5 py-2 btn-innactif" onClick={onClose}>Fermer</Button>
+      </Modal.Footer>
+    </Modal>
+  );
+};
+
+export default ModalMembresInactifs;

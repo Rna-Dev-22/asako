@@ -198,6 +198,12 @@ const Sidebar = ({setSidebarWidth}) => {
             </ul>
           </Collapse>
         </li>
+        <li className={isPathActive(`/projects/${projectId}/remuneration`) ? 'nav-item active' : 'nav-item'}>
+              <Link className="nav-link" to={`/projects/${projectId}/remuneration`}>
+                <i className="bi bi-cash-stack menu-icon"></i>
+                <span className="menu-title">Rémunération</span>
+              </Link>
+            </li>
         {profilTypeId === TYPE_PROJET.BOUTIQUE && (
           <>
             <li className={isPathActive(`/projects/${projectId}/suppliers`) ? 'nav-item active' : 'nav-item'}>

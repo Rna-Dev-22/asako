@@ -15,6 +15,7 @@ import OrderPage from 'pages/projects/clients/OrderPage';
 import NewOrderPage from 'pages/projects/clients/NewOrderPage';
 import OrderDetailPage from 'pages/projects/clients/OrderDetailPage';
 import TrainingsPage from 'pages/projects/trainings/TrainingsPage.jsx';
+import RemunerationTable from 'pages/projects/remuneration/RemunerationTable.jsx';
 
 const ProjectRoute = () => {
   const { path } = useRouteMatch();
@@ -35,6 +36,7 @@ const ProjectRoute = () => {
         <Route exact path={`${path}/orders/:orderId`} component={OrderDetailPage} />
         <Route exact path={`${path}/trainings`} component={TrainingsPage} />
         <Route exact path={`${path}/trainings/new`} component={TrainingsPage} />
+        <Route exact path={`${path}/remuneration`} component={RemunerationTable} />
         <TaskProvider>
           <Route exact path={`${path}/teams/tasks`} component={TaskPage} />
         </TaskProvider>
