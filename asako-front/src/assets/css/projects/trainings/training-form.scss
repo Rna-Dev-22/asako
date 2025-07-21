@@ -1,22 +1,27 @@
 .training-form-container {
-  background-color: #f1f5fb;
+  background-color: var(--neutral-color);
+
+  .mb-2 {
+    font-size: 0.875rem;
+    color: --font-color-gray;
+  }
 
   .card {
     border-radius: 12px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
-    background-color: #ffffff;
+    background-color: var(--bg-task-card);
   }
 
   .card-header {
     padding: 16px 24px;
-    background-color: #ffffff;
-    border-bottom: 1px solid #e5e5e5;
+    background-color: var(--bg-task-card);
+    border-bottom: 1px solid var(--border-color);
 
     h2 {
       margin: 0;
       font-size: 1.4rem;
       font-weight: 600;
-      color: #333;
+      color: var(--font-color-gray);
     }
   }
 
@@ -53,7 +58,7 @@
     }
 
     .quill {
-      border: 1px solid #ced4da;
+      border: 1px solid var(--border-color);
       border-radius: 8px;
     }
 
@@ -76,7 +81,7 @@
     font-weight: 500;
     text-align: center;
     color: #fff;
-    background-color: #5c27fe;
+    background-color: var(--primary-color);
     border: none;
     border-radius: 8px;
     transition: 0.2s ease;
@@ -87,7 +92,7 @@
     }
 
     &:disabled {
-      background-color: #9d8dfc;
+      background-color: (var(--primary-color-disabled));
     }
 
     &.asako-btn-primary {

@@ -28,7 +28,6 @@ class TrainingService
             $type = $this->trainingRepository->createTrainingType($data);
             return response()->json(['data' => $type, 'message' => 'Type créé avec succès'], 201);
         } catch (\Exception $e) {
-            \Log::error('Erreur createTrainingType: ' . $e->getMessage());
             return response()->json(['error' => 'Erreur serveur : ' . $e->getMessage()], 500);
         }
     }
@@ -39,7 +38,6 @@ class TrainingService
             $type = $this->trainingRepository->updateTrainingType($id, $data);
             return response()->json(['data' => $type, 'message' => 'Type modifié avec succès']);
         } catch (\Exception $e) {
-            \Log::error('Erreur updateTrainingType: ' . $e->getMessage());
             return response()->json(['error' => 'Erreur serveur : ' . $e->getMessage()], 500);
         }
     }
@@ -52,7 +50,6 @@ class TrainingService
         } catch (\RuntimeException $e) {
             return response()->json(['error' => $e->getMessage()], 409);
         } catch (\Exception $e) {
-            \Log::error('Erreur deleteTrainingType: ' . $e->getMessage());
             return response()->json(['error' => 'Erreur serveur : ' . $e->getMessage()], 500);
         }
     }

@@ -69,7 +69,7 @@ const TrainingForm = ({ submit, oldData }) => {
             </div>
             <div className="training-form-container">
                 <Form onSubmit={handleSubmit}>
-                    <div className="mb-2" style={{ fontSize: "0.875rem", color: "#6c757d" }}>
+                    <div className="mb-2">
                         <span className="text-danger">*</span> Champs obligatoires
                     </div>
                     <Row>
