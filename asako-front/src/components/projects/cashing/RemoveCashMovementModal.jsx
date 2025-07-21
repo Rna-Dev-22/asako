@@ -43,7 +43,7 @@ const RemoveCashMovementModal = ({ cashMovement, loadData }) => {
                 </Modal.Body>
                 <Modal.Footer className="footer">
                     <button className="asako-btn asako-btn-secondary" onClick={handleClose}>Annuler</button>
-                    <button className="asako-btn asako-btn-danger" onClick={handleDelete}>Danger</button>
+                    <button className="asako-btn asako-btn-danger" onClick={handleDelete}>Effacer</button>
                 </Modal.Footer>
             </Modal>
         </>

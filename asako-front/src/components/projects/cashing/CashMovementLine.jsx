@@ -226,7 +226,7 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
                     <td className="cash_register">{cashMovement.cash_register_name || "N/A"}</td>
                     <td className="type"><Badge pill bg={cashingService.isInflow(cashMovement) ? 'success' : 'danger'} style={{padding: '5px 10px'}}>{cashMovement.cash_movement_type_name || "N/A"}</Badge></td>
                     <td className={`product ${hideSupplierColumn ? 'product-wide' : ''}`}>
-                        {cashMovement.product || "N/A"}
+                        {cashMovement.product || "Non renseigné"}
                     </td>
                     {!hideSupplierColumn && (
                         <td className="supplier">
