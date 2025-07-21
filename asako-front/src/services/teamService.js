@@ -57,7 +57,114 @@ const teamService = {
     getMemberByProjectId: async (projectId) => {
         const response = await getAxiosInstance().get(`/v1/projects/${projectId}/members`);
         return response.data;
-    }
+    },
+
+    /**
+     * Crée une nouvelle formation
+     * 
+     * @param {Object} data Les données de la formation
+     * @returns 
+     */
+    createTraining: async (data) => {
+        const response = await getAxiosInstance().post(`/v1/trainings`, data);
+        return response.data;
+    },
+
+    /**
+     * Met à jour une formation existante
+     * @param {Object} data Les données de la formation
+     * @param {Int16Array} trainingId L'identifiant de la formation
+     * @returns 
+     */
+    updateTraining: async (trainingId, data) => {
+        const response = await getAxiosInstance().put(`/v1/trainings/${trainingId}`, data);
+        return response.data;
+    },
+
+
+    /**
+     * Supprime une formation
+     * @param {Int16Array} trainingId L'identifiant de la formation
+     * @returns 
+     */
+    deleteTraining: async (trainingId) => {
+        const response = await getAxiosInstance().delete(`/v1/trainings/${trainingId}`);
+        return response.data;
+    },
+
+
+    /**
+     * Récupère tous les types de formation
+     */
+    getTrainingTypes: async () => {
+        const response = await getAxiosInstance().get(`/v1/trainings/types`);
+        return response.data;
+    },
+
+    /**
+     * Récupère un type de formation par son identifiant
+     * @param {Int16Array} id L'identifiant du type de formation
+     * @returns 
+     */
+    getAllTrainingTypes: async () => {
+        const response = await getAxiosInstance().get(`/v1/trainings/types`);
+        return response.data;
+    },
+
+    /**
+     * Crée un nouveau type de formation
+     * @param {Object} data Les données du type de formation
+     * @returns 
+     */
+    createTrainingType: async (data) => {
+        const response = await getAxiosInstance().post(`/v1/trainings/types`, data);
+        return response.data;
+    },
+
+    /**
+     * Met à jour un type de formation
+     * @param {Int16Array} id L'identifiant du type de formation
+     * @param {Object} data Les données à mettre à jour
+     * @returns 
+     */
+    updateTrainingType: async (id, data) => {
+        const response = await getAxiosInstance().put(`/v1/trainings/types/${id}`, data);
+        return response.data;
+    },
+    /**
+     * Supprime un type de formation
+     * @param {Int16Array} id L'identifiant du type de formation
+     * @returns 
+     */
+    deleteTrainingType: async (id) => {
+        const response = await getAxiosInstance().delete(`/v1/trainings/types/${id}`);
+        return response.data;
+    },
+
+    /**
+     * Récupère les formations paginées
+     * @param {Int16Array} page Le numéro de la page à charger
+     * @param {Int16Array} perPage Le nombre d'éléments par page
+     * @returns 
+     */
+    getTrainingsPaginated: async (page = 1, perPage = 10) => {
+        const response = await getAxiosInstance().get(`/v1/trainings?page=${page}&per_page=${perPage}`);
+        return response.data;
+    },
+
+    /**
+     * Récupère les formations filtrées
+     * @param {Object} filters Les filtres à appliquer
+     * @param {Int16Array} page Le numéro de la page à charger
+     * @param {Int16Array} perPage Le nombre d'éléments par page
+     * @returns 
+     */
+    getTrainingsFiltered: async (filters, page = 1, perPage = 10) => {
+        const params = new URLSearchParams({ ...filters, page, per_page: perPage });
+        const response = await getAxiosInstance().get(`/v1/trainings/filtered?${params.toString()}`);
+        return response.data;
+    },
+
 
 }
 export default teamService;

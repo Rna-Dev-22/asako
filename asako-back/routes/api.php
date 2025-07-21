@@ -17,6 +17,7 @@ use App\Http\Controllers\ProjectTypeController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TrainingController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -183,6 +184,21 @@ Route::group([
     Route::put('/{profilId}', [ProfilController::class, 'updateProfil']);
     Route::get('/', [ProfilController::class, 'getAllProfil']);
     
+});
+
+Route::group([
+    'prefix' => 'v1/trainings'
+], function ($router) {
+    Route::get('/types', [TrainingController::class, 'getTrainingTypes']);
+    Route::post('/types', [TrainingController::class, 'storeTrainingType']);
+    Route::put('/types/{id}', [TrainingController::class, 'updateTrainingType']);
+    Route::delete('/types/{id}', [TrainingController::class, 'deleteTrainingType']);
+    Route::get('/', [TrainingController::class, 'index']);
+    Route::post('/', [TrainingController::class, 'store']);
+    Route::get('/filtered', [TrainingController::class, 'getFilteredTrainings']);
+    Route::get('/{id}', [TrainingController::class, 'show']);
+    Route::put('/{id}', [TrainingController::class, 'update']);
+    Route::delete('/{id}', [TrainingController::class, 'destroy']);
 });
 
 
