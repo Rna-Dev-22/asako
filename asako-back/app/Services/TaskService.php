@@ -335,5 +335,15 @@ class TaskService {
             $projectId, $taskColumnId, $taskCardId, $search, $perPage
         );
     }    
+      
+    public function getProjectRemunerationsForCurrentMonthPaginated($projectId, $perPage = 5, $page = 1, $filters = [])
+    {
+        return $this->taskCardResponsibleRepository->getRemunerationsByProjectForCurrentMonthPaginated($projectId, $perPage, $page, $filters);
+    }
 
+    public function getRemunerationFilterOptions($projectId)
+    {
+        return $this->taskCardResponsibleRepository->getRemunerationFilterOptions($projectId);
+    }
+    
 }

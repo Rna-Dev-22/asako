@@ -420,4 +420,34 @@ class TaskController extends ConnectedController
         }
     }
 
+    public function getProjectRemunerationsForCurrentMonth(Request $request, int $projectId): JsonResponse
+    {
+        try {
+            $page = $request->get('page', 1);
+            $perPage = $request->get('per_page', 5);
+            
+            $filters = [
+                'name' => trim($request->get('name', '')),
+                'profil' => $request->get('profil', ''),
+                'role' => $request->get('role', ''),
+            ];
+
+            $remunerations = $this->taskService->getProjectRemunerationsForCurrentMonthPaginated($projectId, $perPage, $page, $filters);
+
+            return response()->json($remunerations);
+        } catch (\Exception $e) {
+            return $this->responseWithErrorAndDefaultMessage($e);
+        }
+    }
+
+    public function getRemunerationFilterOptions(int $projectId): JsonResponse
+    {
+        try {
+            $options = $this->taskService->getRemunerationFilterOptions($projectId);
+            return response()->json($options);
+        } catch (\Exception $e) {
+            return $this->responseWithErrorAndDefaultMessage($e);
+        }
+    }
+        
 }
