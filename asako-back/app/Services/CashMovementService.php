@@ -108,7 +108,7 @@ class CashMovementService
         $projectId = $data['project_id'] ?? null;
         $project = $projectId ? Project::find($projectId) : null;
         $cashMovementType = $this->cashMovementTypeService->getCashMovementTypeById($data['cash_movement_type_id']);
-        if ($project && $project->project_type_id == 1) {
+        if ($project && $project->project_type_id == Project::TYPE_FORMATION) {
             $data['supplier_id'] = null;
         }
         $cash = $data['quantity'] * $data['unit_price'];

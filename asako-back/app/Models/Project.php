@@ -7,6 +7,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Project extends Model
 {
+
+    public const TYPE_FORMATION = 1;
+    public const TYPE_BOUTIQUE = 2;
+
     use HasFactory;
 
     public $timestamps = false;
@@ -21,5 +25,13 @@ class Project extends Model
 
     public function type(){
         return $this->belongsTo(ProjectType::class, 'project_type_id');
+    }
+
+    public static function getTypeNames(): array
+    {
+        return [
+            self::TYPE_FORMATION => 'FORMATION',
+            self::TYPE_BOUTIQUE => 'BOUTIQUE',
+        ];
     }
 }

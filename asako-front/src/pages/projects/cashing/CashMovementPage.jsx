@@ -243,18 +243,32 @@ const CashMovement = () => {
                             </tr>
                         </thead>
                         <tbody>
-                            {admin && 
-                            <tr className="input-line">
-                                    <AddCashMovementLine options={options} loadData={loadData} hideSupplierColumn={hideSupplierColumn} />
-                            </tr>
-                            }
-                            {cashMovements.length === 0 && 
-                                <tr>
-                                    <td colSpan={11} style={{textAlign: 'center'}}>Aucun mouvement</td>
-                                </tr>
+                            {admin &&
+                                <>
+                                    <tr className="input-line">
+                                        <AddCashMovementLine
+                                            options={options}
+                                            loadData={loadData}
+                                            hideSupplierColumn={hideSupplierColumn}
+                                        />
+                                    </tr>
+                                    {cashMovements.length === 0 && (
+                                        <tr>
+                                            <td colSpan={hideSupplierColumn ? 10 : 11} style={{ textAlign: 'center' }}>
+                                                Aucun mouvement
+                                            </td>
+                                        </tr>
+                                    )}
+                                </>
                             }
                             {cashMovements.map((cashMovement) => (
-                                <CashMovementLine key={cashMovement.id} cashMovement={cashMovement} options={options} loadData={loadData} hideSupplierColumn={hideSupplierColumn}/>
+                                <CashMovementLine
+                                    key={cashMovement.id}
+                                    cashMovement={cashMovement}
+                                    options={options}
+                                    loadData={loadData}
+                                    hideSupplierColumn={hideSupplierColumn}
+                                />
                             ))}
                         </tbody>
                     </Table>
