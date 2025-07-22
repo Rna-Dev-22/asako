@@ -183,5 +183,25 @@ const taskService = {
     return data;
     },
 
+    getPaginated: async (projectId, page = 1, perPage = 5, filters = {}) => {     
+        const params = { page, per_page: perPage };
+        if (filters.name) params.name = filters.name;
+        if (filters.role) params.role = filters.role;
+        if (filters.profil) params.profil = filters.profil;
+
+        const { data } = await getAxiosInstance().get(
+            `v1/projects/${projectId}/remunerations`,
+            { params }
+        );
+        return data;
+    },
+
+    getRemunerationFilterOptions: async (projectId) => {
+    const { data } = await getAxiosInstance().get(
+        `v1/projects/${projectId}/remunerations/filters-options`
+    );
+    return data;
+    },
+
 }
 export default taskService;
