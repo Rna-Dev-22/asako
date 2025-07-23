@@ -228,11 +228,6 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
                     <td className={`product ${hideSupplierColumn ? 'product-wide' : ''}`}>
                         {cashMovement.product || "Non renseigné"}
                     </td>
-                    <td className="supplier">
-                        <Link to={`/projects/${projectId}/suppliers/${cashMovement.supplier_id}`}>
-                        {cashMovement.supplier_name}
-                        </Link>
-                    </td>
                     {!hideSupplierColumn && (
                         <td className="supplier">
                             <Link to={`/projects/${projectId}/suppliers/${cashMovement.supplier_id}`}>

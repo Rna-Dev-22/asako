@@ -49,7 +49,6 @@
             }
             td, th {
                 overflow: hidden;
-                text-overflow: ellipsis;
             }
             td {
                 padding: 10px 15px 2px 15px;
@@ -79,7 +78,7 @@
                 text-align: center;
             }
             .type {
-                width: 7%;
+                width: 80px;
                 text-align: center;
             }
             .product {
