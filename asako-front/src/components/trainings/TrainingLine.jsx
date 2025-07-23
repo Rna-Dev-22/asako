@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
 import RemoveTrainingModal from "./RemoveTrainingModal";
-import { formatShortDate, formatFrenchDate } from "utils/DateFormatter";
+import { formatFrenchDate } from "utils/DateFormatter";
 
-const MAX_LINES = 1;
+const formatNumber = (num) =>
+  typeof num === "number" ? num.toLocaleString("fr-FR") : num;
 
 const TrainingLine = ({
   training,
@@ -28,28 +29,14 @@ const TrainingLine = ({
     }
   }, [training, showFullDesc, showFullAdv]);
 
-  const contentBoxStyle = (showAll) => ({
-    display: "-webkit-box",
-    WebkitLineClamp: showAll ? "unset" : MAX_LINES,
-    WebkitBoxOrient: "vertical",
-    overflow: "hidden",
-    textAlign: "left",
-    whiteSpace: "pre-line",
-    wordBreak: "break-word",
-    minWidth: 180,
-    maxWidth: 320,
-    fontSize: 14,
-    lineHeight: "1.4em"
-  });
-
   return (
     <>
       <tr>
-        <td style={{ verticalAlign: "top" }}>{training.nom}</td>
-        <td className="description" style={{ verticalAlign: "top" }}>
+        <td>{training.nom}</td>
+        <td className="description">
           <div
             ref={descRef}
-            style={contentBoxStyle(showFullDesc)}
+            className={showFullDesc ? "show-all" : ""}
             dangerouslySetInnerHTML={{ __html: training.description }}
           />
           {descOverflow && !showFullDesc && (
@@ -63,15 +50,21 @@ const TrainingLine = ({
             </button>
           )}
         </td>
-        <td style={{ verticalAlign: "top" }}>{training.duree_seance}</td>
-        <td style={{ verticalAlign: "top" }}>{training.duree_formation}</td>
-        <td style={{ verticalAlign: "top" }}>{formatFrenchDate(training.rentre)}</td>
-        <td style={{ verticalAlign: "top" }}>{training.prix}</td>
-        <td style={{ verticalAlign: "top" }}>{training.training_type ? training.training_type.nom_type : ""}</td>
-        <td className="avantages" style={{ verticalAlign: "top" }}>
+        <td className="text-end">
+          {formatNumber(training.duree_seance)}
+        </td>
+        <td className="text-end">
+          {formatNumber(training.duree_formation)}
+        </td>
+        <td>{formatFrenchDate(training.rentre)}</td>
+        <td className="text-end">
+          {formatNumber(training.prix)}
+        </td>
+        <td>{training.training_type ? training.training_type.nom_type : ""}</td>
+        <td className="avantages">
           <div
             ref={advRef}
-            style={contentBoxStyle(showFullAdv)}
+            className={showFullAdv ? "show-all" : ""}
             dangerouslySetInnerHTML={{ __html: training.avantages }}
           />
           {advOverflow && !showFullAdv && (
@@ -85,8 +78,7 @@ const TrainingLine = ({
             </button>
           )}
         </td>
-        <td style={{ verticalAlign: "top" }}>{formatShortDate(training.created_at)}</td>
-        <td className="action" style={{ verticalAlign: "top" }}>
+        <td className="action">
           <div className="asako-btn-group">
             <OverlayTrigger placement="left" overlay={<Tooltip id="tooltip-modifier">Modifier</Tooltip>}>
               <button className="asako-btn-icon asako-btn-primary" onClick={() => onEdit(training)}>

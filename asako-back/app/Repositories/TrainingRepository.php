@@ -90,7 +90,10 @@ class TrainingRepository
         $query = Training::with('training_type');
 
         if (!empty($filters['nom'])) {
-            $query->where('nom', 'like', $filters['nom'] . '%');
+            $query->where(function($q) use ($filters) {
+                $q->where('nom', 'like', '%' . $filters['nom'] . '%')
+                ->orWhere('description', 'like', '%' . $filters['nom'] . '%');
+            });
         }
 
         if (!empty($filters['start_date'])) {

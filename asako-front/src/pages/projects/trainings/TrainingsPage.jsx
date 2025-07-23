@@ -293,10 +293,10 @@ const TrainingsPage = () => {
               >
                 <div className="row">
                   <div className="col-md-3 mb-2">
-                    <label htmlFor="nom">Nom</label>
+                    <label htmlFor="nom">Nom ou Description</label>
                     <input
                       type="text"
-                      placeholder="Rechercher par nom"
+                      placeholder="Rechercher par nom ou par description"
                       className="form-control"
                       name="nom"
                       value={filters.nom}
