@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Spinner, OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { useHistory, useLocation, useParams } from 'react-router-dom';
-import TrainingForm from 'components/trainings/TrainingForm';
+import { useHistory, useParams } from 'react-router-dom';
+import CreateTrainingModal from 'components/trainings/CreateTrainingModal';
 import TrainingsListPage from 'pages/projects/trainings/TrainingsListPage';
 import ModifyTrainingModal from 'components/trainings/ModifyTrainingModal';
 import teamService from 'services/teamService';
@@ -17,9 +17,9 @@ const TrainingsPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingTypes, setIsLoadingTypes] = useState(true);
 
-  const [selectedTraining, setSelectedTraining] = useState(null);
   const [editModal, setEditModal] = useState({ show: false, training: null });
   const [trainingTypes, setTrainingTypes] = useState([]);
+  const [showCreateTraining, setShowCreateTraining] = useState(false);
   const [editingTypeId, setEditingTypeId] = useState(null);
   const [editingTypeValue, setEditingTypeValue] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -27,10 +27,7 @@ const TrainingsPage = () => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const { projectId } = useParams();
-  const location = useLocation();
   const history = useHistory();
-
-  const showForm = location.pathname.endsWith('/new');
 
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({
@@ -133,7 +130,6 @@ const TrainingsPage = () => {
       toast.success('Formation créée avec succès!');
       setPage(1);
       history.push(`/projects/${projectId}/trainings`);
-      setSelectedTraining(null);
       loadTrainings(1);
     } catch (error) {
       toast.error('Erreur lors de la création de la formation.');
@@ -179,16 +175,6 @@ const TrainingsPage = () => {
 
   return (
     <>
-      {showForm ? (
-        <TrainingForm
-          submit={handleCreate}
-          oldData={selectedTraining}
-          onCancel={() => {
-            history.push(`/projects/${projectId}/trainings`);
-            setSelectedTraining(null);
-          }}
-        />
-      ) : (
         <>
           <div className="row page-title-header">
             <div className="col-12">
@@ -293,10 +279,10 @@ const TrainingsPage = () => {
               >
                 <div className="row">
                   <div className="col-md-3 mb-2">
-                    <label htmlFor="nom">Nom</label>
+                    <label htmlFor="nom">Nom ou Description</label>
                     <input
                       type="text"
-                      placeholder="Rechercher par nom"
+                      placeholder="Rechercher par nom ou par description"
                       className="form-control"
                       name="nom"
                       value={filters.nom}
@@ -380,10 +366,7 @@ const TrainingsPage = () => {
 
           <TrainingsListPage
             trainings={trainings}
-            onNewTraining={() => {
-              history.push(`/projects/${projectId}/trainings/new`);
-              setSelectedTraining(null);
-            }}
+            onNewTraining={() => setShowCreateTraining(true)}
             page={page}
             setPage={setPage}
             pagination={pagination}
@@ -394,7 +377,12 @@ const TrainingsPage = () => {
             isLoading={isLoading}
           />
         </>
-      )}
+
+      <CreateTrainingModal
+        show={showCreateTraining}
+        onClose={() => setShowCreateTraining(false)}
+        onSave={handleCreate}
+      />
 
       <ModifyTrainingModal
         show={editModal.show}
