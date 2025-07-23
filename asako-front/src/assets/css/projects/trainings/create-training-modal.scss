@@ -3,7 +3,7 @@
 
   .mb-2 {
     font-size: 0.875rem;
-    color: --font-color-gray;
+    color: var(--font-color-gray);
   }
 
   .card {
@@ -44,17 +44,22 @@
     .form-label {
       font-weight: 500;
       font-size: 0.95rem;
+      color: var(--font-color); // Variable police principale
     }
 
     .form-control,
     .form-select {
       font-size: 0.95rem;
       border-radius: 8px;
+      color: var(--font-color);
+      background-color: var(--bg-task-card);
+      border: 1px solid var(--border-color);
     }
 
     .invalid-feedback {
       display: block;
       font-size: 0.85rem;
+      color: var(--danger-color);
     }
 
     .quill {
@@ -65,12 +70,15 @@
     .ql-toolbar.ql-snow {
       border-top-left-radius: 8px;
       border-top-right-radius: 8px;
+      background: var(--bg-task-column);
     }
 
     .ql-container.ql-snow {
       border-bottom-left-radius: 8px;
       border-bottom-right-radius: 8px;
       min-height: 120px;
+      background: var(--bg-task-card);
+      color: var(--font-color);
     }
   }
 
@@ -80,7 +88,7 @@
     font-size: 0.95rem;
     font-weight: 500;
     text-align: center;
-    color: #fff;
+    color: var(--font-color-light);
     background-color: var(--primary-color);
     border: none;
     border-radius: 8px;
@@ -88,15 +96,15 @@
     cursor: pointer;
 
     &:hover {
-      background-color: #421bcb;
+      background-color: var(--primary-color-darker);
     }
 
     &:disabled {
-      background-color: (var(--primary-color-disabled));
+      background-color: var(--primary-color-disabled);
     }
 
     &.asako-btn-primary {
-      background-color: #5c27fe;
+      background-color: var(--primary-color);
     }
   }
 
@@ -114,9 +122,10 @@
     width: 100%;
   }
 }
+
 .big-quill {
   .ql-container {
-    min-height: 220px !important;
+    min-height: 216px !important;
     font-size: 1.1rem;
   }
 }
