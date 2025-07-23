@@ -19,7 +19,14 @@ const TrainingsListPage = ({
     <>
       <Card className="mb-4 training-list-card">
         <Card.Header>
-          <h4>Liste des formations</h4>
+          <div className="training-header-title">
+            <strong>Liste(s) des formations</strong>
+            {pagination && (
+              <span className="formations-total ms-3">
+                <small>{pagination.total} formations au total</small>
+              </span>
+            )}
+          </div>
           <button
             onClick={onNewTraining}
             className="btn-formation"
@@ -39,13 +46,6 @@ const TrainingsListPage = ({
             <li><strong>Type=</strong> Lieu de la formation</li>
             <li><strong>Avantages=</strong> Bénéfices attendus</li>
           </ul>
-          {pagination && (
-            <div className="mb-2">
-              <small>
-                Page {pagination.current_page} / {pagination.last_page} — {pagination.total} formations au total
-              </small>
-            </div>
-          )}
           <Table bordered striped className="training-list__table">
             <thead>
               <tr>
@@ -57,7 +57,6 @@ const TrainingsListPage = ({
                 <th className="prix">(Ar) Prix</th>
                 <th className="type">Type</th>
                 <th className="avantages">Avantages</th>
-                <th className="created_at">Créée le</th>
                 <th className="action">Action</th>
               </tr>
             </thead>
