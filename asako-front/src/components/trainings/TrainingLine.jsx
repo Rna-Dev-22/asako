@@ -11,6 +11,10 @@ const TrainingLine = ({
   onEdit,
   onDelete,
 }) => {
+  const [showFullName, setShowFullName] = useState(false);
+  const [nameOverflow, setNameOverflow] = useState(false);
+  const nameRef = useRef(null);
+
   const [showFullDesc, setShowFullDesc] = useState(false);
   const [showFullAdv, setShowFullAdv] = useState(false);
   const descRef = useRef(null);
@@ -19,6 +23,14 @@ const TrainingLine = ({
   const [advOverflow, setAdvOverflow] = useState(false);
 
   const [showRemoveModal, setShowRemoveModal] = useState(false);
+
+  useEffect(() => {
+    if (nameRef.current) {
+      const el = nameRef.current;
+      const lineHeight = parseFloat(getComputedStyle(el).lineHeight) || 20;
+      setNameOverflow(el.scrollHeight > lineHeight * 3 + 2);
+    }
+  }, [training.nom, showFullName]);
 
   useEffect(() => {
     if (descRef.current) {
@@ -32,7 +44,25 @@ const TrainingLine = ({
   return (
     <>
       <tr>
-        <td>{training.nom}</td>
+        <td className="td-break-word text-break">
+          <div
+            ref={nameRef}
+            className={!showFullName ? "training-nom-three-lines" : ""}
+          >
+            {training.nom}
+          </div>
+          {(nameOverflow || showFullName) && (
+            <div className="voir-plus-container">
+              <button
+                className="voir-plus-btn"
+                type="button"
+                onClick={() => setShowFullName(!showFullName)}
+              >
+                {showFullName ? "Voir moins" : "Voir plus"}
+              </button>
+            </div>
+          )}
+        </td>
         <td className="description">
           <div
             ref={descRef}
@@ -57,7 +87,7 @@ const TrainingLine = ({
           {formatNumber(training.duree_formation)}
         </td>
         <td>{formatFrenchDate(training.rentre)}</td>
-        <td className="text-end">
+        <td className="text-end text-right">
           {formatNumber(training.prix)}
         </td>
         <td>{training.training_type ? training.training_type.nom_type : ""}</td>

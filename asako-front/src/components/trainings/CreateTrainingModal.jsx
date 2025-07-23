@@ -121,8 +121,8 @@ const CreateTrainingModal = ({ show, onClose, onSave }) => {
                         <Row>
                             <Col md={8}>
                                 <div className="required-note">
-                                    <span className="required-star">*</span>
-                                    <span className="required-label">champs obligatoires</span>
+                                    <FormRequired />
+                                    <span className="required-label">champ obligatoire</span>
                                 </div>
                                 <Card className="mb-4">
                                     <Card.Header>
@@ -157,10 +157,6 @@ const CreateTrainingModal = ({ show, onClose, onSave }) => {
                                 </Card>
                             </Col>
                             <Col md={4}>
-                                <div className="required-note">
-                                    <span className="required-star">*</span>
-                                    <span className="required-label">champs obligatoires</span>
-                                </div>
                                 <Card>
                                     <Card.Header>
                                         <h2>Informations générales</h2>
