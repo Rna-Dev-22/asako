@@ -154,7 +154,7 @@ Route::group([
     Route::post('/', [TaskController::class, 'addColumnToProject']);
     Route::put('/{columnId}/move', [TaskController::class, 'moveColumn']);
 });
-Route::get('v1/projects/{projectId}/remunerations', [TaskController::class, 'getProjectRemunerationsForCurrentMonth']);
+Route::get('v1/projects/{projectId}/remunerations', [TaskController::class, 'getProjectRemunerationsPaginated']);
 Route::get('v1/projects/{projectId}/remunerations/filters-options', [TaskController::class, 'getRemunerationFilterOptions']);
 
 Route::group([

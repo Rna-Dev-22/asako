@@ -3,34 +3,57 @@
 namespace App\Repositories;
 
 use App\Models\Remuneration;
+use Carbon\Carbon;
 
 class RemunerationRepository
 {
-    public function isPaidForCurrentMonth($userId)
+     public function isPaidForPeriod($userId, $year, $month)
     {
         return Remuneration::where('user_id', $userId)
-            ->whereMonth('created_at', date('m'))
-            ->whereYear('created_at', date('Y'))
+            ->whereYear('created_at', $year)
+            ->whereMonth('created_at', $month)
             ->exists();
     }
 
-    public function pay($userId)
+
+    public function pay($userId, $year, $month)
     {
-        return Remuneration::create(['user_id' => $userId]);
+        $createdAt = \Carbon\Carbon::createFromDate($year, $month, 1)->startOfDay();
+
+        // On vérifie s’il existe déjà une rémunération pour cet utilisateur et cette période
+        $existing = Remuneration::where('user_id', $userId)
+            ->whereYear('created_at', $year)
+            ->whereMonth('created_at', $month)
+            ->first();
+
+        if ($existing) {
+            return $existing;
+        }
+
+        // Sinon, on crée une nouvelle rémunération en fixant created_at
+        $remuneration = new Remuneration();
+        $remuneration->user_id = $userId;
+        $remuneration->created_at = $createdAt;
+        $remuneration->updated_at = $createdAt;
+
+        $remuneration->save();
+
+        return $remuneration;
     }
 
-    public function unpay($userId)
+
+    public function unpay($userId, $year, $month)
     {
         return Remuneration::where('user_id', $userId)
-            ->whereMonth('created_at', date('m'))
-            ->whereYear('created_at', date('Y'))
+            ->whereYear('created_at', $year)
+            ->whereMonth('created_at', $month)
             ->delete();
     }
 
-    public function getAllForCurrentMonth()
+    public function getAllForPeriod($year, $month)
     {
-        return Remuneration::whereMonth('created_at', date('m'))
-            ->whereYear('created_at', date('Y'))
+        return Remuneration::whereYear('created_at', $year)
+            ->whereMonth('created_at', $month)
             ->get();
     }
     public function getRemunerationsPaginatedByProject($projectId, $perPage = 5, $page = 1)

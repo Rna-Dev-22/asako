@@ -13,26 +13,24 @@ class RemunerationService
         $this->remunerationRepo = $remunerationRepo;
     }
 
-    public function isUserPaid($userId)
+    public function isUserPaid($userId, $year, $month)
     {
-        return $this->remunerationRepo->isPaidForCurrentMonth($userId);
+        return $this->remunerationRepo->isPaidForPeriod($userId, $year, $month);
     }
 
-    public function payUser($userId)
+    public function payUser($userId, $year, $month)
     {
-        return $this->remunerationRepo->pay($userId);
+        return $this->remunerationRepo->pay($userId, $year, $month);
+    }
+   public function unpayUser($userId, $year, $month)
+    {
+        return $this->remunerationRepo->unpay($userId, $year, $month);
     }
 
-    public function unpayUser($userId)
+    public function getAllPayments($year, $month)
     {
-        return $this->remunerationRepo->unpay($userId);
+        return $this->remunerationRepo->getAllForPeriod($year, $month);
     }
-
-    public function getAllPayments()
-    {
-        return $this->remunerationRepo->getAllForCurrentMonth();
-    }
-
     public function cleanRemunerationsWithZeroPoints()
     {
         return $this->remunerationRepo->cleanZeroPointRemunerations();

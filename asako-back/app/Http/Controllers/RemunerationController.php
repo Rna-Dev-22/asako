@@ -24,12 +24,13 @@ class RemunerationController extends Controller
     public function isPaid(Request $request): JsonResponse
     {
         $userId = $request->input('user_id');
-        if (empty($userId)) {
-            return $this->errorResponse(self::ERROR_USER_ID_REQUIRED, 422);
+        $year = $request->input('year') ?? $request->query('year');
+        $month = $request->input('month') ?? $request->query('month');
+        if (!$userId || !$year || !$month) {
+            return $this->errorResponse("Paramètres manquants.", 422);
         }
-
         try {
-            $paid = $this->remunerationService->isUserPaid($userId);
+            $paid = $this->remunerationService->isUserPaid($userId, $year, $month);
             return response()->json(['is_paid' => $paid]);
         } catch (Exception $e) {
             return $this->errorResponse(self::ERROR_INTERNAL, 500);
@@ -42,44 +43,44 @@ class RemunerationController extends Controller
     public function pay(Request $request): JsonResponse
     {
         $userId = $request->input('user_id');
-        if (empty($userId)) {
-            return $this->errorResponse(self::ERROR_USER_ID_REQUIRED, 422);
+        $year = $request->input('year') ?? $request->query('year');
+        $month = $request->input('month') ?? $request->query('month');
+        if (!$userId || !$year || !$month) {
+            return $this->errorResponse("Paramètres manquants.", 422);
         }
-
         try {
-            $this->remunerationService->payUser($userId);
+            $this->remunerationService->payUser($userId, $year, $month);
             return response()->json(['status' => 'paid']);
         } catch (Exception $e) {
-            // Log::error($e); // à activer en production si besoin
             return $this->errorResponse(self::ERROR_INTERNAL, 500);
         }
     }
 
-    /**
-     * Annule le paiement d’un utilisateur.
-     */
     public function unpay(Request $request): JsonResponse
     {
         $userId = $request->input('user_id');
-        if (empty($userId)) {
-            return $this->errorResponse(self::ERROR_USER_ID_REQUIRED, 422);
+        $year = $request->input('year') ?? $request->query('year');
+        $month = $request->input('month') ?? $request->query('month');
+        if (!$userId || !$year || !$month) {
+            return $this->errorResponse("Paramètres manquants.", 422);
         }
-
         try {
-            $this->remunerationService->unpayUser($userId);
+            $this->remunerationService->unpayUser($userId, $year, $month);
             return response()->json(['status' => 'unpaid']);
         } catch (Exception $e) {
             return $this->errorResponse(self::ERROR_INTERNAL, 500);
         }
     }
 
-    /**
-     * Retourne la liste des utilisateurs payés pour le mois courant.
-     */
-    public function getAllPaid(): JsonResponse
+    public function getAllPaid(Request $request): JsonResponse
     {
+        $year = $request->input('year') ?? $request->query('year');
+        $month = $request->input('month') ?? $request->query('month');
+        if (!$year || !$month) {
+            return $this->errorResponse("Paramètres manquants.", 422);
+        }
         try {
-            $data = $this->remunerationService->getAllPayments();
+            $data = $this->remunerationService->getAllPayments($year, $month);
             return response()->json($data);
         } catch (Exception $e) {
             return $this->errorResponse(self::ERROR_INTERNAL, 500);

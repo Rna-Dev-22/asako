@@ -169,8 +169,18 @@ class TaskCardResponsibleRepository
             return $query->orderByDesc('created_at')->paginate($perPage);
     }
 
-  public function getRemunerationsByProjectForCurrentMonthPaginated($projectId, $perPage = 5, $page = 1, $filters = [])
-    {
+    public function getRemunerationsByProjectPaginated(
+        $projectId,
+        $perPage = 5,
+        $page = 1,
+        $filters = [],
+        $year = null,
+        $month = null
+    ) {
+        $year = $year ?? date('Y');
+        $month = $month ?? date('m');
+
+        // Sous-requête pour calculer les points par user pour ce mois/année
         $subQuery = \DB::table('task_card_responsible_members as tcrm')
             ->join('task_cards as tc', 'tcrm.task_card_id', '=', 'tc.id')
             ->join('task_columns as tcol', 'tc.task_column_id', '=', 'tcol.id')
@@ -178,14 +188,15 @@ class TaskCardResponsibleRepository
             ->whereNull('tcrm.deleted_at')
             ->whereNull('tc.deleted_at')
             ->whereNull('tcol.deleted_at')
-            ->whereYear('tcrm.created_at', date('Y'))
-            ->whereMonth('tcrm.created_at', date('m'))
+            ->whereYear('tcrm.created_at', $year)
+            ->whereMonth('tcrm.created_at', $month)
             ->groupBy('tcrm.user_id')
             ->select(
                 'tcrm.user_id',
                 \DB::raw('SUM(tcrm.point) as total_points')
             );
 
+        // Requête principale : jointure utilisateurs/profils/roles et points
         $query = \DB::table('users as u')
             ->join('project_user_profils as pup', function ($join) use ($projectId) {
                 $join->on('pup.user_id', '=', 'u.id')
@@ -207,7 +218,8 @@ class TaskCardResponsibleRepository
                 'u.first_name',
                 'u.last_name',
                 'p.name as profil',
-                \DB::raw("GROUP_CONCAT(DISTINCT r.name ORDER BY r.name SEPARATOR ', ') as roles"),
+                \DB::raw("GROUP_CONCAT(DISTINCT r.name ORDER BY r.name SEPARATOR ',') as roles"),
+
                 \DB::raw('COALESCE(points.total_points, 0) as total_points')
             )
             ->groupBy('u.id', 'u.first_name', 'u.last_name', 'p.name', 'points.total_points')
@@ -238,8 +250,8 @@ class TaskCardResponsibleRepository
             ->whereNull('tcrm.deleted_at')
             ->whereNull('tc.deleted_at')
             ->whereNull('tcol.deleted_at')
-            ->whereYear('tcrm.created_at', date('Y'))
-            ->whereMonth('tcrm.created_at', date('m'))
+            ->whereYear('tcrm.created_at', $year)
+            ->whereMonth('tcrm.created_at', $month)
             ->sum('tcrm.point');
 
         return [
@@ -248,7 +260,7 @@ class TaskCardResponsibleRepository
             'last_page' => $pagination->lastPage(),
             'per_page' => $pagination->perPage(),
             'total' => $pagination->total(),
-            'total_points_mois' => $totalPointsMois // AJOUT ICI
+            'total_points_mois' => $totalPointsMois
         ];
     }
 
