@@ -183,11 +183,15 @@ const taskService = {
     return data;
     },
 
-    getPaginated: async (projectId, page = 1, perPage = 5, filters = {}) => {     
+    getPaginated: async (projectId, page = 1, perPage = 5, filters = {}, year = null, month = null) => {     
         const params = { page, per_page: perPage };
         if (filters.name) params.name = filters.name;
         if (filters.role) params.role = filters.role;
         if (filters.profil) params.profil = filters.profil;
+
+    // Ajout de l'année et du mois dans la requête si fournis
+    if (year) params.year = year;
+    if (month) params.month = month;
 
         const { data } = await getAxiosInstance().get(
             `v1/projects/${projectId}/remunerations`,
