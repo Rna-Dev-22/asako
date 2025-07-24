@@ -23,7 +23,7 @@ const TrainingsListPage = ({
             <strong>Liste(s) des formations</strong>
             {pagination && (
               <span className="formations-total ms-3">
-                <small><strong>{pagination.total} formation(s) au total</strong></small>
+                <small><strong>{pagination.total}</strong> formation(s) au total</small>
               </span>
             )}
           </div>
