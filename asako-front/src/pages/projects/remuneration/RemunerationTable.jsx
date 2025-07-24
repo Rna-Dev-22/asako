@@ -23,7 +23,7 @@ const RemunerationTable = () => {
   });
   const [loading, setLoading] = useState(true);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [confirmType, setConfirmType] = useState('pay'); // 'pay' ou 'unpay'
+  const [confirmType, setConfirmType] = useState('pay');
   const [userIdToConfirm, setUserIdToConfirm] = useState(null);
   const [updatingUserId, setUpdatingUserId] = useState(null);
   const { isAdmin } = useProfil();
@@ -37,9 +37,14 @@ const RemunerationTable = () => {
   const [filters, setFilters] = useState({ name: '', role: '', profil: '' });
   const [filterOptions, setFilterOptions] = useState({ roles: [], profils: [] });
 
-  const beneficeTotalDuMois = 500000; // Remplace par ta vraie source si besoin
+  // Période
+  const today = new Date();
+  const [selectedYear, setSelectedYear] = useState(today.getFullYear());
+  const [selectedMonth, setSelectedMonth] = useState(today.getMonth() + 1);
 
-  // --- Filtres ---
+  const beneficeTotalDuMois = 0;
+
+  // Filtres
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
     setFilters(prev => ({
@@ -70,16 +75,15 @@ const RemunerationTable = () => {
     if (!projectId) return;
     setLoading(true);
 
-    // Étape 1 : nettoyer les rémunérations obsolètes (membres sans points)
     remunerationService.cleanZeroPoint()
       .catch(() => {
         notifyService.warning(<strong>Nettoyage automatique échoué. Vérifiez les droits ou la logique serveur.</strong>);
       })
       .finally(() => {
-        // Étape 2 : charger les données après nettoyage
+        // Remontée des paiements pour la période en cours
         Promise.all([
-          taskService.getPaginated(projectId, page, perPage, filters),
-          remunerationService.getAllPaid()
+          taskService.getPaginated(projectId, page, perPage, filters, selectedYear, selectedMonth),
+          remunerationService.getAllPaid(selectedYear, selectedMonth) // ← à adapter dans le service si besoin !
         ])
           .then(([paginated, paidList]) => {
             setRemunerations(paginated.data || []);
@@ -89,14 +93,24 @@ const RemunerationTable = () => {
               per_page: paginated.per_page,
               total: paginated.total,
             });
-            setPaidUserIds(paidList.map(p => String(p.user_id)));
+            setPaidUserIds(
+              paidList
+                .filter(item => {
+                  const createdAt = new Date(item.created_at);
+                  const y = createdAt.getFullYear();
+                  const m = createdAt.getMonth() + 1;
+                  return y === Number(selectedYear) && m === Number(selectedMonth);
+                })
+                .map(p => String(p.user_id))
+            );
+
           })
           .catch(() => {
             alert("Erreur lors du chargement des rémunérations !");
           })
           .finally(() => setLoading(false));
       });
-  }, [projectId, page, filters]);
+  }, [projectId, page, filters, selectedYear, selectedMonth]);
 
   const handleResetFilters = () => {
     setFilters({ name: '', role: '', profil: '' });
@@ -106,7 +120,7 @@ const RemunerationTable = () => {
   // Modal confirmation paiement/unpay
   const handleConfirmModal = (userId, type) => {
     setUserIdToConfirm(userId);
-    setConfirmType(type); // 'pay' ou 'unpay'
+    setConfirmType(type);
     setShowConfirmModal(true);
   };
 
@@ -114,7 +128,7 @@ const RemunerationTable = () => {
     setUpdatingUserId(userIdToConfirm);
     if (confirmType === 'pay') {
       try {
-        await remunerationService.pay(userIdToConfirm);
+        await remunerationService.pay(userIdToConfirm, selectedYear, selectedMonth);
         setPaidUserIds(prev => [...prev, String(userIdToConfirm)]);
         notifyService.success(<div><strong>Le paiement a été effectué avec succès.</strong></div>);
       } catch (e) {
@@ -122,7 +136,7 @@ const RemunerationTable = () => {
       }
     } else {
       try {
-        await remunerationService.unpay(userIdToConfirm);
+        await remunerationService.unpay(userIdToConfirm, selectedYear, selectedMonth);
         setPaidUserIds(prev => prev.filter(id => id !== String(userIdToConfirm)));
         notifyService.success(<div><strong>Le paiement a été annulé avec succès.</strong></div>);
       } catch (e) {
@@ -140,25 +154,30 @@ const RemunerationTable = () => {
     if (confirmType === "pay") {
       return (
         <>
-          Voulez-vous effectuer le paiement pour <span className="fw-bold">{user.first_name} {user.last_name}</span> ?
+          Voulez-vous effectuer le paiement pour <span className="fw-bold">{user.first_name} {user.last_name}</span> sur <b>{selectedMonth}/{selectedYear}</b> ?
         </>
       );
     }
     return (
       <>
-        Ce membre a déjà été marqué comme <span className="fw-25">payé</span>.<br />
+        Ce membre a déjà été marqué comme <span className="fw-25">payé</span> pour <b>{selectedMonth}/{selectedYear}</b>.<br />
         Voulez-vous vraiment le marquer comme <span className="fw-bold">non payé</span> ?
       </>
     );
   };
 
+  //  affichage du mois/année en français
+  const formatMonthYear = (month, year) =>
+    `${new Date(year, month - 1).toLocaleString('fr', { month: 'long' })} ${year}`;
+
   return (
     <>
-      {/* --- Filtres --- */}
+      {/* --- Filtres période + autres --- */}
       <div className="card mb-4 p-3 shadow-sm border-0">
         <h3 className="mb-4">Filtres</h3>
         <div className="row g-3">
-          <div className="col-md-3">
+          {/* Recherche par nom */}
+          <div className="col-md-2">
             <div className="form-group">
               <label htmlFor="nameFilter" className="form-label fw-bold text-dark">Recherche par nom</label>
               <input
@@ -173,9 +192,10 @@ const RemunerationTable = () => {
               />
             </div>
           </div>
-          <div className="col-md-3">
+          {/* Rôle */}
+          <div className="col-md-2">
             <div className="form-group">
-              <label htmlFor="roleFilter" className="form-label">Rôle</label> <br />
+              <label htmlFor="roleFilter" className="form-label">Rôle</label>
               <select
                 id="roleFilter"
                 className="form-control"
@@ -190,9 +210,10 @@ const RemunerationTable = () => {
               </select>
             </div>
           </div>
-          <div className="col-md-3">
+          {/* Profil */}
+          <div className="col-md-2">
             <div className="form-group">
-              <label htmlFor="profilFilter" className="form-label">Profil</label> <br />
+              <label htmlFor="profilFilter" className="form-label">Profil</label>
               <select
                 id="profilFilter"
                 className="form-control"
@@ -207,17 +228,58 @@ const RemunerationTable = () => {
               </select>
             </div>
           </div>
-          <div className="col-md-3 mt-4">
+          {/* Mois */}
+          <div className="col-md-2">
+            <div className="form-group">
+              <label className="form-label">Mois</label>
+              <select
+                className="form-control"
+                value={selectedMonth}
+                onChange={e => {
+                  setSelectedMonth(Number(e.target.value));
+                  setPage(1);
+                }}
+              >
+                {[...Array(12)].map((_, i) => (
+                  <option value={i + 1} key={i}>
+                    {new Date(0, i).toLocaleString('fr', { month: 'long' }).charAt(0).toUpperCase() + new Date(0, i).toLocaleString('fr', { month: 'long' }).slice(1)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          {/* Année */}
+          <div className="col-md-2">
+            <div className="form-group">
+              <label className="form-label">Année</label>
+              <select
+                className="form-control"
+                value={selectedYear}
+                onChange={e => {
+                  setSelectedYear(Number(e.target.value));
+                  setPage(1);
+                }}
+              >
+                {[...Array(5)].map((_, idx) => {
+                  const year = today.getFullYear() - idx;
+                  return <option key={year} value={year}>{year}</option>
+                })}
+              </select>
+            </div>
+          </div>
+          {/* Effacer les filtres */}
+          <div className="col-md-2 d-flex pt-3 reset-button-container">
             <button
-              className="btn btn-secondary px-4 py-2 h-40 reset"
+              className="btn btn-secondary px-2 py-6 w-100 mt-1 pt-10 reset align-self-start"
               onClick={handleResetFilters}
               disabled={!filters.name && !filters.role && !filters.profil}
             >
-              Effacer les filtres
+              Effacer<br />les filtres
             </button>
           </div>
         </div>
       </div>
+
       {/* --- Tableau --- */}
       <div className="row">
         <div className="col-12">
@@ -226,12 +288,11 @@ const RemunerationTable = () => {
               <div className="row align-items-center mb-4">
                 <div className="col-md-6">
                   <h3 className="fw-bold mb-0">
-                      {(filters.name || filters.role || filters.profil)
-                        ? `Résultat de la recherche `
-                        : "Tableau des rémunérations"}
-                    </h3> 
+                    {(filters.name || filters.role || filters.profil)
+                      ? `Résultat de la recherche `
+                      : "Tableau des rémunérations"}
+                  </h3>
                 </div>
-
                 <div className="col-md-6 d-flex justify-content-end gap-5">
                   <button
                     className="btn btn-primary px-4 btn-calcul"
@@ -245,6 +306,7 @@ const RemunerationTable = () => {
                     className="btn btn-primary px-4 btn-calcul"
                     onClick={() => setShowModalInactifs(true)}
                   >
+                    <i className="bi bi-eye me-2"></i>
                     Voir les membres inactifs
                   </button>
                 </div>
@@ -273,7 +335,7 @@ const RemunerationTable = () => {
                           <td colSpan="5" className="text-center text-muted py-4">
                             {filters.name || filters.role || filters.profil
                               ? "Ce membre n'existe pas ou ne correspond à aucun filtre."
-                              : "Aucune donnée pour ce mois"}
+                              : `Aucune donnée pour ${formatMonthYear(selectedMonth, selectedYear)}`}
                           </td>
                         </tr>
                       ) : (
@@ -307,7 +369,6 @@ const RemunerationTable = () => {
                         })
                       )}
                     </tbody>
-
                   </table>
                 )}
               </div>
@@ -346,7 +407,7 @@ const RemunerationTable = () => {
       </Modal>
 
       <ModalMembresInactifs show={showModalInactifs} onClose={() => setShowModalInactifs(false)} />
-
+        
       <RemunerationCalculModal
         show={showCalcModal}
         onClose={() => setShowCalcModal(false)}
