@@ -4,9 +4,10 @@ import dashboardService from "services/dashboardService";
 import taskService from "services/taskService";
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
 import { useProfil } from "contexts/ProfilContext.jsx";
+import { renderMoisAnnee } from 'helpers';
 import "../../../assets/css/projects/cashing/remunerationCalculModal.scss";
 
-const RemunerationCalculModal = ({ show, onClose }) => {
+const RemunerationCalculModal = ({ show, onClose, selectedMonth, selectedYear }) => {
   const { projectId } = useParams();
   const { isAdmin } = useProfil();
   const [admin, setAdmin] = useState(false);
@@ -17,7 +18,6 @@ const RemunerationCalculModal = ({ show, onClose }) => {
   const [searchName, setSearchName] = useState("");
   const [totalPointsMois, setTotalPointsMois] = useState(0);
 
-  // Vérification admin au montage ou changement de projet
   useEffect(() => {
     if (typeof isAdmin === "function") {
       isAdmin(projectId)
@@ -31,22 +31,28 @@ const RemunerationCalculModal = ({ show, onClose }) => {
   // Chargement du bénéfice du mois
   useEffect(() => {
     if (!show) return;
-    dashboardService.getProfitsGraphe(projectId, new Date().getFullYear())
+    dashboardService.getProfitsGraphe(projectId, selectedYear)
       .then((profitsOverview) => {
-        const moisCourantIndex = new Date().getMonth() + 1;
         const benefice = profitsOverview.find(
-          item => item.month_movement === moisCourantIndex
+          item => Number(item.month_movement) === Number(selectedMonth)
         )?.total_profit || 0;
         setBeneficeTotal(benefice);
       })
       .catch(() => setBeneficeTotal(0));
-  }, [show, projectId]);
+  }, [show, projectId, selectedYear, selectedMonth]);
 
   // Chargement des rémunérations filtrées
   useEffect(() => {
     if (!show) return;
     setLoading(true);
-    taskService.getPaginated(projectId, 1, 100, { name: searchName })
+    taskService.getPaginated(
+      projectId,
+      1,
+      100,
+      { name: searchName },
+      selectedYear,
+      selectedMonth
+    )
       .then(result => {
         setRemunerations(result.data || []);
         setTotalPointsMois(result.total_points_mois || 0);
@@ -56,7 +62,7 @@ const RemunerationCalculModal = ({ show, onClose }) => {
         setTotalPointsMois(0);
       })
       .finally(() => setLoading(false));
-  }, [show, projectId, searchName]);
+  }, [show, projectId, searchName, selectedYear, selectedMonth]);
 
   const montantPourcentage = Math.round((beneficeTotal * pourcentage) / 100);
 
@@ -72,14 +78,19 @@ const RemunerationCalculModal = ({ show, onClose }) => {
     setPourcentage(val);
   };
 
+  const isPerte = beneficeTotal <= 0;
+
   return (
     <Modal show={show} onHide={onClose} centered size="xl" className="remuneration-modal">
       <Modal.Header>
-        <Modal.Title>Calcul de la rémunération</Modal.Title>
+        <Modal.Title>
+          Calcul de la rémunération&nbsp;
+          (<span style={{ textTransform: "capitalize" }}>{renderMoisAnnee(selectedMonth, selectedYear)}</span>)
+        </Modal.Title>
       </Modal.Header>
       <Modal.Body>
         <Row>
-          {/* Colonne gauche */}
+          {/* Colonne gauche : bénéfice */}
           <Col md={4} xs={12}>
             <div className="remu-left">
               <div className="d-flex align-items-center mb-3">
@@ -89,6 +100,8 @@ const RemunerationCalculModal = ({ show, onClose }) => {
                 <div className="remu-label">Bénéfice total de ce mois (Ar):</div>
                 <div className="benefice">{beneficeTotal.toLocaleString()}</div>
               </div>
+              {!isPerte && (
+                <>
               <Form.Group controlId="pourcentageInput" className="mb-3">
                 <Form.Label className="remu-label">Pourcentage à répartir (%) :</Form.Label>
                 <div className="d-flex align-items-center gap-2">
@@ -126,10 +139,28 @@ const RemunerationCalculModal = ({ show, onClose }) => {
                 <div className="remu-label">Total points du mois :</div>
                 <div className="point-total">{totalPointsMois}</div>
               </div>
+            </>
+          )}
             </div>
           </Col>
-          {/* Colonne droite */}
+          {/* Colonne droite : Alerte perte ou tableau */}
           <Col md={8} xs={12}>
+            {isPerte ? (
+              <div className="alert-perte-remu mx-auto mt-4">
+                <div className="icon">
+                  <i className="bi bi-emoji-frown"></i>
+                </div>
+                <div className="message">
+                  <span className="title">Période déficitaire</span>
+                  <p>
+                    Ce mois-ci, l’entreprise a enregistré une <b>perte nette</b>.<br />
+                    <span>
+                      <b>Aucune prime</b> ni <b>salaire variable</b> ne pourra être distribué pour cette période.
+                    </span>
+                  </p>
+                </div>
+              </div>
+            ) : (
             <div className="remu-right">
               <div className="d-flex align-items-center mb-3 justify-content-between flex-wrap">
                 <h5 className="mb-0 fw-bold remu-title">
@@ -187,6 +218,7 @@ const RemunerationCalculModal = ({ show, onClose }) => {
                 )}
               </div>
             </div>
+          )}
           </Col>
         </Row>
       </Modal.Body>
