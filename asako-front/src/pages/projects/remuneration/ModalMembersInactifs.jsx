@@ -3,9 +3,10 @@ import { Modal, Button, Spinner, Table } from "react-bootstrap";
 import { useParams } from "react-router-dom";
 import teamService from "services/teamService";
 import taskService from "services/taskService";
+import { renderMoisAnnee } from 'helpers';
 import "../../../assets/css/projects/cashing/remunerationTable.scss";
 
-const ModalMembresInactifs = ({ show, onClose }) => {
+const ModalMembresInactifs = ({ show, onClose , selectedMonth, selectedYear }) => {
   const { projectId } = useParams();
   const [loading, setLoading] = useState(false);
   const [inactifs, setInactifs] = useState([]);
@@ -16,7 +17,9 @@ const ModalMembresInactifs = ({ show, onClose }) => {
 
     Promise.all([
       teamService.getMemberByProjectId(projectId),
-      taskService.getPaginated(projectId, 1, 100, {})
+      taskService.getPaginated(projectId, 1, 100, {}, 
+      selectedYear,
+      selectedMonth)
     ])
       .then(([allMembers, remunData]) => {
         const activeUserIds = Array.isArray(remunData.data)
@@ -29,7 +32,7 @@ const ModalMembresInactifs = ({ show, onClose }) => {
       })
       .catch(() => setInactifs([]))
       .finally(() => setLoading(false));
-  }, [show, projectId]);
+  }, [show, projectId], selectedMonth, selectedYear);
 
 
   const getRoles = (user) => {
@@ -52,7 +55,9 @@ const ModalMembresInactifs = ({ show, onClose }) => {
   return (
     <Modal show={show} onHide={onClose} centered size="md">
       <Modal.Header className="header-modal-inactifs">
-        <Modal.Title className="fw-bold">Membres inactifs ce mois-ci</Modal.Title>
+        <Modal.Title>
+          Membres inactifs  ( {renderMoisAnnee(selectedMonth, selectedYear)} )
+        </Modal.Title>
       </Modal.Header>
       <Modal.Body>
         {loading ? (

@@ -38,9 +38,13 @@
 }
 .btn-calcul{
   margin-right: 5%;
+  background-color:var(--primary-color) !important;
+  color: var(--font-color-light) !important;
+
 }
 .btn-innactif{
-  background-color:var(--primary-color);
+  background-color:var(--primary-color) !important;
+    color: var(--font-color-light) !important;
 }
 .asako-btn{
   background-color:var(--primary-color);
@@ -62,6 +66,14 @@
   max-height: 250px;
   overflow-y: auto;
 }
-
-
+.select-compact {
+  border-radius: 6px;
+  height: 30px !important;
+  padding-top: 0;
+  padding-bottom: 0;
+  font-size: 0.93rem;
+}
+.blocfiltre{
+  gap: 20px;
+}
 

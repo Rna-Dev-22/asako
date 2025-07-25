@@ -83,7 +83,7 @@ const RemunerationTable = () => {
         // Remontée des paiements pour la période en cours
         Promise.all([
           taskService.getPaginated(projectId, page, perPage, filters, selectedYear, selectedMonth),
-          remunerationService.getAllPaid(selectedYear, selectedMonth) // ← à adapter dans le service si besoin !
+          remunerationService.getAllPaid(selectedYear, selectedMonth)
         ])
           .then(([paginated, paidList]) => {
             setRemunerations(paginated.data || []);
@@ -103,7 +103,6 @@ const RemunerationTable = () => {
                 })
                 .map(p => String(p.user_id))
             );
-
           })
           .catch(() => {
             alert("Erreur lors du chargement des rémunérations !");
@@ -177,7 +176,7 @@ const RemunerationTable = () => {
         <h3 className="mb-4">Filtres</h3>
         <div className="row g-3">
           {/* Recherche par nom */}
-          <div className="col-md-2">
+          <div className="col-md-3">
             <div className="form-group">
               <label htmlFor="nameFilter" className="form-label fw-bold text-dark">Recherche par nom</label>
               <input
@@ -193,7 +192,7 @@ const RemunerationTable = () => {
             </div>
           </div>
           {/* Rôle */}
-          <div className="col-md-2">
+          <div className="col-md-3">
             <div className="form-group">
               <label htmlFor="roleFilter" className="form-label">Rôle</label>
               <select
@@ -211,7 +210,7 @@ const RemunerationTable = () => {
             </div>
           </div>
           {/* Profil */}
-          <div className="col-md-2">
+          <div className="col-md-3">
             <div className="form-group">
               <label htmlFor="profilFilter" className="form-label">Profil</label>
               <select
@@ -228,53 +227,14 @@ const RemunerationTable = () => {
               </select>
             </div>
           </div>
-          {/* Mois */}
-          <div className="col-md-2">
-            <div className="form-group">
-              <label className="form-label">Mois</label>
-              <select
-                className="form-control"
-                value={selectedMonth}
-                onChange={e => {
-                  setSelectedMonth(Number(e.target.value));
-                  setPage(1);
-                }}
-              >
-                {[...Array(12)].map((_, i) => (
-                  <option value={i + 1} key={i}>
-                    {new Date(0, i).toLocaleString('fr', { month: 'long' }).charAt(0).toUpperCase() + new Date(0, i).toLocaleString('fr', { month: 'long' }).slice(1)}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-          {/* Année */}
-          <div className="col-md-2">
-            <div className="form-group">
-              <label className="form-label">Année</label>
-              <select
-                className="form-control"
-                value={selectedYear}
-                onChange={e => {
-                  setSelectedYear(Number(e.target.value));
-                  setPage(1);
-                }}
-              >
-                {[...Array(5)].map((_, idx) => {
-                  const year = today.getFullYear() - idx;
-                  return <option key={year} value={year}>{year}</option>
-                })}
-              </select>
-            </div>
-          </div>
           {/* Effacer les filtres */}
-          <div className="col-md-2 d-flex pt-3 reset-button-container">
+          <div className="col-md-3 d-flex pt-3 reset-button-container">
             <button
               className="btn btn-secondary px-2 py-6 w-100 mt-1 pt-10 reset align-self-start"
               onClick={handleResetFilters}
               disabled={!filters.name && !filters.role && !filters.profil}
             >
-              Effacer<br />les filtres
+              Effacer les filtres
             </button>
           </div>
         </div>
@@ -286,29 +246,68 @@ const RemunerationTable = () => {
           <div className="card shadow rounded-4 border-0">
             <div className="card-body p-4">
               <div className="row align-items-center mb-4">
-                <div className="col-md-6">
-                  <h3 className="fw-bold mb-0">
+                {/* Colonne 1 : Titre */}
+                <div className="col-md-4 text-start">
+                  <h3 className="fw-bold mb-0 titre-table-remuneration">
                     {(filters.name || filters.role || filters.profil)
                       ? `Résultat de la recherche `
                       : "Tableau des rémunérations"}
                   </h3>
                 </div>
-                <div className="col-md-6 d-flex justify-content-end gap-5">
-                  <button
-                    className="btn btn-primary px-4 btn-calcul"
-                    type="button"
-                    onClick={() => setShowCalcModal(true)}
-                  >
-                    <i className="bi bi-calculator me-2"></i>
-                    Calculer les salaires
-                  </button>
-                  <button
-                    className="btn btn-primary px-4 btn-calcul"
-                    onClick={() => setShowModalInactifs(true)}
-                  >
-                    <i className="bi bi-eye me-2"></i>
-                    Voir les membres inactifs
-                  </button>
+                {/* Colonne 2 : Mois/Année + Boutons sur 7 colonnes */}
+                <div className="col-md-8 ">
+                  <div className="row align-items-center">
+                    {/* Sous-col 1 : Filtres Mois/Année (6/12) */}
+                    <div className="blocfiltre col-md-4 d-flex align-items-center gap-2 justify-content-start mb-2 mb-md-0">
+                      <select
+                        className="form-control form-select-sm select-compact me-3"
+                        value={selectedMonth}
+                        onChange={e => {
+                          setSelectedMonth(Number(e.target.value));
+                          setPage(1);
+                        }}
+                      >
+                        {[...Array(12)].map((_, i) => (
+                          <option value={i + 1} key={i}>
+                            {new Date(0, i).toLocaleString('fr', { month: 'long' }).charAt(0).toUpperCase() +
+                              new Date(0, i).toLocaleString('fr', { month: 'long' }).slice(1)}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        className="form-control form-select-sm select-compact me-3"
+                        value={selectedYear}
+                        onChange={e => {
+                          setSelectedYear(Number(e.target.value));
+                          setPage(1);
+                        }}
+                      >
+                        {[...Array(5)].map((_, idx) => {
+                          const year = today.getFullYear() - idx;
+                          return <option key={year} value={year}>{year}</option>
+                        })}
+                      </select>
+                    </div>
+
+                    {/* Sous-col 2 : Boutons (6/12) */}
+                    <div className="col-md-8 d-flex justify-content-end align-items-center gap-3">
+                      <button
+                        className="btn px-4 btn-calcul w-auto"
+                        type="button"
+                        onClick={() => setShowCalcModal(true)}
+                      >
+                        <i className="bi bi-calculator me-2"></i>
+                        Calculer les salaires
+                      </button>
+                      <button
+                        className="btn px-4 w-auto btn-innactif"
+                        onClick={() => setShowModalInactifs(true)}
+                      >
+                        <i className="bi bi-eye me-2"></i>
+                        Voir les membres inactifs
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -406,14 +405,20 @@ const RemunerationTable = () => {
         </Modal.Footer>
       </Modal>
 
-      <ModalMembresInactifs show={showModalInactifs} onClose={() => setShowModalInactifs(false)} />
-        
+      <ModalMembresInactifs
+        show={showModalInactifs}
+        onClose={() => setShowModalInactifs(false)}
+        selectedMonth={selectedMonth}
+        selectedYear={selectedYear}
+      />
       <RemunerationCalculModal
         show={showCalcModal}
         onClose={() => setShowCalcModal(false)}
         remunerationData={remunerations}
         beneficeTotal={beneficeTotalDuMois}
         defaultPourcentage={80}
+        selectedMonth={selectedMonth}
+        selectedYear={selectedYear}
       />
     </>
   );
