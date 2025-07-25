@@ -23,7 +23,7 @@ const TrainingsListPage = ({
             <strong>Liste(s) des formations</strong>
             {pagination && (
               <span className="formations-total ms-3">
-                <small>{pagination.total} formations au total</small>
+                <small><strong>{pagination.total}</strong> formation(s) au total</small>
               </span>
             )}
           </div>
@@ -42,7 +42,7 @@ const TrainingsListPage = ({
             <li><strong>Dur. Séa.=</strong> Durée d’une séance</li>
             <li><strong>Dur. Form.=</strong> Durée totale de la formation</li>
             <li><strong>Rentrée=</strong> Date de rentrée</li>
-            <li><strong>(AR) Prix=</strong> Prix de la formation en ariary</li>
+            <li><strong>Prix=</strong> Prix de la formation en ariary</li>
             <li><strong>Type=</strong> Lieu de la formation</li>
             <li><strong>Avantages=</strong> Bénéfices attendus</li>
           </ul>
@@ -54,7 +54,7 @@ const TrainingsListPage = ({
                 <th className="duree_seance">Dur. Séa.</th>
                 <th className="duree_formation">Dur. Form.</th>
                 <th className="rentre">Rentrée</th>
-                <th className="prix">(Ar) Prix</th>
+                <th className="prix">Prix</th>
                 <th className="type">Type</th>
                 <th className="avantages">Avantages</th>
                 <th className="action">Action</th>

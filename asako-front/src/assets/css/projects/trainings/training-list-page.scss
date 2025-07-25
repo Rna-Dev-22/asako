@@ -18,8 +18,8 @@
       min-width: 0; 
       .formations-total {
         margin-left: 1rem;
-        font-size: 0.96rem;
-        color: var(--font-color-gray);
+        font-size: 1rem;
+        color: var(--primary-color);
       }
     }
   }
@@ -59,6 +59,27 @@
       transition: background 0.13s;
       &:nth-child(even) { background: var(--neutral-color); }
       &:hover td { background: #f2edfc; }
+    }
+
+    .td-break-word {
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .voir-plus-container {
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    .training-nom-three-lines {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      line-clamp: 3; 
+      -webkit-box-orient: vertical;  
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: normal;
+      word-break: break-word;
     }
 
     .nom         { width: 12%;  min-width: 100px;  text-align: center;}
@@ -175,4 +196,5 @@ td.avantages p {
   cursor: pointer;
   text-decoration: underline;
   outline: none;
+  text-align: center;
 }
