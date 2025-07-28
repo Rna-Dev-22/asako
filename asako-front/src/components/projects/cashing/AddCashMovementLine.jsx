@@ -6,7 +6,7 @@ import { useParams } from "react-router-dom";
 import { showError } from "utils/error";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
 
-const AddCashMovementLine = ({ options, loadData }) => {
+const AddCashMovementLine = ({ options, loadData, hideSupplierColumn }) => {
     const { projectId } = useParams();
     const [formData, setFormData] = useState({
         movement_date: new Date().toISOString().split('T')[0],
@@ -51,7 +51,11 @@ const AddCashMovementLine = ({ options, loadData }) => {
     };
 
     const handleAdd = () => {
-        cashingService.addCashMovement(formData, projectId)
+        const dataToSend = { ...formData };
+        if (hideSupplierColumn) {
+            delete dataToSend.supplier_id;
+        }
+        cashingService.addCashMovement(dataToSend, projectId)
         .then(result => {
             loadData();
             initValue();
@@ -160,23 +164,25 @@ const AddCashMovementLine = ({ options, loadData }) => {
                     error={showError(errors, "product")}
                 />
             </td>
-            <td className="supplier">
-                <FormSelect
-                    formClass="input"
-                    name="supplier_id"
-                    value={formData.supplier_id || ""}
-                    placeholder="Fournisseur"
-                    handleChange={handleChange}
-                    options={optionsSuppliers}
-                    error={showError(errors, "supplier_id")}
-                    disabled={!addSupplier}
-                />
-            </td>
+            {!hideSupplierColumn && (
+                <td className="supplier">
+                    <FormSelect
+                        formClass="input"
+                        name="supplier_id"
+                        value={formData.supplier_id || ""}
+                        placeholder="Fournisseur"
+                        handleChange={handleChange}
+                        options={optionsSuppliers}
+                        error={showError(errors, "supplier_id")}
+                        disabled={!addSupplier}
+                    />
+                </td>
+            )}
             <td className="quantity">
                 <FormText
                     formClass="input"
                     name="quantity"
-                    value={formData.quantity}
+                    value={formData.quantity || 1}
                     placeholder="Quantité"
                     handleChange={handleChange}
                     error={showError(errors, "quantity")}

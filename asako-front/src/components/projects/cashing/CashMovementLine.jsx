@@ -10,7 +10,7 @@ import { Link } from "react-router-dom";
 import RemoveCashMovementModal from "./RemoveCashMovementModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
 
-const CashMovementLine = ({ cashMovement, options, loadData }) => {
+const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn }) => {
     const { projectId } = useParams();
     const { isAdmin } = useProfil();
     const [formData, setFormData] = useState({
@@ -66,13 +66,29 @@ const CashMovementLine = ({ cashMovement, options, loadData }) => {
     };
 
     const handleUpdate = () => {
-        cashingService.updateCashMovement(formData, projectId, cashMovement.id)
-        .then(result => {
-            setOnInput(false);
-            loadData();
-        })
-        .catch(error => setErrors(error.response.data.errors));
-    }
+        const typeId = parseInt(formData.cash_movement_type_id);
+        const selectedMovementType = cashMovementTypes.find(type => type.id === typeId);
+        const isFormationType = selectedMovementType?.name?.toLowerCase() === "formation";
+        const dataToSend = {...formData,};
+        if (isFormationType || hideSupplierColumn) {
+            dataToSend.supplier_id = null;
+        }
+        cashingService.updateCashMovement(dataToSend, projectId, cashMovement.id)
+            .then(() => {
+                setOnInput(false);
+                loadData();
+            })
+            .catch(error => setErrors(error.response?.data?.errors || {}));
+    };
+
+    useEffect(() => {
+        if (hideSupplierColumn) {
+            setFormData(prev => {
+                const { supplier_id, ...rest } = prev;
+                return rest;
+            });
+        }
+    }, [hideSupplierColumn]);
 
     const [onInput, setOnInput] = useState(false);
 
@@ -135,7 +151,7 @@ const CashMovementLine = ({ cashMovement, options, loadData }) => {
                             error={showError(errors, "cash_movement_type_id")}
                         />
                     </td>
-                    <td>
+                    <td className={`product ${hideSupplierColumn ? 'product-wide' : ''}`}>
                         <FormText
                             name="product"
                             value={formData.product}
@@ -144,16 +160,18 @@ const CashMovementLine = ({ cashMovement, options, loadData }) => {
                             error={showError(errors, "product")}
                         />
                     </td>
-                    <td>
-                        <FormSelect
-                            name="supplier_id"
-                            value={formData.supplier_id}
-                            placeholder="Fournisseur"
-                            handleChange={handleChange}
-                            options={optionsSuppliers}
-                            error={showError(errors, "supplier_id")}
-                        />
-                    </td>
+                    {!hideSupplierColumn && (
+                        <td>
+                            <FormSelect
+                                name="supplier_id"
+                                value={formData.supplier_id}
+                                placeholder="Fournisseur"
+                                handleChange={handleChange}
+                                options={optionsSuppliers}
+                                error={showError(errors, "supplier_id")}
+                            />
+                        </td>
+                    )}
                     <td>
                         <FormText
                             name="quantity"
@@ -205,14 +223,18 @@ const CashMovementLine = ({ cashMovement, options, loadData }) => {
                 <>
                     <td className="movement_date">{formatDate(cashMovement.movement_date)}</td>
                     <td className="responsable">{cashMovement.member_first_name}</td>
-                    <td className="cash_register">{cashMovement.cash_register_name || "N/A"}</td>
-                    <td className="type"><Badge pill bg={cashingService.isInflow(cashMovement) ? 'success' : 'danger'} style={{padding: '5px 10px'}}>{cashMovement.cash_movement_type_name || "N/A"}</Badge></td>
-                    <td className="product">{cashMovement.product || "N/A"}</td>
-                    <td className="supplier">
-                        <Link to={`/projects/${projectId}/suppliers/${cashMovement.supplier_id}`}>
-                        {cashMovement.supplier_name}
-                        </Link>
+                    <td className="cash_register">{cashMovement.cash_register_name || "Non renseigné"}</td>
+                    <td className="type"><Badge pill bg={cashingService.isInflow(cashMovement) ? 'success' : 'danger'} style={{padding: '5px 10px', textWrap: 'wrap'}}>{cashMovement.cash_movement_type_name || "Non renseigné"}</Badge></td>
+                    <td className={`product ${hideSupplierColumn ? 'product-wide' : ''}`}>
+                        {cashMovement.product || "Non renseigné"}
                     </td>
+                    {!hideSupplierColumn && (
+                        <td className="supplier">
+                            <Link to={`/projects/${projectId}/suppliers/${cashMovement.supplier_id}`}>
+                            {cashMovement.supplier_name}
+                            </Link>
+                        </td>
+                    )}
                     <td className="quantity">{cashMovement.quantity}</td>
                     <td className="unit_price">{cashMovement.unit_price.toLocaleString()}</td>
                     <td className="total_inflow">{cashMovement.total_inflow.toLocaleString()}</td>

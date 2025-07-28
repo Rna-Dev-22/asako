@@ -21,6 +21,8 @@ const CashMovement = () => {
     const [cashMovements, setCashMovements] = useState([]);
     const [page, setPage] = useState(1);
     const [showBilletageModal, setShowBilletageModal] = useState(false);
+    const { projectType, getProjectType } = useProfil();
+    const FORMATION = 1;
     const [pagination, setPagination] = useState({
         per_page: 1,
         total: 0,
@@ -116,6 +118,15 @@ const CashMovement = () => {
         history.push('parameters');
     }
 
+    useEffect(() => {
+        if (!projectType) {
+            getProjectType();
+        }
+    }, []);
+
+    const hideSupplierColumn = projectType === FORMATION;
+    const isFormationProject = projectType === FORMATION;
+
     return (
         <>
             <div className="row page-title-header">
@@ -199,7 +210,7 @@ const CashMovement = () => {
                     </Card.Title>
                     <ul>
                         <li><strong>Qte: </strong>Quantité</li>
-                        <li><strong>PU: </strong>Prix Unitaire</li>
+                        <li><strong>PU: </strong>Prix Unitaire ( en Ariary )</li>
                         {(options.cash_movements_types.length === 0) &&
                         <li>
                         Aucun type de mouvement n'est encore enregistrée.
@@ -220,30 +231,44 @@ const CashMovement = () => {
                                 <th className="responsable">Responsable</th>
                                 <th className="cash_register">Caisse</th>
                                 <th className="type">Type</th>
-                                <th className="product">Produit</th>
-                                <th className="supplier">Fournisseur</th>
+                                <th className={`product ${isFormationProject ? 'product-wide' : ''}`}>Produit</th>
+                                {!hideSupplierColumn && <th>Fournisseur</th>}
                                 <th className="quantity">Qte</th>
-                                <th className="unit_price">(Ar) PU</th>
-                                <th className="total_inflow">(Ar) Entrée totale</th>
-                                <th className="total_outflow">(Ar) Sortie totale</th>
+                                <th className="unit_price">PU</th>
+                                <th className="total_inflow">Entrée totale</th>
+                                <th className="total_outflow">Sortie totale</th>
                                 {admin && 
                                 <th>Action</th>
                                 }
                             </tr>
                         </thead>
                         <tbody>
-                            {admin && 
-                            <tr className="input-line">
-                                <AddCashMovementLine options={options} loadData={loadData}/>
-                            </tr>
-                            }
-                            {cashMovements.length === 0 && 
-                                <tr>
-                                    <td colSpan={11} style={{textAlign: 'center'}}>Aucun mouvement</td>
-                                </tr>
+                            {admin &&
+                                <>
+                                    <tr className="input-line">
+                                        <AddCashMovementLine
+                                            options={options}
+                                            loadData={loadData}
+                                            hideSupplierColumn={hideSupplierColumn}
+                                        />
+                                    </tr>
+                                    {cashMovements.length === 0 && (
+                                        <tr>
+                                            <td colSpan={hideSupplierColumn ? 10 : 11} style={{ textAlign: 'center' }}>
+                                                Aucun mouvement
+                                            </td>
+                                        </tr>
+                                    )}
+                                </>
                             }
                             {cashMovements.map((cashMovement) => (
-                                <CashMovementLine key={cashMovement.id} cashMovement={cashMovement} options={options} loadData={loadData}/>
+                                <CashMovementLine
+                                    key={cashMovement.id}
+                                    cashMovement={cashMovement}
+                                    options={options}
+                                    loadData={loadData}
+                                    hideSupplierColumn={hideSupplierColumn}
+                                />
                             ))}
                         </tbody>
                     </Table>

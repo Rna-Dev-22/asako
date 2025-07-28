@@ -17,6 +17,8 @@ use App\Http\Controllers\ProjectTypeController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TrainingController;
+use App\Http\Controllers\RemunerationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -35,6 +37,15 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
+Route::group([
+    'prefix' => 'v1/remunerations'
+], function ($router) {
+    Route::post('/pay', [RemunerationController::class, 'pay']);
+    Route::post('/unpay', [RemunerationController::class, 'unpay']);
+    Route::get('/is-paid', [RemunerationController::class, 'isPaid']);
+    Route::get('/all', [RemunerationController::class, 'getAllPaid']);
+    Route::delete('/clean-zero', [RemunerationController::class, 'cleanZeroPoint']);
+});
 
 Route::group([
     'prefix' => 'v1/auth'
@@ -143,6 +154,8 @@ Route::group([
     Route::post('/', [TaskController::class, 'addColumnToProject']);
     Route::put('/{columnId}/move', [TaskController::class, 'moveColumn']);
 });
+Route::get('v1/projects/{projectId}/remunerations', [TaskController::class, 'getProjectRemunerationsPaginated']);
+Route::get('v1/projects/{projectId}/remunerations/filters-options', [TaskController::class, 'getRemunerationFilterOptions']);
 
 Route::group([
     'prefix' => 'v1/projects/{projectId}/task-columns/{columnId}/task-cards'
@@ -183,6 +196,21 @@ Route::group([
     Route::put('/{profilId}', [ProfilController::class, 'updateProfil']);
     Route::get('/', [ProfilController::class, 'getAllProfil']);
     
+});
+
+Route::group([
+    'prefix' => 'v1/trainings'
+], function ($router) {
+    Route::get('/types', [TrainingController::class, 'getTrainingTypes']);
+    Route::post('/types', [TrainingController::class, 'storeTrainingType']);
+    Route::put('/types/{id}', [TrainingController::class, 'updateTrainingType']);
+    Route::delete('/types/{id}', [TrainingController::class, 'deleteTrainingType']);
+    Route::get('/', [TrainingController::class, 'index']);
+    Route::post('/', [TrainingController::class, 'store']);
+    Route::get('/filtered', [TrainingController::class, 'getFilteredTrainings']);
+    Route::get('/{id}', [TrainingController::class, 'show']);
+    Route::put('/{id}', [TrainingController::class, 'update']);
+    Route::delete('/{id}', [TrainingController::class, 'destroy']);
 });
 
 

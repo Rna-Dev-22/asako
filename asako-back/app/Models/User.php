@@ -77,4 +77,12 @@ class User extends Authenticatable implements JWTSubject
     {
         return $this->fcm_token;
     }
+    /**
+     * Relation avec les cartes de tâches
+     */
+    public function taskCardResponsibleMembers()
+    {
+        return $this->hasMany(\App\Models\TaskCardResponsibleMember::class, 'user_id');
+    }
+
 }
