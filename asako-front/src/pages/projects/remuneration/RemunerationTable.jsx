@@ -2,12 +2,16 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import taskService from 'services/taskService';
 import remunerationService from 'services/remunerationService';
+import dashboardService from 'services/dashboardService';
 import { useProfil } from "contexts/ProfilContext.jsx";
 import { Modal } from "react-bootstrap";
 import AsakoPagination from "components/AsakoPagination.jsx";
 import notifyService from "services/notifyService";
 import RemunerationCalculModal from "./RemunerationCalculModal";
 import ModalMembresInactifs from "./ModalMembersInactifs";
+import RemunerationPaiementModal from "./RemunerationPaiementModal";
+import cashMovementTypeService from "services/cashMovementTypeService";
+import cashRegisterService from "services/cashRegisterService";
 import "../../../assets/css/projects/cashing/remunerationTable.scss";
 
 const RemunerationTable = () => {
@@ -22,27 +26,35 @@ const RemunerationTable = () => {
     total: 0,
   });
   const [loading, setLoading] = useState(true);
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [confirmType, setConfirmType] = useState('pay');
-  const [userIdToConfirm, setUserIdToConfirm] = useState(null);
-  const [updatingUserId, setUpdatingUserId] = useState(null);
-  const { isAdmin } = useProfil();
-  const [admin, setAdmin] = useState(false);
-  const [showCalcModal, setShowCalcModal] = useState(false);
-  const [showModalInactifs, setShowModalInactifs] = useState(false);
-
-  // Pagination et filtres
-  const [page, setPage] = useState(1);
-  const perPage = 20;
-  const [filters, setFilters] = useState({ name: '', role: '', profil: '' });
   const [filterOptions, setFilterOptions] = useState({ roles: [], profils: [] });
+  const [filters, setFilters] = useState({ name: '', role: '', profil: '' });
 
   // Période
   const today = new Date();
   const [selectedYear, setSelectedYear] = useState(today.getFullYear());
   const [selectedMonth, setSelectedMonth] = useState(today.getMonth() + 1);
+  const [page, setPage] = useState(1);
+  const perPage = 20;
 
-  const beneficeTotalDuMois = 0;
+  // Pour modals
+  const { isAdmin } = useProfil();
+  const [admin, setAdmin] = useState(false);
+  const [showCalcModal, setShowCalcModal] = useState(false);
+  const [showModalInactifs, setShowModalInactifs] = useState(false);
+  const [showPaiementModal, setShowPaiementModal] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [totalPointsMoisGlobal, setTotalPointsMoisGlobal] = useState(0);
+  const [beneficeTotalDuMois, setBeneficeTotalDuMois] = useState(0);
+
+  // Pour annulation paiement
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [userIdToConfirm, setUserIdToConfirm] = useState(null);
+  const [updatingUserId, setUpdatingUserId] = useState(null);
+
+  // Caisses et type de mouvement
+  const [caisses, setCaisses] = useState([]);
+  const [selectedCaisseId, setSelectedCaisseId] = useState(null);
+  const [typeSalaireId, setTypeSalaireId] = useState(null);
 
   // Filtres
   const handleFilterChange = (e) => {
@@ -71,6 +83,31 @@ const RemunerationTable = () => {
     }
   }, [isAdmin, projectId]);
 
+  // Charger les caisses
+  useEffect(() => {
+    if (!projectId) return;
+    cashRegisterService.getPaginatedCashRegisterByProject(projectId, 1).then(data => {
+      if (data.data && data.data.length > 0) {
+        setCaisses(data.data);
+        if (data.data.length === 1) {
+          setSelectedCaisseId(data.data[0].id);
+        }
+      }
+    });
+  }, [projectId]);
+
+  // Charger type mouvement "Charge"
+  useEffect(() => {
+    if (!projectId) return;
+    cashMovementTypeService.getPaginatedCashMovementTypeByProject(projectId, 1).then(data => {
+      if (data.data && data.data.length > 0) {
+        const chargeType = data.data.find(type => type.name.toLowerCase() === "charge");
+        if (chargeType) setTypeSalaireId(chargeType.id);
+      }
+    });
+  }, [projectId]);
+
+  // Récupération rémunérations
   useEffect(() => {
     if (!projectId) return;
     setLoading(true);
@@ -80,13 +117,18 @@ const RemunerationTable = () => {
         notifyService.warning(<strong>Nettoyage automatique échoué. Vérifiez les droits ou la logique serveur.</strong>);
       })
       .finally(() => {
-        // Remontée des paiements pour la période en cours
         Promise.all([
           taskService.getPaginated(projectId, page, perPage, filters, selectedYear, selectedMonth),
-          remunerationService.getAllPaid(selectedYear, selectedMonth)
+          remunerationService.getAllPaid(selectedYear, selectedMonth),
+          dashboardService.getProfitsGraphe(projectId, selectedYear)
         ])
-          .then(([paginated, paidList]) => {
+          .then(([paginated, paidList, profits]) => {
             setRemunerations(paginated.data || []);
+            setTotalPointsMoisGlobal(paginated.total_points_mois || 0);
+            const benefice = profits.find(
+              item => Number(item.month_movement) === Number(selectedMonth)
+            )?.total_profit || 0;
+            setBeneficeTotalDuMois(benefice);
             setPagination({
               current_page: paginated.current_page,
               last_page: paginated.last_page,
@@ -104,9 +146,6 @@ const RemunerationTable = () => {
                 .map(p => String(p.user_id))
             );
           })
-          .catch(() => {
-            alert("Erreur lors du chargement des rémunérations !");
-          })
           .finally(() => setLoading(false));
       });
   }, [projectId, page, filters, selectedYear, selectedMonth]);
@@ -116,31 +155,23 @@ const RemunerationTable = () => {
     setPage(1);
   };
 
-  // Modal confirmation paiement/unpay
-  const handleConfirmModal = (userId, type) => {
+  const formatMonthYear = (month, year) =>
+    `${new Date(year, month - 1).toLocaleString('fr', { month: 'long' })} ${year}`;
+
+  // Modal annulation paiement
+  const handleConfirmModal = (userId) => {
     setUserIdToConfirm(userId);
-    setConfirmType(type);
     setShowConfirmModal(true);
   };
 
   const handleConfirmAction = async () => {
     setUpdatingUserId(userIdToConfirm);
-    if (confirmType === 'pay') {
-      try {
-        await remunerationService.pay(userIdToConfirm, selectedYear, selectedMonth);
-        setPaidUserIds(prev => [...prev, String(userIdToConfirm)]);
-        notifyService.success(<div><strong>Le paiement a été effectué avec succès.</strong></div>);
-      } catch (e) {
-        notifyService.error(<div><strong>Erreur lors du paiement : {e?.response?.data?.error || "Une erreur est survenue"}</strong></div>);
-      }
-    } else {
-      try {
-        await remunerationService.unpay(userIdToConfirm, selectedYear, selectedMonth);
-        setPaidUserIds(prev => prev.filter(id => id !== String(userIdToConfirm)));
-        notifyService.success(<div><strong>Le paiement a été annulé avec succès.</strong></div>);
-      } catch (e) {
-        notifyService.error(<div><strong>Erreur lors de l'annulation : {e?.response?.data?.error || "Une erreur est survenue"}</strong></div>);
-      }
+    try {
+      await remunerationService.unpay(userIdToConfirm, selectedYear, selectedMonth);
+      setPaidUserIds(prev => prev.filter(id => id !== String(userIdToConfirm)));
+      notifyService.success(<div><strong>Le paiement a été annulé avec succès.</strong></div>);
+    } catch (e) {
+      notifyService.error(<div><strong>Erreur lors de l'annulation : {e?.response?.data?.error || "Une erreur est survenue"}</strong></div>);
     }
     setUpdatingUserId(null);
     setShowConfirmModal(false);
@@ -150,13 +181,6 @@ const RemunerationTable = () => {
   const getConfirmText = () => {
     const user = remunerations.find(u => String(u.user_id) === String(userIdToConfirm));
     if (!user) return null;
-    if (confirmType === "pay") {
-      return (
-        <>
-          Voulez-vous effectuer le paiement pour <span className="fw-bold">{user.first_name} {user.last_name}</span> sur <b>{selectedMonth}/{selectedYear}</b> ?
-        </>
-      );
-    }
     return (
       <>
         Ce membre a déjà été marqué comme <span className="fw-25">payé</span> pour <b>{selectedMonth}/{selectedYear}</b>.<br />
@@ -164,10 +188,6 @@ const RemunerationTable = () => {
       </>
     );
   };
-
-  //  affichage du mois/année en français
-  const formatMonthYear = (month, year) =>
-    `${new Date(year, month - 1).toLocaleString('fr', { month: 'long' })} ${year}`;
 
   return (
     <>
@@ -246,7 +266,6 @@ const RemunerationTable = () => {
           <div className="card shadow rounded-4 border-0">
             <div className="card-body p-4">
               <div className="row align-items-center mb-4">
-                {/* Colonne 1 : Titre */}
                 <div className="col-md-4 text-start">
                   <h3 className="fw-bold mb-0 titre-table-remuneration">
                     {(filters.name || filters.role || filters.profil)
@@ -254,10 +273,9 @@ const RemunerationTable = () => {
                       : "Tableau des rémunérations"}
                   </h3>
                 </div>
-                {/* Colonne 2 : Mois/Année + Boutons sur 7 colonnes */}
                 <div className="col-md-8 ">
                   <div className="row align-items-center">
-                    {/* Sous-col 1 : Filtres Mois/Année (6/12) */}
+                    {/* Filtres Mois/Année */}
                     <div className="blocfiltre col-md-4 d-flex align-items-center gap-2 justify-content-start mb-2 mb-md-0">
                       <select
                         className="form-control form-select-sm select-compact me-3"
@@ -288,8 +306,6 @@ const RemunerationTable = () => {
                         })}
                       </select>
                     </div>
-
-                    {/* Sous-col 2 : Boutons (6/12) */}
                     <div className="col-md-8 d-flex justify-content-end align-items-center gap-3">
                       <button
                         className="btn px-4 btn-calcul w-auto"
@@ -352,15 +368,32 @@ const RemunerationTable = () => {
                                     <div className="spinner-border spinner-border-sm text-primary" role="status"></div>
                                   </div>
                                 ) : (
-                                  <span
-                                    role="button"
-                                    className={`badge fs-8 fw-semibold px-2 py-1 text-dark text-center ${isPaid ? 'bg-success' : 'bg-danger'} ${admin ? 'cursor-pointer' : 'cursor-not-allowed disabled'} same-width-badge`}
-                                    onClick={admin ? () => handleConfirmModal(item.user_id, isPaid ? 'unpay' : 'pay') : undefined}
-                                    tabIndex={admin ? 0 : -1}
-                                    aria-disabled={!admin}
-                                  >
-                                    {isPaid ? "Payé" : "Non payé"}
-                                  </span>
+                                  <>
+                                    {isPaid ? (
+                                      <span
+                                        role="button"
+                                        className={`badge fs-8 fw-semibold px-2 py-1 text-dark text-center bg-success ${admin ? 'cursor-pointer' : 'cursor-not-allowed disabled'} same-width-badge`}
+                                        onClick={admin ? () => handleConfirmModal(item.user_id) : undefined}
+                                        tabIndex={admin ? 0 : -1}
+                                        aria-disabled={!admin}
+                                      >
+                                        Payé
+                                      </span>
+                                    ) : (
+                                      <span
+                                        role="button"
+                                        className={`badge fs-8 fw-semibold px-2 py-1 text-dark text-center bg-danger ${admin ? 'cursor-pointer' : 'cursor-not-allowed disabled'} same-width-badge`}
+                                        onClick={admin ? () => {
+                                          setSelectedUser(item);
+                                          setShowPaiementModal(true);
+                                        } : undefined}
+                                        tabIndex={admin ? 0 : -1}
+                                        aria-disabled={!admin}
+                                      >
+                                        Non payé
+                                      </span>
+                                    )}
+                                  </>
                                 )}
                               </td>
                             </tr>
@@ -383,7 +416,31 @@ const RemunerationTable = () => {
         </div>
       </div>
 
-      {/* Modal confirmation Paiement/Annulation */}
+      {/* Modal Paiement individuel */}
+      <RemunerationPaiementModal
+        caisses={caisses}
+        selectedCaisseId={selectedCaisseId}
+        setSelectedCaisseId={setSelectedCaisseId}
+        show={showPaiementModal}
+        onClose={() => {
+          setShowPaiementModal(false);
+          setSelectedUser(null);
+        }}
+        user={selectedUser}
+        selectedMonth={selectedMonth}
+        selectedYear={selectedYear}
+        beneficeTotal={beneficeTotalDuMois}
+        totalPointsMois={totalPointsMoisGlobal}
+        pourcentage={80}
+        typeSalaireId={typeSalaireId}
+        projectId={projectId}
+        afterPaiement={(userId, salaire) => {
+          setPaidUserIds(prev => [...prev, String(userId)]);          
+        }}
+      />
+
+
+      {/* Modal confirmation annulation paiement */}
       <Modal className="asako__modal" show={showConfirmModal} centered onHide={() => setShowConfirmModal(false)}>
         <Modal.Header className="header">
           <h4>Confirmation</h4>
@@ -393,14 +450,14 @@ const RemunerationTable = () => {
           <p>{getConfirmText()}</p>
         </Modal.Body>
         <Modal.Footer className="footer">
-          <button className={`asako-btn ${confirmType === 'unpay' ? 'asako-btn-danger' : 'asako-btn-success'}`}
+          <button className="asako-btn asako-btn-danger"
             onClick={handleConfirmAction}
             disabled={updatingUserId === userIdToConfirm}
           >
             {updatingUserId === userIdToConfirm ? (
               <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
             ) : null}
-            {confirmType === 'pay' ? 'Confirmer le paiement' : "Confirmer l'annulation"}
+            Confirmer l'annulation
           </button>
         </Modal.Footer>
       </Modal>
