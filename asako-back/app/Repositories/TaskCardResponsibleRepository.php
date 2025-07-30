@@ -27,14 +27,23 @@ class TaskCardResponsibleRepository
             ->where('user_id',        $data['user_id']);
 
         $existing = $query->first();
+        
+        $createdAt = isset($data['created_at'])
+            ? (strlen($data['created_at']) === 10
+                ? Carbon::parse($data['created_at'])->setTimeFromTimeString(now()->format('H:i:s'))
+                : Carbon::parse($data['created_at']))
+            : now();
+
+        $updatedAt = $data['updated_at'] ?? now();
 
         if ($existing) {
             if ($existing->trashed()) {
                 // Restaurer la ligne soft-deleted
                 $query->update([
                     'deleted_at' => null,
-                    'point'      => $data['point'],       
-                    'updated_at' => Carbon::now(),
+                    'point'      => $data['point'],
+                    'created_at' => $createdAt,
+                    'updated_at' => $updatedAt,
                 ]);
                 return $this->model
                     ->where('task_card_id',   $data['task_card_id'])
@@ -42,10 +51,18 @@ class TaskCardResponsibleRepository
                     ->where('user_id',        $data['user_id'])
                     ->firstOrFail();
             }
+      throw new \Exception('Ce membre est déjà assigné à cette carte dans cette colonne.');
+    }
 
-            throw new \Exception('Ce membre est déjà assigné à cette carte dans cette colonne.');
-        }
-        return $this->model->create($data);
+        // Création simple
+        return $this->model->create([
+            'task_card_id'   => $data['task_card_id'],
+            'task_column_id' => $data['task_column_id'],
+            'user_id'        => $data['user_id'],
+            'point'          => $data['point'],
+            'created_at'     => $createdAt,
+            'updated_at'     => $updatedAt,
+        ]);
     }
     
     public function findByTaskCardId(int $cardId): Collection
@@ -86,19 +103,25 @@ class TaskCardResponsibleRepository
         return $rows > 0;
     }
 
-    public function updatePoint(int $taskCardId, int $userId, int $taskColumnId, int $points): bool
+    public function updatePoint(int $taskCardId, int $userId, int $taskColumnId, int $points, ?Carbon $createdAt = null): bool
     {
+        $data = [
+            'point' => $points,
+            'updated_at' => Carbon::now(),
+        ];
+
+        if ($createdAt) {
+            $data['created_at'] = $createdAt;
+        }
+
             $rows = $this->model
                 ->where('task_card_id', $taskCardId)
                 ->where('user_id', $userId)
                 ->where('task_column_id', $taskColumnId)
                 ->whereNull('deleted_at')
-                ->update([
-                    'point' => $points,
-                    'updated_at' => Carbon::now(),
-                ]);
+                ->update($data);
 
-         return $rows > 0;
+       return $rows > 0;
     }
   public function searchResponsibleMembers($projectId, $columnId, $cardId, $search, $column)
     {
