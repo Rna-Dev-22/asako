@@ -22,6 +22,8 @@ class TaskCardResponsibleMember extends Model
         'user_id',
         'task_column_id',
         'point',
+        'created_at',
+        'updated_at'
     ];
 
     protected $dates = ['deleted_at']; // Gérer deleted_at comme une date

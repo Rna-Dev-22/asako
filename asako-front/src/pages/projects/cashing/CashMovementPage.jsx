@@ -231,7 +231,7 @@ const CashMovement = () => {
                                 <th className="responsable">Responsable</th>
                                 <th className="cash_register">Caisse</th>
                                 <th className="type">Type</th>
-                                <th className={`product ${isFormationProject ? 'product-wide' : ''}`}>Produit</th>
+                                <th className={`product ${isFormationProject ? 'product-wide' : ''}`}>Désignation</th>
                                 {!hideSupplierColumn && <th>Fournisseur</th>}
                                 <th className="quantity">Qte</th>
                                 <th className="unit_price">PU</th>

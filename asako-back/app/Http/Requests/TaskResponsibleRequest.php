@@ -12,8 +12,8 @@ class TaskResponsibleRequest extends FormRequest
         return [
         'user_id' => 'required|exists:users,id',
         'point' => 'required|integer|min:1',
-        'created_at' => 'required|date',
-        'updated_at' => 'required|date',
+        'created_at' => 'nullable|date',
+        'updated_at' => 'nullable|date',
         'task_card_id' => 'required|exists:task_cards,id',
         'task_column_id' => 'required|exists:task_columns,id',
     ];
@@ -23,13 +23,16 @@ class TaskResponsibleRequest extends FormRequest
     {
         return [
             'user_id.required' => 'L\'identifiant de l\'utilisateur est requis.',
-            'user_id.exists' => 'L\'utilisateur spécifié n\'existe pas.',
+            'user_id.exists'=> 'L\'utilisateur spécifié n\'existe pas.',
             'point.required' => 'Les points sont requis.',
             'point.min' => 'Les points doivent être au moins 1.',
-            'created_at.required' => 'La date de création est requise.',
-            'created_at.date' => 'La date de création doit être valide.',
-            'updated_at.required' => 'La date de mise à jour est requise.',
-            'updated_at.date' => 'La date de mise à jour doit être valide.',
+            'point.integer' => 'Les points doivent être un nombre entier.',
+            'created_at.date' => 'La date d\'exécution doit être une date valide.',
+            'updated_at.date' => 'La date de mise à jour doit être une date valide.',
+            'task_card_id.required' => 'La carte de tâche est requise.',
+            'task_card_id.exists' => 'La carte spécifiée est introuvable.',
+            'task_column_id.required' => 'La colonne de tâche est requise.',
+            'task_column_id.exists'=> 'La colonne spécifiée est introuvable.',
         ];
     }
 }

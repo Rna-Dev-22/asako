@@ -52,6 +52,7 @@ const InfoCardModal = ({
   const [showResponsibleModal, setShowResponsibleModal] = useState(false);
   const [showDeleteResponsibleConfirm, setShowDeleteResponsibleConfirm] = useState(false);
   const [responsibleToDelete, setResponsibleToDelete] = useState(null);
+  const [newDate, setNewDate] = useState("");
 
   // Pagination & recherche responsables
   const [searchValue, setSearchValue] = useState('');
@@ -201,7 +202,8 @@ const InfoCardModal = ({
         editingResponsible.task_column_id,
         card.id,
         editingResponsible.user_id,
-        newPoint
+        newPoint,
+        newDate
       );
       loadResponsibleMembers(page, searchValue);
       loadResponsiblesTotal();
@@ -463,6 +465,7 @@ const InfoCardModal = ({
                                   onClick={() => {
                                     setEditingResponsible(m);
                                     setNewPoint(m.point ?? 0);
+                                    setNewDate(m.created_at ? m.created_at.slice(0, 16) : "");
                                     setShowEditPointModal(true);
                                   }}
                                   title="Éditer"
@@ -551,8 +554,17 @@ const InfoCardModal = ({
                 value={newPoint}
                 onChange={e => setNewPoint(Number(e.target.value))}
                 min={1}
-                className="py-1"
+                className="py-1 mb-2"
                 style={{ fontSize: "1.2rem", fontWeight: 500, textAlign: "center" }}
+              />
+
+              <Form.Label className="small">Date de la tâche</Form.Label>
+              <Form.Control
+                type="datetime-local"
+                value={newDate}
+                onChange={e => setNewDate(e.target.value)}
+                className="py-1"
+                style={{ fontSize: "1rem", fontWeight: 500 }}
               />
             </Form.Group>
             <Modal.Footer className="py-2" style={{ justifyContent: "flex-start", gap: 8 }}>
