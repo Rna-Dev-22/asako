@@ -20,6 +20,7 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
     task_card_id: '',
     task_column_id: '',
     point: '1',
+    created_at: new Date().toISOString().split('T')[0],
   });
 
   const [errors, setErrors] = useState({});
@@ -49,7 +50,7 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
     }
   }, [show]);
 
-  
+
   // Initialiser les options des membres
   useEffect(() => {
     if (show && optionsMembers.length && currentUser?.id) {
@@ -93,11 +94,11 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-    setFormData((prev) => ({
+    setFormData(prev => ({
       ...prev,
       [name]: name === 'point' 
         ? Math.max(1, parseInt(value) || 1).toString()
-        : value,
+        : value
     }));
   };
 
@@ -121,8 +122,8 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
         user_id: formData.user_id,
         task_column_id: formData.task_column_id,
         point: parseInt(formData.point),
-        created_at: currentDate,
-        updated_at: currentDate,
+        created_at: formData.created_at,
+        updated_at: formData.created_at,
       });
       loadData();
       notifyService.success(
@@ -150,8 +151,8 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
             <h5 style={{ position: 'relative', top: '-6px' }}>
               <i className="bi bi-layout-sidebar-inset-reverse me-2 mt-n1"></i>  {columnName}
             </h5>
-              </div>
-            )}
+            </div>
+          )}
         {isLoading ? (
           <Spinner animation="border" size="sm" />
         ) : errors.general || successMessage ? (
@@ -172,6 +173,19 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
                 error={showError(errors, 'user_id')}
               />
             </div>
+            <div className="mb-4">
+            <label htmlFor="task-created-at" className="form-label fw-semibold mb-1">
+              Date d'exécution de la tâche
+            </label>
+            <input
+              type="date"
+              name="created_at"
+              className="form-control"
+              value={formData.created_at}
+              onChange={handleChange}
+            />
+          </div>
+
             <div className="mb-4">
               <label htmlFor="task-point-input" className="form-label fw-semibold mb-1">Point</label>
               <OverlayTrigger

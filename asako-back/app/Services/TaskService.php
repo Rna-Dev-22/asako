@@ -15,7 +15,7 @@ use App\Models\VTaskCardsLib;
 use App\Models\VTaskColumnsGlobalInfo;
 use App\Models\VTaskColumnWithNbCard;
 use App\Repositories\TaskCardResponsibleRepository;
-use Carbon\Carbon;
+use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -306,10 +306,24 @@ class TaskService {
     }
     
 
-   public function updateResponsiblePoint(float $point, int $projectId, int $columnId, int $cardId, int $userId): bool
+   public function updateResponsiblePoint(float $point, ?string $createdAt, int $projectId, int $columnId, int $cardId, int $userId): bool
     {
-        // Mise à jour des points via le repository
-        $updated = $this->taskCardResponsibleRepository->updatePoint($cardId, $userId, $columnId, $point);
+        $createdAtCarbon = null;
+        if ($createdAt) {
+            try {
+                $createdAtCarbon = \Illuminate\Support\Carbon::parse($createdAt);
+            } catch (\Exception $e) {
+                throw new \InvalidArgumentException("Format de date invalide pour 'created_at'");
+            }
+        }
+
+        $updated = $this->taskCardResponsibleRepository->updatePoint(
+            $cardId,
+            $userId,
+            $columnId,
+            $point,
+            $createdAtCarbon
+        );
 
         DB::commit();
         return $updated;

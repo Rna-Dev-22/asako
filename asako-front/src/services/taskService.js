@@ -145,10 +145,18 @@ const taskService = {
     },
 
 
-    updateResponsiblePoint: async (projectId, columnId, cardId, userId, point) => {
+   updateResponsiblePoint: async (projectId, columnId, cardId, userId, point, createdAt = null) => {
+        const payload = {
+            point,
+        };
+
+        if (createdAt) {
+            payload.created_at = createdAt;
+        }
+
     return (await getAxiosInstance().put(
-        `v1/projects/${projectId}/task-columns/${columnId}/task-cards/${cardId}/responsible-members/${userId}/point`,
-        { point }
+        `v1/projects/${projectId}/task-columns/${columnId}/task-cards/${cardId}/responsible-members/${userId}/${point}`,
+        payload
     )).data;
     },
 

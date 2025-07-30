@@ -329,17 +329,17 @@ class TaskController extends ConnectedController
         }
     }
 
-    public function updateResponsiblePoint(Request $request, int $projectId, int $columnId, int $cardId, int $userId,string $point): JsonResponse
+    public function updateResponsiblePoint(Request $request, int $projectId, int $columnId, int $cardId, int $userId, string $point): JsonResponse
     {
-        $point = (int) $point;
-
         $validated = $request->validate([
-            'point' => 'required|numeric|min:1'
+            'point' => 'required|numeric|min:1',
+            'created_at' => 'nullable|date_format:Y-m-d\TH:i'
         ]);
 
         try {
             $updated = $this->taskService->updateResponsiblePoint(
-                $validated['point'],
+                (float) $validated['point'],
+                $validated['created_at'] ?? null,
                 $projectId,
                 $columnId,
                 $cardId,
@@ -347,11 +347,10 @@ class TaskController extends ConnectedController
             );
 
             return $updated
-                ? response()->json(['message' => 'Point updated successfully'])
-                : response()->json(['message' => 'Responsible member or card not found'], 404);
-                
-        } catch (Exception $e) {
-            return response()->json(['message' => 'Internal server error'], 500);
+                ? response()->json(['message' => 'Point et date mis à jour avec succès'])
+                : response()->json(['message' => 'Membre ou carte introuvable'], 404);
+        } catch (\Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
         }
     }
     /**
