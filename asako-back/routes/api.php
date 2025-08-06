@@ -19,6 +19,7 @@ use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\RemunerationController;
+use App\Http\Controllers\StudentController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -241,4 +242,14 @@ Route::group([
     Route::get('profits-graphe', [DashboardController::class, 'getProfitDashboardByYear']);
     Route::get('nb-orders', [DashboardController::class, 'getNbOrderInProject']);
     Route::get('nb-members', [DashboardController::class, 'getNbMemberInProject']);
+});
+
+Route::group([
+    'prefix' => 'v1/projects/{projectId}/students'
+], function () {
+    Route::get('/', [StudentController::class, 'index']);
+    Route::post('/', [StudentController::class, 'store']);
+    Route::get('/{id}', [StudentController::class, 'show']);
+    Route::put('/{id}', [StudentController::class, 'update']);
+    Route::delete('/{id}', [StudentController::class, 'destroy']);
 });

@@ -165,10 +165,66 @@ const teamService = {
         return response.data;
     },
 
+    /**
+     * Récupère la liste paginée des étudiants pour un projet
+     * @param {number} projectId
+     * @param {number} page
+     * @param {number} perPage
+     * @param {object} filters
+     */
+    getStudentsPaginated: async (projectId, page = 1, perPage = 10, filters = {}) => {
+        const params = new URLSearchParams({ ...filters, page, per_page: perPage });
+        const response = await getAxiosInstance().get(`/v1/projects/${projectId}/students?${params.toString()}`);
+        return response.data;
+    },
+
+    /**
+     * Crée un nouvel étudiant dans un projet
+     * @param {number} projectId
+     * @param {object} data
+     */
+    createStudent: async (projectId, data) => {
+        const response = await getAxiosInstance().post(`/v1/projects/${projectId}/students`, data);
+        return response.data;
+    },
+
+    /**
+     * Met à jour les infos d’un étudiant dans un projet
+     * @param {number} projectId
+     * @param {number} studentId
+     * @param {object} data
+     */
+    updateStudent: async (projectId, studentId, data) => {
+        const response = await getAxiosInstance().put(`/v1/projects/${projectId}/students/${studentId}`, data);
+        return response.data;
+    },
+
+    /**
+     * Supprime un étudiant d’un projet (soft delete)
+     * @param {number} projectId
+     * @param {number} studentId
+     */
+    deleteStudent: async (projectId, studentId) => {
+        const response = await getAxiosInstance().delete(`/v1/projects/${projectId}/students/${studentId}`);
+        return response.data;
+    },
+
+    /**
+     * Récupère un étudiant par son ID (dans un projet)
+     * @param {number} projectId
+     * @param {number} studentId
+     */
+    getStudentById: async (projectId, studentId) => {
+        const response = await getAxiosInstance().get(`/v1/projects/${projectId}/students/${studentId}`);
+        return response.data;
+    },
 
 }
 export default teamService;
 
 export const getMemberFullName = (member) => {
     return member.first_name + " " + member.last_name;
+}
+export const getStudentFullName = (student) => {
+    return `${student.first_name} ${student.last_name}`;
 }

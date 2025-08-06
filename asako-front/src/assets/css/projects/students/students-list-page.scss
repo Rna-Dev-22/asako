@@ -1,0 +1,150 @@
+.training-list__table th,
+.training-list__table td {
+  vertical-align: top;
+  padding: 0.6em 0.9em;
+}
+
+.col-nom,
+.col-prenom,
+.td-break-word {
+  word-break: break-word;
+  min-width: 110px;
+  max-width: 140px;
+}
+
+.col-phone,
+.td-phone {
+  min-width: 120px;
+  max-width: 160px;
+  width: 145px;
+  white-space: nowrap;
+}
+
+.col-birthdate,
+.td-birthdate {
+  min-width: 120px;
+  max-width: 160px;
+  width: 115px;
+  white-space: nowrap;
+}
+
+.col-email,
+.td-email {
+  min-width: 140px;
+  max-width: 200px;
+  word-break: break-all;
+  white-space: pre-line;
+}
+
+.col-remark,
+.td-remark {
+  min-width: 170px;
+  max-width: 250px;
+  word-break: break-word;
+  white-space: pre-line;
+  position: relative;
+}
+
+.col-facebook,
+.td-facebook {
+  min-width: 120px;
+  max-width: 160px;
+  word-break: break-word;
+  white-space: pre-line;
+}
+
+.voir-plus-btn {
+  background: none;
+  border: none;
+  color: var(--primary-color);
+  padding: 0;
+  font-size: 0.98em;
+  margin-top: 0.35rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.remark-three-lines {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+}
+
+.remark-full-lines {
+  display: block;
+  overflow: visible;
+  white-space: pre-line;
+}
+
+.student-footer.asako-btn-group {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.member-action-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  border: none;
+  background: none;
+  margin-right: 6px;
+  transition: background 0.18s, color 0.18s;
+
+  &.edit {
+    background: var(--primary-color);
+    color: var(--font-color-light);
+    &:hover {
+      background: var(--primary-color-darker);
+      color: var(--font-color-light);
+    }
+  }
+  &.delete {
+    background: var(--danger-color);
+    color: var(--font-color-light);
+    &:hover {
+      background: var(--danger-color-darker);
+      color: var(--font-color-light);
+    }
+  }
+}
+.member-action-btn:last-child {
+  margin-right: 0 !important;
+}
+
+.btn-wide {
+  min-width: 180px;
+  padding: 0.5rem 2.5rem;
+  display: inline-block;
+}
+.asako-btn-close {
+  cursor: pointer;
+  font-size: 1.3rem;
+  color: var(--secondary-color);
+  margin-left: 0.5rem;
+  transition: color 0.2s;
+  &:hover {
+    color: var(--danger-color);
+  }
+}
+.danger-color {
+  color: var(--danger-color) !important;
+}
+.bold {
+  font-weight: bold !important;
+}
+
+.student-facebook-link {
+  color: #1877f2;
+  text-decoration: underline;
+  font-weight: 500;
+  word-break: break-word;
+}
