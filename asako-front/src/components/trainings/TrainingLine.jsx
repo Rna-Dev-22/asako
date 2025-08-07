@@ -6,135 +6,167 @@ import { formatFrenchDate } from "utils/DateFormatter";
 const formatNumber = (num) =>
   typeof num === "number" ? num.toLocaleString("fr-FR") : num;
 
+function isReallyEmpty(html) {
+  if (!html) return true;
+  const text = html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, '').trim();
+  return text.length === 0;
+}
+
 const TrainingLine = ({
   training,
   onEdit,
   onDelete,
 }) => {
-  const [showFullName, setShowFullName] = useState(false);
-  const [nameOverflow, setNameOverflow] = useState(false);
-  const nameRef = useRef(null);
+  const [show, setShow] = useState({
+    nom: false,
+    description: false,
+    duree_seance: false,
+    duree_formation: false,
+    rentre: false,
+    prix: false,
+    type: false,
+    avantages: false,
+  });
+  const [overflow, setOverflow] = useState({
+    nom: false,
+    description: false,
+    duree_seance: false,
+    duree_formation: false,
+    rentre: false,
+    prix: false,
+    type: false,
+    avantages: false,
+  });
+  const refs = {
+    nom: useRef(null),
+    description: useRef(null),
+    duree_seance: useRef(null),
+    duree_formation: useRef(null),
+    rentre: useRef(null),
+    prix: useRef(null),
+    type: useRef(null),
+    avantages: useRef(null),
+  };
 
-  const [showFullDesc, setShowFullDesc] = useState(false);
-  const [showFullAdv, setShowFullAdv] = useState(false);
-  const descRef = useRef(null);
-  const advRef = useRef(null);
-  const [descOverflow, setDescOverflow] = useState(false);
-  const [advOverflow, setAdvOverflow] = useState(false);
+  const checkOverflow = (key) => {
+    const ref = refs[key].current;
+    if (!ref) return false;
+    const lineHeight = parseFloat(getComputedStyle(ref).lineHeight) || 20;
+    return ref.scrollHeight > lineHeight * 3 + 2;
+  };
+
+  useEffect(() => {
+    setOverflow((prev) => ({
+      nom: checkOverflow("nom"),
+      description: checkOverflow("description"),
+      duree_seance: checkOverflow("duree_seance"),
+      duree_formation: checkOverflow("duree_formation"),
+      rentre: checkOverflow("rentre"),
+      prix: checkOverflow("prix"),
+      type: checkOverflow("type"),
+      avantages: checkOverflow("avantages"),
+    }));
+  }, [
+    training, show.nom, show.description, show.duree_seance, show.duree_formation,
+    show.rentre, show.prix, show.type, show.avantages
+  ]);
+
+  function CellText({ value, cellKey, isHtml }) {
+    if (cellKey === "avantages" && isReallyEmpty(value)) {
+      return <span className="text-muted">Non renseigné</span>;
+    }
+    const className = [
+      "td-three-lines",
+      show[cellKey] ? "show-all" : ""
+    ].join(" ");
+    return (
+      <>
+        <div
+          ref={refs[cellKey]}
+          className={className}
+          style={{ whiteSpace: "pre-line" }}
+          {...(isHtml ? { dangerouslySetInnerHTML: { __html: value } } : {})}
+        >
+          {!isHtml ? value : null}
+        </div>
+        <div className="voir-plus-container">
+          {overflow[cellKey] && !show[cellKey] && (
+            <button
+              className="voir-plus-btn"
+              type="button"
+              onClick={() => setShow(s => ({ ...s, [cellKey]: true }))}
+            >
+              Voir plus
+            </button>
+          )}
+          {show[cellKey] && (
+            <button
+              className="voir-plus-btn"
+              type="button"
+              onClick={() => setShow(s => ({ ...s, [cellKey]: false }))}
+            >
+              Voir moins
+            </button>
+          )}
+        </div>
+      </>
+    );
+  }
 
   const [showRemoveModal, setShowRemoveModal] = useState(false);
 
-  useEffect(() => {
-    if (nameRef.current) {
-      const el = nameRef.current;
-      const lineHeight = parseFloat(getComputedStyle(el).lineHeight) || 20;
-      setNameOverflow(el.scrollHeight > lineHeight * 3 + 2);
-    }
-  }, [training.nom, showFullName]);
-
-  useEffect(() => {
-    if (descRef.current) {
-      setDescOverflow(descRef.current.scrollHeight > descRef.current.clientHeight + 2);
-    }
-    if (advRef.current) {
-      setAdvOverflow(advRef.current.scrollHeight > advRef.current.clientHeight + 2);
-    }
-  }, [training, showFullDesc, showFullAdv]);
-
   return (
-    <>
-      <tr>
-        <td className="td-break-word text-break">
-          <div
-            ref={nameRef}
-            className={!showFullName ? "training-nom-three-lines" : ""}
-          >
-            {training.nom}
-          </div>
-          {(nameOverflow || showFullName) && (
-            <div className="voir-plus-container">
-              <button
-                className="voir-plus-btn"
-                type="button"
-                onClick={() => setShowFullName(!showFullName)}
-              >
-                {showFullName ? "Voir moins" : "Voir plus"}
-              </button>
-            </div>
-          )}
-        </td>
-        <td className="description">
-          <div
-            ref={descRef}
-            className={showFullDesc ? "show-all" : ""}
-            dangerouslySetInnerHTML={{ __html: training.description }}
-          />
-          {descOverflow && !showFullDesc && (
-            <button className="voir-plus-btn" type="button" onClick={() => setShowFullDesc(true)}>
-              Voir plus
+    <tr>
+      <td className="td-break-word text-break">
+        <CellText value={training.nom} cellKey="nom" />
+      </td>
+      <td className="description">
+        <CellText value={training.description} cellKey="description" isHtml />
+      </td>
+      <td className="text-end">
+        <CellText value={formatNumber(training.duree_seance)} cellKey="duree_seance" />
+      </td>
+      <td className="text-end">
+        <CellText value={formatNumber(training.duree_formation)} cellKey="duree_formation" />
+      </td>
+      <td>
+        <CellText value={formatFrenchDate(training.rentre)} cellKey="rentre" />
+      </td>
+      <td className="text-end text-right">
+        <CellText value={formatNumber(training.prix)} cellKey="prix" />
+      </td>
+      <td>
+        <CellText value={training.training_type ? training.training_type.nom_type : ""} cellKey="type" />
+      </td>
+      <td className="avantages">
+        <CellText value={training.avantages} cellKey="avantages" isHtml />
+      </td>
+      <td className="action">
+        <div className="asako-btn-group">
+          <OverlayTrigger placement="left" overlay={<Tooltip id="tooltip-modifier">Modifier</Tooltip>}>
+            <button className="asako-btn-icon asako-btn-primary" onClick={() => onEdit(training)}>
+              <i className="bi bi-pencil-fill"></i>
             </button>
-          )}
-          {showFullDesc && (
-            <button className="voir-plus-btn" type="button" onClick={() => setShowFullDesc(false)}>
-              Voir moins
+          </OverlayTrigger>
+          <OverlayTrigger placement="top" overlay={<Tooltip id="tooltip-effacer">Effacer</Tooltip>}>
+            <button className="asako-btn-icon asako-btn-danger" onClick={() => setShowRemoveModal(true)}>
+              <i className="bi bi-trash-fill"></i>
             </button>
-          )}
-        </td>
-        <td className="text-end">
-          {formatNumber(training.duree_seance)}
-        </td>
-        <td className="text-end">
-          {formatNumber(training.duree_formation)}
-        </td>
-        <td>{formatFrenchDate(training.rentre)}</td>
-        <td className="text-end text-right">
-          {formatNumber(training.prix)}
-        </td>
-        <td>{training.training_type ? training.training_type.nom_type : ""}</td>
-        <td className="avantages">
-          <div
-            ref={advRef}
-            className={showFullAdv ? "show-all" : ""}
-            dangerouslySetInnerHTML={{ __html: training.avantages }}
-          />
-          {advOverflow && !showFullAdv && (
-            <button className="voir-plus-btn" type="button" onClick={() => setShowFullAdv(true)}>
-              Voir plus
-            </button>
-          )}
-          {showFullAdv && (
-            <button className="voir-plus-btn" type="button" onClick={() => setShowFullAdv(false)}>
-              Voir moins
-            </button>
-          )}
-        </td>
-        <td className="action">
-          <div className="asako-btn-group">
-            <OverlayTrigger placement="left" overlay={<Tooltip id="tooltip-modifier">Modifier</Tooltip>}>
-              <button className="asako-btn-icon asako-btn-primary" onClick={() => onEdit(training)}>
-                <i className="bi bi-pencil-fill"></i>
-              </button>
-            </OverlayTrigger>
-            <OverlayTrigger placement="top" overlay={<Tooltip id="tooltip-effacer">Effacer</Tooltip>}>
-              <button className="asako-btn-icon asako-btn-danger" onClick={() => setShowRemoveModal(true)}>
-                <i className="bi bi-trash-fill"></i>
-              </button>
-            </OverlayTrigger>
-          </div>
+          </OverlayTrigger>
+        </div>
 
-          <RemoveTrainingModal
-            training={training}
-            onDelete={() => {
-              onDelete(training);
-              setShowRemoveModal(false);
-            }}
-            show={showRemoveModal}
-            setShow={setShowRemoveModal}
-          />
+        <RemoveTrainingModal
+          training={training}
+          onDelete={() => {
+            onDelete(training);
+            setShowRemoveModal(false);
+          }}
+          show={showRemoveModal}
+          setShow={setShowRemoveModal}
+        />
 
-        </td>
-      </tr>
-    </>
+      </td>
+    </tr>
   );
 };
 
