@@ -57,13 +57,12 @@ const CreateTrainingModal = ({ show, onClose, onSave }) => {
             "duree_formation",
             "rentre",
             "prix",
-            "avantages",
             "training_type_id"
         ];
         const newErrors = {};
         requiredFields.forEach((field) => {
             if (
-                (field === "description" || field === "avantages")
+                field === "description"
                     ? !formData[field] || formData[field] === "<p><br></p>"
                     : !formData[field]
             ) {
@@ -142,7 +141,7 @@ const CreateTrainingModal = ({ show, onClose, onSave }) => {
                                             )}
                                         </Form.Group>
                                         <Form.Group>
-                                            <Form.Label>Avantages <FormRequired /></Form.Label>
+                                            <Form.Label>Avantages</Form.Label>
                                             <ReactQuill
                                                 className="big-quill"
                                                 placeholder="Avantages de la formation"
