@@ -16,7 +16,7 @@ class StudentController extends Controller
 
     public function index(Request $request, $projectId)
     {
-        $perPage = $request->get('per_page', 10);
+        $perPage = $request->get('per_page', \App\Repositories\StudentRepository::DEFAULT_PER_PAGE);
 
         $filters = [
             'project_id' => $projectId,
