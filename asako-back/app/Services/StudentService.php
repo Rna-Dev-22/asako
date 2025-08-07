@@ -39,7 +39,7 @@ class StudentService
         return $this->studentRepository->delete($id);
     }
 
-    public function getStudentsPaginated($perPage = 10, $filters = [])
+    public function getStudentsPaginated($perPage = StudentRepository::DEFAULT_PER_PAGE, $filters = [])
     {
         if (empty($filters['project_id'])) {
             throw new \InvalidArgumentException('Le project_id est requis pour paginer les étudiants.');

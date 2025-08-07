@@ -2,6 +2,10 @@ import React, { useState, useRef, useEffect } from "react";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
 import { formatFrenchDate } from "utils/DateFormatter";
 
+const DEFAULT_LINE_HEIGHT_PX = 20;
+const MAX_REMARK_LINES = 3;
+const OVERFLOW_TOLERANCE = 2;
+
 const StudentLine = ({ student, onEdit, onRemove }) => {
   const [showFullRemark, setShowFullRemark] = useState(false);
   const [remarkOverflow, setRemarkOverflow] = useState(false);
@@ -10,8 +14,8 @@ const StudentLine = ({ student, onEdit, onRemove }) => {
   useEffect(() => {
     if (remarkRef.current) {
       const el = remarkRef.current;
-      const lineHeight = parseFloat(getComputedStyle(el).lineHeight) || 20;
-      setRemarkOverflow(el.scrollHeight > lineHeight * 3 + 2);
+      const lineHeight = parseFloat(getComputedStyle(el).lineHeight) || DEFAULT_LINE_HEIGHT_PX;
+      setRemarkOverflow(el.scrollHeight > lineHeight * MAX_REMARK_LINES + OVERFLOW_TOLERANCE);
     }
   }, [student.remark, showFullRemark]);
 

@@ -6,6 +6,8 @@ use App\Models\Student;
 
 class StudentRepository
 {
+    public const DEFAULT_PER_PAGE = 20;
+
     public function create(array $data)
     {
         return Student::create($data);
@@ -34,7 +36,7 @@ class StudentRepository
         return $student->delete();
     }
 
-    public function getPaginated($perPage = 10, $filters = [])
+    public function getPaginated($perPage = self::DEFAULT_PER_PAGE, $filters = [])
     {
         $query = Student::query();
 
