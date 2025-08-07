@@ -3,6 +3,10 @@ import { OverlayTrigger, Tooltip } from "react-bootstrap";
 import RemoveTrainingModal from "./RemoveTrainingModal";
 import { formatFrenchDate } from "utils/DateFormatter";
 
+const MAX_LINES = 3;
+const OVERFLOW_MARGIN_PX = 2;
+const DEFAULT_LINE_HEIGHT = 20;
+
 const formatNumber = (num) =>
   typeof num === "number" ? num.toLocaleString("fr-FR") : num;
 
@@ -51,8 +55,8 @@ const TrainingLine = ({
   const checkOverflow = (key) => {
     const ref = refs[key].current;
     if (!ref) return false;
-    const lineHeight = parseFloat(getComputedStyle(ref).lineHeight) || 20;
-    return ref.scrollHeight > lineHeight * 3 + 2;
+    const lineHeight = parseFloat(getComputedStyle(ref).lineHeight) || DEFAULT_LINE_HEIGHT;
+    return ref.scrollHeight > (lineHeight * MAX_LINES + OVERFLOW_MARGIN_PX);
   };
 
   useEffect(() => {
