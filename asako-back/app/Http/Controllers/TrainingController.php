@@ -37,7 +37,7 @@ class TrainingController extends Controller
             'duree_formation' => 'required|string',
             'rentre' => 'required|date',
             'prix' => 'required|integer',
-            'avantages' => 'required|string',
+            'avantages' => 'nullable|string',
             'training_type_id' => 'required|exists:training_types,id',
         ]);
 
@@ -58,7 +58,7 @@ class TrainingController extends Controller
             'duree_formation' => 'sometimes|required|string',
             'rentre' => 'sometimes|required|date',
             'prix' => 'sometimes|required|integer',
-            'avantages' => 'sometimes|required|string',
+            'avantages' => 'nullable|string',
             'training_type_id' => 'sometimes|required|exists:training_types,id',
         ]);
 

@@ -69,6 +69,9 @@
     .voir-plus-container {
       text-align: center;
       margin-top: 2px;
+      justify-content: center;
+      align-items: center;
+      display: flex;
     }
 
     .training-nom-three-lines {
@@ -197,4 +200,28 @@ td.avantages p {
   text-decoration: underline;
   outline: none;
   text-align: center;
+}
+
+.td-three-lines {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre-line !important;
+  word-break: break-word;
+  line-height: 1.4em;
+  max-height: 4.2em;
+  min-width: 80px;
+  font-size: 14px;
+  padding: 0;
+}
+
+.td-three-lines.show-all, .show-all {
+  -webkit-line-clamp: unset !important;
+  line-clamp: unset !important;
+  overflow: visible !important;
+  max-height: none !important;
+  white-space: pre-line !important;
 }
