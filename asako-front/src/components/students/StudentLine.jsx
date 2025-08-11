@@ -10,58 +10,74 @@ const StudentLine = ({ student, onEdit, onRemove }) => {
   const [showFullRemark, setShowFullRemark] = useState(false);
   const [remarkOverflow, setRemarkOverflow] = useState(false);
   const remarkRef = useRef(null);
+  const phoneText = (student.phone ?? "").toString().trim();
+  const emailText = (student.email ?? "").toString().trim();
+  const remarkText = (student.remark ?? "").toString().trim();
 
   useEffect(() => {
+    if (!remarkText) {
+      setRemarkOverflow(false);
+      return;
+    }
     if (remarkRef.current) {
       const el = remarkRef.current;
       const lineHeight = parseFloat(getComputedStyle(el).lineHeight) || DEFAULT_LINE_HEIGHT_PX;
       setRemarkOverflow(el.scrollHeight > lineHeight * MAX_REMARK_LINES + OVERFLOW_TOLERANCE);
     }
-  }, [student.remark, showFullRemark]);
+  }, [remarkText, showFullRemark]);
 
   return (
-    <tr>
+    <tr className="text-center">
       <td className="td-break-word">{student.last_name}</td>
       <td className="td-break-word">{student.first_name}</td>
-      <td className="td-phone">{student.phone}</td>
-      <td className="td-email">{student.email}</td>
+      <td className="td-phone">
+        {phoneText || <span className="text-muted">Non renseigné</span>}
+      </td>
+      <td className="td-email">
+        {emailText || <span className="text-muted">Non renseigné</span>}
+      </td>
       <td className="td-birthdate">{formatFrenchDate(student.birth_date)}</td>
       <td className="td-remark">
-        <div
-          ref={remarkRef}
+        {remarkText ? (
+          <>
+            <div
+              ref={remarkRef}
           className={
             !showFullRemark
               ? "remark-three-lines"
               : "remark-full-lines"
           }
-        >
-          {student.remark}
-        </div>
-        {remarkOverflow && !showFullRemark && (
-          <div className="d-flex justify-content-center">
-            <button
-              className="voir-plus-btn"
-              type="button"
-              onClick={() => setShowFullRemark(true)}
             >
-              Voir plus
-            </button>
-          </div>
-        )}
-        {showFullRemark && (
-          <div className="d-flex justify-content-center">
-            <button
-              className="voir-plus-btn"
-              type="button"
-              onClick={() => setShowFullRemark(false)}
-            >
-              Voir moins
-            </button>
-          </div>
+              {remarkText}
+            </div>
+            {remarkOverflow && !showFullRemark && (
+              <div className="d-flex justify-content-center">
+                <button
+                  className="voir-plus-btn"
+                  type="button"
+                  onClick={() => setShowFullRemark(true)}
+                >
+                  Voir plus
+                </button>
+              </div>
+            )}
+            {showFullRemark && (
+              <div className="d-flex justify-content-center">
+                <button
+                  className="voir-plus-btn"
+                  type="button"
+                  onClick={() => setShowFullRemark(false)}
+                >
+                  Voir moins
+                </button>
+              </div>
+            )}
+          </>
+        ) : (
+          <span className="text-muted">Non renseigné</span>
         )}
       </td>
       <td className="td-facebook">
-        <i className="bi bi-facebook me-1"></i>
         {student.facebook_link && student.facebook_name ? (
           <a
             href={student.facebook_link}
@@ -78,7 +94,7 @@ const StudentLine = ({ student, onEdit, onRemove }) => {
         )}
       </td>
       <td className="action">
-        <div className="asako-btn-group">
+        <div className="asako-btn-group justify-content-center">
           <OverlayTrigger
             placement="left"
             overlay={<Tooltip id="tooltip-modifier">Modifier</Tooltip>}

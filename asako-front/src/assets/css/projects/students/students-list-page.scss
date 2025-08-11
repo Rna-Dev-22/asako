@@ -32,7 +32,7 @@
 .td-email {
   min-width: 140px;
   max-width: 200px;
-  word-break: break-all;
+  word-break: break-word;
   white-space: pre-line;
 }
 
@@ -43,6 +43,7 @@
   word-break: break-word;
   white-space: pre-line;
   position: relative;
+  text-align: center;
 }
 
 .col-facebook,
