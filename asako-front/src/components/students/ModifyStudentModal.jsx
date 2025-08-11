@@ -56,10 +56,7 @@ const ModifyStudentModal = ({
     let validationErrors = {};
     if (!form.last_name.trim()) validationErrors.last_name = "Veuillez remplir ce champ";
     if (!form.first_name.trim()) validationErrors.first_name = "Veuillez remplir ce champ";
-    if (!form.phone.trim()) validationErrors.phone = "Veuillez remplir ce champ";
-    if (!form.email.trim()) validationErrors.email = "Veuillez remplir ce champ";
     if (!form.birth_date) validationErrors.birth_date = "Veuillez remplir ce champ";
-    if (!form.remark.trim()) validationErrors.remark = "Veuillez remplir ce champ";
 
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -120,31 +117,23 @@ const ModifyStudentModal = ({
               )}
             </Col>
             <Col md={6} className="mb-3">
-              <Form.Label>Téléphone <FormRequired /></Form.Label>
+              <Form.Label>Téléphone</Form.Label>
               <Form.Control
                 name="phone"
                 value={form.phone}
                 onChange={handleChange}
-                isInvalid={!!showError("phone")}
-                placeholder="Numéro de téléphone"
+                placeholder="+261 3* ** *** **"
               />
-              {showError("phone") && (
-                <div className="invalid-feedback d-block">{showError("phone")}</div>
-              )}
             </Col>
             <Col md={6} className="mb-3">
-              <Form.Label>Email <FormRequired /></Form.Label>
+              <Form.Label>Email</Form.Label>
               <Form.Control
                 name="email"
                 value={form.email}
                 onChange={handleChange}
-                isInvalid={!!showError("email")}
-                placeholder="Adresse e-mail"
+                placeholder="Adresse e-mail valide"
                 type="email"
               />
-              {showError("email") && (
-                <div className="invalid-feedback d-block">{showError("email")}</div>
-              )}
             </Col>
             <Col md={6} className="mb-3">
               <Form.Label>Date de naissance <FormRequired /></Form.Label>
@@ -161,17 +150,13 @@ const ModifyStudentModal = ({
               )}
             </Col>
             <Col md={6} className="mb-3">
-              <Form.Label>Remarque <FormRequired /></Form.Label>
+              <Form.Label>Remarque</Form.Label>
               <Form.Control
                 name="remark"
                 value={form.remark}
                 onChange={handleChange}
-                isInvalid={!!showError("remark")}
                 placeholder="Remarque éventuelle"
               />
-              {showError("remark") && (
-                <div className="invalid-feedback d-block">{showError("remark")}</div>
-              )}
             </Col>
             <Col md={6} className="mb-3">
               <Form.Label>Nom Facebook</Form.Label>

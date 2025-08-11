@@ -1,14 +1,25 @@
-import React from "react";
-import { Modal } from "react-bootstrap";
+import React, { useState } from "react";
+import { Modal, Spinner } from "react-bootstrap";
 import { getStudentFullName } from "services/teamService";
 
 const RemoveStudentModal = ({ projectId, student, onDelete, show, setShow }) => {
-  const handleClose = () => setShow(false);
+  const [loading, setLoading] = useState(false);
+
+  const handleClose = () => {
+    if (!loading) setShow(false);
+  };
 
   const handleConfirm = async () => {
     if (student && projectId) {
-      await onDelete(projectId, student.id);
-      handleClose();
+      setLoading(true);
+      try {
+        await onDelete(projectId, student.id);
+        handleClose();
+      } catch (error) {
+        console.error("Erreur suppression:", error);
+      } finally {
+        setLoading(false);
+      }
     }
   };
 
@@ -16,7 +27,11 @@ const RemoveStudentModal = ({ projectId, student, onDelete, show, setShow }) => 
     <Modal className="asako__modal" show={show} centered onHide={handleClose}>
       <Modal.Header className="header">
         <h4>Suppression d’apprenant</h4>
-        <i className="bi bi-x-lg asako-btn-close" onClick={handleClose}></i>
+        <i
+          className="bi bi-x-lg asako-btn-close"
+          onClick={handleClose}
+          style={{ cursor: loading ? "not-allowed" : "pointer" }}
+        ></i>
       </Modal.Header>
       <Modal.Body className="body">
         <p>
@@ -31,11 +46,25 @@ const RemoveStudentModal = ({ projectId, student, onDelete, show, setShow }) => 
         </p>
       </Modal.Body>
       <Modal.Footer className="footer">
-        <button className="asako-btn asako-btn-secondary" onClick={handleClose}>
+        <button
+          className="asako-btn asako-btn-secondary"
+          onClick={handleClose}
+          disabled={loading}
+        >
           Annuler
         </button>
-        <button className="asako-btn asako-btn-danger" onClick={handleConfirm}>
-          Supprimer
+        <button
+          className="asako-btn asako-btn-danger"
+          onClick={handleConfirm}
+          disabled={loading}
+        >
+          {loading ? (
+            <>
+              Suppression... <Spinner size="sm" />
+            </>
+          ) : (
+            "Supprimer"
+          )}
         </button>
       </Modal.Footer>
     </Modal>

@@ -47,13 +47,21 @@ class StudentController extends Controller
 
     public function store(Request $request, $projectId)
     {
+        $request->merge([
+            'phone'         => $request->phone ?: null,
+            'email'         => $request->email ?: null,
+            'remark'        => $request->remark ?: null,
+            'facebook_name' => $request->facebook_name ?: null,
+            'facebook_link' => $request->facebook_link ?: null,
+        ]);
+
         $validated = $request->validate([
             'last_name'     => 'required|string|max:255',
             'first_name'    => 'required|string|max:255',
-            'phone'         => 'required|string|max:50',
-            'email'         => 'required|email|max:255',
+            'phone'         => 'nullable|string|max:50',
+            'email'         => 'nullable|email|max:255',
             'birth_date'    => 'required|date',
-            'remark'        => 'required|string',
+            'remark'        => 'nullable|string',
             'facebook_name' => 'nullable|string|max:255',
             'facebook_link' => 'nullable|string|max:255',
         ]);
@@ -71,11 +79,19 @@ class StudentController extends Controller
             return response()->json(['message' => 'Étudiant introuvable dans ce projet'], 404);
         }
 
+        $request->merge([
+            'phone'         => $request->phone ?: null,
+            'email'         => $request->email ?: null,
+            'remark'        => $request->remark ?: null,
+            'facebook_name' => $request->facebook_name ?: null,
+            'facebook_link' => $request->facebook_link ?: null,
+        ]);
+
         $validated = $request->validate([
             'last_name'     => 'sometimes|required|string|max:255',
             'first_name'    => 'sometimes|required|string|max:255',
-            'phone'         => 'sometimes|required|string|max:50',
-            'email'         => 'sometimes|required|email|max:255',
+            'phone'         => 'nullable|string|max:50',
+            'email'         => 'nullable|email|max:255',
             'birth_date'    => 'sometimes|required|date',
             'remark'        => 'nullable|string',
             'facebook_name' => 'nullable|string|max:255',
