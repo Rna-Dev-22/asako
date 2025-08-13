@@ -95,7 +95,7 @@ class ProjectService
     public function addMember(array $member, int $projectId) : void {
         try {
             DB::transaction(function() use ($member, $projectId) {
-                $newMember = $this->userService->registerFromAddingMemberToProject($member);
+                $newMember = $this->userService->registerFromAddingMemberToProject($member, $projectId);
                 $this->projectUserProfilService->attributeProfil($newMember->id, $projectId, $member['profil_id']);
                 $profileExists = $this->projectUserProfilRepository->checkExistProjectUserProfil($projectId, $newMember->id);
                 if (!$profileExists) {
@@ -218,5 +218,33 @@ class ProjectService
     public function deleteProject($id) : void {
         $this->projectRepository->delete($id);
     }
+
+    public function updateRemunerationType(int $projectId, int $remunerationTypeId): void
+    {
+        $project = $this->projectRepository->findProjectModelById($projectId);
+        $project->remuneration_type_id = $remunerationTypeId;
+        $project->save();
+    }
+    
+    public function getRemunerationType(int $projectId): ?int
+    {
+        $project = $this->projectRepository->findProjectModelById($projectId);
+        return $project->remuneration_type_id;
+    }
+    public function getRemunerationFixe($projectId, $userId): ?float
+    {
+        $remuneration = $this->projectRepository->findRemunerationFixeByUserAndProject($projectId, $userId);
+        return $remuneration ? $remuneration->salaire : null;
+    }
+     public function getUserPermissionsInProject(int $projectId, int $userId): ?array
+    {
+        return $this->userRepository->findUserPermissionsInProject($userId, $projectId);
+    }
+
+    public function getUserRolesInProject(int $projectId, int $userId): array
+    {
+        return $this->projectRepository->findUserRoleIdsInProject($projectId, $userId);
+    }
+
 
 }

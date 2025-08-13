@@ -1,0 +1,88 @@
+.cardFilter {
+    box-shadow: none !important;
+}
+
+.btnDeleteFilter {
+    height: 47px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.remuneration-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+
+  .filter-group {
+    margin-bottom: 0;
+    min-width: 100px;
+
+    .form-label {
+      margin-bottom: 0.25rem;
+      font-size: 0.875rem;
+      color:var(--font-color-gray);
+    }
+
+    .form-control-sm {
+      min-width: 110px;
+    }
+  }
+
+  .reset-btn {
+    margin-left: 0.5rem;
+    height: 43px;
+    display: flex;
+    align-items: center;
+  }
+}
+
+
+.titreTableau{
+  padding-bottom: 30px !important;
+}
+
+ .table td {
+    vertical-align: middle !important;
+    font-size: 0.875rem !important;
+    white-space: nowrap;
+    padding: 3px 15px !important;
+}
+.annulationHeader{
+  background-color: var(--primary-color) !important;
+  color: var(--font-color-light) !important;
+  border: none !important;
+}
+
+.bold{
+  font-weight: bold !important;
+  color: var(--primary-color) !important;
+}
+.PrimePenaliteInput {
+  width: 100px !important;
+  text-align: right;
+  padding-right: 8px;
+}
+.salaire{
+  width: 4rem !important;
+  text-align: right;
+  padding-right: 8px;
+}
+.column {
+  width: 4rem !important;
+}
+
+.primeButton{
+  margin-left: 10px;
+  display: inline-block;
+}
+.penaliteButton{
+  margin-left: 10px;
+  display: inline-block;
+}
+
+.buttonValidate{
+width: 32px;
+height: 32px;
+box-shadow:0 2px 4px rgba(0,0,0,0.1) ;
+}

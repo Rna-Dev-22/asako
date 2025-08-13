@@ -16,7 +16,7 @@ class Project extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'client_id', 'name', 'project_type_id', 'description', 'deleted_at'
+        'client_id', 'name', 'project_type_id', 'description','remuneration_type_id', 'deleted_at'
     ];
 
     protected $hidden = [
@@ -25,6 +25,9 @@ class Project extends Model
 
     public function type(){
         return $this->belongsTo(ProjectType::class, 'project_type_id');
+    }
+    public function remunerationType() {
+        return $this->belongsTo(\App\Models\RemunerationType::class, 'remuneration_type_id');
     }
 
     public static function getTypeNames(): array

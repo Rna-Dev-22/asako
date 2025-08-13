@@ -5,68 +5,81 @@ import { useProfil } from 'contexts/ProfilContext.jsx';
 import '../../assets/styles/sidebar.scss';
 
 const Sidebar = ({setSidebarWidth}) => {
-  const TYPE_PROJET = {
-    FORMATION: 1,
-    BOUTIQUE: 2
-  };
-  const { getProjectId, getProjectType } = useProfil();
-  const [profilTypeId, setProfilTypeId] = useState(null);
+  const TYPE_PROJET = { FORMATION: 1, BOUTIQUE: 2 };
+
+  const {    
+    getProjectId,
+    projectType,    
+    isAdmin,
+    isAdminOrManagerOrCaissier,
+    profil,                 
+    roles,                 
+    ROLE_MANAGER_ID,
+    ROLE_CAISSIER_ID,
+    isThisProfilAdmin,     nc
+  } = useProfil();
+
   const projectId = getProjectId();
 
-  const { isAdmin } = useProfil();
+  const snapshotAdmin = isThisProfilAdmin
+    ? isThisProfilAdmin(profil?.id)
+    : Number(profil?.id) === 1;
+
+  const snapshotCanRemAndParam =
+    snapshotAdmin ||
+    (Array.isArray(roles) && (roles.includes(ROLE_MANAGER_ID) || roles.includes(ROLE_CAISSIER_ID)));
+
+
+  const [admin, setAdmin] = useState(!!snapshotAdmin);      
+  const [canRemAndParam, setCanRemAndParam] = useState(!!snapshotCanRemAndParam);
+  const [canSeeCaisse, setCanSeeCaisse] = useState(false);
+  const [canShowCaisseSidebar, setCanShowCaisseSidebar] = useState(true); 
+
   const [menuState, setMenuState] = useState({});
   const location = useLocation();
-  const [admin, setAdmin] = useState(false);
-  const [canShowCaisseSidebar, setCanShowCaisseSidebar] = useState(false);
 
   useEffect(() => {
-    if (!projectId) {
-      return;
-    }
-    getProjectType()
-      .then(type => {
-        setProfilTypeId(type);
-      })
-      .catch(error => {
-        console.error("Erreur lors de la récupération du type de projet sidebar:", error);
-      });
+    if (!projectId) return;
+    let cancelled = false;
 
-    isAdmin(projectId)
-      .then(result => {
-        setAdmin(result)
-      })
-      .catch(error => console.log(error))
-      .finally(() => {
-        setCanShowCaisseSidebar(true);
-      });
-  }, [projectId]);
+    (async () => {
+      try {
+        const [isAdm, canSeeAMC] = await Promise.all([
+          isAdmin(projectId),
+          isAdminOrManagerOrCaissier(projectId),
+        ]);
+        if (cancelled) return;
+        setAdmin(!!isAdm);
+        setCanRemAndParam(!!canSeeAMC);
+        setCanSeeCaisse(!!canSeeAMC);
+      } catch (_) {
+        // noop
+      } finally {
+        if (!cancelled) setCanShowCaisseSidebar(true);
+      }
+    })();
+
+    return () => { cancelled = true; };
+  }, [projectId, isAdmin, isAdminOrManagerOrCaissier]);
+
 
   const toggleMenuState = (menuStateKey) => {
-    if (menuState[menuStateKey]) {
-      setMenuState(prevState => ({ ...prevState, [menuStateKey]: false }));
-    } else if (Object.keys(menuState).length === 0) {
-      setMenuState(prevState => ({ ...prevState, [menuStateKey]: true }));
-    } else {
-      setMenuState(prevState => {
-        const newState = Object.keys(prevState).reduce((acc, key) => {
-          acc[key] = false;
-          return acc;
-        }, {});
-        return { ...newState, [menuStateKey]: true };
-      });
-    }
+    setMenuState(prev => {
+      if (prev[menuStateKey]) return { ...prev, [menuStateKey]: false };
+      if (Object.keys(prev).length === 0) return { ...prev, [menuStateKey]: true };
+      const newState = Object.keys(prev).reduce((acc, k) => { acc[k] = false; return acc; }, {});
+      return { ...newState, [menuStateKey]: true };
+    });
   };
 
   useEffect(() => {
     const onRouteChanged = () => {
       setSidebarWidth(270);
-      document.querySelector('#sidebar').classList.remove('active');
-      setMenuState(prevState => {
-        const newState = Object.keys(prevState).reduce((acc, key) => {
-          acc[key] = false;
-          return acc;
-        }, {});
-        
+      const el = document.querySelector('#sidebar');
+      if (el) el.classList.remove('active');
+
+      setMenuState(prev => {
+        const newState = Object.keys(prev).reduce((acc, k) => { acc[k] = false; return acc; }, {});
         const dropdownPaths = [
           { path: '/apps', state: 'appsMenuOpen' },
           { path: '/basic-ui', state: 'basicUiMenuOpen' },
@@ -77,55 +90,50 @@ const Sidebar = ({setSidebarWidth}) => {
           { path: '/user-pages', state: 'userPagesMenuOpen' },
           { path: '/error-pages', state: 'errorPagesMenuOpen' },
         ];
-
         dropdownPaths.forEach(obj => {
-          if (location.pathname.startsWith(obj.path)) {
-            newState[obj.state] = true;
-          }
+          if (location.pathname.startsWith(obj.path)) newState[obj.state] = true;
         });
-
         return newState;
       });
     };
-
     onRouteChanged();
-  }, [location.pathname]);
+  }, [location.pathname, setSidebarWidth]);
 
   useEffect(() => {
     const body = document.querySelector('body');
-    const handleMouseOver = (el) => {
-      if (body.classList.contains('sidebar-icon-only')) {
-        el.classList.add('hover-open');
-      }
-    };
-    const handleMouseOut = (el) => {
-      if (body.classList.contains('sidebar-icon-only')) {
-        el.classList.remove('hover-open');
-      }
-    };
+    const items = Array.from(document.querySelectorAll('.sidebar .nav-item'));
 
-    document.querySelectorAll('.sidebar .nav-item').forEach(el => {
-      el.addEventListener('mouseover', () => handleMouseOver(el));
-      el.addEventListener('mouseout', () => handleMouseOut(el));
+    items.forEach(el => {
+      const over = () => { if (body?.classList.contains('sidebar-icon-only')) el.classList.add('hover-open'); };
+      const out  = () => { if (body?.classList.contains('sidebar-icon-only')) el.classList.remove('hover-open'); };
+      el._over = over; el._out = out;
+      el.addEventListener('mouseover', over);
+      el.addEventListener('mouseout', out);
     });
 
     return () => {
-      document.querySelectorAll('.sidebar .nav-item').forEach(el => {
-        el.removeEventListener('mouseover', () => handleMouseOver(el));
-        el.removeEventListener('mouseout', () => handleMouseOut(el));
+      items.forEach(el => {
+        if (el._over) el.removeEventListener('mouseover', el._over);
+        if (el._out)  el.removeEventListener('mouseout', el._out);
+        delete el._over; delete el._out;
       });
     };
   }, []);
 
   const isPathActive = (path) => {
-    const currentPath = location.pathname;
-    if (path === `/projects/${projectId}/teams`) {
-      // "Équipes" est actif uniquement pour /teams/members ou /teams/tasks
-      return currentPath === `/projects/${projectId}/teams/members` || currentPath === `/projects/${projectId}/teams/tasks`;
-    }
-    // "Formateurs" est actif uniquement pour /teams/trainers
-    return currentPath === path;
-  };
+  const p = location.pathname;
+  if (path === `/projects/${projectId}/teams`) {
+    return p === `/projects/${projectId}/teams/members` || p === `/projects/${projectId}/teams/tasks`;
+  }
+  if (path === `/projects/${projectId}/cash-movements`) {
+    return p.startsWith(`/projects/${projectId}/cash-movements`);
+  }
+  return p === path;
+};
+
+
+  const isBoutique = projectType === TYPE_PROJET.BOUTIQUE;
+  const isFormation = projectType === TYPE_PROJET.FORMATION;
 
   return (
     <nav className="sidebar sidebar-offcanvas my-sidebar" id="sidebar">
@@ -139,6 +147,7 @@ const Sidebar = ({setSidebarWidth}) => {
           <img src={'/assets/img/Asako.png'} alt='asako logo'/>
         </a>
       </div>
+
       <ul className="nav">
         <li className={isPathActive(`/projects/${projectId}/dashboard`) ? 'nav-item active' : 'nav-item'}>
           <Link className="nav-link" to={`/projects/${projectId}/dashboard`}>
@@ -146,39 +155,47 @@ const Sidebar = ({setSidebarWidth}) => {
             <span className="menu-title">Tableaux de bord</span>
           </Link>
         </li>
-        { canShowCaisseSidebar && (
-            admin ? 
-            <li className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-item active' : 'nav-item'}>
-              <div className={menuState.cashMovements ? 'nav-link menu-expanded' : 'nav-link'} onClick={() => toggleMenuState('cashMovements')} data-toggle="collapse">
-                <i className="bi bi-wallet-fill menu-icon"></i>
-                <span className="menu-title">Caisse</span>
-                <i className="menu-arrow"></i>
-              </div>
-              <Collapse in={menuState.cashMovements}>
-                <ul className="nav flex-column sub-menu">
-                  <li className="nav-item">
-                    <Link className={isPathActive(`/projects/${projectId}/cash-movements/flows`) ? 'nav-link active' : 'nav-link'} to={`/projects/${projectId}/cash-movements/flows`}>
-                      Mouvement de caisse
-                    </Link>
-                  </li>
-                  <li className="nav-item">
-                    <Link className={isPathActive(`/projects/${projectId}/cash-movements/parameters`) ? 'nav-link active' : 'nav-link'} to={`/projects/${projectId}/cash-movements/parameters`}>
-                      Paramétrage des caisses
-                    </Link>
-                  </li>
-                </ul>
-              </Collapse>
-            </li>
-            :
-            <li className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-item active' : 'nav-item'}>
-              <Link className="nav-link" to={`/projects/${projectId}/cash-movements`}>
-                <i className="bi bi-cash-fill menu-icon"></i>
-                <span className="menu-title">Mouvement de caisse</span>
-              </Link>
-            </li> )
-        }
+
+       { canShowCaisseSidebar && canSeeCaisse && (
+  <li className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-item active' : 'nav-item'}>
+    <div
+      className={menuState.cashMovements ? 'nav-link menu-expanded' : 'nav-link'}
+      onClick={() => toggleMenuState('cashMovements')}
+      data-toggle="collapse"
+    >
+      <i className="bi bi-wallet-fill menu-icon"></i>
+      <span className="menu-title">Caisse</span>
+      <i className="menu-arrow"></i>
+    </div>
+    <Collapse in={menuState.cashMovements}>
+      <ul className="nav flex-column sub-menu">
+        <li className="nav-item">
+          <Link
+            className={isPathActive(`/projects/${projectId}/cash-movements/flows`) ? 'nav-link active' : 'nav-link'}
+            to={`/projects/${projectId}/cash-movements/flows`}
+          >
+            Mouvement de caisse
+          </Link>
+        </li>
+        <li className="nav-item">
+          <Link
+            className={isPathActive(`/projects/${projectId}/cash-movements/parameters`) ? 'nav-link active' : 'nav-link'}
+            to={`/projects/${projectId}/cash-movements/parameters`}
+          >
+            Paramétrage des caisses
+          </Link>
+        </li>
+      </ul>
+    </Collapse>
+  </li>
+)}
+
         <li className={isPathActive(`/projects/${projectId}/teams`) ? 'nav-item active' : 'nav-item'}>
-          <div className={menuState.teams ? 'nav-link menu-expanded' : 'nav-link'} onClick={() => toggleMenuState('teams')} data-toggle="collapse">
+          <div
+            className={menuState.teams ? 'nav-link menu-expanded' : 'nav-link'}
+            onClick={() => toggleMenuState('teams')}
+            data-toggle="collapse"
+          >
             <i className="bi bi-people-fill menu-icon"></i>
             <span className="menu-title">Équipes</span>
             <i className="menu-arrow"></i>
@@ -198,13 +215,26 @@ const Sidebar = ({setSidebarWidth}) => {
             </ul>
           </Collapse>
         </li>
-        <li className={isPathActive(`/projects/${projectId}/remuneration`) ? 'nav-item active' : 'nav-item'}>
+
+        {/* Rémunération & Paramètre — Admin OU (Manager || Caissier) */}
+        {canRemAndParam && (
+          <>
+            <li className={isPathActive(`/projects/${projectId}/remuneration`) ? 'nav-item active' : 'nav-item'}>
               <Link className="nav-link" to={`/projects/${projectId}/remuneration`}>
                 <i className="bi bi-cash-stack menu-icon"></i>
                 <span className="menu-title">Rémunération</span>
               </Link>
             </li>
-        {profilTypeId === TYPE_PROJET.BOUTIQUE && (
+            <li className={isPathActive(`/projects/${projectId}/parametre`) ? 'nav-item active' : 'nav-item'}>
+              <Link className="nav-link" to={`/projects/${projectId}/parametre`}>
+                <i className="bi bi-gear-fill menu-icon"></i>
+                <span className="menu-title">Paramètre</span>
+              </Link>
+            </li>
+          </>
+        )}
+
+        {isBoutique && (
           <>
             <li className={isPathActive(`/projects/${projectId}/suppliers`) ? 'nav-item active' : 'nav-item'}>
               <Link className="nav-link" to={`/projects/${projectId}/suppliers`}>
@@ -220,7 +250,8 @@ const Sidebar = ({setSidebarWidth}) => {
             </li>
           </>
         )}
-        {profilTypeId === TYPE_PROJET.FORMATION && (
+
+        {isFormation && (
           <>
             <li className={isPathActive(`/projects/${projectId}/teams/trainers`) ? 'nav-item active formateurs-item' : 'nav-item formateurs-item'}>
               <Link className="nav-link" to={`/projects/${projectId}/teams/trainers`}>
@@ -242,6 +273,7 @@ const Sidebar = ({setSidebarWidth}) => {
             </li>
           </>
         )}
+
         <li className={isPathActive(`/projects/choose`) ? 'nav-item active' : 'nav-item'}>
           <Link className="nav-link" to={`/projects/choose`}>
             <i className="bi bi-kanban-fill menu-icon"></i>

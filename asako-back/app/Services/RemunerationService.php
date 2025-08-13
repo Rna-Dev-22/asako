@@ -35,5 +35,9 @@ class RemunerationService
     {
         return $this->remunerationRepo->cleanZeroPointRemunerations();
     }
-
+    public function updateOrCreateFixeSalary(int $projectId, int $userId, float $montant): void
+    {
+        $this->remunerationRepo->updateOrCreateFixe($projectId, $userId, $montant);
+    }
+    
 }

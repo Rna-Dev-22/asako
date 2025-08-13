@@ -3,70 +3,76 @@ import Navbar from '../templates/shared/Navbar.jsx';
 import Sidebar from '../templates/shared/Sidebar.jsx';
 import Footer from "templates/shared/Footer.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
-import { useParams } from "react-router-dom/cjs/react-router-dom.min";
+import { useParams } from "react-router-dom";
 import projectService from "../services/projectService";
 import "../assets/css/admin/template.scss";
 
 const ProjectLayout = ({ children }) => {
-    const [sidebarWidth, setSidebarWidth] = useState(270);
-    const {setProjectType, projectType} = useProfil();
-    const {projectId} = useParams();
+  const [sidebarWidth, setSidebarWidth] = useState(270);
 
-    const needSidebar = () => {
-        return projectType !== null;
+  const {
+    setProjectType,
+    projectType,
+    isAdmin,
+    loadMyRoles,
+  } = useProfil();
+
+  const { projectId } = useParams();
+
+  const needSidebar = () => projectType !== null;
+
+  useEffect(() => {
+    const fetchProjectType = async () => {
+      if (!projectId) return;
+      try {
+        const type = await projectService.getProjectType(projectId);
+        setProjectType(type);
+      } catch (error) {
+        console.error("Erreur lors de la récupération du type de projet", error);
+      }
+    };
+    fetchProjectType();
+  }, [projectId, setProjectType]);
+
+  useEffect(() => {
+    if (!projectId) return;
+    Promise.all([
+      isAdmin(projectId),
+      loadMyRoles(projectId),
+    ]).catch(() => {});
+  }, [projectId, isAdmin, loadMyRoles]);
+
+  useEffect(() => {
+    setSidebarWidth(needSidebar() ? 270 : 0);
+  }, [projectType]);
+
+  const changeSize = () => {
+    if (!needSidebar()) {
+      setSidebarWidth(0);
+      return;
     }
-
-    useEffect(() => {
-        const fetchProjectType = async () => {
-            if (!projectId) return;
-            try {
-                const type = await projectService.getProjectType(projectId);
-                setProjectType(type);
-            } catch (error) {
-                console.error("Erreur lors de la récupération du type de projet", error);
-            }
-        }
-
-        fetchProjectType();
-    }, [projectId]);
-
-    useEffect(() => {
-        if (!needSidebar()) {
-            setSidebarWidth(0);
-        } else {
-            setSidebarWidth(270);
-        }
-    }, [projectId]);
-
-    const changeSize = () => {
-        if (!needSidebar()) {
-            setSidebarWidth(0);
-            return;
-        } else {
-            const body = document.querySelector('body');
-            if (body.classList.contains('sidebar-icon-only')) {
-                setSidebarWidth(70);
-            } else {
-                setSidebarWidth(270);
-            }
-        }
+    const body = document.querySelector('body');
+    if (body.classList.contains('sidebar-icon-only')) {
+      setSidebarWidth(70);
+    } else {
+      setSidebarWidth(270);
     }
+  };
 
-    return (
-        <>
-            <div className="container-scroller">
-                <Navbar changeSize={changeSize} fullWidth={!needSidebar()}/>
-                <div className="container-fluid page-body-wrapper">
-                    {needSidebar() && <Sidebar setSidebarWidth={setSidebarWidth}/>}
-                    <div className="main-panel" style={{marginLeft: sidebarWidth}}>
-                        <div className="content-wrapper">
-                            { children }
-                        </div>
-                        <Footer />
-                    </div>
-                </div>
-            </div>
-        </>
-    );
-}
+  return (
+    <div className="container-scroller">
+      <Navbar changeSize={changeSize} fullWidth={!needSidebar()} />
+      <div className="container-fluid page-body-wrapper">
+        {needSidebar() && <Sidebar setSidebarWidth={setSidebarWidth} />}
+        <div className="main-panel" style={{ marginLeft: sidebarWidth }}>
+          <div className="content-wrapper">
+            {children}
+          </div>
+          <Footer />
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export default ProjectLayout;
