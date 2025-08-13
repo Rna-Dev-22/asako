@@ -77,3 +77,15 @@
   gap: 20px;
 }
 
+.table td {
+    vertical-align: middle !important;
+    font-size: 0.875rem !important;
+    white-space: nowrap;
+    padding: 3px 15px !important;
+    height: 50px !important;
+}
+
+.bold{
+  font-weight: bold !important;
+  color: var(--primary-color) !important;
+}

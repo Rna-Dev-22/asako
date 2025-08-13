@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import taskService from 'services/taskService';
 import remunerationService from 'services/remunerationService';
+import remunerationFixeService from 'services/remunerationFixeService';
 import { useProfil } from "contexts/ProfilContext.jsx";
 import { Modal } from "react-bootstrap";
 import AsakoPagination from "components/AsakoPagination.jsx";
@@ -22,12 +23,18 @@ const RemunerationTable = () => {
     total: 0,
   });
   const [loading, setLoading] = useState(true);
+
+  // Confirmation modale
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [confirmType, setConfirmType] = useState('pay');
   const [userIdToConfirm, setUserIdToConfirm] = useState(null);
   const [updatingUserId, setUpdatingUserId] = useState(null);
-  const { isAdmin } = useProfil();
-  const [admin, setAdmin] = useState(false);
+
+  // Permissions via ProfilContext (Admin || Manager || Caissier)
+  const { isAdminOrManagerOrCaissier, userInfo } = useProfil();
+  const [canPay, setCanPay] = useState(false);
+  const [permLoading, setPermLoading] = useState(true);
+
   const [showCalcModal, setShowCalcModal] = useState(false);
   const [showModalInactifs, setShowModalInactifs] = useState(false);
 
@@ -43,17 +50,32 @@ const RemunerationTable = () => {
   const [selectedMonth, setSelectedMonth] = useState(today.getMonth() + 1);
 
   const beneficeTotalDuMois = 0;
+  const [projectName, setProjectName] = useState("");
 
   // Filtres
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
-    setFilters(prev => ({
-      ...prev,
-      [name]: value
-    }));
+    setFilters(prev => ({ ...prev, [name]: value }));
     setPage(1);
   };
 
+  // Nom projet
+  useEffect(() => {
+    if (!projectId) return;
+    remunerationFixeService.getProjectDetails(projectId)
+      .then(res => {
+        const d = res?.data;
+        const name =
+          d?.name ??
+          d?.project?.name ??
+          d?.data?.name ??
+          d?.data?.project?.name ?? "";
+        setProjectName(name);
+      })
+      .catch(() => setProjectName(""));
+  }, [projectId]);
+
+  // Options filtres
   useEffect(() => {
     if (!projectId) return;
     taskService.getRemunerationFilterOptions(projectId)
@@ -61,16 +83,26 @@ const RemunerationTable = () => {
       .catch(() => setFilterOptions({ roles: [], profils: [] }));
   }, [projectId]);
 
+  // Permissions (Admin || Manager || Caissier)
   useEffect(() => {
-    if (typeof isAdmin === "function") {
-      isAdmin(projectId)
-        .then(result => setAdmin(result))
-        .catch(() => setAdmin(false));
-    } else {
-      setAdmin(isAdmin);
-    }
-  }, [isAdmin, projectId]);
+    let alive = true;
+    (async () => {
+      if (!projectId) return;
+      setPermLoading(true);
+      try {
+        const allowed = await isAdminOrManagerOrCaissier(projectId);
+        if (!alive) return;
+        setCanPay(!!allowed);
+      } catch {
+        if (alive) setCanPay(false);
+      } finally {
+        if (alive) setPermLoading(false);
+      }
+    })();
+    return () => { alive = false; };
+  }, [projectId, isAdminOrManagerOrCaissier, userInfo?.id]);
 
+  // Chargement données + liste des payés
   useEffect(() => {
     if (!projectId) return;
     setLoading(true);
@@ -80,7 +112,6 @@ const RemunerationTable = () => {
         notifyService.warning(<strong>Nettoyage automatique échoué. Vérifiez les droits ou la logique serveur.</strong>);
       })
       .finally(() => {
-        // Remontée des paiements pour la période en cours
         Promise.all([
           taskService.getPaginated(projectId, page, perPage, filters, selectedYear, selectedMonth),
           remunerationService.getAllPaid(selectedYear, selectedMonth)
@@ -165,13 +196,20 @@ const RemunerationTable = () => {
     );
   };
 
-  //  affichage du mois/année en français
   const formatMonthYear = (month, year) =>
     `${new Date(year, month - 1).toLocaleString('fr', { month: 'long' })} ${year}`;
 
   return (
     <>
-      {/* --- Filtres période + autres --- */}
+      <div className="mb-3">
+        {projectName && (
+          <h4 >
+             {projectName} a opté la rémunération <span className=" bold">Variable</span>
+          </h4>
+        )}
+      </div>
+
+      {/* Filtres */}
       <div className="card mb-4 p-3 shadow-sm border-0">
         <h3 className="mb-4">Filtres</h3>
         <div className="row g-3">
@@ -240,13 +278,12 @@ const RemunerationTable = () => {
         </div>
       </div>
 
-      {/* --- Tableau --- */}
+      {/* Tableau */}
       <div className="row">
         <div className="col-12">
           <div className="card shadow rounded-4 border-0">
             <div className="card-body p-4">
               <div className="row align-items-center mb-4">
-                {/* Colonne 1 : Titre */}
                 <div className="col-md-4 text-start">
                   <h3 className="fw-bold mb-0 titre-table-remuneration">
                     {(filters.name || filters.role || filters.profil)
@@ -254,10 +291,9 @@ const RemunerationTable = () => {
                       : "Tableau des rémunérations"}
                   </h3>
                 </div>
-                {/* Colonne 2 : Mois/Année + Boutons sur 7 colonnes */}
+
                 <div className="col-md-8 ">
                   <div className="row align-items-center">
-                    {/* Sous-col 1 : Filtres Mois/Année (6/12) */}
                     <div className="blocfiltre col-md-4 d-flex align-items-center gap-2 justify-content-start mb-2 mb-md-0">
                       <select
                         className="form-control form-select-sm select-compact me-3"
@@ -289,7 +325,6 @@ const RemunerationTable = () => {
                       </select>
                     </div>
 
-                    {/* Sous-col 2 : Boutons (6/12) */}
                     <div className="col-md-8 d-flex justify-content-end align-items-center gap-3">
                       <button
                         className="btn px-4 btn-calcul w-auto"
@@ -354,10 +389,16 @@ const RemunerationTable = () => {
                                 ) : (
                                   <span
                                     role="button"
-                                    className={`badge fs-8 fw-semibold px-2 py-1 text-dark text-center ${isPaid ? 'bg-success' : 'bg-danger'} ${admin ? 'cursor-pointer' : 'cursor-not-allowed disabled'} same-width-badge`}
-                                    onClick={admin ? () => handleConfirmModal(item.user_id, isPaid ? 'unpay' : 'pay') : undefined}
-                                    tabIndex={admin ? 0 : -1}
-                                    aria-disabled={!admin}
+                                    className={`badge fs-8 fw-semibold px-2 py-1 text-dark text-center ${isPaid ? 'bg-success' : 'bg-danger'} ${
+                                      !permLoading && canPay ? 'cursor-pointer' : 'cursor-not-allowed disabled'
+                                    } same-width-badge`}
+                                    onClick={
+                                      !permLoading && canPay
+                                        ? () => handleConfirmModal(item.user_id, isPaid ? 'unpay' : 'pay')
+                                        : undefined
+                                    }
+                                    tabIndex={!permLoading && canPay ? 0 : -1}
+                                    aria-disabled={!canPay}
                                   >
                                     {isPaid ? "Payé" : "Non payé"}
                                   </span>
@@ -393,7 +434,8 @@ const RemunerationTable = () => {
           <p>{getConfirmText()}</p>
         </Modal.Body>
         <Modal.Footer className="footer">
-          <button className={`asako-btn ${confirmType === 'unpay' ? 'asako-btn-danger' : 'asako-btn-success'}`}
+          <button
+            className={`asako-btn ${confirmType === 'unpay' ? 'asako-btn-danger' : 'asako-btn-success'}`}
             onClick={handleConfirmAction}
             disabled={updatingUserId === userIdToConfirm}
           >

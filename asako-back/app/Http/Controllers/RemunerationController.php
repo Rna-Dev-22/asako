@@ -107,4 +107,23 @@ class RemunerationController extends Controller
         }
     }
 
+
+    public function updateSalaireFixe(Request $request, $projectId, $userId): JsonResponse
+    {
+        try {
+            $validated = $request->validate([
+                'salaire' => 'required|numeric|min:0'
+            ]);
+
+            $this->remunerationService->updateOrCreateFixeSalary($projectId, $userId, $validated['salaire']);
+
+            return response()->json(['message' => 'Salaire fixe mis à jour avec succès.']);
+        } catch (ValidationException $e) {
+            return $this->errorResponse('Données invalides : ' . $e->getMessage(), 422);
+        } catch (Exception $e) {
+            return $this->errorResponse(self::ERROR_INTERNAL, 500);
+        }
+    }
+
+
 }

@@ -1,233 +1,365 @@
 import FormText from "components/FormText.jsx";
 import FormMultiSelect from "components/FormMultiSelect.jsx";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Col, Form, Modal, Row, Spinner } from "react-bootstrap";
 import teamService from "services/teamService";
-import { formatMemberForm } from "utils/FormFormatter";
-import {useParams} from "react-router-dom";
+import { useParams} from "react-router-dom";
 import FormSelect from "components/FormSelect.jsx";
+import projectService from "services/projectService";
+import notifyService from "services/notifyService";
 
-const ModifyMemberModal = ({ member, loadData, optionData }) => {
+const ModifyMemberModal = ({ member, loadData, optionData, salaire, remunerationTypeId }) => {
     const { projectId } = useParams();
 
     // State pour montrer ou non le modal
     const [show, setShow] = useState(false);
     const [loadSubmit, setLoadSubmit] = useState(false);
 
-    // Les informations controllées du formulaire
+    // 1 = FIXE
+    const [remType, setRemType] = useState(Number(remunerationTypeId) || null);
+
     const [formData, setFormData] = useState({
         first_name: "",
         last_name: "",
-        roles: null,
+        roles: [],
         phone: "",
         mail: "",
         facebook_link: "",
         facebook_username: "",
         profil_id: "",
+        salaire: ""
     });
 
-    // Les options selectionnés dans les multi-selects
-    const [selectedOptions, setSelectedOptions] = useState({
-        roles: [],
-    });
+  const [selectedOptions, setSelectedOptions] = useState({ roles: [] });
+  const [errors, setErrors] = useState({});
 
-    // Les erreurs de validation du formulaire
-    const [errors, setErrors] = useState({});
+  useEffect(() => {
+    setRemType(Number(remunerationTypeId) || null);
+  }, [remunerationTypeId]);
 
-    // Changer la valeur d'une input
-    const handleInputChange = (e) => {
-        const {name, value} = e.target;
-        setFormData({
-            ...formData,
-            [name]: value
-        });
+  useEffect(() => {
+    if (!show) return;
+    let alive = true;
+    projectService
+      .getProjectById(projectId)
+      .then((res) => {
+        const p = res?.data ?? res;
+        if (!alive) return;
+        setRemType(Number(p?.remuneration_type_id) || null);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [show, projectId]);
+
+  useEffect(() => {
+    if (!show) return;
+    if (remType === 1) {
+      if (formData.salaire === "" || formData.salaire == null) {
+        setFormData((prev) => ({ ...prev, salaire: salaire ?? "" }));
+      }
+    } else {
+      if (formData.salaire !== "") {
+        setFormData((prev) => ({ ...prev, salaire: "" }));
+      }
     }
+  }, [remType, show, salaire]);
 
-    // Changer la valeur du select role
-    const handleRolesChange = (selected) => {
-        const temp = selected ? selected.map(item => item.value) : [];
-        setFormData({
-            ...formData,
-            roles: temp
-        });
-        setSelectedOptions({
-            ...selectedOptions,
-            roles: selected 
-        })
-    }
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
 
-    // Montrer le modal
+  const handleRolesChange = (selected) => {
+    const temp = selected ? selected.map((i) => i.value) : [];
+    setFormData((prev) => ({ ...prev, roles: temp }));
+    setSelectedOptions((prev) => ({ ...prev, roles: selected }));
+  };
+
     const handleShow = () => {
         setShow(true);
         setFormData({
-            ...formData,
-            first_name: member.first_name,
-            last_name: member.last_name,
-            roles: member.roles.map(role => role.id),            
-            phone: member.contact.phone,
-            mail: member.mail,
-            facebook_username: member.contact.facebook_username,
-            facebook_link: member.contact.facebook_link,
-            profil_id: member.profil_id,
+        first_name: member.first_name,
+        last_name: member.last_name,
+        roles: member.roles ? member.roles.map((r) => r.id) : [],
+        phone: member.contact?.phone ,
+        mail: member.mail,
+        facebook_username: member.contact?.facebook_username,
+        facebook_link: member.contact?.facebook_link,
+        profil_id: member.profil_id,
+        salaire: ""
         });
         setSelectedOptions({
-            ...selectedOptions,
-            roles: member.roles.map(role => ({ value: role.id, label: role.name })),
-        })
-    }
-
-    // Fermer le modal
-    const handleClose = () => setShow(false);
-
-    // Submitter le formulaire
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        setLoadSubmit(true);
-        teamService.updateMember(formatMemberForm(formData), member.id, projectId)
-        .then(result => {
-            handleClose();
-            loadData();
-        })
-        .catch(error => setErrors(error.response.data.errors))
-        .finally(() => {
-            setLoadSubmit(false);
+        roles: member.roles
+            ? member.roles.map((role) => ({ value: role.id, label: role.name }))
+            : []
         });
-    }
-
-    // Affiche l'erreur du field désigné
-    const showError = (field) => {
-        return errors[field] && errors[field].length > 0 ? errors[field][0] : null;
     };
 
+    const handleClose = () => setShow(false);
 
-    return (
-        <>
-            <button 
-            className="asako-btn-icon asako-btn-primary"
-            onClick={handleShow}
-            >
-                <i className="bi bi-pencil-fill"></i>
-            </button>
-        
-            <Modal show={show} centered dialogClassName="asako__modal new-member__modal" size={"xl"}>
-                <Modal.Header className="header">
-                    <Modal.Title>
-                        <h4>Modifier un membre</h4>
-                    </Modal.Title>
-                    <i className="bi bi-x-lg" onClick={handleClose}></i>
-                </Modal.Header>
-                <Modal.Body className="form">
-                    <Form onSubmit={handleSubmit}>
-                        <Row>
-                            <Col md={6} className="mb-3">
-                                <FormText
-                                name={"first_name"}
-                                label={"Prénom"}
-                                classIcon={"bi bi-person-fill"}
-                                placeholder={"Prénom"}
-                                value={formData.first_name}
-                                handleChange={handleInputChange}
-                                error={showError("first_name")}
-                                autoFocus={true}
-                                />
-                            </Col>
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setLoadSubmit(true);
+    setErrors({});
 
-                            <Col md={6} className="mb-3">
-                                <FormText
-                                name={"last_name"}
-                                label={"Nom"}
-                                classIcon={"bi bi-person-fill"}
-                                placeholder={"Nom"}
-                                value={formData.last_name}
-                                handleChange={handleInputChange}
-                                error={showError("last_name")}
-                                autoFocus={true}
-                                />
-                            </Col>
-                            
+    const dataToSend = {
+      ...formData,
+      contact: {
+        phone: formData.phone,
+        facebook_username: formData.facebook_username,
+        facebook_link: formData.facebook_link
+      }
+    };
 
-                            <Col md={10} className="mb-3">
-                                <FormMultiSelect
-                                name={"roles"}
-                                label={"Poste"}
-                                classIcon={"bi bi-person-badge"}
-                                placeholder={"Poste"}
-                                value={selectedOptions.roles}
-                                options={optionData.roles}
-                                handleChange={handleRolesChange}
-                                error={showError("roles")}
-                                />
-                            </Col>
+    const isMemberModified =
+      formData.first_name !== member.first_name ||
+      formData.last_name !== member.last_name ||
+      formData.mail !== member.mail ||
+      formData.phone !== member.contact?.phone ||
+      formData.facebook_username !== member.contact?.facebook_username ||
+      formData.facebook_link !== member.contact?.facebook_link ||
+      JSON.stringify(formData.roles) !== JSON.stringify(member.roles.map((r) => r.id)) ||
+      String(formData.profil_id) !== String(member.profil_id);
 
-                            <Col md={2} className="mb-3">
-                                <FormSelect
-                                name={"profil_id"}
-                                label={"Profil"}
-                                classIcon={"bi bi-person-badge"}
-                                placeholder={"Profil"}
-                                error={showError("profil_id")}
-                                options={optionData.profils}
-                                handleChange={handleInputChange}
-                                value={formData.profil_id}
-                                />
-                            </Col>
+    const isFixe = remType === 1;
+    const salaireInitial = salaire || "";
+    const isSalaireModified =
+      isFixe && formData.salaire !== "" && formData.salaire !== salaireInitial;
 
-                            
-                            <Col md={6} className="mb-3">
-                                <FormText
-                                name={"phone"}
-                                label={"Téléphone"}
-                                classIcon={"bi bi-phone-fill"}
-                                placeholder={"Téléphone"}
-                                value={formData.phone}
-                                handleChange={handleInputChange}
-                                error={showError("contact.phone")}
-                                />
-                            </Col>
+    const promises = [];
+    if (isMemberModified) {
+      promises.push(
+        teamService.updateMember(dataToSend, member.id, projectId).then(() => {
+          notifyService.success(
+            <div>
+              <strong>
+                {formData.first_name} {formData.last_name}
+              </strong>{" "}
+              a été modifié avec succès.
+            </div>
+          );
+        })
+      );
+    }
 
-                            <Col md={6} className="mb-3">
-                                <FormText
-                                name={"mail"}
-                                label={"Addresse éléctronique"}
-                                classIcon={"bi bi-envelope-fill"}
-                                placeholder={"Addresse éléctronique"}
-                                value={formData.mail}
-                                handleChange={handleInputChange}
-                                error={showError("contact.mail")}
-                                />
-                            </Col>
+    if (isFixe && isSalaireModified) {
+      promises.push(
+        projectService
+          .updateRemunerationFixe(projectId, member.id, formData.salaire)
+          .then(() => {
+            notifyService.success(
+              <div>
+                Salaire mis à jour pour{" "}
+                <strong>
+                  {formData.first_name} {formData.last_name}
+                </strong>
+                .
+              </div>
+            );
+          })
+      );
+    }
 
-                            <Col md={6} className="mb-3">
-                                <FormText
-                                name={"facebook_username"}
-                                label={"Nom d'utilisateur facebook"}
-                                classIcon={"bi bi-facebook"}
-                                placeholder={"Nom d'utilisateur facebook"}
-                                value={formData.facebook_username}
-                                handleChange={handleInputChange}
-                                error={showError("contact.facebook_username")}
-                                />
-                            </Col>
-                            
-                            <Col md={6} className="mb-3">
-                                <FormText
-                                name={"facebook_link"}
-                                label={"Lien du compte facebook"}
-                                classIcon={"bi bi-hash"}
-                                placeholder={"Lien du compte facebook"}
-                                value={formData.facebook_link}
-                                handleChange={handleInputChange}
-                                error={showError("contact.facebook_link")}
-                                />
-                            </Col>
+    (promises.length ? Promise.all(promises) : Promise.resolve())
+      .then(() => {
+        handleClose();
+        loadData();
+      })
+      .catch((error) => {
+        setErrors(error.response?.data?.errors || {});
+        notifyService.error(
+          <div>
+            <strong>Erreur lors de la modification.</strong>
+            <br />
+            Veuillez vérifier les champs.
+          </div>
+        );
+      })
+      .finally(() => setLoadSubmit(false));
+  };
 
-                        </Row>
+  const showError = (field) =>
+    errors[field] && errors[field].length > 0 ? errors[field][0] : null;
 
-                        <button className="asako-btn asako-btn-primary w-50" disabled={loadSubmit}>Enregistrer {loadSubmit && <Spinner size="sm"/>}</button>
-                    </Form>
-                </Modal.Body>
-            </Modal>
-        </>
-    )
-}
+  const isFixe = remType === 1;
+
+  return (
+    <>
+      <button className="asako-btn-icon asako-btn-primary" onClick={handleShow}>
+        <i className="bi bi-pencil-fill"></i>
+      </button>
+
+      <Modal show={show} centered dialogClassName="asako__modal new-member__modal" size="xl">
+        <Modal.Header className="header">
+          <Modal.Title>
+            <h4>Modifier un membre</h4>
+          </Modal.Title>
+          <i className="bi bi-x-lg" onClick={handleClose}></i>
+        </Modal.Header>
+
+        <Modal.Body className="form">
+          <Form onSubmit={handleSubmit}>
+            {/* L1 : Prénom / Nom */}
+            <Row className="gy-4">
+              <Col md={6}>
+                <FormText
+                  name="first_name"
+                  label="Prénom"
+                  classIcon="bi bi-person-fill"
+                  placeholder="Prénom"
+                  value={formData.first_name}
+                  handleChange={handleInputChange}
+                  error={showError("first_name")}
+                  autoFocus
+                />
+              </Col>
+              <Col md={6}>
+                <FormText
+                  name="last_name"
+                  label="Nom"
+                  classIcon="bi bi-person-fill"
+                  placeholder="Nom"
+                  value={formData.last_name}
+                  handleChange={handleInputChange}
+                  error={showError("last_name")}
+                />
+              </Col>
+            </Row>
+
+            {/* L2 : Poste / Profil / Salaire (Salaire seulement si FIXE) */}
+            <Row className="gy-4">
+              {isFixe ? (
+                <>
+                  <Col md={6}>
+                    <FormMultiSelect
+                      name="roles"
+                      label="Poste"
+                      classIcon="bi bi-person-badge"
+                      placeholder="Poste"
+                      value={selectedOptions.roles}
+                      options={optionData.roles}
+                      handleChange={handleRolesChange}
+                      error={showError("roles")}
+                    />
+                  </Col>
+                  <Col md={3}>
+                    <FormSelect
+                      name="profil_id"
+                      label="Profil"
+                      classIcon="bi bi-person-badge"
+                      placeholder="Profil"
+                      error={showError("profil_id")}
+                      options={optionData.profils}
+                      handleChange={handleInputChange}
+                      value={formData.profil_id}
+                    />
+                  </Col>
+                  <Col md={3}>
+                    <FormText
+                      name="salaire"
+                      label="Salaire"
+                      classIcon="bi bi-currency-dollar"
+                      placeholder="Salaire"
+                      value={formData.salaire || ""}
+                      handleChange={handleInputChange}
+                      error={showError("salaire")}
+                    />
+                  </Col>
+                </>
+              ) : (
+                <>
+                  <Col md={6}>
+                    <FormMultiSelect
+                      name="roles"
+                      label="Poste"
+                      classIcon="bi bi-person-badge"
+                      placeholder="Poste"
+                      value={selectedOptions.roles}
+                      options={optionData.roles}
+                      handleChange={handleRolesChange}
+                      error={showError("roles")}
+                    />
+                  </Col>
+                  <Col md={6}>
+                    <FormSelect
+                      name="profil_id"
+                      label="Profil"
+                      classIcon="bi bi-person-badge"
+                      placeholder="Profil"
+                      error={showError("profil_id")}
+                      options={optionData.profils}
+                      handleChange={handleInputChange}
+                      value={formData.profil_id}
+                    />
+                  </Col>
+                </>
+              )}
+            </Row>
+
+            <Row className="gy-4">
+              <Col md={6}>
+                <FormText
+                  name="phone"
+                  label="Téléphone"
+                  classIcon="bi bi-phone-fill"
+                  placeholder="Téléphone"
+                  value={formData.phone}
+                  handleChange={handleInputChange}
+                  error={showError("contact.phone")}
+                />
+              </Col>
+              <Col md={6}>
+                <FormText
+                  name="mail"
+                  label="Adresse électronique"
+                  classIcon="bi bi-envelope-fill"
+                  placeholder="Adresse électronique"
+                  value={formData.mail}
+                  handleChange={handleInputChange}
+                  error={showError("contact.mail")}
+                />
+              </Col>
+            </Row>
+
+            {/* L4 : Bas — Nom d'utilisateur Facebook + Lien Facebook (50/50) */}
+            <Row className="gy-4">
+              <Col md={6}>
+                <FormText
+                  name="facebook_username"
+                  label="Nom d'utilisateur Facebook"
+                  classIcon="bi bi-facebook"
+                  placeholder="Nom d'utilisateur Facebook"
+                  value={formData.facebook_username}
+                  handleChange={handleInputChange}
+                  error={showError("contact.facebook_username")}
+                />
+              </Col>
+              <Col md={6}>
+                <FormText
+                  name="facebook_link"
+                  label="Lien du compte Facebook"
+                  classIcon="bi bi-hash"
+                  placeholder="Lien du compte Facebook"
+                  value={formData.facebook_link}
+                  handleChange={handleInputChange}
+                  error={showError("contact.facebook_link")}
+                />
+              </Col>
+            </Row>
+
+            {/* Bouton */}
+            <div className="d-flex justify-content-center mt-4">
+              <button className="asako-btn asako-btn-primary w-50" disabled={loadSubmit}>
+                Enregistrer {loadSubmit && <Spinner size="sm" />}
+              </button>
+            </div>
+          </Form>
+        </Modal.Body>
+      </Modal>
+    </>
+  );
+};
+
 export default ModifyMemberModal;
