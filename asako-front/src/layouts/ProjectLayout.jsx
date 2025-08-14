@@ -20,6 +20,8 @@ const ProjectLayout = ({ children }) => {
   const { projectId } = useParams();
 
   const needSidebar = () => projectType !== null;
+  const SIDEBAR_WIDTH = 270;
+  const SIDEBAR_CLOSED_WIDTH = 0;
 
   useEffect(() => {
     const fetchProjectType = async () => {
@@ -43,7 +45,7 @@ const ProjectLayout = ({ children }) => {
   }, [projectId, isAdmin, loadMyRoles]);
 
   useEffect(() => {
-    setSidebarWidth(needSidebar() ? 270 : 0);
+    setSidebarWidth(needSidebar() ? SIDEBAR_WIDTH : SIDEBAR_CLOSED_WIDTH);
   }, [projectType]);
 
   const changeSize = () => {
