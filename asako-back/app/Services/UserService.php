@@ -12,6 +12,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use App\Models\RemunerationFixe;
 
 class UserService
 {
@@ -86,11 +87,29 @@ class UserService
         return $user;
     }
 
-    public function registerFromAddingMemberToProject(array $member) : User {
+    public function registerFromAddingMemberToProject(array $member, int $projectId) : User {
         try {
-            return $this->userRepository->create($member);
+     
+            $user = $this->userRepository->create($member);
+
+            if (isset($member['salaire'])) {
+                RemunerationFixe::create([
+                    'user_id'       => $user->id,
+                    'project_id'    => $projectId,
+                    'year'          => now()->year,
+                    'month'         => now()->month,
+                    'salaire'       => $member['salaire'],
+                    'prime'         => 0,
+                    'penalite'      => 0,
+                    'salaire_total' => $member['salaire'],
+                    'status'        => false,
+                ]);
+            }
+
+            return $user;
         } catch (\App\Exceptions\UserExistException $e) {
-            return $this->userRepository->findByMail($member['mail']);
+            $user = $this->userRepository->findByMail($member['mail']);        
+            return $user;
         }
     }
 

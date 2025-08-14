@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\Remuneration;
+use App\Models\RemunerationFixe;
 use Carbon\Carbon;
 
 class RemunerationRepository
@@ -81,6 +82,28 @@ class RemunerationRepository
             })
             ->delete();
     }
+    public function updateOrCreateFixe(int $projectId, int $userId, float $montant): void
+        {
+            $now = Carbon::now();
+            $month = $now->month;
+            $year = $now->year;
+
+            $remuneration = RemunerationFixe::firstOrNew([
+                'project_id' => $projectId,
+                'user_id' => $userId,
+                'month' => $month,
+                'year' => $year
+            ]);
+
+            $remuneration->salaire = $montant;
+            $remuneration->prime = $remuneration->prime ?? 0;
+            $remuneration->penalite = $remuneration->penalite ?? 0;
+            $remuneration->salaire_total = $montant;
+            $remuneration->status = $remuneration->status ?? 0;
+
+            $remuneration->save();
+        }
+
 
 
 }

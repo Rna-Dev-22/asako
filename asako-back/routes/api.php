@@ -20,6 +20,7 @@ use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\RemunerationController;
 use App\Http\Controllers\StudentController;
+use App\Http\Controllers\RemunerationFixeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -77,7 +78,24 @@ Route::group([
     Route::get('/{projectId}/cash-registers-flow', [CashRegisterController::class, 'getCashRegisterFlowByProject']);
     Route::get('/{projectId}/flow', [CashRegisterController::class, 'getProjectTotalFlowById']);
     Route::get('/{projectId}/profil', [AuthController::class, 'getProfil']);
+    Route::get('/{projectId}/members/{userId}/remuneration-fixe', [ProjectController::class, 'getRemunerationFixe']);    
+    Route::get('/{projectId}/remuneration-type', [ProjectController::class, 'getRemunerationType']);
+    Route::put('/{projectId}/remuneration-type', [ProjectController::class, 'updateRemunerationType']);
+    Route::put('/{projectId}/members/{userId}/remuneration-fixe', [RemunerationController::class, 'updateSalaireFixe']);
+    Route::get('/{projectId}/remunerations-fixes', [RemunerationFixeController::class, 'getByProject']);    
+    Route::get('/{projectId}/remunerations-fixes-paginated', [RemunerationFixeController::class, 'getFilteredByProjectPaginated']);
+    Route::get('/{projectId}/user-roles/{userId}', [ProjectController::class, 'getUserRolesInProject']);
+
 });
+
+Route::group([
+    'prefix' => 'v1/remuneration-fixe'
+], function () {
+    Route::put('/{id}/status', [RemunerationFixeController::class, 'updateStatus']);
+    Route::put('/{id}/amounts', [RemunerationFixeController::class, 'updateAmounts']);
+    Route::put('/{id}/cash-movement', [RemunerationFixeController::class, 'updateCashMovementLink']);
+});
+
 
 Route::group([
     'prefix' => 'v1/products'

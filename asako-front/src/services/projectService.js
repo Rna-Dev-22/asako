@@ -77,7 +77,68 @@ const projectService = {
             console.error("Erreur dans getProjectType:", error);
             throw error;
         }
+    },
+    
+    getProjectById: async (projectId) => {
+        try {
+            const response = await getAxiosInstance().get(`/v1/projects/${projectId}`);
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
+
+    getRemunerationType: async (projectId) => {
+        try {
+            const response = await getAxiosInstance().get(`/v1/projects/${projectId}/remuneration-type`);
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
+    
+    updateRemunerationType: async (projectId, typeId) => {
+        try {            
+            const response = await getAxiosInstance().put(`/v1/projects/${projectId}/remuneration-type`, {
+                remuneration_type_id: typeId
+            });
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
+
+    getRemunerationFixe: async (projectId, userId) => {
+    try {
+        const response = await getAxiosInstance().get(`/v1/projects/${projectId}/members/${userId}/remuneration-fixe`);
+        return response.data;
+    } catch (error) {
+        if (error.response && error.response.status === 404) {
+            
+            return { salaire: null };
+        }
+        throw error;
     }
+    },
+    
+    updateRemunerationFixe: async (projectId, userId, salaire) => {
+    try {
+        const response = await getAxiosInstance().put(`/v1/projects/${projectId}/members/${userId}/remuneration-fixe`, {
+            salaire: salaire
+        });
+        return response.data;
+    } catch (error) {
+        throw error;
+    }
+
+    
+    },
+
+    getUserRoles: async (userId, projectId) => {
+        const res = await getAxiosInstance().get(`/v1/projects/${projectId}/user-roles/${userId}`);
+        return res.data;
+    },
+
 
 }
 

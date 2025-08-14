@@ -35,6 +35,13 @@ const remunerationService = {
     const { data } = await getAxiosInstance().delete("v1/remunerations/clean-zero");
     return data;
   },
+  
+    getRemunerationFixe: async (projectId, userId) => {
+    const { data } = await getAxiosInstance().get(
+      `/v1/projects/${projectId}/members/${userId}/remuneration-fixe`
+    );
+    return data;
+  },
 
   
 };

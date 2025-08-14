@@ -10,6 +10,8 @@ use App\Models\ViewActiveProjectsWithUser;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use App\Models\RemunerationFixe;
+use App\Models\ProjectUserRole;
 
 class ProjectRepository
 {
@@ -34,6 +36,15 @@ class ProjectRepository
                 'user_id' => $userId
             ])
             ->first();
+    }
+    public function findUserRoleIdsInProject(int $projectId, int $userId): array
+    {
+        return ProjectUserRole::query()
+            ->active()
+            ->forUserProject($userId, $projectId)
+            ->pluck('role_id')
+            ->map(fn ($id) => (int) $id)
+            ->toArray();
     }
     
     public function findFlowById($projectId) : VProjectsFlow {
@@ -100,5 +111,19 @@ class ProjectRepository
         $project = $this->model->findOrFail($id);
         $project->update(['deleted_at' => Carbon::now()]);
     }
+    
+    public function findProjectModelById($projectId): Project
+    {
+        return $this->model->findOrFail($projectId);
+    }
+
+    public function findRemunerationFixeByUserAndProject($projectId, $userId): ?RemunerationFixe
+    {
+        return RemunerationFixe::where('project_id', $projectId)
+            ->where('user_id', $userId)
+            ->orderByDesc('id')
+            ->first();
+    }
+
 
 }

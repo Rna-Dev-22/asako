@@ -22,7 +22,8 @@ class MemberRequest extends FormRequest
             'contact.phone' => 'required',
             'contact.facebook_username' => '',
             'contact.facebook_link' => '',
-            'profil_id' => 'required'
+            'profil_id' => 'required',
+            'salaire' => 'nullable|numeric|min:0',
         ];
     }
 
@@ -39,6 +40,7 @@ class MemberRequest extends FormRequest
             'mail.required' => 'Email requis',
             'mail.email' => 'Format email non reconnue',
             'profil_id.required' => 'Profil requis',
+            'salaire.numeric' => 'Le salaire doit être un nombre.',
         ];
     }
 }

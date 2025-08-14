@@ -10,6 +10,7 @@ use App\Services\ProjectService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
 use App\Models\Project;
+use App\Models\RemunerationFixe;
 
 class ProjectController extends ConnectedController
 {
@@ -168,7 +169,60 @@ class ProjectController extends ConnectedController
         }
         return response()->json([
             'id' => $project->id,
+            'name' => $project->name,
             'project_type_id' => $project->project_type_id,
+            'remuneration_type_id' => $project->remuneration_type_id, 
         ]);
     }
+    
+
+    public function getRemunerationType($projectId): JsonResponse
+    {
+        try {
+            $type = $this->projectService->getRemunerationType($projectId);
+            return response()->json(['remuneration_type_id' => $type]);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function updateRemunerationType($projectId): JsonResponse
+    {
+        try {
+            $type = request()->input('remuneration_type_id');
+            if (!$type) {
+                return response()->json(['error' => 'Type de rémunération requis'], 400);
+            }
+            $this->projectService->updateRemunerationType($projectId, $type);
+            return response()->json(['message' => 'Type de rémunération mis à jour']);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function getRemunerationFixe($projectId, $userId)
+    {
+        $salaire = $this->projectService->getRemunerationFixe($projectId, $userId);
+
+        if ($salaire === null) {            
+            return response()->json(['salaire' => null]);
+        }
+
+        return response()->json(['salaire' => $salaire]);
+    }
+
+    public function getUserRolesInProject(int $projectId, int $userId): JsonResponse {
+    try {
+        $roles = $this->projectService->getUserRolesInProject($projectId, $userId);
+        return response()->json($roles);
+    } catch (\Exception $e) {
+        return response()->json(['error' => $e->getMessage()], 500);
+    }
+}
+
+
+
+
+    
+
 }
