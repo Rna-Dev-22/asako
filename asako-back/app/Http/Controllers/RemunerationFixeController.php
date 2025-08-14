@@ -8,6 +8,9 @@ use Illuminate\Http\Request;
 class RemunerationFixeController extends Controller
 {
     protected $service;
+    private const DEFAULT_PER_PAGE = 10;
+    private const DEFAULT_PAGE = 1;
+
 
     public function __construct(RemunerationFixeService $service)
     {
@@ -44,7 +47,7 @@ class RemunerationFixeController extends Controller
 
     public function getByProjectPaginated(Request $request, $projectId)
     {
-        $perPage = $request->get('per_page', 10);
+        $perPage = $request->get('per_page', self::DEFAULT_PER_PAGE);
         $data = $this->service->getAllByProjectPaginated($projectId, $perPage);
         return response()->json($data);
     }
@@ -59,8 +62,8 @@ class RemunerationFixeController extends Controller
             'month'  => $request->get('month'),
         ];
 
-        $perPage = $request->get('per_page', 10);
-        $page = $request->get('page', 1);
+        $perPage = $request->get('per_page', self::DEFAULT_PER_PAGE);
+        $page = $request->get('page',self::DEFAULT_PAGE );
 
         if ($page) {
             \Illuminate\Pagination\Paginator::currentPageResolver(function () use ($page) {

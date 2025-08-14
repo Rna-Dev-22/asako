@@ -17,6 +17,7 @@ class CashMovementService
     protected $supplierService;
     protected $userService;
     protected $cashRegisterService;
+    private const CURRENCY_DECIMALS = 2;
 
     public function __construct(
         CashMovementRepository $cashMovementRepository, 
@@ -93,7 +94,7 @@ class CashMovementService
             $data['supplier_id'] = null;
         }
 
-        $cash = round($data['quantity'] * $data['unit_price'], 2);
+        $cash = round($data['quantity'] * $data['unit_price'], self::CURRENCY_DECIMALS);
         unset($data['total_inflow'], $data['total_outflow']);
 
         if ($cashMovementType->movement < CashMovementType::CASH_MOVEMENT_TYPE_DEFINITION) {
@@ -121,7 +122,7 @@ class CashMovementService
         if ($project && $project->project_type_id == Project::TYPE_FORMATION) {
             $data['supplier_id'] = null;
         }
-        $cash = round($data['quantity'] * $data['unit_price'], 2);
+        $cash = round($data['quantity'] * $data['unit_price'], self::CURRENCY_DECIMALS);
         unset($data['total_inflow'], $data['total_outflow']);
         if ($cashMovementType->movement < CashMovementType::CASH_MOVEMENT_TYPE_DEFINITION) {
             $data['total_inflow'] = 0;
