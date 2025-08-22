@@ -8,10 +8,10 @@ use App\Models\VProjectUserNotInCard;
 use App\Models\VTaskCardMembersLib;
 use App\Models\VUsersWithProfilInProject;
 use App\Models\VUsersWithRoles;
-use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class UserRepository
@@ -23,8 +23,12 @@ class UserRepository
     protected $vTaskCardMemberLib;
 
     public function __construct(
-        User $model, VUsersWithRoles $vUsersWithRoles, VUsersWithProfilInProject $vUsersWithProfilInProject, VProjectUserNotInCard $vProjectUserNotInCard, VTaskCardMembersLib $vTaskCardMemberLib)
-    {
+        User $model,
+        VUsersWithRoles $vUsersWithRoles,
+        VUsersWithProfilInProject $vUsersWithProfilInProject,
+        VProjectUserNotInCard $vProjectUserNotInCard,
+        VTaskCardMembersLib $vTaskCardMemberLib
+    ) {
         $this->model = $model;
         $this->vUsersWithRoles = $vUsersWithRoles;
         $this->vUsersWithProfilInProject = $vUsersWithProfilInProject;
@@ -32,117 +36,173 @@ class UserRepository
         $this->vTaskCardMemberLib = $vTaskCardMemberLib;
     }
 
-    public function findUserInCardByName( string $name, int $cardId) : Collection {
+
+    public function findUserInCardByName(string $name, int $cardId) : Collection {
         return $this->vTaskCardMemberLib
-        ->where('task_card_id', $cardId)
-        ->where('first_name', 'like', '%'.$name.'%')
-        ->whereOr('last_name', 'like', '%'.$name.'%')
-        ->get();
+            ->where('task_card_id', $cardId)
+            ->where(function ($q) use ($name) {
+                $q->where('first_name', 'like', '%'.$name.'%')
+                  ->orWhere('last_name', 'like', '%'.$name.'%');
+            })
+            ->get();
     }
 
     public function findUserInCard(int $cardId) : Collection {
         return $this->vTaskCardMemberLib
-        ->where('task_card_id', $cardId)
-        ->get();
+            ->where('task_card_id', $cardId)
+            ->get();
     }
 
     public function findUserInProjectButNotInCardByName(string $name, int $cardId) : Collection {
         return $this->vProjectUserNotInCard
-        ->where('task_card_id', $cardId)
-        ->where('first_name', 'like', '%'.$name.'%')
-        ->whereOr('last_name', 'like', '%'.$name.'%')
-        ->get();
+            ->where('task_card_id', $cardId)
+            ->where(function ($q) use ($name) {
+                $q->where('first_name', 'like', '%'.$name.'%')
+                  ->orWhere('last_name', 'like', '%'.$name.'%');
+            })
+            ->get();
     }
 
     public function findById(int $userId) : User {
         return $this->model->find($userId);
     }
-    
-    /**
-     * findUsersWithProfilInProjectById Récupère l'utilisateur avec son profil dans un projet
-     *
-     * @param  mixed $userId
-     * @param  mixed $projectId
-     * @return VUsersWithProfilInProject
-     */
+
     public function findUsersWithProfilInProjectById(int $userId, int $projectId) : VUsersWithProfilInProject {
-        return $this->vUsersWithProfilInProject->where(['id' => $userId, 'project_id' => $projectId])->first();
+        return $this->vUsersWithProfilInProject
+            ->where(['id' => $userId, 'project_id' => $projectId])
+            ->first();
     }
 
-    /**
-     * Enregistre un nouveau client dans la base de données
-     *
-     * @params array $data les informations du nouveau client
-     */
     public function create(array $data)
     {
-        if ($this->findByMail($data['mail']) !== null) throw new UserExistException();
+        if ($this->findByMail($data['mail']) !== null) {
+            throw new UserExistException();
+        }
         $data['password'] = isset($data['password']) ? Hash::make($data['password']) : null;
         return $this->model->create($data);
     }
 
-    /**
-     * Recherche un client ayant par rapport à son mail
-     *
-     * @params string $mail le mail de la personne à rechercher
-     */
     public function findByMail(string $mail)
     {
-        $client = $this->model->where(['mail' => $mail])->first();
-        return $client;
+        return $this->model->where(['mail' => $mail])->first();
     }
 
+    /** Liste non paginée */
+    public function findByProject(int $projectId, ?int $year = null, ?int $month = null) : Collection {
+        $now = now();
+        $year  = $year  ?: (int) $now->year;
+        $month = $month ?: (int) $now->month;
 
-    public function findByProject(int $projectId) : Collection {
-        return $this->vUsersWithRoles
-            ->where(['project_id' => $projectId])
-            ->orderBy('first_name', 'asc')
-            ->get();
-    }
+        $isCurrentPeriod = ($year === (int)$now->year) && ($month === (int)$now->month);
 
-    public function findFilteredAndPaginatedByProject(int $projectId, array $filters, int $perPage = User::USER_PAGINATION): LengthAwarePaginator {
-        // Initialise la requête pour filtrer par `project_id`
-        $query = $this->vUsersWithRoles->where('project_id', $projectId);
-    
-        // Filtre par nom si `name` est fourni
-        if (isset($filters['name'])) { 
-            $name = $filters['name'];
-            $query->where(function($q) use ($name) {
-                $q->where('first_name', 'like', '%' . $name . '%')
-                  ->orWhere('last_name', 'like', '%' . $name . '%');        
+        $q = $this->vUsersWithRoles
+            ->newQuery()
+            ->from('v_users_with_roles as v')
+            ->where('v.project_id', $projectId);
+
+        $q->leftJoin('salaire_fixes as sf', function ($join) use ($projectId) {
+            $join->on('sf.user_id', '=', 'v.id')
+                 ->where('sf.project_id', '=', $projectId);
+        });
+
+        if ($isCurrentPeriod) {
+            // Mois actuel → tous les membres
+            $q->select([
+                'v.*',
+                DB::raw('COALESCE(sf.salaire, 0) as salaire'),
+                DB::raw('0 as prime'),
+                DB::raw('0 as penalite'),
+                DB::raw('0 as status'),
+                DB::raw('NULL as remuneration_fixe_id'),
+                DB::raw('NULL as cash_movement_id'),
+                DB::raw('COALESCE(sf.salaire, 0) as salaire_total'),
+            ]);
+        } else {
+            // Mois passés/futurs → on récupère tous les paiements liés (sans filtrer date ici)
+            $paidSub = DB::table('remunerations_fixes as rf')
+                ->join('cash_movements as cm', 'cm.id', '=', 'rf.cash_movement_id')
+                ->select(
+                    'rf.id',
+                    'rf.user_id',
+                    'rf.project_id',
+                    'rf.salaire',
+                    'rf.prime',
+                    'rf.penalite',
+                    'rf.salaire_total',
+                    'rf.status',
+                    'rf.cash_movement_id',
+                    DB::raw('cm.movement_date as movement_date')
+                )
+                ->whereNull('cm.deleted_at');
+
+            $q->leftJoinSub($paidSub, 'paid', function ($join) use ($projectId) {
+                $join->on('paid.user_id', '=', 'v.id')
+                     ->where('paid.project_id', '=', $projectId);
             });
+
+            $q->select([
+                'v.*',
+                DB::raw('CASE WHEN paid.id IS NOT NULL 
+                            THEN paid.salaire 
+                            ELSE COALESCE(sf.salaire,0) END as salaire'),
+                DB::raw('COALESCE(paid.prime, 0) as prime'),
+                DB::raw('COALESCE(paid.penalite, 0) as penalite'),
+                DB::raw('COALESCE(paid.status, 0) as status'),
+                DB::raw('paid.id as remuneration_fixe_id'),
+                DB::raw('paid.cash_movement_id'),
+                DB::raw('CASE WHEN paid.id IS NOT NULL 
+                            THEN paid.salaire_total 
+                            ELSE COALESCE(sf.salaire,0) END 
+                            + COALESCE(paid.prime,0) - COALESCE(paid.penalite,0) 
+                            as salaire_total'),
+            ]);
         }
-    
-        // Filtre par profils si `profils` est fourni
-        if (isset($filters['profils'])) {
-            $query->whereIn('profil_id', $filters['profils']);
-        }
-    
-        // Filtre par rôles si `roles` est non vide
-        if (!empty($filters['roles'])) {
-            $query->where(function($q) use ($filters) {
-                foreach ($filters['roles'] as $roleId) {
-                    $q->orWhereJsonContains('roles', ['id' => (int)$roleId]);
-                }
-            });
-        }
-        $query->orderBy('first_name','asc');
-        $sql = $query->toSql();
-        $bindings = $query->getBindings();
-        // Log pour vérifier la requête SQL générée (à des fins de débogage)
-        Log::info('PREPARED_STATMENT', [vsprintf(str_replace('?', '%s', $sql), $bindings)]);
-    
-        // Retourne les résultats paginés
-        return $query->paginate($perPage);
+
+        $q->orderBy('v.first_name','asc');
+        return $q->get();
     }
-     /**
-     * update Met à jour les informations d'un profil
-     *
-     * @param array
-     * @param int
-     * @return void
-     * @throws ModelNotFoundException Si le profil n'est pas trouvé
-     */
+
+    /** Liste paginée avec filtre */
+   public function findFilteredAndPaginatedByProject(
+    int $projectId,
+    array $filters,
+    int $perPage = User::USER_PAGINATION
+): LengthAwarePaginator {
+
+    // Base : tous les membres du projet
+    $q = $this->vUsersWithRoles
+        ->newQuery()
+        ->from('v_users_with_roles as v')
+        ->where('v.project_id', $projectId);
+
+    // Rattacher le salaire fixe si existe pour les membre du project
+    $q->leftJoin('salaire_fixes as sf', function ($join) use ($projectId, $filters) {
+        $join->on('sf.user_id', '=', 'v.id')
+             ->where('sf.project_id', '=', $projectId)
+             ->whereRaw('MONTH(sf.created_at) = ?', [$filters['month'] ?? now()->month ])
+             ->whereRaw('YEAR(sf.created_at) = ?', [$filters['year'] ?? now()->year]);
+    });
+
+    // Sélection des colonnes
+    $q->select([
+        'v.*',
+        DB::raw('COALESCE(sf.salaire, 0) as salaire'),
+        DB::raw('0 as prime'),
+        DB::raw('0 as penalite'),
+        DB::raw('0 as status'),
+        DB::raw('NULL as remuneration_fixe_id'),
+        DB::raw('NULL as cash_movement_id'),
+        DB::raw('COALESCE(sf.salaire, 0) as salaire_total'),
+    ]);
+    
+    $q->orderBy('v.first_name', 'asc');
+
+    // Retour paginé
+    $members = $q->paginate($perPage);
+    return $q->paginate($perPage);
+}
+
+
     public function update(array $data, int $userId) : void {
         $user = $this->model->findOrFail($userId);
         $user->update($data);

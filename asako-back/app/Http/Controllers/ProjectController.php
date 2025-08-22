@@ -8,26 +8,23 @@ use App\Http\Requests\MemberRequest;
 use App\Http\Requests\UpdateProjectRequest;
 use App\Services\ProjectService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Log;
 use App\Models\Project;
-use App\Models\RemunerationFixe;
+use Illuminate\Support\Facades\Log;
 
 class ProjectController extends ConnectedController
 {
-
     protected $projectService;
 
     /**
      * Crée une nouvelle instance de ProjectController.
-     *
-     * @return void
      */
     public function __construct(ProjectService $projectService)
     {
         $this->projectService = $projectService;
     }
 
-    public function getUserProfilInProject(int $projectId, int $userId) : JsonResponse {
+    public function getUserProfilInProject(int $projectId, int $userId) : JsonResponse
+    {
         try {
             $profil = $this->projectService->getUserProfilInProject($projectId, $userId);
             return response()->json($profil);
@@ -36,7 +33,8 @@ class ProjectController extends ConnectedController
         }
     }
 
-    public function getProjectFlowById(int $projectId) : JsonResponse {
+    public function getProjectFlowById(int $projectId) : JsonResponse
+    {
         try {
             $flow = $this->projectService->getProjectFlowById($projectId);
             return response()->json($flow);
@@ -45,7 +43,8 @@ class ProjectController extends ConnectedController
         }
     }
 
-    public function getMembers(int $projectId) : JsonResponse {
+    public function getMembers(int $projectId) : JsonResponse
+ {
         try {
             $members = $this->projectService->getMembers($projectId);
             return response()->json($members);
@@ -54,9 +53,20 @@ class ProjectController extends ConnectedController
         }
     }
 
-    public function getFilteredAndPaginatedMembers(int $projectId, FilterMemberRequest $request) : JsonResponse {
+    public function getFilteredAndPaginatedMembers(int $projectId, FilterMemberRequest $request) : JsonResponse
+   {
         try {
-            $filters = $request->validated();
+            $validated = $request->validated();
+            $extras = $request->only([
+                'search', 'name',
+                'profil', 'profils',
+                'role', 'roles',
+                'year', 'month',
+                'per_page'
+            ]);
+
+            $filters = array_merge($extras, $validated);
+
             $members = $this->projectService->getFilteredAndPaginatedMember($projectId, $filters);
             return response()->json($members);
         } catch (\Exception $e) {
@@ -64,7 +74,8 @@ class ProjectController extends ConnectedController
         }
     }
 
-    public function removeMember(int $projectId, int $memberId) : JsonResponse {
+    public function removeMember(int $projectId, int $memberId) : JsonResponse
+    {
         try {
             $this->projectService->removeMember($memberId, $projectId);
             return response()->json();
@@ -73,7 +84,8 @@ class ProjectController extends ConnectedController
         }
     }
 
-    public function addMember(MemberRequest $request, int $projectId) : JsonResponse {
+    public function addMember(MemberRequest $request, int $projectId) : JsonResponse
+    {
         try {
             $member = $request->validated();
             $this->projectService->addMember($member, $projectId);
@@ -81,9 +93,10 @@ class ProjectController extends ConnectedController
         } catch (\Exception $e) {
             return response()->json([$e->getMessage()], 500);
         }
-    } 
+    }
 
-    public function updateMember(MemberRequest $request, int $projectId, int $memberId) : JsonResponse {
+    public function updateMember(MemberRequest $request, int $projectId, int $memberId) : JsonResponse
+    {
         try {
             $member = $request->validated();
             $this->projectService->updateMember($member, $projectId, $memberId);
@@ -93,14 +106,11 @@ class ProjectController extends ConnectedController
         }
     }
 
-
     /**
      * API pour la création d'un projet
-     *
-     * @param CreateProjectRequest $request
-     * @return JsonResponse
      */
-    public function createProject(CreateProjectRequest $request) : JsonResponse {
+    public function createProject(CreateProjectRequest $request) : JsonResponse
+    {
         try {
             $data = $this->projectService->createProject($request);
             return response()->json($data, 200);
@@ -111,10 +121,9 @@ class ProjectController extends ConnectedController
 
     /**
      * API pour récupérer les projets du client connecté.
-     *
-     * @return JsonResponse
      */
-    public function getClientConnectedProject() : JsonResponse {
+    public function getClientConnectedProject() : JsonResponse
+    {
         try {
             $projects = $this->projectService->getClientConnectedProject();
             return response()->json([$projects], 200);
@@ -125,12 +134,9 @@ class ProjectController extends ConnectedController
 
     /**
      * API pour mettre à jour un projet par son identifiant.
-     * 
-     * @param UpdateProjectRequest $request
-     * @param integer $id l'identifiant du projet à mettre à jour.
-     * @return JsonResponse
      */
-    public function updateProject(UpdateProjectRequest $request, $id) : JsonResponse {
+    public function updateProject(UpdateProjectRequest $request, $id) : JsonResponse
+    {
         try {
             $this->projectService->updateProject($request, $id);
             return response()->json(['Projet met à jour'], 200);
@@ -141,11 +147,9 @@ class ProjectController extends ConnectedController
 
     /**
      * API pour supprimer un projet par son identifiant.
-     * 
-     * @param integer $id l'identifiant du projet à supprimer
-     * @return JsonResponse
      */
-    public function deleteProject($id) : JsonResponse {
+    public function deleteProject($id) : JsonResponse
+    {
         try {
             $this->projectService->deleteProject($id);
             return response()->json(['Projet supprimé'], 200);
@@ -156,26 +160,24 @@ class ProjectController extends ConnectedController
 
     /**
      * API pour récupérer un projet par son identifiant.
-     * 
-     * @param integer $projectId l'identifiant du projet à récupérer
-     * @return JsonResponse
      */
-    public function getProject($projectId): JsonResponse{
+    public function getProject($projectId): JsonResponse
+    {
         $project = Project::find($projectId);
         if (!$project) {
             return response()->json([
                 'message' => 'Projet non trouvé',
             ], 404);
         }
+
         return response()->json([
             'id' => $project->id,
             'project_type_id' => (int) $project->project_type_id,
             'name' => $project->name,
             'project_type_id' => $project->project_type_id,
-            'remuneration_type_id' => $project->remuneration_type_id, 
+            'remuneration_type_id' => $project->remuneration_type_id,
         ]);
     }
-    
 
     public function getRemunerationType($projectId): JsonResponse
     {
@@ -194,7 +196,7 @@ class ProjectController extends ConnectedController
             if (!$type) {
                 return response()->json(['error' => 'Type de rémunération requis'], 400);
             }
-            $this->projectService->updateRemunerationType($projectId, $type);
+            $this->projectService->updateRemunerationType($projectId, (int)$type);
             return response()->json(['message' => 'Type de rémunération mis à jour']);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
@@ -212,9 +214,14 @@ class ProjectController extends ConnectedController
         return response()->json(['salaire' => $salaire]);
     }
 
-    public function getUserRolesInProject(int $projectId, int $userId): JsonResponse {
+    public function getUserRolesInProject($projectId, $userId): JsonResponse
+{
     try {
+        $projectId = (int) $projectId;
+        $userId = (int) $userId;
+
         $roles = $this->projectService->getUserRolesInProject($projectId, $userId);
+
         return response()->json($roles);
     } catch (\Exception $e) {
         return response()->json(['error' => $e->getMessage()], 500);
