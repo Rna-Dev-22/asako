@@ -4,6 +4,7 @@ import remunerationFixeService from "services/remunerationFixeService";
 import cashRegisterService from "services/cashRegisterService";
 import notifyService from "services/notifyService";
 import { useProfil } from "contexts/ProfilContext.jsx";
+import cashMovementTypeService from "services/cashMovementTypeService";
 import "../../../assets/css/projects/cashing/remunerationFixePaiementModal.scss";
 
 
@@ -22,7 +23,6 @@ const RemunerationFixePaiementModal = ({
   const [loadingCaisses, setLoadingCaisses] = useState(false);
   const [error, setError] = useState("");
 
-  // --- Les hooks TOUJOURS avant tout return conditionnel ---
   useEffect(() => {
     if (show && projectId) {
       setLoadingCaisses(true);
@@ -30,10 +30,7 @@ const RemunerationFixePaiementModal = ({
       cashRegisterService
         .getAllByProject(projectId)
         .then((res) => {
-          // Ici on gère tous les cas d'API
-          const caisses = Array.isArray(res.data)
-            ? res.data
-            : (res.data?.data || []);
+          const caisses = Array.isArray(res.data) ? res.data : (res.data?.data || []);
           setCaisses(caisses);
           if (caisses.length === 1) setSelectedCaisseId(caisses[0].id);
           else setSelectedCaisseId(null);
@@ -51,47 +48,65 @@ const RemunerationFixePaiementModal = ({
     }
   }, [show, projectId]);
 
-  // --- Les returns conditionnels APRÈS les hooks ---
   if (!show || !member) return null;
 
-  const handlePaiement = async () => {
-    if (!selectedCaisseId) {
-      notifyService.error("Veuillez sélectionner une caisse !");
+const handlePaiement = async () => {
+  if (!selectedCaisseId) {
+    notifyService.error("Veuillez sélectionner une caisse !");
+    return;
+  }
+  if (!userInfo?.id) {
+    notifyService.error("Utilisateur non identifié (userInfo manquant).");
+    return;
+  }
+
+  setLoading(true);
+  try {    
+    let resolvedTypeId = cashMovementTypeId;
+    if (!resolvedTypeId) {      
+      const typesResp = await cashMovementTypeService.getPaginatedCashMovementTypeByProject(projectId, 1);      
+      const list = Array.isArray(typesResp)
+        ? typesResp
+        : (Array.isArray(typesResp?.data) ? typesResp.data : (typesResp?.data?.data || []));
+
+      const salaireType = list.find(t =>
+        /salaire/i.test(String(t?.name || t?.label || ""))
+      );
+      resolvedTypeId = salaireType?.id ?? list[0]?.id ?? null;
+    }
+
+    if (!resolvedTypeId) {
+      notifyService.error("Type de mouvement introuvable pour ce projet.");
+      setLoading(false);
       return;
     }
-    setLoading(true);
-    try {
-      await remunerationFixeService.payAndRegisterCashMovement(
-        member,
-        projectId,
-        selectedCaisseId,
-        cashMovementTypeId,
-        userInfo?.id
-      );
-      notifyService.success("Paiement et mouvement de caisse enregistrés !");
-      setLoading(false);
-      onClose();
-      if (afterPaiement) afterPaiement();
-    } catch (err) {
-      setLoading(false);
-      notifyService.error(
-        "Erreur paiement/mouvement caisse: " +
-        (err?.response?.data?.error || err.message)
-      );
-    }
-  };
+
+    await remunerationFixeService.payAndRegisterCashMovement(
+      member,
+      projectId,
+      Number(selectedCaisseId),
+      Number(resolvedTypeId),
+      Number(userInfo.id)
+    );
+    notifyService.success("Paiement et mouvement de caisse enregistrés !");
+    setLoading(false);
+    if (typeof onClose === "function") onClose();
+    if (typeof afterPaiement === "function") afterPaiement();
+  } catch (err) {
+    setLoading(false);
+    notifyService.error(
+      "Erreur paiement/mouvement caisse: " +
+      (err?.response?.data?.error || err.message)
+    );
+  }
+};
 
   return (
-    <Modal
-  show={show}
-  onHide={onClose}
-  centered
-  dialogClassName="custom-small-modal"
->
+    <Modal show={show} onHide={onClose} centered dialogClassName="custom-small-modal">
       <Modal.Header className="bg-purple text-white border-0">
         <Modal.Title className="text-white">Procéder au paiement</Modal.Title>
-        {/* Suppression du bouton close */}
       </Modal.Header>
+
       <Modal.Body>
         {loadingCaisses ? (
           <div className="d-flex justify-content-center my-4">
@@ -115,16 +130,14 @@ const RemunerationFixePaiementModal = ({
             </p>
             <p>
               <strong>Salaire total à payer : </strong>
-              {member.salaire_total?.toLocaleString() ?? 0} Ar
+              {member.salaire_total?.toLocaleString("fr-FR") ?? "0"} Ar
             </p>
             <p>
               <strong>Mois / Année : </strong>
               {member.month ?? "-"} / {member.year ?? "-"}
             </p>
             <div className="mb-3">
-              <label>
-                <strong>Choisissez la caisse :</strong>
-              </label>
+              <label><strong>Choisissez la caisse :</strong></label>
               <select
                 className="form-control"
                 value={selectedCaisseId || ""}
@@ -142,6 +155,7 @@ const RemunerationFixePaiementModal = ({
           </>
         )}
       </Modal.Body>
+
       <Modal.Footer className="border-0">
         <Button variant="secondary" onClick={onClose} disabled={loading}>
           Fermer
@@ -150,17 +164,14 @@ const RemunerationFixePaiementModal = ({
         <OverlayTrigger
           placement="top"
           overlay={
-            (!selectedCaisseId && !loading && !loadingCaisses && !error) ? (
-              <Tooltip id="tooltip-caisse">
-                Veuillez sélectionner une caisse
-              </Tooltip>
-            ) : <></>
+            (!selectedCaisseId && !loading && !loadingCaisses && !error)
+              ? <Tooltip id="tooltip-caisse">Veuillez sélectionner une caisse</Tooltip>
+              : <></>
           }
         >
           <span className="d-inline-block">
             <Button
               variant="primary"
-              className="btn"
               onClick={handlePaiement}
               disabled={!selectedCaisseId || loading || loadingCaisses || !!error}
               style={!selectedCaisseId ? { pointerEvents: "none" } : {}}

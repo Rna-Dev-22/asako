@@ -26,7 +26,7 @@ class RemunerationFixeRepository
     
                 'user.roles' => function ($q) use ($projectId) {
                     $q->where('project_user_roles.project_id', $projectId)
-                      ->whereNull('project_user_roles.deleted_at'); 
+                      ->whereNull('project_user_roles.deleted_at');
                 },
             ])
             ->where('project_id', $projectId);
@@ -62,7 +62,6 @@ class RemunerationFixeRepository
         return $p;
     }
 
-
     public function getAllByProject(int $projectId): Collection
     {
         $rows = $this->baseQuery($projectId)
@@ -75,7 +74,6 @@ class RemunerationFixeRepository
     public function getAllByProjectPaginated(int $projectId, int $perPage = 10, array $filters = []): LengthAwarePaginator
     {
         $q = $this->baseQuery($projectId);
-
         if (!empty($filters['year']))  $q->where('year',  (int)$filters['year']);
         if (!empty($filters['month'])) $q->where('month', (int)$filters['month']);
 
@@ -87,7 +85,6 @@ class RemunerationFixeRepository
     {
         $q = $this->baseQuery($projectId);
 
-        
         if (!empty($filters['search'])) {
             $s = $filters['search'];
             $q->whereHas('user', fn($qq) =>
@@ -95,33 +92,25 @@ class RemunerationFixeRepository
                    ->orWhere('last_name','LIKE',"%{$s}%"));
         }
 
-        
         if (!empty($filters['profil'])) {
             $p = $filters['profil'];
             $q->whereHas('user.profil', function ($qq) use ($p, $projectId) {
                 $qq->where('project_user_profils.project_id', $projectId)
                    ->where(function ($qqq) use ($p) {
-                       if (is_numeric($p)) {
-                           $qqq->where('profils.id', (int)$p);
-                       } else {
-                           $qqq->where('profils.name', $p);
-                       }
-                   });                
+                       if (is_numeric($p)) $qqq->where('profils.id', (int)$p);
+                       else $qqq->where('profils.name', $p);
+                   });
             });
         }
 
-        
         if (!empty($filters['role'])) {
             $r = $filters['role'];
             $q->whereHas('user.roles', function ($qq) use ($r, $projectId) {
                 $qq->where('project_user_roles.project_id', $projectId)
                    ->whereNull('project_user_roles.deleted_at')
                    ->where(function ($qqq) use ($r) {
-                       if (is_numeric($r)) {
-                           $qqq->where('roles.id', (int)$r);
-                       } else {
-                           $qqq->where('roles.name', $r);
-                       }
+                       if (is_numeric($r)) $qqq->where('roles.id', (int)$r);
+                       else $qqq->where('roles.name', $r);
                    });
             });
         }
@@ -134,10 +123,12 @@ class RemunerationFixeRepository
         return $this->squashOnPaginator($page);
     }
 
-    public function updateStatus(int $id, string $newStatus): RemunerationFixe
+    /** status boolean  */
+    public function updateStatus(int $id, $newStatus): RemunerationFixe
     {
+        $truthy = [1, '1', true, 'true', 'on', 'yes'];
         $rem = $this->model->findOrFail($id);
-        $rem->status = $newStatus;
+        $rem->status = in_array($newStatus, $truthy, true) ? 1 : 0;
         $rem->save();
         return $rem;
     }
@@ -145,11 +136,9 @@ class RemunerationFixeRepository
     public function updateAmounts(int $id, array $data): RemunerationFixe
     {
         $rem = $this->model->findOrFail($id);
-
         $rem->prime    = (float)($data['prime']    ?? 0);
         $rem->penalite = (float)($data['penalite'] ?? 0);
         $rem->salaire_total = (float)$rem->salaire + $rem->prime - $rem->penalite;
-
         $rem->save();
         return $rem;
     }
@@ -160,5 +149,24 @@ class RemunerationFixeRepository
         $rem->cash_movement_id = $cashMovementId;
         $rem->save();
         return $rem;
+    }
+
+    /** Upsert sur (project_id,user_id,year,month) */
+    public function upsertByUserProjectPeriod(
+        int $projectId,
+        int $userId,
+        int $year,
+        int $month,
+        array $data
+    ): RemunerationFixe {
+        return $this->model::updateOrCreate(
+            [
+                'project_id' => $projectId,
+                'user_id'    => $userId,
+                'year'       => $year,
+                'month'      => $month,
+            ],
+            $data
+        );
     }
 }
