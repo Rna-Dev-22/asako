@@ -1,275 +1,496 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Table, Alert, Button, Spinner, Form, Modal } from "react-bootstrap";
 import { useParams } from "react-router-dom";
-import remunerationFixeService from "services/remunerationFixeService";
-import notifyService from "services/notifyService";
-import cashRegisterService from "services/cashRegisterService";
-import { Table, Spinner, Alert, Badge, Modal, Button } from "react-bootstrap";
-import AsakoPagination from "components/AsakoPagination.jsx";
-import RemunerationFixePaiementModal from "./RemunerationFixePaiementModal";
-import { useProfil } from "contexts/ProfilContext.jsx";
 import teamService from "services/teamService";
+import profilService from "services/profilService";
+import remunerationFixeService from "services/remunerationFixeService";
+import notify from "services/notifyService";
+import AsakoPagination from "components/AsakoPagination";
+import RemunerationFixePaiementModal from "./RemunerationFixePaiementModal";
+import cashingService from "services/cashingService";
 import "../../../assets/css/projects/cashing/remunerationFixe.scss";
+
+const ConfirmModal = ({
+  show,
+  title = "Confirmation",
+  message,
+  onCancel,
+  onConfirm,
+  loading,
+}) => (
+  <Modal show={show} onHide={onCancel} centered>
+    <Modal.Header className="modal-header-custom">
+      <Modal.Title className="modal-title-custom">{title}</Modal.Title>
+    </Modal.Header>
+    <Modal.Body>
+      <p className="mb-0">{message}</p>
+    </Modal.Body>
+    <Modal.Footer>
+      <Button variant="secondary" onClick={onCancel} disabled={loading}>
+        Annuler
+      </Button>
+      <Button variant="danger" onClick={onConfirm} disabled={loading}>
+        {loading ? <Spinner animation="border" size="sm" className="me-2 ConfirmButton" /> : null}
+        Confirmer
+      </Button>
+    </Modal.Footer>
+  </Modal>
+);
+
+/* ---------------- Hook debounce simple ---------------- */
+const useDebounce = (delay = 500) => {
+  const ref = useRef({});
+  useEffect(() => () => Object.values(ref.current).forEach(clearTimeout), []);
+  const run = (key, fn) => {
+    if (ref.current[key]) clearTimeout(ref.current[key]);
+    ref.current[key] = setTimeout(fn, delay);
+  };
+  return run;
+};
 
 const RemunerationFixe = () => {
   const { projectId } = useParams();
 
-  const [data, setData] = useState([]);
-  const [editRows, setEditRows] = useState({});
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [confirmPayment, setConfirmPayment] = useState({
-    show: false,
-    id: null,
-    currentStatus: null,
-  });
+  // ----- Caisse totale (uniquement) -----
+  const [cashTotal, setCashTotal] = useState(0);
+  const [cashLoading, setCashLoading] = useState(false);
 
-  const [projectName, setProjectName] = useState("");
+  const fetchCashTotal = useCallback(async () => {
+    if (!projectId) return;
+    setCashLoading(true);
+    try {
+      const res = await cashingService.getProjectFlow(projectId);
+      const d = res?.data ?? res;
+      setCashTotal(Number(d?.total_profit ?? 0));
+    } catch {
+      setCashTotal(0);
+    } finally {
+      setCashLoading(false);
+    }
+  }, [projectId]);
 
-  // --- NOUVEAUX ETATS pour la modale paiement ---
-  const [selectedMember, setSelectedMember] = useState(null);
-  const [showPaiementModal, setShowPaiementModal] = useState(false);
+  useEffect(() => {
+    fetchCashTotal();
+  }, [fetchCashTotal]);
 
   const now = new Date();
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth() + 1;
+  const currentYear = String(now.getFullYear());
+  const currentMonth = String(now.getMonth() + 1);
 
-  // --- Filtres ---
   const [filters, setFilters] = useState({
     search: "",
     profil: "",
     role: "",
-    year: String(currentYear),
-    month: String(currentMonth),
+    year: currentYear, // utilisé pour le paiement & l'upsert auto
+    month: currentMonth, // utilisé pour le paiement & l'upsert auto
   });
 
-  // Pagination
-  const [currentPage, setCurrentPage] = useState(1);
+  const [roleOptions, setRoleOptions] = useState([{ value: "", label: "Tous les rôles" }]);
+  const [profilOptions, setProfilOptions] = useState([{ value: "", label: "Tous les profils" }]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [rows, setRows] = useState([]);
+
+  // montants éditables localement par userId (clé = user_id)
+  const [edits, setEdits] = useState({});
+
+  // indicateurs de sauvegarde par ligne (clé = user_id)
+  const [savingLine, setSavingLine] = useState({});
+
+  // totaux calculés côté back après save (clé = user_id)
+  const [serverTotals, setServerTotals] = useState({});
+
+  // pagination serveur
+  const [page, setPage] = useState(1);
+  const perPage = 10;
   const [pagination, setPagination] = useState({
     current_page: 1,
     last_page: 1,
-    per_page: 10,
+    per_page: perPage,
     total: 0,
   });
-  const perPage = 10;
 
-  // ↓↓↓ ETATS & LOGIQUE D'AUTORISATION ↓↓↓
-  const { isAdminOrManagerOrCaissier, userInfo } = useProfil();
-  const [canPay, setCanPay] = useState(false);
-  const [permLoading, setPermLoading] = useState(true);
-
-  // -- CHARGEMENT PAGINÉ AVEC FILTRES --
-  const loadData = (page = 1, localFilters = filters) => {
-    if (projectId) {
-      setLoading(true);
-      remunerationFixeService
-        .getByProjectPaginated(projectId, page, perPage, localFilters)
-        .then((res) => {
-          setData(res.data.data);
-          setPagination({
-            current_page: res.data.current_page,
-            last_page: res.data.last_page,
-            per_page: res.data.per_page,
-            total: res.data.total,
-          });
-          setCurrentPage(res.data.current_page);
-          setLoading(false);
-        })
-        .catch(() => {
-          setError("Erreur lors du chargement des rémunérations.");
-          setLoading(false);
-        });
-    }
+  // format mois
+  const getMonthLabel = (m) => {
+    if (!m) return "";
+    return new Date(2000, Number(m) - 1).toLocaleString("fr-FR", { month: "long" });
   };
 
+  // modal paiement
+  const [showPay, setShowPay] = useState(false);
+  const [payMember, setPayMember] = useState(null);
+
+  // si tu as un type de mouvement "Salaire", mets son ID ici
+  const SALAIRE_MOVEMENT_TYPE_ID = null;
+
+  // --- Confirmation annulation paiement ---
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [confirmMember, setConfirmMember] = useState(null);
+  const openConfirm = (member) => { setConfirmMember(member); setShowConfirm(true); };
+  const closeConfirm = () => { setShowConfirm(false); setConfirmMember(null); };
+
+  const isAnyFilterActive = () =>
+    filters.search !== "" ||
+    filters.profil !== "" ||
+    filters.role !== "" ||
+    filters.year !== currentYear ||
+    filters.month !== currentMonth;
+
+  const isDateFilterChanged = () =>
+    filters.year !== currentYear || filters.month !== currentMonth;
+
+  const formatAr = (v) => {
+    if (v === null || v === undefined || v === "") return "-";
+    const n = Number(v);
+    if (!Number.isFinite(n)) return String(v);
+    return new Intl.NumberFormat("fr-FR").format(n);
+  };
+
+  // options rôles/profils
+  useEffect(() => {
+    let alive = true;
+    Promise.all([teamService.getAllRole(), profilService.getAllProfil()])
+      .then(([roles, profils]) => {
+        if (!alive) return;
+        const roleOpts = [{ value: "", label: "Tous les rôles" }].concat(
+          (Array.isArray(roles) ? roles : []).filter(Boolean).map((r) => ({
+            value: String(r.id),
+            label: r.name ?? `#${r.id}`,
+          }))
+        );
+        const profilOpts = [{ value: "", label: "Tous les profils" }].concat(
+          (Array.isArray(profils) ? profils : []).filter(Boolean).map((p) => ({
+            value: String(p.id),
+            label: p.name ?? `#${p.id}`,
+          }))
+        );
+        setRoleOptions(roleOpts);
+        setProfilOptions(profilOpts);
+      })
+      .catch(() => {/* ignore */ });
+    return () => { alive = false; };
+  }, []);
+
+  // init montants éditables avec valeurs back
+  const seedEditsFromRows = useCallback((list) => {
+    const next = {};
+    (Array.isArray(list) ? list : []).forEach((m) => {
+      if (!m) return;
+      const prime = Number.isFinite(Number(m.prime)) ? Number(m.prime) : 0;
+      const penalite = Number.isFinite(Number(m.penalite)) ? Number(m.penalite) : 0;
+      if (m.id != null) next[m.id] = { prime, penalite };
+    });
+    setEdits(next);
+    setServerTotals({});
+  }, []);
+
+  /* ---------- AbortController pour éviter les courses de requêtes ---------- */
+  const abortRef = useRef(null);
+
+  // chargement paginé
+  const loadData = useCallback(
+    async (gotoPage = page) => {
+      setLoading(true);
+      setError("");
+
+      // annule la requête précédente si encore en vol
+      if (abortRef.current) {
+        try { abortRef.current.abort(); } catch (_) { }
+      }
+      const controller = new AbortController();
+      abortRef.current = controller;
+
+      // mappe les filtres pour correspondre au backend (name / profils[] / roles[] / year / month)
+      const apiFilters = {
+        name: filters.search || undefined,
+        profils: filters.profil ? [filters.profil] : [],
+        roles: filters.role ? [filters.role] : [],
+        year: filters.year ? Number(filters.year) : undefined,
+        month: filters.month ? Number(filters.month) : undefined,
+      };
+
+      try {
+        const res = await teamService.getMembersPaginated(
+          projectId,
+          gotoPage,
+          perPage,
+          apiFilters,
+          { signal: controller.signal }
+        );
+
+        const data = Array.isArray(res?.data) ? res.data : [];
+        setRows(data);
+        setPagination({
+          current_page: res?.current_page ?? gotoPage,
+          last_page: res?.last_page ?? 1,
+          per_page: res?.per_page ?? perPage,
+          total: res?.total ?? data.length,
+        });
+        seedEditsFromRows(data);
+      } catch (err) {
+        if (err?.name === "CanceledError" || err?.name === "AbortError") {
+          // requête annulée → on ignore
+          return;
+        }
+        setError("Impossible de charger les rémunérations fixes.");
+        setRows([]);
+        setEdits({});
+        setServerTotals({});
+        setPagination({ current_page: 1, last_page: 1, per_page: perPage, total: 0 });
+      } finally {
+        setLoading(false);
+      }
+    },
+    [
+      projectId,
+      page,
+      perPage,
+      filters.search,
+      filters.role,
+      filters.profil,
+      filters.year,
+      filters.month,
+      seedEditsFromRows
+    ]
+  );
+
+  // reset page si filtres changent (inclut année/mois)
+  useEffect(() => {
+    setPage(1);
+  }, [filters.search, filters.role, filters.profil, filters.year, filters.month]);
+
+  // (re)chargement
+  useEffect(() => {
+    loadData(page);
+  }, [loadData, page]);
+
+  const filteredRows = useMemo(() => rows, [rows]);
+  const [projectName, setProjectName] = useState("");
+
+  // Nom projet
   useEffect(() => {
     if (!projectId) return;
-    remunerationFixeService
-      .getProjectDetails(projectId)
-      .then((res) => {
+    remunerationFixeService.getProjectDetails(projectId)
+      .then(res => {
         const d = res?.data;
         const name =
           d?.name ??
           d?.project?.name ??
           d?.data?.name ??
-          d?.data?.project?.name ??
-          "";
+          d?.data?.project?.name ?? "";
         setProjectName(name);
       })
       .catch(() => setProjectName(""));
   }, [projectId]);
 
-  useEffect(() => {
-    loadData(currentPage);
-    // eslint-disable-next-line
-  }, [projectId, currentPage]);
+  // édition prime/pénalité + total affichage (front si back pas encore revenu)
+  const getEdit = (userId) => edits[userId] || { prime: 0, penalite: 0 };
 
-  useEffect(() => {
-    setCurrentPage(1);
-    loadData(1);
-    // eslint-disable-next-line
-  }, [filters]);
-
-  // --- AUTORISATIONS (Admin || Manager || Caissier) ---
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      if (!projectId) return;
-      setPermLoading(true);
-      try {
-        const allowed = await isAdminOrManagerOrCaissier(projectId);
-        if (!alive) return;
-        setCanPay(!!allowed);
-      } catch {
-        if (alive) setCanPay(false);
-      } finally {
-        if (alive) setPermLoading(false);
-      }
-    })();
-    return () => { alive = false; };
-  }, [projectId, isAdminOrManagerOrCaissier, userInfo?.id]);
-
-  // [NON-NEG] utilitaires
-  const toNonNegativeNumber = (val) => {
-    const n = parseFloat(val);
-    if (Number.isNaN(n)) return 0;
-    return Math.max(0, n);
+  const computeTotalFront = (m) => {
+    if (m.salaire == null) return null;
+    const base = Number(m.salaire || 0);
+    const { prime, penalite } = getEdit(m.id);
+    const p = prime === "" ? 0 : Number(prime || 0);
+    const pe = penalite === "" ? 0 : Number(penalite || 0);
+    return base + p - pe;
   };
 
-  // --- OUVERTURE MODALES PAIEMENT/ANNULATION AVEC PROTECTION ---
-  const handleClickPayment = (id, currentStatus) => {
-    if (!canPay) {
-      notifyService.warning("Vous n'avez pas les droits pour effectuer ce paiement.");
-      return;
-    }
-    if (!currentStatus) {
-      const member = data.find((item) => item.id === id);
-      setSelectedMember(member);
-      setShowPaiementModal(true);
-    } else {
-      setConfirmPayment({ show: true, id, currentStatus });
-    }
-  };
+  /* ---------- AUTO-SAVE (debounced) ---------- */
+  const debounce = useDebounce(500);
 
-  const confirmToggleStatus = async () => {
-    if (!canPay) {
-      notifyService.warning("Action non autorisée.");
-      return;
-    }
-    const { id, currentStatus } = confirmPayment;
-    if (id == null) return;
-
-    setConfirmPayment({ show: false, id: null, currentStatus: null });
-
+  const autoSaveAmounts = useCallback(async (member, prime, penalite) => {
+    const userId = member.id;
     try {
-      const row = data.find((x) => x.id === id);
+      setSavingLine((s) => ({ ...s, [userId]: true }));
 
-      if (currentStatus) {
-        await remunerationFixeService.cancelPayment(row, projectId);
-        setData((prev) =>
-          prev.map((itm) =>
-            itm.id === id ? { ...itm, status: 0, cash_movement_id: null } : itm
+      if (member.remuneration_fixe_id) {
+        // Mettre à jour la rémunération existante
+        const res = await remunerationFixeService.updateAmounts(member.remuneration_fixe_id, {
+          prime,
+          penalite,
+        });
+        const saved = res?.data?.data ?? res?.data;
+        // maj du total côté back pour l'affichage
+        setServerTotals((t) => ({ ...t, [userId]: Number(saved?.salaire_total ?? 0) }));
+      } else {
+        // Créer/Upsert (clé: project_id,user_id,year,month) avec salaire base de la ligne
+        const payload = {
+          user_id: Number(userId),
+          year: Number(filters.year),
+          month: Number(filters.month),
+          salaire: Number(member.salaire || 0),
+          prime: Number(prime || 0),
+          penalite: Number(penalite || 0),
+          status: Number(member.status) ? 1 : 0,
+        };
+        const res = await remunerationFixeService.create(Number(projectId), payload);
+        const saved = res?.data?.data ?? res?.data;
+        // Injecter l'ID de rémunération créée dans la ligne + maj total
+        setRows((prev) =>
+          prev.map((r) =>
+            r && r.id === userId
+              ? {
+                ...r,
+                remuneration_fixe_id: saved?.id ?? r.remuneration_fixe_id ?? null,
+                prime: payload.prime,
+                penalite: payload.penalite,
+              }
+              : r
           )
         );
-        notifyService.success(<span><strong>Paiement annulé et mouvement supprimé.</strong></span>);
-      } else {
-        await remunerationFixeService.updateStatus(id, 1);
-        setData((prev) =>
-          prev.map((itm) => (itm.id === id ? { ...itm, status: 1 } : itm))
-        );
-        notifyService.success(<span><strong>Paiement validé</strong>.</span>);
+        setServerTotals((t) => ({ ...t, [userId]: Number(saved?.salaire_total ?? 0) }));
       }
     } catch (e) {
-      notifyService.error(<span><strong>Erreur</strong> lors de la mise à jour.</span>);
+      const msg =
+        e?.response?.data?.message ||
+        e?.message ||
+        "Échec de l’enregistrement automatique.";
+      notify.error(msg);
+    } finally {
+      setSavingLine((s) => ({ ...s, [userId]: false }));
     }
+  }, [filters.year, filters.month, projectId]);
+
+  const handleEditChange = (member, field, raw) => {
+    const userId = member.id;
+    const val = raw === "" ? "" : Math.max(0, Number(raw) || 0);
+    setEdits((prev) => {
+      const base = prev[userId] || { prime: 0, penalite: 0 };
+      const next = { ...base, [field]: val };
+      // Déclenche un auto-save (debounced) si valeurs numériques en place
+      const p = next.prime === "" ? 0 : Number(next.prime || 0);
+      const pe = next.penalite === "" ? 0 : Number(next.penalite || 0);
+      debounce(`save-${userId}`, () => autoSaveAmounts(member, p, pe));
+      return { ...prev, [userId]: next };
+    });
   };
 
-  // Modification locale et MAJ seulement la ligne concernée
-  const handleValidate = (id, type) => {
-    if (!canPay) { // [PERM] double-sécurité front
-      notifyService.warning("Vous n'avez pas les droits pour modifier les montants.");
+  /* ---------- Handlers de filtres : on extrait value AVANT setState ---------- */
+  const onSearchChange = (e) => {
+    const v = e?.target?.value ?? "";
+    setFilters((f) => ({ ...f, search: v }));
+  };
+  const onRoleChange = (e) => {
+    const v = e?.target?.value ?? "";
+    setFilters((f) => ({ ...f, role: v }));
+  };
+  const onProfilChange = (e) => {
+    const v = e?.target?.value ?? "";
+    setFilters((f) => ({ ...f, profil: v }));
+  };
+  const onYearChange = (e) => {
+    const v = e?.target?.value ?? "";
+    setFilters((f) => ({ ...f, year: v || currentYear }));
+  };
+  const onMonthChange = (e) => {
+    const v = e?.target?.value ?? "";
+    setFilters((f) => ({ ...f, month: v || currentMonth }));
+  };
+
+  // ouvrir le modal paiement
+  const openPayModal = (m) => {
+    const e = getEdit(m.id); // valeurs saisies
+    const totalBack = serverTotals[m.id];
+    const payObj = {
+      id: m.id, // ID utilisateur
+      user_id: m.id,
+      project_id: Number(projectId),
+      user: {
+        first_name: m.first_name,
+        last_name: m.last_name,
+        profil: { name: m.profil },
+        roles: Array.isArray(m.roles) ? m.roles : [],
+      },
+      salaire: Number(m.salaire || 0), // base
+      prime: Number(e.prime || 0),
+      penalite: Number(e.penalite || 0),
+      // priorité à total renvoyé par le back si dispo
+      salaire_total: Number(
+        totalBack != null ? totalBack : computeTotalFront(m) || 0
+      ),
+      month: Number(filters.month),
+      year: Number(filters.year),
+      remuneration_fixe_id: m.remuneration_fixe_id || null,
+    };
+    setPayMember(payObj);
+    setShowPay(true);
+  };
+
+  // après paiement
+  // result peut contenir { remunerationId, movementId }
+  const handleAfterPaiement = async (result) => {
+    if (!payMember) return;
+    const id = payMember.user_id;
+    setRows((prev) =>
+      (Array.isArray(prev) ? prev : []).map((r) =>
+        r && r.id === id
+          ? {
+            ...r,
+            status: true,
+            prime: payMember.prime,
+            penalite: payMember.penalite,
+            remuneration_fixe_id:
+              result?.remunerationId ?? r.remuneration_fixe_id ?? null,
+            cash_movement_id:
+              result?.movementId ?? r.cash_movement_id ?? null,
+          }
+          : r
+      )
+    );
+
+    await loadData(page);
+    fetchCashTotal();
+  };
+
+
+  // annuler le paiement (exécuté après confirmation)
+  const handleCancelPayment = async (m) => {
+    if (!m.remuneration_fixe_id) {
+      notify.error("Aucune rémunération liée à annuler.");
       return;
     }
 
-    const edited = editRows[id] || {};
-    const item = data.find((el) => el.id === id);
+    try {
+      setSavingLine((s) => ({ ...s, [m.id]: true }));
+      const remuneration = {
+        id: m.remuneration_fixe_id,
+        cash_movement_id: m.cash_movement_id || null,
+      };
+      await remunerationFixeService.cancelPayment(remuneration, Number(projectId));
 
-    // [NON-NEG] clamp >= 0
-    const safeParse = (val) => toNonNegativeNumber(val);
+      setRows((prev) =>
+        (Array.isArray(prev) ? prev : []).map((r) =>
+          r && r.id === m.id ? { ...r, status: 0, cash_movement_id: null } : r
+        )
+      );
+      notify.success("Paiement annulé et mouvement de caisse supprimé.");
 
-    const prime =
-      type === "prime" ? safeParse(edited.prime) : safeParse(item.prime);
-    const penalite =
-      type === "penalite" ? safeParse(edited.penalite) : safeParse(item.penalite);
-
-    remunerationFixeService
-      .updateAmounts(id, { prime, penalite })
-      .then((res) => {
-        setData((prev) =>
-          prev.map((itm) => (itm.id === id ? { ...itm, ...res.data } : itm))
-        );
-        setEditRows((prev) => {
-          const updated = { ...prev };
-          delete updated[id];
-          return updated;
-        });
-        notifyService.success("Montant mis à jour avec succès");
-      })
-      .catch(() => {
-        notifyService.error("Erreur lors de la mise à jour des montants");
-      });
-  };
-
-  // Options statiques
-  const profilsOptions = [
-    { value: "", label: "Tous les profils" },
-    { value: "Administrateur", label: "Administrateur" },
-    { value: "Utilisateur", label: "Utilisateur" },
-  ];
-  const rolesOptions = [
-    { value: "", label: "Tous les roles" },
-    { value: "Manager", label: "Manager" },
-    { value: "Caissier", label: "Caissier" },
-    { value: "Secrétaire", label: "Secrétaire" },
-  ];
-
-  const isAnyFilterActive = () => {
-    return (
-      filters.search !== "" ||
-      filters.profil !== "" ||
-      filters.role !== "" ||
-      filters.year !== String(currentYear) ||
-      filters.month !== String(currentMonth)
-    );
-  };
-  const isDateFilterChanged = () => {
-    return (
-      filters.year !== String(currentYear) ||
-      filters.month !== String(currentMonth)
-    );
+      fetchCashTotal();
+    } catch (e) {
+      const msg = e?.response?.data?.message || e?.message || "Annulation impossible.";
+      notify.error(msg);
+    } finally {
+      setSavingLine((s) => ({ ...s, [m.id]: false }));
+    }
   };
 
   return (
     <div className="row">
       <div className="col-12">
-        <div className="mb-3">
-          {projectName && (
-            <h4>
-              <span>{projectName}</span> a opté la
-              rémunération <span className="bold">fixe</span>
-            </h4>
-          )}
+        <div className="mb-3 d-flex justify-content-between align-items-center">
+          <h4>
+            <span>{projectName}</span> a opté la rémunération <span className="bold">fixe</span>
+          </h4>
         </div>
 
-        {/* Card principale */}
         <div className="card shadow rounded-4 border-0 mb-4">
           <div className="card-body p-4">
             <h3 className="mb-4">Filtres</h3>
 
-            {/* Card des filtres */}
             <div className="card mb-4 p-3 cardFilter">
               <div className="card-body p-2">
                 <div className="row align-items-end">
-                  {/* Recherche nom */}
                   <div className="col-md-3">
                     <div className="form-group mb-0">
                       <label className="form-label">Recherche nom :</label>
@@ -277,58 +498,50 @@ const RemunerationFixe = () => {
                         type="text"
                         className="form-control"
                         value={filters.search}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setFilters((f) => ({ ...f, search: val }));
-                        }}
+                        onChange={onSearchChange}
                         placeholder="Nom, prénom..."
                       />
                     </div>
                   </div>
 
-                  {/* Rôle */}
                   <div className="col-md-3">
                     <div className="form-group mb-0">
                       <label className="form-label">Rôle</label>
                       <select
                         className="form-control"
                         value={filters.role}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setFilters((f) => ({ ...f, role: val }));
-                        }}
+                        onChange={onRoleChange}
                       >
-                        {rolesOptions.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
+                        {(Array.isArray(roleOptions) ? roleOptions : [])
+                          .filter(Boolean)
+                          .map((opt, idx) => (
+                            <option key={`${opt.value ?? ""}-${idx}`} value={opt.value ?? ""}>
+                              {opt.label ?? ""}
+                            </option>
+                          ))}
                       </select>
                     </div>
                   </div>
 
-                  {/* Profil */}
                   <div className="col-md-3">
                     <div className="form-group mb-0">
                       <label className="form-label">Profil</label>
                       <select
                         className="form-control"
                         value={filters.profil}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setFilters((f) => ({ ...f, profil: val }));
-                        }}
+                        onChange={onProfilChange}
                       >
-                        {profilsOptions.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
+                        {(Array.isArray(profilOptions) ? profilOptions : [])
+                          .filter(Boolean)
+                          .map((opt, idx) => (
+                            <option key={`${opt.value ?? ""}-${idx}`} value={opt.value ?? ""}>
+                              {opt.label ?? ""}
+                            </option>
+                          ))}
                       </select>
                     </div>
                   </div>
 
-                  {/* Bouton reset */}
                   <div className="col-md-3">
                     <Button
                       variant="secondary"
@@ -337,8 +550,8 @@ const RemunerationFixe = () => {
                           search: "",
                           profil: "",
                           role: "",
-                          year: String(currentYear),
-                          month: String(currentMonth),
+                          year: currentYear,
+                          month: currentMonth,
                         })
                       }
                       className="w-100 h-47 btnDeleteFilter"
@@ -353,349 +566,202 @@ const RemunerationFixe = () => {
           </div>
         </div>
 
-        {/* Card de la liste des rémunérations */}
-        <div className="card shadow rounded-4 border-0">
-          <div className="card-body p-4">
+        <div className="card shadow rounded-4 border-0 mb-4">
+          <div className="card-body p-4 mt-2" style={{ marginTop: "16px" }}>
+            {/* Période (utilisée aussi pour l'upsert auto) */}
             <div className="d-flex flex-wrap justify-content-between align-items-end mb-3">
-              <h3 className="mb-3 mb-sm-0 titreTableau">Tableau des rémunérations</h3>
+              <h3 className="mb-3 mb-sm-0 titreTableau d-flex align-items-center gap-3">
+                Tableau des rémunérations
+              </h3>
+              <div className="d-flex align-items-center mb-4" style={{ gap: "12px" }}>
+                <h4 className="mb-0">CaisseTotal</h4>
+                <span className="badge bg-primary text-light fs-15 fw-semibold p-3 ">
+                  {cashLoading ? <Spinner animation="border" size="sm" /> : `${formatAr(cashTotal)} Ar`}
+                </span>
+              </div>
 
-              {/* Filtres période */}
-              <div className="remuneration-filters">
-                {/* Année */}
-                <div className="filter-group">
-                  <label className="form-label">Année</label>
-                  <select
-                    className="form-control form-control-sm"
-                    value={filters.year}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setFilters((f) => ({ ...f, year: val }));
-                    }}
-                  >
-                    <option value="">Toutes</option>
-                    {[
-                      new Date().getFullYear() - 2,
-                      new Date().getFullYear() - 1,
-                      new Date().getFullYear(),
-                      new Date().getFullYear() + 1,
-                    ].map((y) => (
-                      <option key={y} value={y}>
-                        {y}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Mois */}
+              <div className="remuneration-filters m-b-3">
                 <div className="filter-group">
                   <label className="form-label">Mois</label>
                   <select
                     className="form-control form-control-sm"
                     value={filters.month}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setFilters((f) => ({ ...f, month: val }));
-                    }}
+                    onChange={onMonthChange}
                   >
                     <option value="">Tous</option>
-                    <option value="1">Janvier</option>
-                    <option value="2">Février</option>
-                    <option value="3">Mars</option>
-                    <option value="4">Avril</option>
-                    <option value="5">Mai</option>
-                    <option value="6">Juin</option>
-                    <option value="7">Juillet</option>
-                    <option value="8">Août</option>
-                    <option value="9">Septembre</option>
-                    <option value="10">Octobre</option>
-                    <option value="11">Novembre</option>
-                    <option value="12">Décembre</option>
+                    {(() => {
+                      const selectedYear = Number(filters.year) || now.getFullYear();
+                      let monthsCount = 12;
+
+                      if (selectedYear === now.getFullYear()) {
+                        monthsCount = now.getMonth() + 1;
+                      }
+
+                      return [...Array(monthsCount)].map((_, i) => (
+                        <option key={i + 1} value={String(i + 1)}>
+                          {new Date(2000, i).toLocaleString("fr-FR", { month: "long" })}
+                        </option>
+                      ));
+                    })()}
                   </select>
                 </div>
 
-                {/* Bouton Reset */}
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="reset-btn"
-                  onClick={() => {
-                    const now = new Date();
-                    setFilters((f) => ({
-                      ...f,
-                      year: String(now.getFullYear()),
-                      month: String(now.getMonth() + 1),
-                    }));
-                  }}
-                  disabled={!isDateFilterChanged()}
-                >
-                  Réinitialiser
-                </Button>
+                <div className="filter-group">
+                  <label className="form-label">Année</label>
+                  <select
+                    className="form-control form-control-sm"
+                    value={filters.year}
+                    onChange={onYearChange}
+                  >
+                    <option value="">Toutes</option>
+                    {[now.getFullYear() - 2, now.getFullYear() - 1, now.getFullYear()].map((y) => (
+                      <option key={y} value={String(y)}>
+                        {y}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
 
-            {/* Tableau */}
-            {loading ? (
-              <div className="d-flex justify-content-center py-5">
-                <Spinner animation="border" variant="primary" />
-              </div>
-            ) : error ? (
-              <Alert variant="danger">{error}</Alert>
-            ) : (
-              <>
-                <div className="table-responsive">
-                  <Table striped bordered hover>
-                    <thead>
-                      <tr>
-                        <th>Nom</th>
-                        <th>Profil</th>
-                        <th>Rôles</th>
-                        <th>Salaire Mensuel (Ar)</th>
-                        <th>Primes (Ar)</th>
-                        <th>Pénalité (Ar)</th>
-                        <th>Salaire Total (Ar)</th>
-                        <th>Statut</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.length === 0 ? (
-                        <tr>
-                          <td colSpan="8" className="text-center py-4">
-                            Aucune donnée disponible
+            {error && <Alert variant="danger">{error}</Alert>}
+
+            <div className="table-responsive">
+              <Table striped bordered hover>
+                <thead>
+                  <tr>
+                    <th>Nom</th>
+                    <th>Profil</th>
+                    <th>Rôles</th>
+                    <th>Salaire Mensuel (Ar)</th>
+                    <th>Statut</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {loading ? (
+                    <tr>
+                      <td colSpan="6" className="text-center py-4">
+                        <Spinner animation="border" size="sm" className="me-2" /> Chargement…
+                      </td>
+                    </tr>
+                  ) : filteredRows.length === 0 ? (
+                    <tr>
+                      <td colSpan="6" className="text-center py-4">
+                        Aucune donnée disponible
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredRows.map((m) => {
+                      if (!m) return null;
+                      const isSaving = !!savingLine[m.id];
+                      const totalFromBack = serverTotals[m.id];
+                      const totalFront = computeTotalFront(m);
+                      const totalDisplay = totalFromBack != null ? totalFromBack : totalFront;
+
+                      return (
+                        <tr key={m.id}>
+                          <td>{`${m.first_name ?? ""} ${m.last_name ?? ""}`.trim()}</td>
+                          <td>{m.profil ?? "-"}</td>
+                          <td>
+                            {Array.isArray(m.roles) && m.roles.length
+                              ? m.roles.map((r) => r?.name).filter(Boolean).join(", ")
+                              : "-"}
+                          </td>
+                          <td>{formatAr(totalDisplay)}</td>
+                          <td className="text-center status-column">
+                            {isSaving ? (
+                              <div className="d-flex justify-content-center">
+                                <div className="spinner-border spinner-border-sm text-primary" role="status"></div>
+                              </div>
+                            ) : (
+                              (() => {
+                                const isPaid = Number(m.status) === 1;
+                                const canPay = Number(m.salaire) > 0;
+                                const badgeColorClass = isPaid
+                                  ? "bg-success"
+                                  : canPay
+                                    ? "bg-danger"
+                                    : "bg-secondary";
+
+                                const isClickable = isPaid || canPay;
+                                const disabled = !isClickable;
+
+                                return (
+                                  <span
+                                    role="button"
+                                    className={`badge fs-8 fw-semibold text-center same-width-badge ${isPaid
+                                        ? "bg-success text-dark"
+                                        : canPay
+                                          ? "bg-danger text-dark"
+                                          : "bg-secondary text-dark"
+                                      } ${!disabled ? "cursor-pointer" : "cursor-not-allowed disabled"}`}
+                                    onClick={
+                                      !disabled
+                                        ? () => (isPaid ? openConfirm(m) : openPayModal(m))
+                                        : undefined
+                                    }
+                                  >
+                                    {isPaid ? "Payé" : canPay ? "Non payé" : "Pas de salaire"}
+                                  </span>
+
+                                );
+                              })()
+                            )}
                           </td>
                         </tr>
-                      ) : (
-                        data.map((item) => {
-                          const edited = editRows[item.id] || {};
-                          const primeValue =
-                            edited.prime !== undefined
-                              ? edited.prime
-                              : item.prime !== undefined && item.prime !== null
-                              ? item.prime.toString()
-                              : "";
-                          const penaliteValue =
-                            edited.penalite !== undefined
-                              ? edited.penalite
-                              : item.penalite !== undefined &&
-                                item.penalite !== null
-                              ? item.penalite.toString()
-                              : "";
+                      );
+                    })
+                  )}
+                </tbody>
+              </Table>
+            </div>
 
-                          const showPrimeBtn =
-                            edited.prime !== undefined &&
-                            edited.prime !==
-                              (item.prime !== undefined &&
-                              item.prime !== null
-                                ? item.prime.toString()
-                                : "");
-
-                          const showPenaliteBtn =
-                            edited.penalite !== undefined &&
-                            edited.penalite !==
-                              (item.penalite !== undefined &&
-                              item.penalite !== null
-                                ? item.penalite.toString()
-                                : "");
-
-                          return (
-                            <tr key={item.id}>
-                              <td>
-                                {item.user?.first_name} {item.user?.last_name}
-                              </td>
-                              <td>{item.user?.profil?.name ?? "-"}</td>
-                              <td>
-                                {item.user?.roles
-                                  ?.map((role) => role.name)
-                                  .join(", ") || "-"}
-                              </td>
-                              <td className="salaire">{item.salaire?.toLocaleString() ?? 0}</td>
-
-                              {/* Prime */}
-                              <td className="column">
-                                <div className="d-flex align-items-center gap-2">
-                                  <input
-                                    type="number"
-                                    className="form-control PrimePenaliteInput"                                    
-                                    value={primeValue}
-                                    min={0} 
-                                    step="500"
-                                    inputMode="decimal"
-                                    onKeyDown={(e) => {
-                                      if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault();
-                                    }}
-                                    onChange={(e) => {                                      
-                                      const val = e.target.value;
-                                      const clamped = toNonNegativeNumber(val);
-                                      setEditRows((prev) => ({
-                                        ...prev,
-                                        [item.id]: {
-                                          ...prev[item.id],
-                                          prime: clamped.toString(),
-                                        },
-                                      }));
-                                    }}
-                                    disabled={!canPay}
-                                  />
-                                  {showPrimeBtn && canPay && ( 
-                                    <div  className="primeButton">
-                                      <button
-                                        className="btn btn-sm btn-success rounded-circle d-flex align-items-center justify-content-center p-0 buttonValidate"                                        
-                                        onClick={() => handleValidate(item.id, "prime")}
-                                        title="Valider prime"
-                                      >
-                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5">
-                                          <path d="M6 12l4 4L18 6" />
-                                        </svg>
-                                      </button>
-                                    </div>
-                                  )}
-                                </div>
-                              </td>
-
-                              {/* Pénalité */}
-                              <td className="column">
-                                <div className="d-flex align-items-center" >
-                                  <input
-                                    type="number"
-                                    className="form-control PrimePenaliteInput"                                    
-                                    value={penaliteValue}
-                                    min={0}
-                                    step="500"
-                                    inputMode="decimal"
-                                    onKeyDown={(e) => { 
-                                      if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault();
-                                    }}
-                                    onChange={(e) => {                                      
-                                      const val = e.target.value;
-                                      const clamped = toNonNegativeNumber(val);
-                                      setEditRows((prev) => ({
-                                        ...prev,
-                                        [item.id]: {
-                                          ...prev[item.id],
-                                          penalite: clamped.toString(),
-                                        },
-                                      }));
-                                    }}
-                                    disabled={!canPay}
-                                  />
-                                  {showPenaliteBtn && canPay && (
-                                  <div className="penaliteBoutton">
-                                    <button
-                                      className="btn btn-sm btn-success rounded-circle d-flex align-items-center justify-content-center p-0 buttonValidate"                                       
-                                      onClick={() => handleValidate(item.id, "penalite")}
-                                      title="Valider pénalité"
-                                    >
-                                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5">
-                                          <path d="M6 12l4 4L18 6" />
-                                        </svg>
-                                    </button>
-                                    </div>
-                                  )}
-                                </div>
-                              </td>
-
-                              <td className="salaire">
-                                {item.salaire_total?.toLocaleString() ?? 0}
-                              </td>
-
-                              {/* Statut */}
-                              <td className="text-center">
-                                <Badge
-                                  pill
-                                  bg={item.status ? "success" : "danger"}
-                                  className={`fs-8 fw-semibold px-2 py-1 text-dark text-center same-width-badge ${
-                                    !permLoading && canPay
-                                      ? "cursor-pointer"
-                                      : "cursor-not-allowed disabled"
-                                  }`}
-                                  onClick={
-                                    !permLoading && canPay
-                                      ? () => handleClickPayment(item.id, item.status)
-                                      : undefined
-                                  }
-                                  tabIndex={!permLoading && canPay ? 0 : -1}
-                                  aria-disabled={!canPay}
-                                >
-                                  {item.status ? "Payé" : "Non payé"}
-                                </Badge>
-                              </td>
-                            </tr>
-                          );
-                        })
-                      )}
-                    </tbody>
-                  </Table>
-                </div>
-
-                {/* Pagination */}
-                {pagination.last_page > 1 && (
-                  <div className="mt-4">
-                    <AsakoPagination
-                      page={currentPage}
-                      setPage={setCurrentPage}
-                      pagination={pagination}
-                    />
-                  </div>
-                )}
-              </>
+            {/* Pagination */}
+            {pagination.last_page > 1 && (
+              <div className="mt-3">
+                <AsakoPagination
+                  page={pagination.current_page}
+                  setPage={(p) => setPage(p)}
+                  pagination={pagination}
+                />
+              </div>
             )}
           </div>
         </div>
       </div>
 
-      {/* Modale confirmation pour annulation/validation (ancienne) */}
-      {(() => {
-        const targetMember = confirmPayment.id
-          ? data.find((x) => x.id === confirmPayment.id)
-          : null;
+      {/* Modal confirmation d'annulation */}
+      <ConfirmModal
+        show={showConfirm}
+        title="Annuler le paiement"
+        message={
+          confirmMember
+            ? `Voulez-vous vraiment annuler le paiement pour ${confirmMember.first_name ?? ""} ${confirmMember.last_name ?? ""} ?`
+            : ""
+        }
+        loading={confirmMember ? !!savingLine[confirmMember.id] : false}
+        onCancel={closeConfirm}
+        onConfirm={async () => {
+          if (confirmMember) {
+            const fresh = rows.find((r) => r?.id === confirmMember.id) || confirmMember;
+            if (!fresh.cash_movement_id && fresh.remuneration_fixe_id) {
+              await loadData(page);
+            }
+            const reallyFresh = rows.find((r) => r?.id === confirmMember.id) || fresh;
 
-        const fullName = `${targetMember?.user?.first_name ?? ""} ${targetMember?.user?.last_name ?? ""}`.trim() || "Membre";
-
-        const titre = confirmPayment.currentStatus
-          ? `Annuler le paiement de ${fullName}`
-          : `Valider le paiement de ${fullName}`;
-
-        const texte = confirmPayment.currentStatus
-          ? `Voulez-vous vraiment annuler le paiement de ${fullName} ?`
-          : `Voulez-vous vraiment valider le paiement de ${fullName} ?`;
-
-        return (
-          <Modal
-            show={confirmPayment.show}
-            onHide={() => setConfirmPayment({ show: false, id: null, currentStatus: null })}
-            centered
-          >
-            <Modal.Header className="annulationHeader text-white border-0">
-              <Modal.Title className="text-white">{titre}</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>{texte}</Modal.Body>
-            <Modal.Footer>
-              <Button
-                variant="secondary"
-                onClick={() => setConfirmPayment({ show: false, id: null, currentStatus: null })}
-              >
-                Annuler
-              </Button>
-              <Button
-                variant={confirmPayment.currentStatus ? "danger" : "success"}
-                onClick={confirmToggleStatus}
-                disabled={!canPay}
-              >
-                Confirmer
-              </Button>
-            </Modal.Footer>
-          </Modal>
-        );
-      })()}
-
-      {/* Nouvelle modale de paiement */}
+            await handleCancelPayment(reallyFresh);
+          }
+          closeConfirm();
+        }}
+      />
+      {/* Modal paiement */}
       <RemunerationFixePaiementModal
-        show={showPaiementModal}
-        onClose={() => setShowPaiementModal(false)}
-        member={selectedMember}
+        show={showPay}
+        onClose={() => setShowPay(false)}
+        member={payMember}
         projectId={projectId}
-        caisseId={1}
-        cashMovementTypeId={1}
-        afterPaiement={() => loadData(currentPage)}
+        cashMovementTypeId={SALAIRE_MOVEMENT_TYPE_ID}
+        afterPaiement={handleAfterPaiement}
       />
     </div>
   );

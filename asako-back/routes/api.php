@@ -21,6 +21,7 @@ use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\RemunerationController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\RemunerationFixeController;
+use App\Http\Controllers\SalaireFixeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -82,9 +83,11 @@ Route::group([
     Route::get('/{projectId}/remuneration-type', [ProjectController::class, 'getRemunerationType']);
     Route::put('/{projectId}/remuneration-type', [ProjectController::class, 'updateRemunerationType']);
     Route::put('/{projectId}/members/{userId}/remuneration-fixe', [RemunerationController::class, 'updateSalaireFixe']);
-    Route::get('/{projectId}/remunerations-fixes', [RemunerationFixeController::class, 'getByProject']);    
+    Route::get('/{projectId}/remunerations-fixes', [RemunerationFixeController::class, 'getByProject']);   
+    Route::post('/{projectId}/remunerations-fixes', [RemunerationFixeController::class, 'store']);    
     Route::get('/{projectId}/remunerations-fixes-paginated', [RemunerationFixeController::class, 'getFilteredByProjectPaginated']);
     Route::get('/{projectId}/user-roles/{userId}', [ProjectController::class, 'getUserRolesInProject']);
+    Route::get('{projectId}/members-filtered', [ProjectController::class, 'getFilteredAndPaginatedMembers']);
 
 });
 
@@ -95,6 +98,15 @@ Route::group([
     Route::put('/{id}/amounts', [RemunerationFixeController::class, 'updateAmounts']);
     Route::put('/{id}/cash-movement', [RemunerationFixeController::class, 'updateCashMovementLink']);
 });
+
+
+
+Route::prefix('v1/projects/{projectId}/members/{userId}')->group(function () {
+    Route::get('salaire-fixe',  [SalaireFixeController::class, 'show']);
+    Route::put('salaire-fixe',  [SalaireFixeController::class, 'update']);   
+});
+
+
 
 
 Route::group([
@@ -205,6 +217,7 @@ Route::group([
     Route::get('/{cardId}/responsible-members/search', [TaskController::class, 'searchResponsibleMembers']);    
     Route::put('/{cardId}/responsible-members/{userId}/{point}', [TaskController::class, 'updateResponsiblePoint']);
     Route::delete('/{cardId}/responsible-members/{userId}', [TaskController::class, 'deleteResponsible']);
+    
 });
 
 Route::get('v1/projects/{projectId}/tasks', [TaskController::class, 'getTasks']);
@@ -237,8 +250,6 @@ Route::get('v1/files', [FileController::class, 'getFilesUrl']);
 Route::get('v1/files/download', [FileController::class, 'downloadFiles']);
 Route::post('v1/contact', [ContactController::class, 'sendQuestion']);
 Route::get('v1/notifications', [NotificationController::class, 'getUserNotification']);
-Route::get('v1/projects/{projectId}/members-filtered', [ProjectController::class, 'getFilteredAndPaginatedMembers']);
-
 Route::get('v1/offers', [OfferController::class, 'getAllOffers']);
 Route::post('v1/offers/{offerId}', [OfferController::class, 'orderAnOffer']);
 
