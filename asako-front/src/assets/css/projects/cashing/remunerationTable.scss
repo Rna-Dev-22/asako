@@ -56,9 +56,10 @@
   border-radius: 0.25rem;
   transition: background-color 0.3s ease;
 }
-.same-width-badge {
-  min-width: 4rem;
+.same-width-badge {  
+  width: 100px !important;
   display: flex;
+  margin-left: 5% ;
   justify-content: center;
   align-items: center;
   text-align: center;
@@ -93,5 +94,8 @@
 }
 .status-column{
   text-align: center !important;
+  justify-content: center !important;
+  align-items: center !important;
+  display: flex !important;
   padding-right: 12px !important;
 }

@@ -634,7 +634,6 @@ const RemunerationFixe = () => {
                     <th>Profil</th>
                     <th>Rôles</th>
                     <th>Salaire Mensuel (Ar)</th>
-                    <th>Salaire Total (Ar)</th>
                     <th>Statut</th>
                   </tr>
                 </thead>
@@ -668,7 +667,6 @@ const RemunerationFixe = () => {
                               ? m.roles.map((r) => r?.name).filter(Boolean).join(", ")
                               : "-"}
                           </td>
-                          <td>{formatAr(m.salaire)}</td>
                           <td>{formatAr(totalDisplay)}</td>
                           <td className="text-center status-column">
                             {isSaving ? (
