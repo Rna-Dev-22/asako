@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\Project;
 use App\Repositories\ProjectRepository;
 use App\Repositories\SalaireFixeRepository;
 
@@ -27,6 +26,6 @@ class SalaireFixeService
             abort(422, 'Le projet n’est pas en rémunération FIXE.');
         }
 
-        $this->salaireFixeRepository->upsert($projectId, $userId, $salaire);
+        $this->salaireFixeRepository->upsertForCurrentMonth($projectId, $userId, $salaire);
     }
 }

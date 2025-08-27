@@ -359,7 +359,7 @@ const RemunerationTable = () => {
                         <th className="text-capitalize">Nom complet</th>
                         <th className="text-capitalize">Profil</th>
                         <th className="text-capitalize">Rôle</th>
-                        <th className="text-center text-capitalize">Total points du mois</th>
+                        <th className="text-capitalize">Total points du mois</th>
                         <th className="text-capitalize">Statut de paiement</th>
                       </tr>
                     </thead>
@@ -381,7 +381,7 @@ const RemunerationTable = () => {
                               <td>{item.profil}</td>
                               <td>{item.roles}</td>
                               <td className="text-center">{item.total_points}</td>
-                              <td className='text-center'>
+                              <td className='text-center status-column'>
                                 {updatingUserId === item.user_id ? (
                                   <div className="d-flex justify-content-center">
                                     <div className="spinner-border spinner-border-sm text-primary" role="status"></div>

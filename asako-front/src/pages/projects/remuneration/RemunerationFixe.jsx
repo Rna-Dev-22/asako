@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import "../../../assets/css/projects/cashing/remunerationFixe.scss";
 import { Table, Alert, Button, Spinner, Form, Modal } from "react-bootstrap";
 import { useParams } from "react-router-dom";
 import teamService from "services/teamService";
@@ -8,6 +7,9 @@ import remunerationFixeService from "services/remunerationFixeService";
 import notify from "services/notifyService";
 import AsakoPagination from "components/AsakoPagination";
 import RemunerationFixePaiementModal from "./RemunerationFixePaiementModal";
+import cashingService from "services/cashingService";
+import "../../../assets/css/projects/cashing/remunerationFixe.scss";
+
 const ConfirmModal = ({
   show,
   title = "Confirmation",
@@ -17,8 +19,8 @@ const ConfirmModal = ({
   loading,
 }) => (
   <Modal show={show} onHide={onCancel} centered>
-    <Modal.Header closeButton>
-      <Modal.Title className="fw-semibold">{title}</Modal.Title>
+    <Modal.Header className="modal-header-custom">
+      <Modal.Title className="modal-title-custom">{title}</Modal.Title>
     </Modal.Header>
     <Modal.Body>
       <p className="mb-0">{message}</p>
@@ -28,7 +30,7 @@ const ConfirmModal = ({
         Annuler
       </Button>
       <Button variant="danger" onClick={onConfirm} disabled={loading}>
-        {loading ? <Spinner animation="border" size="sm" className="me-2" /> : null}
+        {loading ? <Spinner animation="border" size="sm" className="me-2 ConfirmButton" /> : null}
         Confirmer
       </Button>
     </Modal.Footer>
@@ -48,6 +50,28 @@ const useDebounce = (delay = 500) => {
 
 const RemunerationFixe = () => {
   const { projectId } = useParams();
+
+  // ----- Caisse totale (uniquement) -----
+  const [cashTotal, setCashTotal] = useState(0);
+  const [cashLoading, setCashLoading] = useState(false);
+
+  const fetchCashTotal = useCallback(async () => {
+    if (!projectId) return;
+    setCashLoading(true);
+    try {
+      const res = await cashingService.getProjectFlow(projectId);
+      const d = res?.data ?? res;
+      setCashTotal(Number(d?.total_profit ?? 0));
+    } catch {
+      setCashTotal(0);
+    } finally {
+      setCashLoading(false);
+    }
+  }, [projectId]);
+
+  useEffect(() => {
+    fetchCashTotal();
+  }, [fetchCashTotal]);
 
   const now = new Date();
   const currentYear = String(now.getFullYear());
@@ -87,6 +111,12 @@ const RemunerationFixe = () => {
     total: 0,
   });
 
+  // format mois
+  const getMonthLabel = (m) => {
+    if (!m) return "";
+    return new Date(2000, Number(m) - 1).toLocaleString("fr-FR", { month: "long" });
+  };
+
   // modal paiement
   const [showPay, setShowPay] = useState(false);
   const [payMember, setPayMember] = useState(null);
@@ -114,7 +144,7 @@ const RemunerationFixe = () => {
     if (v === null || v === undefined || v === "") return "-";
     const n = Number(v);
     if (!Number.isFinite(n)) return String(v);
-    return new Intl.NumberFormat("fr-FR").format(n) + " Ar";
+    return new Intl.NumberFormat("fr-FR").format(n);
   };
 
   // options rôles/profils
@@ -236,7 +266,23 @@ const RemunerationFixe = () => {
   }, [loadData, page]);
 
   const filteredRows = useMemo(() => rows, [rows]);
-  const projectName = "";
+  const [projectName, setProjectName] = useState("");
+
+  // Nom projet
+  useEffect(() => {
+    if (!projectId) return;
+    remunerationFixeService.getProjectDetails(projectId)
+      .then(res => {
+        const d = res?.data;
+        const name =
+          d?.name ??
+          d?.project?.name ??
+          d?.data?.name ??
+          d?.data?.project?.name ?? "";
+        setProjectName(name);
+      })
+      .catch(() => setProjectName(""));
+  }, [projectId]);
 
   // édition prime/pénalité + total affichage (front si back pas encore revenu)
   const getEdit = (userId) => edits[userId] || { prime: 0, penalite: 0 };
@@ -373,7 +419,7 @@ const RemunerationFixe = () => {
 
   // après paiement
   // result peut contenir { remunerationId, movementId }
-  const handleAfterPaiement = (result) => {
+  const handleAfterPaiement = async (result) => {
     if (!payMember) return;
     const id = payMember.user_id;
     setRows((prev) =>
@@ -392,7 +438,11 @@ const RemunerationFixe = () => {
           : r
       )
     );
+
+    await loadData(page);
+    fetchCashTotal();
   };
+
 
   // annuler le paiement (exécuté après confirmation)
   const handleCancelPayment = async (m) => {
@@ -410,9 +460,13 @@ const RemunerationFixe = () => {
       await remunerationFixeService.cancelPayment(remuneration, Number(projectId));
 
       setRows((prev) =>
-        (Array.isArray(prev) ? prev : []).map((r) => (r && r.id === m.id ? { ...r, status: 0, cash_movement_id: null } : r))
+        (Array.isArray(prev) ? prev : []).map((r) =>
+          r && r.id === m.id ? { ...r, status: 0, cash_movement_id: null } : r
+        )
       );
       notify.success("Paiement annulé et mouvement de caisse supprimé.");
+
+      fetchCashTotal();
     } catch (e) {
       const msg = e?.response?.data?.message || e?.message || "Annulation impossible.";
       notify.error(msg);
@@ -424,14 +478,10 @@ const RemunerationFixe = () => {
   return (
     <div className="row">
       <div className="col-12">
-        <div className="mb-3">
-          {projectName ? (
-            <h4>
-              <span>{projectName}</span> a opté la rémunération <span className="bold">fixe</span>
-            </h4>
-          ) : (
-            <h4 className="text-muted">Rémunération fixe</h4>
-          )}
+        <div className="mb-3 d-flex justify-content-between align-items-center">
+          <h4>
+            <span>{projectName}</span> a opté la rémunération <span className="bold">fixe</span>
+          </h4>
         </div>
 
         <div className="card shadow rounded-4 border-0 mb-4">
@@ -513,30 +563,24 @@ const RemunerationFixe = () => {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
 
+        <div className="card shadow rounded-4 border-0 mb-4">
+          <div className="card-body p-4 mt-2" style={{ marginTop: "16px" }}>
             {/* Période (utilisée aussi pour l'upsert auto) */}
             <div className="d-flex flex-wrap justify-content-between align-items-end mb-3">
-              <h3 className="mb-3 mb-sm-0 titreTableau">Tableau des rémunérations</h3>
+              <h3 className="mb-3 mb-sm-0 titreTableau d-flex align-items-center gap-3">
+                Tableau des rémunérations
+              </h3>
+              <div className="d-flex align-items-center mb-4" style={{ gap: "12px" }}>
+                <h4 className="mb-0">CaisseTotal</h4>
+                <span className="badge bg-primary text-light fs-15 fw-semibold p-3 ">
+                  {cashLoading ? <Spinner animation="border" size="sm" /> : `${formatAr(cashTotal)} Ar`}
+                </span>
+              </div>
 
-              <div className="remuneration-filters">
-                <div className="filter-group">
-                  <label className="form-label">Année</label>
-                  <select
-                    className="form-control form-control-sm"
-                    value={filters.year}
-                    onChange={onYearChange}
-                  >
-                    <option value="">Toutes</option>
-                    {[now.getFullYear() - 2, now.getFullYear() - 1, now.getFullYear(), now.getFullYear() + 1].map(
-                      (y) => (
-                        <option key={y} value={String(y)}>
-                          {y}
-                        </option>
-                      )
-                    )}
-                  </select>
-                </div>
-
+              <div className="remuneration-filters m-b-3">
                 <div className="filter-group">
                   <label className="form-label">Mois</label>
                   <select
@@ -545,24 +589,38 @@ const RemunerationFixe = () => {
                     onChange={onMonthChange}
                   >
                     <option value="">Tous</option>
-                    {[...Array(now.getMonth() + 1)].map((_, i) => (
-                      <option key={i + 1} value={String(i + 1)}>
-                        {new Date(2000, i).toLocaleString("fr-FR", { month: "long" })}
+                    {(() => {
+                      const selectedYear = Number(filters.year) || now.getFullYear();
+                      let monthsCount = 12;
+
+                      if (selectedYear === now.getFullYear()) {
+                        monthsCount = now.getMonth() + 1;
+                      }
+
+                      return [...Array(monthsCount)].map((_, i) => (
+                        <option key={i + 1} value={String(i + 1)}>
+                          {new Date(2000, i).toLocaleString("fr-FR", { month: "long" })}
+                        </option>
+                      ));
+                    })()}
+                  </select>
+                </div>
+
+                <div className="filter-group">
+                  <label className="form-label">Année</label>
+                  <select
+                    className="form-control form-control-sm"
+                    value={filters.year}
+                    onChange={onYearChange}
+                  >
+                    <option value="">Toutes</option>
+                    {[now.getFullYear() - 2, now.getFullYear() - 1, now.getFullYear()].map((y) => (
+                      <option key={y} value={String(y)}>
+                        {y}
                       </option>
                     ))}
                   </select>
-
                 </div>
-
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="reset-btn"
-                  onClick={() => setFilters((f) => ({ ...f, year: currentYear, month: currentMonth }))}
-                  disabled={!isDateFilterChanged()}
-                >
-                  Réinitialiser
-                </Button>
               </div>
             </div>
 
@@ -576,8 +634,6 @@ const RemunerationFixe = () => {
                     <th>Profil</th>
                     <th>Rôles</th>
                     <th>Salaire Mensuel (Ar)</th>
-                    <th>Primes (Ar)</th>
-                    <th>Pénalité (Ar)</th>
                     <th>Salaire Total (Ar)</th>
                     <th>Statut</th>
                   </tr>
@@ -585,20 +641,19 @@ const RemunerationFixe = () => {
                 <tbody>
                   {loading ? (
                     <tr>
-                      <td colSpan="8" className="text-center py-4">
+                      <td colSpan="6" className="text-center py-4">
                         <Spinner animation="border" size="sm" className="me-2" /> Chargement…
                       </td>
                     </tr>
                   ) : filteredRows.length === 0 ? (
                     <tr>
-                      <td colSpan="8" className="text-center py-4">
+                      <td colSpan="6" className="text-center py-4">
                         Aucune donnée disponible
                       </td>
                     </tr>
                   ) : (
                     filteredRows.map((m) => {
                       if (!m) return null;
-                      const edit = getEdit(m.id);
                       const isSaving = !!savingLine[m.id];
                       const totalFromBack = serverTotals[m.id];
                       const totalFront = computeTotalFront(m);
@@ -614,74 +669,45 @@ const RemunerationFixe = () => {
                               : "-"}
                           </td>
                           <td>{formatAr(m.salaire)}</td>
-
-                          {/* Prime éditable (AUTO-SAVE) */}
-                          <td style={{ maxWidth: 160 }}>
-                            <div className="d-flex align-items-center gap-2">
-                              <Form.Control
-                                type="number"
-                                min="0"
-                                step="1"
-                                value={edit.prime === "" ? "" : edit.prime ?? 0}
-                                onChange={(e) => {
-                                  const val = e?.target?.value ?? "";
-                                  handleEditChange(m, "prime", val);
-                                }}
-                              />
-                              {isSaving && <Spinner animation="border" size="sm" />}
-                            </div>
-                          </td>
-
-                          {/* Pénalité éditable (AUTO-SAVE) */}
-                          <td style={{ maxWidth: 160 }}>
-                            <div className="d-flex align-items-center gap-2">
-                              <Form.Control
-                                type="number"
-                                min="0"
-                                step="1"
-                                value={edit.penalite === "" ? "" : edit.penalite ?? 0}
-                                onChange={(e) => {
-                                  const val = e?.target?.value ?? "";
-                                  handleEditChange(m, "penalite", val);
-                                }}
-                              />
-                              {isSaving && <Spinner animation="border" size="sm" />}
-                            </div>
-                          </td>
-
-                          {/* Total (priorité au retour back) */}
                           <td>{formatAr(totalDisplay)}</td>
-
-                          {/* Statut */}
-                          <td>
-                            {Number(m.status) ? (
-                              <button
-                                type="button"
-                                className="badge bg-success border-0"
-                                onClick={() => openConfirm(m)}
-                                disabled={isSaving}
-                                title="Cliquer pour annuler le paiement"
-                                style={{ cursor: "pointer" }}
-                              >
-                                {isSaving ? (
-                                  <>
-                                    <Spinner animation="border" size="sm" className="me-1" />
-                                    Payé
-                                  </>
-                                ) : (
-                                  "Payé"
-                                )}
-                              </button>
+                          <td className="text-center status-column">
+                            {isSaving ? (
+                              <div className="d-flex justify-content-center">
+                                <div className="spinner-border spinner-border-sm text-primary" role="status"></div>
+                              </div>
                             ) : (
-                              <button
-                                type="button"
-                                className="badge bg-warning text-dark border-0"
-                                onClick={() => openPayModal(m)}
-                                disabled={isSaving}
-                                style={{ cursor: "pointer" }}
-                              >
-                                Non payé
-                              </button>
+                              (() => {
+                                const isPaid = Number(m.status) === 1;
+                                const canPay = Number(m.salaire) > 0;
+                                const badgeColorClass = isPaid
+                                  ? "bg-success"
+                                  : canPay
+                                    ? "bg-danger"
+                                    : "bg-secondary";
+
+                                const isClickable = isPaid || canPay;
+                                const disabled = !isClickable;
+
+                                return (
+                                  <span
+                                    role="button"
+                                    className={`badge fs-8 fw-semibold text-center same-width-badge ${isPaid
+                                        ? "bg-success text-dark"
+                                        : canPay
+                                          ? "bg-danger text-dark"
+                                          : "bg-secondary text-dark"
+                                      } ${!disabled ? "cursor-pointer" : "cursor-not-allowed disabled"}`}
+                                    onClick={
+                                      !disabled
+                                        ? () => (isPaid ? openConfirm(m) : openPayModal(m))
+                                        : undefined
+                                    }
+                                  >
+                                    {isPaid ? "Payé" : canPay ? "Non payé" : "Pas de salaire"}
+                                  </span>
+
+                                );
+                              })()
                             )}
                           </td>
                         </tr>
@@ -709,18 +735,27 @@ const RemunerationFixe = () => {
       {/* Modal confirmation d'annulation */}
       <ConfirmModal
         show={showConfirm}
-        title="Annuler le paiement ?"
-        message="Cette action supprimera aussi le mouvement de caisse lié. Voulez-vous continuer ?"
+        title="Annuler le paiement"
+        message={
+          confirmMember
+            ? `Voulez-vous vraiment annuler le paiement pour ${confirmMember.first_name ?? ""} ${confirmMember.last_name ?? ""} ?`
+            : ""
+        }
         loading={confirmMember ? !!savingLine[confirmMember.id] : false}
         onCancel={closeConfirm}
         onConfirm={async () => {
           if (confirmMember) {
-            await handleCancelPayment(confirmMember);
+            const fresh = rows.find((r) => r?.id === confirmMember.id) || confirmMember;
+            if (!fresh.cash_movement_id && fresh.remuneration_fixe_id) {
+              await loadData(page);
+            }
+            const reallyFresh = rows.find((r) => r?.id === confirmMember.id) || fresh;
+
+            await handleCancelPayment(reallyFresh);
           }
           closeConfirm();
         }}
       />
-
       {/* Modal paiement */}
       <RemunerationFixePaiementModal
         show={showPay}

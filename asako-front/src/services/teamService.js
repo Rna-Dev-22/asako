@@ -120,6 +120,13 @@ const teamService = {
       filters.roles.forEach((r) => params.append("roles[]", Number(r)));
     }
 
+    if (filters.year) {
+      params.set("year", Number(filters.year));
+    }
+    if (filters.month) {
+      params.set("month", Number(filters.month));
+    }
+
     params.set("page", page);
     params.set("per_page", perPage);
 

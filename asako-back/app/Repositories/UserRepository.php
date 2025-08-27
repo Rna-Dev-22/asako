@@ -88,86 +88,69 @@ class UserRepository
     }
 
     /** Liste non paginée */
-    public function findByProject(int $projectId, ?int $year = null, ?int $month = null) : Collection {
-        $now = now();
+    public function findByProject(int $projectId, ?int $year = null, ?int $month = null): Collection
+    {
+        $now   = now();
         $year  = $year  ?: (int) $now->year;
         $month = $month ?: (int) $now->month;
-
-        $isCurrentPeriod = ($year === (int)$now->year) && ($month === (int)$now->month);
 
         $q = $this->vUsersWithRoles
             ->newQuery()
             ->from('v_users_with_roles as v')
             ->where('v.project_id', $projectId);
 
-        $q->leftJoin('salaire_fixes as sf', function ($join) use ($projectId) {
-            $join->on('sf.user_id', '=', 'v.id')
-                 ->where('sf.project_id', '=', $projectId);
-        });
+    $sfMonth = DB::table('salaire_fixes as s')
+        ->select('s.user_id', 's.project_id', DB::raw('MAX(s.id) as id'))
+        ->where('s.project_id', $projectId)
+        ->whereMonth('s.created_at', $month)
+        ->whereYear('s.created_at',  $year)
+        ->groupBy('s.user_id', 's.project_id');
 
-        if ($isCurrentPeriod) {
-            // Mois actuel → tous les membres
-            $q->select([
-                'v.*',
-                DB::raw('COALESCE(sf.salaire, 0) as salaire'),
-                DB::raw('0 as prime'),
-                DB::raw('0 as penalite'),
-                DB::raw('0 as status'),
-                DB::raw('NULL as remuneration_fixe_id'),
-                DB::raw('NULL as cash_movement_id'),
-                DB::raw('COALESCE(sf.salaire, 0) as salaire_total'),
-            ]);
-        } else {
-            // Mois passés/futurs → on récupère tous les paiements liés (sans filtrer date ici)
-            $paidSub = DB::table('remunerations_fixes as rf')
-                ->join('cash_movements as cm', 'cm.id', '=', 'rf.cash_movement_id')
-                ->select(
-                    'rf.id',
-                    'rf.user_id',
-                    'rf.project_id',
-                    'rf.salaire',
-                    'rf.prime',
-                    'rf.penalite',
-                    'rf.salaire_total',
-                    'rf.status',
-                    'rf.cash_movement_id',
-                    DB::raw('cm.movement_date as movement_date')
-                )
-                ->whereNull('cm.deleted_at');
+    $q->leftJoinSub($sfMonth, 'sf_last', function ($join) {
+        $join->on('sf_last.user_id', '=', 'v.id')
+             ->on('sf_last.project_id', '=', 'v.project_id');
+    })->leftJoin('salaire_fixes as sf', function ($join) {
+        $join->on('sf.id', '=', 'sf_last.id');
+    });
+    
+    $rfMonth = DB::table('remunerations_fixes as r')
+        ->select('r.user_id', 'r.project_id', 'r.year', 'r.month', DB::raw('MAX(r.id) as id'))
+        ->where('r.project_id', $projectId)
+        ->where('r.year',  $year)
+        ->where('r.month', $month)
+        ->groupBy('r.user_id', 'r.project_id', 'r.year', 'r.month');
 
-            $q->leftJoinSub($paidSub, 'paid', function ($join) use ($projectId) {
-                $join->on('paid.user_id', '=', 'v.id')
-                     ->where('paid.project_id', '=', $projectId);
-            });
+    $q->leftJoinSub($rfMonth, 'rf_last', function ($join) {
+        $join->on('rf_last.user_id', '=', 'v.id')
+             ->on('rf_last.project_id', '=', 'v.project_id');
+    })->leftJoin('remunerations_fixes as rf', function ($join) {
+        $join->on('rf.id', '=', 'rf_last.id');
+    });
+    
+    $q->select([
+        'v.*',
+        DB::raw('COALESCE(sf.salaire, 0) as salaire'),
+        DB::raw('COALESCE(rf.status, 0) as status'),
+        DB::raw('rf.id as remuneration_fixe_id'),
+        DB::raw('rf.cash_movement_id'),
+    ]);
 
-            $q->select([
-                'v.*',
-                DB::raw('CASE WHEN paid.id IS NOT NULL 
-                            THEN paid.salaire 
-                            ELSE COALESCE(sf.salaire,0) END as salaire'),
-                DB::raw('COALESCE(paid.prime, 0) as prime'),
-                DB::raw('COALESCE(paid.penalite, 0) as penalite'),
-                DB::raw('COALESCE(paid.status, 0) as status'),
-                DB::raw('paid.id as remuneration_fixe_id'),
-                DB::raw('paid.cash_movement_id'),
-                DB::raw('CASE WHEN paid.id IS NOT NULL 
-                            THEN paid.salaire_total 
-                            ELSE COALESCE(sf.salaire,0) END 
-                            + COALESCE(paid.prime,0) - COALESCE(paid.penalite,0) 
-                            as salaire_total'),
-            ]);
-        }
+    $q->orderBy('v.first_name', 'asc')->orderBy('v.last_name', 'asc');
 
-        $q->orderBy('v.first_name','asc');
-        return $q->get();
-    }
+    return $q->get();
+}
+
+
 
     /** Liste paginée avec filtre */
-   public function findFilteredAndPaginatedByProject(
+public function findFilteredAndPaginatedByProject(
     int $projectId,
     array $filters,
     int $perPage = User::USER_PAGINATION
 ): LengthAwarePaginator {
+
+    $year  = (int)($filters['year'] ?? now()->year);
+    $month = (int)($filters['month'] ?? now()->month);
 
     // Base : tous les membres du projet
     $q = $this->vUsersWithRoles
@@ -175,30 +158,60 @@ class UserRepository
         ->from('v_users_with_roles as v')
         ->where('v.project_id', $projectId);
 
-    // Rattacher le salaire fixe si existe pour les membre du project
-    $q->leftJoin('salaire_fixes as sf', function ($join) use ($projectId, $filters) {
+    // Filtre par nom
+    if (!empty($filters['name'])) {
+        $name = trim($filters['name']);
+        $q->where(function ($w) use ($name) {
+            $w->where('v.first_name', 'like', "%{$name}%")
+              ->orWhere('v.last_name', 'like', "%{$name}%");
+        });
+    }
+
+    // Filtre par profils
+    if (!empty($filters['profils']) && is_array($filters['profils'])) {
+        $q->whereIn('v.profil_id', $filters['profils']);
+    }
+
+    // Filtre par rôles
+    if (!empty($filters['roles']) && is_array($filters['roles'])) {
+        $q->where(function ($w) use ($filters) {
+            foreach ($filters['roles'] as $roleName) {
+                $w->orWhere('v.roles', 'like', "%{$roleName}%");
+            }
+        });
+    }
+
+    // Salaire fixe du mois
+    $q->leftJoin('salaire_fixes as sf', function ($join) use ($projectId, $year, $month) {
         $join->on('sf.user_id', '=', 'v.id')
              ->where('sf.project_id', '=', $projectId)
-             ->whereRaw('MONTH(sf.created_at) = ?', [$filters['month'] ?? now()->month ])
-             ->whereRaw('YEAR(sf.created_at) = ?', [$filters['year'] ?? now()->year]);
+             ->whereMonth('sf.created_at', '=', $month)
+             ->whereYear('sf.created_at', '=', $year);
+    });
+
+    // Rémunération fixe (paiement effectif du mois)
+    $q->leftJoin('remunerations_fixes as rf', function ($join) use ($projectId, $year, $month) {
+        $join->on('rf.user_id', '=', 'v.id')
+             ->where('rf.project_id', '=', $projectId)
+             ->where('rf.year', '=', $year)
+             ->where('rf.month', '=', $month);
     });
 
     // Sélection des colonnes
     $q->select([
         'v.*',
         DB::raw('COALESCE(sf.salaire, 0) as salaire'),
-        DB::raw('0 as prime'),
-        DB::raw('0 as penalite'),
-        DB::raw('0 as status'),
-        DB::raw('NULL as remuneration_fixe_id'),
-        DB::raw('NULL as cash_movement_id'),
-        DB::raw('COALESCE(sf.salaire, 0) as salaire_total'),
+        DB::raw('COALESCE(rf.prime, 0) as prime'),
+        DB::raw('COALESCE(rf.penalite, 0) as penalite'),
+        DB::raw('COALESCE(rf.salaire_total, COALESCE(sf.salaire,0)) as salaire_total'),
+        DB::raw('COALESCE(rf.status, 0) as status'),
+        DB::raw('rf.id as remuneration_fixe_id'),
+        DB::raw('rf.cash_movement_id'),
+        DB::raw('rf.created_at as paiement_date')
     ]);
-    
-    $q->orderBy('v.first_name', 'asc');
 
-    // Retour paginé
-    $members = $q->paginate($perPage);
+    $q->orderBy('v.first_name', 'asc')->orderBy('v.last_name', 'asc');
+         
     return $q->paginate($perPage);
 }
 
