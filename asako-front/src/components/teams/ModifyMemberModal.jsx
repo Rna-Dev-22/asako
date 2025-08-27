@@ -7,7 +7,7 @@ import { useParams } from "react-router-dom";
 import FormSelect from "components/FormSelect.jsx";
 import projectService from "services/projectService";
 import notifyService from "services/notifyService";
-import salaireFixeService from "services/salaireFixeService";
+import salaireFixeApi from "services/salaireFixeService";
 
 const ModifyMemberModal = ({ member, loadData, optionData, salaire, remunerationTypeId }) => {
     const { projectId } = useParams();
@@ -50,10 +50,8 @@ const ModifyMemberModal = ({ member, loadData, optionData, salaire, remuneration
         if (!alive) return;
         setRemType(Number(p?.remuneration_type_id) || null);
       })
-      .catch(() => { });
-    return () => {
-      alive = false;
-    };
+      .catch(() => {});
+    return () => { alive = false; };
   }, [show, projectId]);
 
   // Pré-remplissage initial lors de l’ouverture
@@ -72,9 +70,7 @@ const ModifyMemberModal = ({ member, loadData, optionData, salaire, remuneration
       salaire: isFixe ? (salaire ?? member?.salaire ?? "") : "",
     });
     setSelectedOptions({
-      roles: member?.roles
-        ? member.roles.map((role) => ({ value: role.id, label: role.name }))
-        : [],
+      roles: (member?.roles ?? []).map((role) => ({ value: role.id, label: role.name })),
     });
   };
 
@@ -158,16 +154,13 @@ const ModifyMemberModal = ({ member, loadData, optionData, salaire, remuneration
             roles: formData.roles || [],
             profil_id: formData.profil_id || null,
           },
-          member.id,     // memberId
-          projectId      // projectId
+          member.id,
+          projectId
         );
 
         notifyService.success(
           <div>
-            <strong>
-              {formData.first_name} {formData.last_name}
-            </strong>{" "}
-            a été modifié(e) avec succès.
+            <strong>{formData.first_name} {formData.last_name}</strong> a été modifié(e) avec succès.
           </div>
         );
       }
@@ -176,15 +169,11 @@ const ModifyMemberModal = ({ member, loadData, optionData, salaire, remuneration
       if (salaireChanged) {
         const nextSalaire = toNumberOrNull(formData.salaire);
         const clean = nextSalaire == null ? 0 : Math.max(0, Number(nextSalaire));
-        await salaireFixeService.update(projectId, member.id, { salaire: clean });
+        await salaireFixeApi.update(Number(projectId), Number(member.id), { salaire: clean });
 
         notifyService.success(
           <div>
-            Salaire mis à jour pour{" "}
-            <strong>
-              {formData.first_name} {formData.last_name}
-            </strong>
-            .
+            Salaire mis à jour pour <strong>{formData.first_name} {formData.last_name}</strong>.
           </div>
         );
       }
@@ -289,9 +278,10 @@ const ModifyMemberModal = ({ member, loadData, optionData, salaire, remuneration
                       label="Salaire"
                       classIcon="bi bi-currency-dollar"
                       placeholder="Salaire"
-                      value={formData.salaire || ""}
+                      value={formData.salaire ?? ""}
                       handleChange={handleInputChange}
                       error={showError("salaire")}
+                      inputProps={{ type: "number", min: 0, step: "0.01" }}
                     />
                   </Col>
               )}
@@ -351,8 +341,7 @@ const ModifyMemberModal = ({ member, loadData, optionData, salaire, remuneration
           </Form>
         </Modal.Body>
 
-        {/* Footer : Fermer + Enregistrer */}
-        <Modal.Footer>          
+        <Modal.Footer>
           <div className="w-100 d-flex flex-nowrap justify-content-center align-items-center">
             <button
               type="submit"
@@ -364,8 +353,6 @@ const ModifyMemberModal = ({ member, loadData, optionData, salaire, remuneration
             </button>
           </div>
         </Modal.Footer>
-
-
       </Modal>
     </>
   );
