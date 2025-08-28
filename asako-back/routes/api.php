@@ -22,6 +22,7 @@ use App\Http\Controllers\RemunerationController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\RemunerationFixeController;
 use App\Http\Controllers\SalaireFixeController;
+use App\Http\Controllers\RemunerationTypeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -219,7 +220,7 @@ Route::group([
     Route::delete('/{cardId}/responsible-members/{userId}', [TaskController::class, 'deleteResponsible']);
     
 });
-
+Route::get('v1/remuneration-types', [RemunerationTypeController::class, 'index']);
 Route::get('v1/projects/{projectId}/tasks', [TaskController::class, 'getTasks']);
 
 Route::group([
