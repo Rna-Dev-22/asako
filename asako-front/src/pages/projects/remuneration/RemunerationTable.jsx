@@ -356,11 +356,11 @@ const RemunerationTable = () => {
                   <table className="table table-striped table-hover table-bordered align-middle mb-0 rounded-3 overflow-hidden table-custom">
                     <thead className="table-light">
                       <tr>
-                        <th className="text-capitalize">Nom complet</th>
+                        <th className="text-capitalize">Nom</th>
                         <th className="text-capitalize">Profil</th>
                         <th className="text-capitalize">Rôle</th>
                         <th className="text-capitalize">Total points du mois</th>
-                        <th className="text-capitalize">Statut de paiement</th>
+                        <th className="text-capitalize">Statut </th>
                       </tr>
                     </thead>
                     <tbody>

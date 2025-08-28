@@ -139,6 +139,11 @@ const projectService = {
     );
     return res.data;
   },
+  getAllRemunerationTypes: async () => {
+    const response = await getAxiosInstance().get(`/v1/remuneration-types`);
+    return response.data;
+  },
+
 };
 
 export default projectService;
