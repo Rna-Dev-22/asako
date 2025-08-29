@@ -63,6 +63,9 @@ class StudentRepository
             $query->where('email', 'like', '%' . $filters['email'] . '%');
         }
 
-        return $query->orderByDesc('created_at')->paginate($perPage);
+        return $query
+            ->orderBy('last_name', 'asc')
+            ->orderBy('first_name', 'asc')
+            ->paginate($perPage);
     }
 }
