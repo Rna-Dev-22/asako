@@ -229,3 +229,86 @@ td.avantages p {
 .type-edit-input {
   max-width: 250px;
 }
+.training-header-title {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+.training-header-title .formations-total {
+  margin-left: 0 !important;
+}
+
+.training-header-title small {
+  margin: 0;
+  line-height: 1;
+}
+
+.asako__modal.new-member__modal {
+  .modal-content {
+    border: 0;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .modal-header.header {
+    background: var(--primary-color);
+    color: var(--font-color-light);
+    padding: 16px 20px;
+
+    .training-header-title {
+      display: flex;
+      align-items: center;
+
+      strong { color: var(--font-color-light);
+
+      .formations-total {
+        margin-left: 1rem;
+
+        small, strong {
+          color: var(--font-color-light);
+        }
+      }
+    }
+
+    .bi-x-lg {
+      color: var(--font-color-light);
+      opacity: .9;
+      cursor: pointer;
+    }
+  }
+
+  .modal-body.form { padding: 18px 24px; }
+  }
+}
+
+.richtext--compact {
+  font-size: 0.88rem;
+  line-height: 1.25;
+}
+
+.richtext--compact p {
+  margin: 0.25rem 0;
+}
+
+.richtext--compact ol,
+.richtext--compact ul {
+  padding-left: 1rem;
+  margin: 0.25rem 0 0.4rem;
+}
+
+.richtext--compact li {
+  margin: 0.1rem 0;
+}
+
+.richtext--micro {
+  font-size: 0.84rem;
+  line-height: 1.2;
+}
+.richtext--micro p { margin: 0.2rem 0; }
+.richtext--micro ol,
+.richtext--micro ul {
+  padding-left: 0.9rem;
+  margin: 0.2rem 0 0.3rem;
+}
+.richtext--micro li { margin: 0.08rem 0; }

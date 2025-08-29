@@ -8,7 +8,7 @@ use Illuminate\Http\JsonResponse;
 
 class TrainingController extends Controller
 {
-    protected $trainingService;
+    protected TrainingService $trainingService;
 
     public function __construct(TrainingService $trainingService)
     {
@@ -50,12 +50,12 @@ class TrainingController extends Controller
         return $this->trainingService->createTraining($validated);
     }
 
-    public function show($id): JsonResponse
+    public function show(int $id): JsonResponse
     {
         return $this->trainingService->getTrainingById($id);
     }
 
-    public function update(Request $request, $id): JsonResponse
+    public function update(Request $request, int $id): JsonResponse
     {
         if (!$request->has('project_id')) {
             if ($request->query('project_id')) {
@@ -80,7 +80,7 @@ class TrainingController extends Controller
         return $this->trainingService->updateTraining($id, $validated);
     }
 
-    public function destroy($id): JsonResponse
+    public function destroy(int $id): JsonResponse
     {
         return $this->trainingService->deleteTraining($id);
     }
@@ -90,7 +90,7 @@ class TrainingController extends Controller
         return $this->trainingService->getFilteredTrainings();
     }
 
-    public function storeTrainingType(Request $request)
+    public function storeTrainingType(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'nom_type' => 'required|string|max:255',
@@ -98,17 +98,41 @@ class TrainingController extends Controller
         return $this->trainingService->createTrainingType($validated);
     }
 
-    public function updateTrainingType(Request $request, $id)
+    public function updateTrainingType(Request $request, int $id): JsonResponse
     {
         $validated = $request->validate([
             'nom_type' => 'sometimes|required|string',
         ]);
-        return $this->trainingService->updateTrainingType((int)$id, $validated);
+        return $this->trainingService->updateTrainingType($id, $validated);
     }
 
-    public function deleteTrainingType($id)
+    public function deleteTrainingType(int $id): JsonResponse
     {
-        return $this->trainingService->deleteTrainingType((int)$id);
+        return $this->trainingService->deleteTrainingType($id);
     }
 
+    public function showWithStudents(Request $request, int $id): JsonResponse
+    {
+        $perPage = (int) $request->get('per_page', 10);
+        $perPage = max(1, min($perPage, 100));
+        return $this->trainingService->getTrainingWithStudents($id, $perPage);
+    }
+
+    public function bulkAttachStudents(Request $request, int $id): JsonResponse
+    {
+        $data = $request->validate([
+            'student_ids'   => 'required|array|min:1',
+            'student_ids.*' => 'integer|exists:students,id',
+        ]);
+
+        try {
+            return $this->trainingService->attachManyStudentsWithRestore($id, $data['student_ids']);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'ok' => false,
+                'error' => 'Impossible d’attacher les apprenants à la formation.',
+                'message' => $e->getMessage(),
+            ], 500);
+        }
+    }
 }

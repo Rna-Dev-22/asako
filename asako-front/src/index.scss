@@ -248,3 +248,9 @@ code {
       opacity: 1;
   }
 }
+
+.clickable-name {
+  cursor: pointer;
+  color: var(--primary-color);
+}
+.clickable-name:hover { opacity: .85; }

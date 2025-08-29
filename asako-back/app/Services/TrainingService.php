@@ -4,8 +4,6 @@ namespace App\Services;
 
 use App\Repositories\TrainingRepository;
 use Illuminate\Http\JsonResponse;
-use App\Models\Training;
-use Illuminate\Http\Request;
 
 class TrainingService
 {
@@ -141,4 +139,24 @@ class TrainingService
         ]);
     }
 
+    public function getTrainingWithStudents(int $trainingId, int $perPage = 10): JsonResponse
+    {
+        $result = $this->trainingRepository->findWithStudentsPaginated($trainingId, $perPage);
+        return response()->json([
+            'training' => $result['training'],
+            'students' => $result['students'],
+        ]);
+    }
+
+    public function attachManyStudentsWithRestore(int $trainingId, array $studentIds): JsonResponse
+    {
+        $this->trainingRepository->attachManyStudentsWithRestore($trainingId, $studentIds);
+        return response()->json(['ok' => true]);
+    }
+
+    public function softSyncStudents(int $trainingId, array $studentIds): JsonResponse
+    {
+        $this->trainingRepository->softSyncStudents($trainingId, $studentIds);
+        return response()->json(['ok' => true]);
+    }
 }

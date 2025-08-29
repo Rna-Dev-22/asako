@@ -3,6 +3,7 @@ import { Card, Table, Spinner } from "react-bootstrap";
 import AsakoPagination from "components/AsakoPagination";
 import "../../../assets/css/projects/trainings/training-list-page.scss";
 import TrainingLine from "components/trainings/TrainingLine";
+import { useHistory, useRouteMatch } from "react-router-dom";
 
 const COL_COUNT = 9;
 
@@ -16,6 +17,13 @@ const TrainingsListPage = ({
   onDelete,
   isLoading,
 }) => {
+  const history = useHistory();
+  const { url } = useRouteMatch();
+
+  const openDetails = (training) => {
+    if (!training?.id) return;
+    history.push(`${url}/${training.id}`);
+  };
 
   return (
     <>
@@ -82,6 +90,7 @@ const TrainingsListPage = ({
                     training={t}
                     onEdit={() => onEdit && onEdit(t)}
                     onDelete={onDelete}
+                    onOpenDetails={openDetails}
                   />
                 ))
               )}
