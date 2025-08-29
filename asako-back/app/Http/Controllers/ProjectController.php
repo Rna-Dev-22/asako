@@ -168,7 +168,7 @@ class ProjectController extends ConnectedController
         }
         return response()->json([
             'id' => $project->id,
-            'project_type_id' => $project->project_type_id,
+            'project_type_id' => (int) $project->project_type_id,
         ]);
     }
 }
