@@ -19,6 +19,12 @@ class Project extends Model
         'client_id', 'name', 'project_type_id', 'description','remuneration_type_id', 'deleted_at'
     ];
 
+    protected $casts = [
+        'id' => 'integer',
+        'project_type_id' => 'integer',
+        'remuneration_type_id' => 'integer',
+    ];
+
     protected $hidden = [
         'deleted_at'
     ];
