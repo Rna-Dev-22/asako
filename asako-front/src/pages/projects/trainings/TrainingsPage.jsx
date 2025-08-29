@@ -372,7 +372,7 @@ const TrainingsPage = () => {
                 <div className="col-md-2 mb-2 d-flex align-items-end ms-auto">
                   <button
                     type="button"
-                    className="asako-btn-secondary w-100 py-2"
+                    className="btn btn-secondary w-100 py-2"
                     onClick={resetFilters}
                   >
                     Effacer les filtres

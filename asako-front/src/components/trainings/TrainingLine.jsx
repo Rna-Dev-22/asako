@@ -20,6 +20,7 @@ const TrainingLine = ({
   training,
   onEdit,
   onDelete,
+  onOpenDetails,
 }) => {
   const [show, setShow] = useState({
     nom: false,
@@ -60,7 +61,7 @@ const TrainingLine = ({
   };
 
   useEffect(() => {
-    setOverflow((prev) => ({
+    setOverflow({
       nom: checkOverflow("nom"),
       description: checkOverflow("description"),
       duree_seance: checkOverflow("duree_seance"),
@@ -69,7 +70,7 @@ const TrainingLine = ({
       prix: checkOverflow("prix"),
       type: checkOverflow("type"),
       avantages: checkOverflow("avantages"),
-    }));
+    });
   }, [
     training, show.nom, show.description, show.duree_seance, show.duree_formation,
     show.rentre, show.prix, show.type, show.avantages
@@ -122,7 +123,14 @@ const TrainingLine = ({
   return (
     <tr>
       <td className="td-break-word text-break">
-        <CellText value={training.nom} cellKey="nom" />
+        <div
+          role="button"
+          className="clickable-name"
+          onClick={() => onOpenDetails && onOpenDetails(training)}
+          title="Voir la fiche formation"
+        >
+          <CellText value={training.nom} cellKey="nom" />
+        </div>
       </td>
       <td className="description">
         <CellText value={training.description} cellKey="description" isHtml />

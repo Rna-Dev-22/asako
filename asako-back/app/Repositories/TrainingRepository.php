@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Models\Training;
 use App\Models\TrainingType;
+use App\Models\StudentTraining;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
@@ -12,14 +13,25 @@ class TrainingRepository
     public function getAllTrainings(?int $projectId = null): Collection
     {
         return Training::with('training_type')
-            ->when($projectId, fn($q) => $q->where('project_id', $projectId), fn($q) => $q->whereRaw('0=1'))
+            ->withCount('students')
+            ->when(
+                $projectId,
+                fn ($q) => $q->where('project_id', $projectId),
+                fn ($q) => $q->whereRaw('0=1')
+            )
+            ->orderByDesc('created_at')
             ->get();
     }
 
     public function getPaginated(int $perPage = 10, ?int $projectId = null): LengthAwarePaginator
     {
         return Training::with('training_type')
-            ->when($projectId, fn($q) => $q->where('project_id', $projectId), fn($q) => $q->whereRaw('0=1'))
+            ->withCount('students')
+            ->when(
+                $projectId,
+                fn ($q) => $q->where('project_id', $projectId),
+                fn ($q) => $q->whereRaw('0=1')
+            )
             ->orderByDesc('created_at')
             ->paginate($perPage);
     }
@@ -59,7 +71,7 @@ class TrainingRepository
     {
         return Training::with('training_type')
             ->where('id', $id)
-            ->when($projectId, fn($q) => $q->where('project_id', $projectId))
+            ->when($projectId, fn ($q) => $q->where('project_id', $projectId))
             ->firstOrFail();
     }
 
@@ -98,7 +110,7 @@ class TrainingRepository
         $query->where('project_id', $filters['project_id']);
 
         if (!empty($filters['nom'])) {
-            $query->where(function($q) use ($filters) {
+            $query->where(function ($q) use ($filters) {
                 $q->where('nom', 'like', '%' . $filters['nom'] . '%')
                   ->orWhere('description', 'like', '%' . $filters['nom'] . '%');
             });
@@ -124,7 +136,73 @@ class TrainingRepository
             $query->where('training_type_id', $filters['training_type_id']);
         }
 
-        return $query->orderByDesc('created_at')->paginate($perPage);
+        return $query->withCount('students')
+                     ->orderByDesc('created_at')
+                     ->paginate($perPage);
     }
 
+    public function findWithStudentsPaginated(int $trainingId, int $perPage = 10)
+    {
+        $training = Training::with('training_type')->findOrFail($trainingId);
+        $students = $training->students()->orderBy('last_name')->paginate($perPage);
+        return compact('training', 'students');
+    }
+
+    public function attachManyStudentsWithRestore(int $trainingId, array $studentIds): void
+    {
+        foreach ($studentIds as $sid) {
+            $existsActive = StudentTraining::where('student_id', $sid)
+                ->where('training_id', $trainingId)
+                ->whereNull('deleted_at')
+                ->exists();
+            if ($existsActive) {
+                continue;
+            }
+
+            $restored = StudentTraining::withTrashed()
+                ->where('student_id', $sid)
+                ->where('training_id', $trainingId)
+                ->whereNotNull('deleted_at')
+                ->update(['deleted_at' => null]);
+
+            if (!$restored) {
+                StudentTraining::create([
+                    'student_id'  => $sid,
+                    'training_id' => $trainingId,
+                ]);
+            }
+        }
+    }
+
+    public function softSyncStudents(int $trainingId, array $newStudentIds): void
+    {
+        $currentIds = StudentTraining::where('training_id', $trainingId)
+            ->whereNull('deleted_at')
+            ->pluck('student_id')
+            ->all();
+
+        $toDetach = array_diff($currentIds, $newStudentIds);
+        $toAttachOrRestore = array_diff($newStudentIds, $currentIds);
+
+        if (!empty($toDetach)) {
+            StudentTraining::where('training_id', $trainingId)
+                ->whereIn('student_id', $toDetach)
+                ->delete();
+        }
+
+        foreach ($toAttachOrRestore as $sid) {
+            $restored = StudentTraining::withTrashed()
+                ->where('training_id', $trainingId)
+                ->where('student_id', $sid)
+                ->whereNotNull('deleted_at')
+                ->update(['deleted_at' => null]);
+
+            if (!$restored) {
+                StudentTraining::create([
+                    'student_id'  => $sid,
+                    'training_id' => $trainingId,
+                ]);
+            }
+        }
+    }
 }

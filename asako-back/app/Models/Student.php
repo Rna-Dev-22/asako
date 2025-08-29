@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\StudentTraining;
 
 class Student extends Model
 {
@@ -28,5 +29,22 @@ class Student extends Model
     public function project()
     {
         return $this->belongsTo(Project::class);
+    }
+
+    public function trainings()
+    {
+      return $this->belongsToMany(Training::class, 'student_training', 'student_id', 'training_id')
+          ->using(StudentTraining::class)
+          ->withPivot(['created_at','updated_at','deleted_at'])
+          ->withTimestamps()
+          ->wherePivotNull('deleted_at');
+    }
+
+    public function trainingsWithTrashedPivot()
+    {
+      return $this->belongsToMany(Training::class, 'student_training', 'student_id', 'training_id')
+          ->using(StudentTraining::class)
+          ->withPivot(['created_at','updated_at','deleted_at'])
+          ->withTimestamps();
     }
 }
