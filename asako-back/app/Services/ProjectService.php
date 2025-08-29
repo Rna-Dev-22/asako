@@ -194,9 +194,9 @@ class ProjectService
             'name' => $project->project_name,
             'project_type' => $project->name, 
             'description' => $project->description,
-            'profil_id' => $project->profil_id,
+            'profil_id' => (int) $project->profil_id,
             'profil' => $project->profil,
-            'user_id' => $project->user_id,
+            'user_id' => (int) $project->user_id,
         ];
     });
 
