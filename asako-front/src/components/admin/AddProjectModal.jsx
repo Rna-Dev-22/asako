@@ -170,7 +170,9 @@ const AddProjectModal = ({loadData}) => {
                                     {loadingLookups ? "Chargement..." : "Choisissez le type de rémunération"}
                                 </option>
                                 {remunerationTypes.map((item) => (
-                                    <option key={item.id} value={item.id}>{item.name}</option>
+                                    <option key={item.id} value={item.id}>
+                                        {item.name.charAt(0).toUpperCase() + item.name.slice(1)}
+                                    </option>
                                 ))}
                             </Form.Select>
 
