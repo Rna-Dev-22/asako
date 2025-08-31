@@ -8,33 +8,33 @@ use Illuminate\Pagination\Paginator;
 
 class RemunerationFixeController extends Controller
 {
-    protected $service;
+    protected RemunerationFixeService $service;
+
     private const DEFAULT_PER_PAGE = 10;
     private const DEFAULT_PAGE = 1;
-
 
     public function __construct(RemunerationFixeService $service)
     {
         $this->service = $service;
     }
 
-    public function getByProject($projectId)
+    public function getByProject(int $projectId)
     {
         $data = $this->service->getAllByProject($projectId);
         return response()->json($data);
     }
 
-    public function updateStatus($id, Request $request)
+    public function updateStatus(int $id, Request $request)
     {
         $request->validate(['status' => 'required|boolean']);
-        $row = $this->service->updateStatus($id, $request->status);
+        $row = $this->service->updateStatus($id, $request->boolean('status'));
 
         return response()->json([
             'message' => 'Statut mis à jour avec succès.',
             'data'    => $row,
         ]);
     }
-    public function updateAmounts($id, Request $request)
+    public function updateAmounts(int $id, Request $request)
     {
         $validated = $request->validate([
             'prime'    => 'nullable|numeric|min:0',
@@ -42,6 +42,7 @@ class RemunerationFixeController extends Controller
         ]);
 
         $row = $this->service->updateAmounts($id, $validated);
+
         return response()->json([
             'message' => 'Montants mis à jour avec succès.',
             'data'    => $row,
@@ -49,15 +50,16 @@ class RemunerationFixeController extends Controller
     }
 
     /** 🔹 Liste paginée simple */
-    public function getByProjectPaginated(Request $request, $projectId)
+    public function getByProjectPaginated(Request $request, int $projectId)
     {
-        $perPage = $request->get('per_page', self::DEFAULT_PER_PAGE);
+        $perPage = (int) $request->get('per_page', self::DEFAULT_PER_PAGE);
+
         $data = $this->service->getAllByProjectPaginated($projectId, $perPage);
         return response()->json($data);
     }
 
     /** 🔹 Liste paginée filtrée */
-    public function getFilteredByProjectPaginated(Request $request, $projectId)
+    public function getFilteredByProjectPaginated(Request $request, int $projectId)
     {
         $filters = [
             'search' => $request->get('search'),
@@ -67,11 +69,11 @@ class RemunerationFixeController extends Controller
             'month'  => $request->get('month'),
         ];
 
-        $perPage = $request->get('per_page', self::DEFAULT_PER_PAGE);
-        $page    = $request->get('page', self::DEFAULT_PAGE);
+        $perPage = (int) $request->get('per_page', self::DEFAULT_PER_PAGE);
+        $page    = (int) $request->get('page', self::DEFAULT_PAGE);
 
         if ($page) {
-            Paginator::currentPageResolver(fn() => $page);
+            Paginator::currentPageResolver(fn () => $page);
         }
 
         $data = $this->service->getFilteredByProjectPaginated($projectId, $filters, $perPage);
@@ -80,7 +82,7 @@ class RemunerationFixeController extends Controller
     }
 
     /**  Lier une rémunération à un mouvement de caisse */
-    public function updateCashMovementLink($id, Request $request)
+    public function updateCashMovementLink(int $id, Request $request)
     {
         $validated = $request->validate([
             'cash_movement_id' => 'nullable|integer|exists:cash_movements,id',

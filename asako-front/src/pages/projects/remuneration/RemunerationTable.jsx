@@ -9,6 +9,7 @@ import AsakoPagination from "components/AsakoPagination.jsx";
 import notifyService from "services/notifyService";
 import RemunerationCalculModal from "./RemunerationCalculModal";
 import ModalMembresInactifs from "./ModalMembersInactifs";
+import MemberPointsDetaislModal from "./memberPointsDetaislModal"; 
 import "../../../assets/css/projects/cashing/remunerationTable.scss";
 
 const RemunerationTable = () => {
@@ -24,6 +25,9 @@ const RemunerationTable = () => {
   });
   const [loading, setLoading] = useState(true);
 
+  // Détails membre (points du mois)
+  const [showMemberPoints, setShowMemberPoints] = useState(false);
+  const [selectedMember, setSelectedMember] = useState(null);
   // Confirmation modale
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [confirmType, setConfirmType] = useState('pay');
@@ -377,7 +381,15 @@ const RemunerationTable = () => {
                           const isPaid = paidUserIds.includes(String(item.user_id));
                           return (
                             <tr key={item.user_id || idx}>
-                              <td className="fw-semibold">{item.first_name} {item.last_name}</td>
+                              <td className="fw-semibold text-dark">
+                                <button
+                                  type="button"
+                                  className="btn btn-link p-0 text-decoration-none text-dark"
+                                  onClick={() => { setSelectedMember(item); setShowMemberPoints(true); }}
+                                >
+                                  {item.first_name} {item.last_name}
+                                </button>
+                              </td>
                               <td>{item.profil}</td>
                               <td>{item.roles}</td>
                               <td className="text-center">{item.total_points}</td>
@@ -461,6 +473,12 @@ const RemunerationTable = () => {
         defaultPourcentage={80}
         selectedMonth={selectedMonth}
         selectedYear={selectedYear}
+      />
+      <MemberPointsDetaislModal
+        show={showMemberPoints}
+        onClose={() => setShowMemberPoints(false)}
+        user={selectedMember}
+        projectId={projectId}
       />
     </>
   );

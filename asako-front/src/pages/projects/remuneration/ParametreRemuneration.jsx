@@ -83,12 +83,15 @@ const ParametreRemuneration = () => {
                   type="radio"
                   name="remuneration"
                   id="remu-fixe"
+                  style={{ cursor: "pointer" }}
                   value={1}
                   checked={Number(remunerationTypeId) === 1}
                   onChange={() => handleChange(1)}
                   disabled={saving}
                 />
-                <label className="form-check-label" htmlFor="remu-fixe">
+                <label className="form-check-label"
+                style={{ cursor: "pointer" }} 
+                htmlFor="remu-fixe">
                   Par un salaire fixe
                 </label>
               </div>
@@ -99,12 +102,17 @@ const ParametreRemuneration = () => {
                   type="radio"
                   name="remuneration"
                   id="remu-variable"
+                  style={{ cursor: "pointer" }}
                   value={2}
                   checked={Number(remunerationTypeId) === 2}
                   onChange={() => handleChange(2)}
                   disabled={saving}
                 />
-                <label className="form-check-label gap-3" htmlFor="remu-variable">
+                <label
+                  className="form-check-label gap-3"
+                  style={{ cursor: "pointer" }}
+                  htmlFor="remu-variable"
+                >
                   Par point (variable)
                 </label>
               </div>
