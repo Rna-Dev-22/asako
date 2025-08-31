@@ -4,6 +4,8 @@ namespace App\Repositories;
 
 use App\Models\SalaireFixe;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class SalaireFixeRepository
 {
@@ -45,5 +47,21 @@ class SalaireFixeRepository
             'salaire'    => $salaire,
             'created_at' => $now,
         ]);
+    }
+
+    public function findByProjectUserAndYear(int $projectId, int $userId, int $year): Collection
+    {
+        return SalaireFixe::select([
+                'id',
+                'user_id',
+                'project_id',
+                'created_at',                
+                DB::raw('CAST(REPLACE(salaire, ",", "") AS DECIMAL(15,2)) AS salaire'),
+            ])
+            ->where('project_id', $projectId)
+            ->where('user_id', $userId)
+            ->whereYear('created_at', $year)
+            ->orderBy('created_at', 'asc')
+            ->get();
     }
 }

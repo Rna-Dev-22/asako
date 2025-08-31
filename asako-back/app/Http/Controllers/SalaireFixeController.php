@@ -25,4 +25,18 @@ class SalaireFixeController extends Controller
 
         return response()->json(['message' => 'Salaire fixe mis à jour.']);
     }
+    
+    public function history(Request $request, int $projectId, int $userId)
+    {
+        $year = (int)($request->query('year') ?? now()->year);
+        $rows = $this->salaireFixeService->getHistoryForUser($projectId, $userId, $year);
+
+        return response()->json([
+            'year' => $year,
+            'monthly' => $rows,
+            'currency' => 'Ar', 
+        ]);
+    }
+
+
 }

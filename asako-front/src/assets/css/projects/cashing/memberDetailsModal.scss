@@ -1,0 +1,77 @@
+/* Scope le modal via la classe injectée par React-Bootstrap */
+.member-details-modal {
+  /* Titre */
+  &__title {
+    color: var(--bg-task-card);
+    font-weight: 700;
+    font-size: 1.05rem;
+    background-color:var(--primary-color);
+  }
+
+  .modal-body {
+    max-height: 31rem;
+    overflow-y: auto;
+    padding-top: 16px;
+  }
+
+  &__info {
+    margin-bottom: 12px;
+
+    strong {
+      font-weight: 600;
+    }
+  }
+
+  /* Barre (titre + select année) */
+  &__toolbar {
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    h6 {
+      font-weight: 600;
+      color: #2f3b4a;
+    }
+  }
+
+  /* Select année : largeur fixe et alignement propre */
+  &__year-select {
+    width: 8rem;
+  }
+
+  /* Carte contenant le graphique */
+  &__chart-card {
+    .card-body {
+      padding: 12px 14px;
+    }
+  }
+
+  /* Zone du graphique avec hauteur contrôlée */
+  &__chart {
+    height: 16rem;
+  }
+}
+
+.member-details-modal__dialog {
+  max-width: 16rem;
+}
+.modal-header{
+    background-color: var(--primary-color);    
+}
+.closeButton{
+    background-color: var(--primary-color);
+    color: var(--bg-task-card);
+}
+ .modal-header .close {
+    font-size: 1.2rem;     
+    font-weight: 500;    
+    color: var( --font-color-gray);    
+    opacity: 0.8;
+    transition: color 0.2s ease, opacity 0.2s ease;
+
+    &:hover {
+      color: var(--primary-color);
+      opacity: 1;
+    }
+  }

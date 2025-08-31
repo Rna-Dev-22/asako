@@ -25,6 +25,7 @@ use App\Http\Controllers\SalaireFixeController;
 use App\Http\Controllers\RemunerationTypeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\RemunerationPointsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -92,6 +93,14 @@ Route::group([
 
 });
 
+Route::prefix('v1/projects/{project}')->group(function () {
+    Route::prefix('remunerations')->group(function () {        
+        Route::get('users/{user}/points/history', [RemunerationPointsController::class, 'history']);        
+        Route::get('users/{user}/points', [RemunerationPointsController::class, 'monthlyDetails']);
+    });
+});
+
+
 Route::group([
     'prefix' => 'v1/remuneration-fixe'
 ], function () {
@@ -104,7 +113,8 @@ Route::group([
 
 Route::prefix('v1/projects/{projectId}/members/{userId}')->group(function () {
     Route::get('salaire-fixe',  [SalaireFixeController::class, 'show']);
-    Route::put('salaire-fixe',  [SalaireFixeController::class, 'update']);   
+    Route::put('salaire-fixe',  [SalaireFixeController::class, 'update']);
+    Route::get('salaire-fixe/history',  [SalaireFixeController::class, 'history']);  
 });
 
 
