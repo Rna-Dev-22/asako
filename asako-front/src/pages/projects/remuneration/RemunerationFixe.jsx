@@ -8,6 +8,7 @@ import notify from "services/notifyService";
 import AsakoPagination from "components/AsakoPagination";
 import RemunerationFixePaiementModal from "./RemunerationFixePaiementModal";
 import cashingService from "services/cashingService";
+import MemberDetailsModal from "./memberDetailsModal";
 import "../../../assets/css/projects/cashing/remunerationFixe.scss";
 
 const ConfirmModal = ({
@@ -50,7 +51,13 @@ const useDebounce = (delay = 500) => {
 
 const RemunerationFixe = () => {
   const { projectId } = useParams();
+const [showDetails, setShowDetails] = useState(false);
+const [selectedMember, setSelectedMember] = useState(null);
 
+const openMemberDetails = (m) => {
+  setSelectedMember(m);
+  setShowDetails(true);
+};
   // ----- Caisse totale (uniquement) -----
   const [cashTotal, setCashTotal] = useState(0);
   const [cashLoading, setCashLoading] = useState(false);
@@ -81,8 +88,8 @@ const RemunerationFixe = () => {
     search: "",
     profil: "",
     role: "",
-    year: currentYear, // utilisé pour le paiement & l'upsert auto
-    month: currentMonth, // utilisé pour le paiement & l'upsert auto
+    year: currentYear,
+    month: currentMonth,
   });
 
   const [roleOptions, setRoleOptions] = useState([{ value: "", label: "Tous les rôles" }]);
@@ -660,7 +667,17 @@ const RemunerationFixe = () => {
 
                       return (
                         <tr key={m.id}>
-                          <td>{`${m.first_name ?? ""} ${m.last_name ?? ""}`.trim()}</td>
+                          <td>
+                          <button
+                            type="button"
+                            className="btn btn-link p-0 text-decoration-none text-dark"
+                            onClick={() => openMemberDetails(m)}
+                            title="Voir les détails du membre"
+                          >
+                            {`${m.first_name ?? ""} ${m.last_name ?? ""}`.trim() || "—"}
+                          </button>
+                        </td>
+
                           <td>{m.profil ?? "-"}</td>
                           <td>
                             {Array.isArray(m.roles) && m.roles.length
@@ -762,6 +779,12 @@ const RemunerationFixe = () => {
         projectId={projectId}
         cashMovementTypeId={SALAIRE_MOVEMENT_TYPE_ID}
         afterPaiement={handleAfterPaiement}
+      />
+      <MemberDetailsModal
+        show={showDetails}
+        onClose={() => setShowDetails(false)}
+        member={selectedMember}
+        projectId={projectId}  
       />
     </div>
   );

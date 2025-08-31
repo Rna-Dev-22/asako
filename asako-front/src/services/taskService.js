@@ -215,5 +215,28 @@ const taskService = {
     return data;
     },
 
+    getUserPointsHistory: async (projectId, userId, year) => {
+    const params = {};
+    if (year) params.year = year;
+
+    const { data } = await getAxiosInstance().get(
+      `v1/projects/${projectId}/remunerations/users/${userId}/points/history`,
+      { params }
+    );
+    return data;
+  },
+
+  getUserPointsDetails: async (projectId, userId, year, month) => {
+    const params = {};
+    if (year) params.year = year;
+    if (month) params.month = month;
+
+    const { data } = await getAxiosInstance().get(
+      `v1/projects/${projectId}/remunerations/users/${userId}/points`,
+      { params }
+    );
+    return data;
+  },
+
 }
 export default taskService;

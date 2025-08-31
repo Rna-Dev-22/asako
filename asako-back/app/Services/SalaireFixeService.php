@@ -19,8 +19,7 @@ class SalaireFixeService
     }
 
     public function updateForUser(int $projectId, int $userId, float $salaire): void
-    {
-        // ne permettre la MAJ que si projet en rémunération FIXE (=1)
+    {        
         $project = $this->projectRepository->findProjectModelById($projectId);
         if ((int)$project->remuneration_type_id !== 1) {
             abort(422, 'Le projet n’est pas en rémunération FIXE.');
@@ -28,4 +27,18 @@ class SalaireFixeService
 
         $this->salaireFixeRepository->upsertForCurrentMonth($projectId, $userId, $salaire);
     }
+
+    public function getHistoryForUser(int $projectId, int $userId, int $year): array
+    {
+        $rows = $this->salaireFixeRepository->findByProjectUserAndYear($projectId, $userId, $year);
+        
+        return $rows->map(function ($r) {
+            return [
+                'month' => (int) $r->created_at->format('n'),
+                'salaire' => (float) preg_replace('/[^\d.-]/', '', (string) $r->salaire),
+            ];
+        })->toArray();
+    }
+
+
 }
