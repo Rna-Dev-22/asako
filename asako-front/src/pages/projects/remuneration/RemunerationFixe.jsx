@@ -51,13 +51,13 @@ const useDebounce = (delay = 500) => {
 
 const RemunerationFixe = () => {
   const { projectId } = useParams();
-const [showDetails, setShowDetails] = useState(false);
-const [selectedMember, setSelectedMember] = useState(null);
+  const [showDetails, setShowDetails] = useState(false);
+  const [selectedMember, setSelectedMember] = useState(null);
 
-const openMemberDetails = (m) => {
-  setSelectedMember(m);
-  setShowDetails(true);
-};
+  const openMemberDetails = (m) => {
+    setSelectedMember(m);
+    setShowDetails(true);
+  };
   // ----- Caisse totale (uniquement) -----
   const [cashTotal, setCashTotal] = useState(0);
   const [cashLoading, setCashLoading] = useState(false);
@@ -493,10 +493,10 @@ const openMemberDetails = (m) => {
 
         <div className="card shadow rounded-4 border-0 mb-4">
           <div className="card-body p-4">
-            <h3 className="mb-4">Filtres</h3>
+            <h3 className="mb-1 pl-1"> Filtres</h3>
 
-            <div className="card mb-4 p-3 cardFilter">
-              <div className="card-body p-2">
+            <div className="card p-0 cardFilter">
+              <div className="card-body p-2 mt-2">
                 <div className="row align-items-end">
                   <div className="col-md-3">
                     <div className="form-group mb-0">
@@ -595,7 +595,6 @@ const openMemberDetails = (m) => {
                     value={filters.month}
                     onChange={onMonthChange}
                   >
-                    <option value="">Tous</option>
                     {(() => {
                       const selectedYear = Number(filters.year) || now.getFullYear();
                       let monthsCount = 12;
@@ -620,13 +619,15 @@ const openMemberDetails = (m) => {
                     value={filters.year}
                     onChange={onYearChange}
                   >
-                    <option value="">Toutes</option>
-                    {[now.getFullYear() - 2, now.getFullYear() - 1, now.getFullYear()].map((y) => (
-                      <option key={y} value={String(y)}>
-                        {y}
-                      </option>
-                    ))}
+                    {Array.from({ length: now.getFullYear() - 2021 + 1 }, (_, i) => now.getFullYear() - i)
+                      .map((y) => (
+                        <option key={y} value={String(y)}>
+                          {y}
+                        </option>
+                      ))}
                   </select>
+
+
                 </div>
               </div>
             </div>
@@ -668,15 +669,16 @@ const openMemberDetails = (m) => {
                       return (
                         <tr key={m.id}>
                           <td>
-                          <button
-                            type="button"
-                            className="btn btn-link p-0 text-decoration-none text-dark"
-                            onClick={() => openMemberDetails(m)}
-                            title="Voir les détails du membre"
-                          >
-                            {`${m.first_name ?? ""} ${m.last_name ?? ""}`.trim() || "—"}
-                          </button>
-                        </td>
+                            <button
+                              type="button"
+                              className="btn btn-link p-0 text-decoration-none"
+                              onClick={() => openMemberDetails(m)}
+                              title="Voir les détails du membre"
+                              style={{ color: "#5E17EB" }}
+                            >
+                              {`${m.first_name ?? ""} ${m.last_name ?? ""}`.trim() || "—"}
+                            </button>
+                          </td>
 
                           <td>{m.profil ?? "-"}</td>
                           <td>

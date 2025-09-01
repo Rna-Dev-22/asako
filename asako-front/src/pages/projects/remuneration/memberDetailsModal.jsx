@@ -57,9 +57,12 @@ const MemberDetailsModal = ({ show, onClose, member, projectId }) => {
   const [error, setError] = useState("");
 
   const yearsOptions = useMemo(() => {
-    const y = now.getFullYear();
-    return [y - 2, y - 1, y];
-  }, [now]);
+  const y = getCurrentYear();
+  const first = 2021;
+  const list = [];
+  for (let yr = y; yr >= first; yr--) list.push(yr);
+  return list;
+}, []);
 
   const normalizeMonthly = (monthly) => {
     const byMonth = new Map(
@@ -119,7 +122,7 @@ const MemberDetailsModal = ({ show, onClose, member, projectId }) => {
     labels: series.map((d) => d.label),
     datasets: [
       {
-        label: `Salaire ${year}`,
+        label: `Salaire ${year} (Ariary)`,
         data: series.map((d) => d.salaire),
         backgroundColor: "#5E17EB",
       },
@@ -134,7 +137,7 @@ const MemberDetailsModal = ({ show, onClose, member, projectId }) => {
           ticks: {
             beginAtZero: true,
             callback: (value) =>
-              new Intl.NumberFormat("fr-FR").format(value) + " Ar",
+              new Intl.NumberFormat("fr-FR").format(value),
           },
         },
       ],
@@ -142,7 +145,7 @@ const MemberDetailsModal = ({ show, onClose, member, projectId }) => {
     tooltips: {
       callbacks: {
         label: (t) =>
-          new Intl.NumberFormat("fr-FR").format(t.yLabel) + " Ar",
+          new Intl.NumberFormat("fr-FR").format(t.yLabel),
       },
     },
   };
@@ -171,22 +174,28 @@ const MemberDetailsModal = ({ show, onClose, member, projectId }) => {
       </Modal.Header>
 
       <Modal.Body>
-        <div className="member-details-modal__info">
-          <p className="mb-1">
-            <strong>Nom :</strong>{" "}
-            {`${member?.first_name ?? ""} ${member?.last_name ?? ""}`.trim() ||
-              "—"}
-          </p>
-          <p className="mb-1">
-            <strong>Profil :</strong> {member?.profil ?? "—"}
-          </p>
-          <p className="mb-0">
-            <strong>Rôle{roles.length > 1 ? "s" : ""} :</strong> {rolesText}
-          </p>
+        <div className="d-flex align-items-center member-details-modal__info">          
+          <div className="me-3">
+            <i className="bi bi-person UserLogo"></i>
+          </div>          
+          <div>
+            <p className="mb-1">
+              <strong>Nom :</strong>{" "}
+              {`${member?.first_name ?? ""} ${member?.last_name ?? ""}`.trim() || "—"}
+            </p>
+
+            <p className="mb-1">
+              <strong>Profil :</strong> {member?.profil ?? "—"}
+            </p>
+
+            <p className="mb-0">
+              <strong>Rôle{roles.length > 1 ? "s" : ""} :</strong> {rolesText}
+            </p>
+          </div>
         </div>
 
         <div className="member-details-modal__toolbar">
-          <h6 className="mb-0">Évolution du salaire</h6>
+          <h6 className="mb-0"><span className="evolution">Évolution</span> du salaire</h6>
           <Form.Select
             size="sm"
             className="member-details-modal__year-select"
@@ -209,17 +218,17 @@ const MemberDetailsModal = ({ show, onClose, member, projectId }) => {
               </div>
             ) : error ? (
               <div className="alert alert-danger">{error}</div>
-            ) : (
-              <>
-                {allZero && (
-                  <div className="text-muted mb-2">
-                    Aucune donnée de salaire pour cette année.
-                  </div>
-                )}
-                <div className="member-details-modal__chart">
-                  <Bar data={chartData} options={chartOptions} />
-                </div>
-              </>
+            ) : allZero ? (      
+              <div
+                className="text-muted text-center d-flex justify-content-center align-items-center"
+                style={{ minHeight: 180 }}
+              >
+                Aucun enregistrement de salaire disponible pour cette année.
+              </div>
+            ) : (      
+              <div className="member-details-modal__chart">
+                <Bar data={chartData} options={chartOptions} />
+              </div>
             )}
           </div>
         </div>
