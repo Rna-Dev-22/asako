@@ -56,9 +56,12 @@ const MemberPointsDetaislModal = ({ show, onClose, user, projectId }) => {
   const [error, setError] = useState("");
 
   const yearsOptions = useMemo(() => {
-    const y = getCurrentYear();
-    return [y - 2, y - 1, y];
-  }, []);
+  const y = getCurrentYear();
+  const first = 2021;
+  const list = [];
+  for (let yr = y; yr >= first; yr--) list.push(yr);
+  return list;
+}, []);
 
   const normalizeMonthly = (monthly) => {
     const byMonth = new Map(
@@ -118,7 +121,7 @@ const MemberPointsDetaislModal = ({ show, onClose, user, projectId }) => {
     labels: series.map((d) => d.label),
     datasets: [
       {
-        label: `Points ${year}`,
+        label: `Points ${year} (Points)`,
         data: series.map((d) => d.points),
         backgroundColor: "#5E17EB",
       },
@@ -139,7 +142,7 @@ const MemberPointsDetaislModal = ({ show, onClose, user, projectId }) => {
     },
     tooltips: {
       callbacks: {
-        label: (t) => new Intl.NumberFormat("fr-FR").format(t.yLabel) + " pts",
+        label: (t) => new Intl.NumberFormat("fr-FR").format(t.yLabel),
       },
     },
   };
@@ -169,20 +172,26 @@ const MemberPointsDetaislModal = ({ show, onClose, user, projectId }) => {
       </Modal.Header>
 
       <Modal.Body>
-        <div className="member-details-modal__info">
-          <p className="mb-1">
-            <strong>Nom :</strong> {fullName}
-          </p>
-          <p className="mb-1">
-            <strong>Profil :</strong> {user?.profil ?? "—"}
-          </p>
-          <p className="mb-0">
-            <strong>Rôle{roles.length > 1 ? "s" : ""} :</strong> {rolesText}
-          </p>
+        <div className="d-flex align-items-center member-details-modal__info">
+          <div className="me-3">
+            <i className="bi bi-person UserLogo"></i>
+          </div>
+          <div>
+            <p className="mb-1">
+              <strong>Nom :</strong> {fullName}
+            </p>
+            <p className="mb-1">
+              <strong>Profil :</strong> {user?.profil ?? "—"}
+            </p>
+            <p className="mb-0">
+              <strong>Rôle{roles.length > 1 ? "s" : ""} :</strong> {rolesText}
+            </p>
+          </div>
+
         </div>
 
         <div className="member-details-modal__toolbar">
-          <h6 className="mb-0">Évolution des points</h6>
+          <h6 className="mb-0"><span className="evolution">Évolution</span> des points</h6>
           <Form.Select
             size="sm"
             className="member-details-modal__year-select"
@@ -205,17 +214,17 @@ const MemberPointsDetaislModal = ({ show, onClose, user, projectId }) => {
               </div>
             ) : error ? (
               <div className="alert alert-danger">{error}</div>
+            ) : allZero ? (
+              <div
+                className="text-muted text-center d-flex justify-content-center align-items-center"
+                style={{ minHeight: 180 }}
+              >
+                Aucun enregistrement de points disponible pour cette année.
+              </div>
             ) : (
-              <>
-                {allZero && (
-                  <div className="text-muted mb-2">
-                    Aucune donnée de points pour cette année.
-                  </div>
-                )}
-                <div className="member-details-modal__chart">
-                  <Bar data={chartData} options={chartOptions} />
-                </div>
-              </>
+              <div className="member-details-modal__chart">
+                <Bar data={chartData} options={chartOptions} />
+              </div>
             )}
           </div>
         </div>
