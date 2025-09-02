@@ -10,6 +10,7 @@ import notifyService from "services/notifyService";
 import RemunerationCalculModal from "./RemunerationCalculModal";
 import ModalMembresInactifs from "./ModalMembersInactifs";
 import MemberPointsDetaislModal from "./memberPointsDetaislModal"; 
+import dashboardService from "services/dashboardService";
 import "../../../assets/css/projects/cashing/remunerationTable.scss";
 
 const RemunerationTable = () => {
@@ -55,6 +56,7 @@ const RemunerationTable = () => {
 
   const [selectedYear, setSelectedYear] = useState(currentYear);
   const [selectedMonth, setSelectedMonth] = useState(lastAvailableMonth);
+  const [validYears, setValidYears] = useState([]);
 
   const getMonthsForYear = (year) => {
     if (Number(year) < currentYear) {
@@ -63,7 +65,6 @@ const RemunerationTable = () => {
     const count = Math.max(1, lastAvailableMonth);
     return Array.from({ length: count }, (_, i) => i + 1);
   };
-
 
   const monthsForSelectedYear = getMonthsForYear(selectedYear);
 
@@ -130,6 +131,41 @@ const RemunerationTable = () => {
     })();
     return () => { alive = false; };
   }, [projectId, isAdminOrManagerOrCaissier, userInfo?.id]);
+
+  useEffect(() => {
+    let alive = true;
+    if (!projectId) return;
+    dashboardService.getValideYear(projectId)
+      .then((yrs) => {
+        if (!alive) return;
+        const list = (Array.isArray(yrs) ? yrs : [])
+          .map(Number)
+          .filter((n) => Number.isFinite(n))
+          .sort((a, b) => b - a);
+
+        if (list.length) {
+          setValidYears(list);
+          if (!list.includes(Number(selectedYear))) {
+            setSelectedYear(list[0]);
+          }
+        } else {
+          const y = currentYear;
+          setValidYears([y]);
+          setSelectedYear(y);
+  
+          const maxMonth = now.getMonth() + 1;
+          if (selectedMonth > maxMonth) setSelectedMonth(maxMonth);
+        }
+      })
+      .catch(() => {
+        const y = currentYear;
+        setValidYears([y]);
+        setSelectedYear(y);
+        const maxMonth = now.getMonth() + 1;
+        if (selectedMonth > maxMonth) setSelectedMonth(maxMonth);
+      });
+    return () => { alive = false; };
+  }, [projectId]);
 
   // Chargement données + liste des payés
   useEffect(() => {
@@ -301,7 +337,13 @@ const RemunerationTable = () => {
             <button
               className="btn btn-secondary px-2 py-6 w-100 mt-1 pt-10 reset align-self-start"
               onClick={handleResetFilters}
-              disabled={!filters.name && !filters.role && !filters.profilselectedYear === currentYear && selectedMonth === lastAvailableMonth}
+              disabled={
+                !filters.name &&
+                !filters.role &&
+                !filters.profil &&
+                selectedYear === currentYear &&
+                selectedMonth === lastAvailableMonth
+              }
             >
               Effacer les filtres
             </button>
@@ -326,6 +368,7 @@ const RemunerationTable = () => {
                 <div className="col-md-8 ">
                   <div className="row align-items-center">
                     <div className="blocfiltre col-md-4 d-flex align-items-center gap-2 justify-content-start mb-2 mb-md-0">
+                      {/* Mois */}
                       <select
                         className="form-control form-select-sm select-compact me-3"
                         value={selectedMonth}
@@ -342,6 +385,7 @@ const RemunerationTable = () => {
                           );
                         })}
                       </select>
+                      {/* Année */}                      
                       <select
                         className="form-control form-select-sm select-compact me-3"
                         value={selectedYear}
@@ -350,15 +394,14 @@ const RemunerationTable = () => {
                           setSelectedYear(y);
                           setPage(1);
                           if (y === currentYear) {
-                            const maxMonth = Math.max(1, currentMonth - 1);
+                            const maxMonth = Math.max(1, currentMonth);
                             if (selectedMonth > maxMonth) setSelectedMonth(maxMonth);
                           }
                         }}
                       >
-                        {[...Array(5)].map((_, idx) => {
-                          const year = currentYear - idx;
-                          return <option key={year} value={year}>{year}</option>;
-                        })}
+                        {(validYears.length ? validYears : [currentYear]).map((year) => (
+                          <option key={year} value={year}>{year}</option>
+                        ))}
                       </select>
                     </div>
 

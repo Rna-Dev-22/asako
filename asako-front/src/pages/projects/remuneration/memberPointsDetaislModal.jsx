@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState, useCallback } from "react";
 import { Modal, Spinner, Form } from "react-bootstrap";
 import { Bar } from "react-chartjs-2";
 import taskService from "services/taskService";
+import dashboardService from "services/dashboardService";
 import "../../../assets/css/projects/cashing/memberDetailsModal.scss";
 
 const parseNumber = (v) => {
@@ -50,18 +51,13 @@ const extractRoles = (u) => {
 };
 
 const MemberPointsDetaislModal = ({ show, onClose, user, projectId }) => {
-  const [year, setYear] = useState(getCurrentYear());
+  const currentYear = getCurrentYear();  
+  const [year, setYear] = useState(currentYear);
+  const [validYears, setValidYears] = useState([currentYear]);
   const [loading, setLoading] = useState(false);
   const [series, setSeries] = useState([]);
   const [error, setError] = useState("");
-
-  const yearsOptions = useMemo(() => {
-  const y = getCurrentYear();
-  const first = 2021;
-  const list = [];
-  for (let yr = y; yr >= first; yr--) list.push(yr);
-  return list;
-}, []);
+  const yearsOptions = useMemo(() => validYears, [validYears]);
 
   const normalizeMonthly = (monthly) => {
     const byMonth = new Map(
@@ -80,6 +76,38 @@ const MemberPointsDetaislModal = ({ show, onClose, user, projectId }) => {
     }
     return arr;
   };
+
+  useEffect(() => {
+    let alive = true;
+    if (!show) return;
+    if (!projectId) return;
+
+    (async () => {
+      try {
+        const yrs = await dashboardService.getValideYear(projectId);
+        const list = (Array.isArray(yrs) ? yrs : [])
+          .map(Number)
+          .filter((n) => Number.isFinite(n))
+          .sort((a, b) => b - a);
+
+        if (!alive) return;
+
+        if (list.length) {
+          setValidYears(list);
+          setYear((prev) => (list.includes(Number(prev)) ? prev : list[0]));
+        } else {
+          setValidYears([currentYear]);
+          setYear(currentYear);
+        }
+      } catch {
+        if (!alive) return;
+        setValidYears([currentYear]);
+        setYear(currentYear);
+      }
+    })();
+
+    return () => { alive = false; };
+  }, [show, projectId, currentYear]);
 
   const fetchHistory = useCallback(async () => {
     if (!show) return;
@@ -109,11 +137,11 @@ const MemberPointsDetaislModal = ({ show, onClose, user, projectId }) => {
   }, [fetchHistory]);
 
   useEffect(() => {
-    if (!show) setYear(getCurrentYear());
-  }, [show]);
+    if (!show) setYear(currentYear);
+  }, [show, currentYear]);
 
   const handleClose = () => {
-    setYear(getCurrentYear());
+    setYear(currentYear);
     if (typeof onClose === "function") onClose();
   };
 
@@ -198,7 +226,7 @@ const MemberPointsDetaislModal = ({ show, onClose, user, projectId }) => {
             value={year}
             onChange={(e) => setYear(Number(e.target.value))}
           >
-            {yearsOptions.map((y) => (
+            {(yearsOptions.length ? yearsOptions : [currentYear]).map((y) => (
               <option key={y} value={y}>
                 {y}
               </option>

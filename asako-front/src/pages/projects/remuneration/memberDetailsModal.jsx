@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState, useCallback } from "react";
 import { Modal, Button, Spinner, Form } from "react-bootstrap";
 import { Bar } from "react-chartjs-2";
 import salaireFixeService from "services/salaireFixeService";
+import dashboardService from "services/dashboardService";
 import "../../../assets/css/projects/cashing/memberDetailsModal.scss";
 
 const parseMoney = (v) => {
@@ -51,18 +52,14 @@ const extractRoles = (u) => {
 
 const MemberDetailsModal = ({ show, onClose, member, projectId }) => {
   const now = new Date();
-  const [year, setYear] = useState(getCurrentYear());
+  const currentYear = getCurrentYear();
+  const [year, setYear] = useState(currentYear);
+  const [validYears, setValidYears] = useState([currentYear]);
   const [loading, setLoading] = useState(false);
   const [series, setSeries] = useState([]);
   const [error, setError] = useState("");
 
-  const yearsOptions = useMemo(() => {
-  const y = getCurrentYear();
-  const first = 2021;
-  const list = [];
-  for (let yr = y; yr >= first; yr--) list.push(yr);
-  return list;
-}, []);
+  const yearsOptions = useMemo(() => validYears, [validYears]);
 
   const normalizeMonthly = (monthly) => {
     const byMonth = new Map(
@@ -81,6 +78,38 @@ const MemberDetailsModal = ({ show, onClose, member, projectId }) => {
     }
     return arr;
   };
+
+  useEffect(() => {
+    let alive = true;
+    if (!show) return;
+    if (!projectId) return;
+
+    (async () => {
+      try {
+        const yrs = await dashboardService.getValideYear(projectId);
+        const list = (Array.isArray(yrs) ? yrs : [])
+          .map(Number)
+          .filter((n) => Number.isFinite(n))
+          .sort((a, b) => b - a);
+
+        if (!alive) return;
+
+        if (list.length) {
+          setValidYears(list);          
+          setYear((prev) => (list.includes(Number(prev)) ? prev : list[0]));
+        } else {          
+          setValidYears([currentYear]);
+          setYear(currentYear);
+        }
+      } catch {
+        if (!alive) return;        
+        setValidYears([currentYear]);
+        setYear(currentYear);
+      }
+    })();
+
+    return () => { alive = false; };
+  }, [show, projectId]);
 
   const fetchHistory = useCallback(async () => {
     if (!show) return;
@@ -109,12 +138,12 @@ const MemberDetailsModal = ({ show, onClose, member, projectId }) => {
 
   useEffect(() => {
     if (!show) {
-      setYear(getCurrentYear());
+      setYear(currentYear);
     }
-  }, [show]);
+  }, [show, currentYear]);
 
   const handleClose = () => {
-    setYear(getCurrentYear());
+    setYear(currentYear);
     if (typeof onClose === "function") onClose();
   };
 
@@ -202,7 +231,7 @@ const MemberDetailsModal = ({ show, onClose, member, projectId }) => {
             value={year}
             onChange={(e) => setYear(Number(e.target.value))}
           >
-            {yearsOptions.map((y) => (
+            {(yearsOptions.length ? yearsOptions : [currentYear]).map((y) => (
               <option key={y} value={y}>
                 {y}
               </option>
