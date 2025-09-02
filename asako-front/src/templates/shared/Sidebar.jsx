@@ -16,7 +16,7 @@ const Sidebar = ({setSidebarWidth}) => {
     roles,                 
     ROLE_MANAGER_ID,
     ROLE_CAISSIER_ID,
-    isThisProfilAdmin,     nc
+    isThisProfilAdmin,
   } = useProfil();
 
   const projectId = getProjectId();
@@ -121,15 +121,15 @@ const Sidebar = ({setSidebarWidth}) => {
   }, []);
 
   const isPathActive = (path) => {
-  const p = location.pathname;
-  if (path === `/projects/${projectId}/teams`) {
-    return p === `/projects/${projectId}/teams/members` || p === `/projects/${projectId}/teams/tasks`;
-  }
-  if (path === `/projects/${projectId}/cash-movements`) {
-    return p.startsWith(`/projects/${projectId}/cash-movements`);
-  }
-  return p === path;
-};
+    const p = location.pathname;
+    if (path === `/projects/${projectId}/teams`) {
+      return p === `/projects/${projectId}/teams/members` || p === `/projects/${projectId}/teams/tasks`;
+    }
+    if (path === `/projects/${projectId}/cash-movements`) {
+      return p.startsWith(`/projects/${projectId}/cash-movements`);
+    }
+    return p === path;
+  };
 
 
   const isBoutique = projectType === TYPE_PROJET.BOUTIQUE;
@@ -156,39 +156,39 @@ const Sidebar = ({setSidebarWidth}) => {
           </Link>
         </li>
 
-       { canShowCaisseSidebar && canSeeCaisse && (
-  <li className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-item active' : 'nav-item'}>
-    <div
-      className={menuState.cashMovements ? 'nav-link menu-expanded' : 'nav-link'}
-      onClick={() => toggleMenuState('cashMovements')}
-      data-toggle="collapse"
-    >
-      <i className="bi bi-wallet-fill menu-icon"></i>
-      <span className="menu-title">Caisse</span>
-      <i className="menu-arrow"></i>
-    </div>
-    <Collapse in={menuState.cashMovements}>
-      <ul className="nav flex-column sub-menu">
-        <li className="nav-item">
-          <Link
-            className={isPathActive(`/projects/${projectId}/cash-movements/flows`) ? 'nav-link active' : 'nav-link'}
-            to={`/projects/${projectId}/cash-movements/flows`}
-          >
-            Mouvement de caisse
-          </Link>
-        </li>
-        <li className="nav-item">
-          <Link
-            className={isPathActive(`/projects/${projectId}/cash-movements/parameters`) ? 'nav-link active' : 'nav-link'}
-            to={`/projects/${projectId}/cash-movements/parameters`}
-          >
-            Paramétrage des caisses
-          </Link>
-        </li>
-      </ul>
-    </Collapse>
-  </li>
-)}
+        {canShowCaisseSidebar && canSeeCaisse && (
+          <li className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-item active' : 'nav-item'}>
+            <div
+              className={menuState.cashMovements ? 'nav-link menu-expanded' : 'nav-link'}
+              onClick={() => toggleMenuState('cashMovements')}
+              data-toggle="collapse"
+            >
+              <i className="bi bi-wallet-fill menu-icon"></i>
+              <span className="menu-title">Caisse</span>
+              <i className="menu-arrow"></i>
+            </div>
+            <Collapse in={menuState.cashMovements}>
+              <ul className="nav flex-column sub-menu">
+                <li className="nav-item">
+                  <Link
+                    className={isPathActive(`/projects/${projectId}/cash-movements/flows`) ? 'nav-link active' : 'nav-link'}
+                    to={`/projects/${projectId}/cash-movements/flows`}
+                  >
+                    Mouvement de caisse
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link
+                    className={isPathActive(`/projects/${projectId}/cash-movements/parameters`) ? 'nav-link active' : 'nav-link'}
+                    to={`/projects/${projectId}/cash-movements/parameters`}
+                  >
+                    Paramétrage des caisses
+                  </Link>
+                </li>
+              </ul>
+            </Collapse>
+          </li>
+        )}
 
         <li className={isPathActive(`/projects/${projectId}/teams`) ? 'nav-item active' : 'nav-item'}>
           <div
