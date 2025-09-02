@@ -160,7 +160,7 @@ const AddProjectModal = ({loadData}) => {
                             </Form.Label>
 
                             <Form.Select
-                                className="form-control project__form--input"
+                                className="form-control project__form--input text-capitalize"
                                 value={remunerationTypeId}
                                 onChange={(e) => setRemunerationTypeId(e.target.value)}
                                 disabled={loadingLookups || !!lookupError}
@@ -170,7 +170,9 @@ const AddProjectModal = ({loadData}) => {
                                     {loadingLookups ? "Chargement..." : "Choisissez le type de rémunération"}
                                 </option>
                                 {remunerationTypes.map((item) => (
-                                    <option key={item.id} value={item.id}>{item.name}</option>
+                                    <option key={item.id} value={item.id}>
+                                        {item.name}
+                                    </option>
                                 ))}
                             </Form.Select>
 
