@@ -619,12 +619,14 @@ const RemunerationFixe = () => {
                     value={filters.year}
                     onChange={onYearChange}
                   >
-                    {Array.from({ length: now.getFullYear() - 2021 + 1 }, (_, i) => now.getFullYear() - i)
-                      .map((y) => (
-                        <option key={y} value={String(y)}>
-                          {y}
+                    {[...Array(5)].map((_, idx) => {
+                      const year = now.getFullYear() - idx;
+                      return (
+                        <option key={year} value={String(year)}>
+                          {year}
                         </option>
-                      ))}
+                      );
+                    })}
                   </select>
 
 
