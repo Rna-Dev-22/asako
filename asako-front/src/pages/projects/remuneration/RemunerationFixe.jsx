@@ -9,6 +9,7 @@ import AsakoPagination from "components/AsakoPagination";
 import RemunerationFixePaiementModal from "./RemunerationFixePaiementModal";
 import cashingService from "services/cashingService";
 import MemberDetailsModal from "./memberDetailsModal";
+import dashboardService from "services/dashboardService";
 import "../../../assets/css/projects/cashing/remunerationFixe.scss";
 
 const ConfirmModal = ({
@@ -91,6 +92,8 @@ const RemunerationFixe = () => {
     year: currentYear,
     month: currentMonth,
   });
+
+  const [validYears, setValidYears] = useState([]);
 
   const [roleOptions, setRoleOptions] = useState([{ value: "", label: "Tous les rôles" }]);
   const [profilOptions, setProfilOptions] = useState([{ value: "", label: "Tous les profils" }]);
@@ -178,6 +181,48 @@ const RemunerationFixe = () => {
       .catch(() => {/* ignore */ });
     return () => { alive = false; };
   }, []);
+
+  useEffect(() => {
+    let alive = true;
+    if (!projectId) return;
+    dashboardService.getValideYear(projectId)
+      .then((yrs) => {
+        if (!alive) return;
+        const list = (Array.isArray(yrs) ? yrs : [])
+          .map(Number)
+          .filter((n) => Number.isFinite(n))
+          .sort((a, b) => b - a); // tri décroissant
+
+        if (list.length) {
+          setValidYears(list);
+          const selected = Number(filters.year);
+          if (!list.includes(selected)) {
+            setFilters((f) => ({ ...f, year: String(list[0]) }));
+          }
+        } else {
+          // Fallback: si le back ne renvoie rien → afficher seulement l'année courante
+          const y = now.getFullYear();
+          setValidYears([y]);
+          setFilters((f) => {
+            const maxMonth = now.getMonth() + 1;
+            const nextMonth = Number(f.month) > maxMonth ? String(maxMonth) : f.month;
+            return { ...f, year: String(y), month: nextMonth };
+          });
+        }
+      })
+      .catch(() => {
+        // En cas d’erreur, on applique aussi le fallback à l’année courante
+        const y = now.getFullYear();
+        setValidYears([y]);
+        setFilters((f) => {
+          const maxMonth = now.getMonth() + 1;
+          const nextMonth = Number(f.month) > maxMonth ? String(maxMonth) : f.month;
+          return { ...f, year: String(y), month: nextMonth };
+        });
+      });
+    return () => { alive = false; };
+  }, [projectId]); 
+
 
   // init montants éditables avec valeurs back
   const seedEditsFromRows = useCallback((list) => {
@@ -343,7 +388,7 @@ const RemunerationFixe = () => {
                 prime: payload.prime,
                 penalite: payload.penalite,
               }
-              : r
+            : r
           )
         );
         setServerTotals((t) => ({ ...t, [userId]: Number(saved?.salaire_total ?? 0) }));
@@ -387,9 +432,18 @@ const RemunerationFixe = () => {
     setFilters((f) => ({ ...f, profil: v }));
   };
   const onYearChange = (e) => {
-    const v = e?.target?.value ?? "";
-    setFilters((f) => ({ ...f, year: v || currentYear }));
+    const yStr = e?.target?.value ?? currentYear;
+    const y = Number(yStr);
+    setFilters((f) => {
+      let nextMonth = f.month;
+      if (y === now.getFullYear()) {
+        const maxMonth = now.getMonth() + 1; // 1..mois courant
+        if (Number(nextMonth) > maxMonth) nextMonth = String(maxMonth);
+      }
+      return { ...f, year: String(y), month: nextMonth };
+    });
   };
+
   const onMonthChange = (e) => {
     const v = e?.target?.value ?? "";
     setFilters((f) => ({ ...f, month: v || currentMonth }));
@@ -619,16 +673,13 @@ const RemunerationFixe = () => {
                     value={filters.year}
                     onChange={onYearChange}
                   >
-                    {[...Array(5)].map((_, idx) => {
-                      const year = now.getFullYear() - idx;
-                      return (
+                    {(validYears.length ? validYears : [now.getFullYear()])
+                      .map((year) => (
                         <option key={year} value={String(year)}>
                           {year}
                         </option>
-                      );
-                    })}
+                      ))}
                   </select>
-
 
                 </div>
               </div>
