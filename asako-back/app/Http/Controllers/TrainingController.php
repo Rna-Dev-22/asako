@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Services\TrainingService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use App\Models\TrainingType;
 
 class TrainingController extends Controller
 {
@@ -19,7 +18,6 @@ class TrainingController extends Controller
     public function getTrainingTypes(): JsonResponse
     {
         return $this->trainingService->getTrainingTypes();
-        return $types;
     }
 
     public function index(): JsonResponse
@@ -27,10 +25,18 @@ class TrainingController extends Controller
         return $this->trainingService->getAllTrainings();
     }
 
-
     public function store(Request $request): JsonResponse
     {
+        if (!$request->has('project_id')) {
+            if ($request->query('project_id')) {
+                $request->merge(['project_id' => $request->query('project_id')]);
+            } elseif ($request->header('X-Project-Id')) {
+                $request->merge(['project_id' => $request->header('X-Project-Id')]);
+            }
+        }
+
         $validated = $request->validate([
+            'project_id' => 'required|exists:projects,id',
             'nom' => 'required|string',
             'description' => 'required|string',
             'duree_seance' => 'required|string',
@@ -51,7 +57,16 @@ class TrainingController extends Controller
 
     public function update(Request $request, $id): JsonResponse
     {
+        if (!$request->has('project_id')) {
+            if ($request->query('project_id')) {
+                $request->merge(['project_id' => $request->query('project_id')]);
+            } elseif ($request->header('X-Project-Id')) {
+                $request->merge(['project_id' => $request->header('X-Project-Id')]);
+            }
+        }
+
         $validated = $request->validate([
+            'project_id' => 'sometimes|required|exists:projects,id',
             'nom' => 'sometimes|required|string',
             'description' => 'sometimes|required|string',
             'duree_seance' => 'sometimes|required|string',
