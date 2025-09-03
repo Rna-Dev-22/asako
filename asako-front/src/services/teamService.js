@@ -1,5 +1,10 @@
 import getAxiosInstance from "config/axiosConfig";
 
+const withProjectHeader = (projectId) =>
+    projectId != null
+        ? { headers: { 'X-Project-Id': String(projectId) } }
+        : {};
+
 const teamService = {
 
     /**
@@ -65,8 +70,13 @@ const teamService = {
      * @param {Object} data Les données de la formation
      * @returns 
      */
-    createTraining: async (data) => {
-        const response = await getAxiosInstance().post(`/v1/trainings`, data);
+    createTraining: async (data, projectId) => {
+        const payload = {
+            ...data,
+            project_id:
+                data?.project_id ?? (projectId !== undefined && projectId !== null ? projectId : undefined),
+        };
+        const response = await getAxiosInstance().post(`/v1/trainings`, payload, withProjectHeader(projectId));
         return response.data;
     },
 
@@ -76,8 +86,12 @@ const teamService = {
      * @param {Int16Array} trainingId L'identifiant de la formation
      * @returns 
      */
-    updateTraining: async (trainingId, data) => {
-        const response = await getAxiosInstance().put(`/v1/trainings/${trainingId}`, data);
+    updateTraining: async (trainingId, data, projectId) => {
+        const cfg = {
+            ...withProjectHeader(projectId),
+            params: projectId != null ? { project_id: projectId } : {},
+        };
+        const response = await getAxiosInstance().put(`/v1/trainings/${trainingId}`, data, cfg);
         return response.data;
     },
 
@@ -87,8 +101,12 @@ const teamService = {
      * @param {Int16Array} trainingId L'identifiant de la formation
      * @returns 
      */
-    deleteTraining: async (trainingId) => {
-        const response = await getAxiosInstance().delete(`/v1/trainings/${trainingId}`);
+    deleteTraining: async (trainingId, projectId) => {
+        const cfg = {
+            ...withProjectHeader(projectId),
+            params: projectId != null ? { project_id: projectId } : {},
+        };
+        const response = await getAxiosInstance().delete(`/v1/trainings/${trainingId}`, cfg);
         return response.data;
     },
 
@@ -147,8 +165,10 @@ const teamService = {
      * @param {Int16Array} perPage Le nombre d'éléments par page
      * @returns 
      */
-    getTrainingsPaginated: async (page = 1, perPage = 10) => {
-        const response = await getAxiosInstance().get(`/v1/trainings?page=${page}&per_page=${perPage}`);
+    getTrainingsPaginated: async (page = 1, perPage = 10, projectId) => {
+        const params = new URLSearchParams({ page, per_page: perPage });
+        if (projectId != null) params.set('project_id', projectId);
+        const response = await getAxiosInstance().get(`/v1/trainings?${params.toString()}`, withProjectHeader(projectId));
         return response.data;
     },
 
@@ -159,9 +179,13 @@ const teamService = {
      * @param {Int16Array} perPage Le nombre d'éléments par page
      * @returns 
      */
-    getTrainingsFiltered: async (filters, page = 1, perPage = 10) => {
-        const params = new URLSearchParams({ ...filters, page, per_page: perPage });
-        const response = await getAxiosInstance().get(`/v1/trainings/filtered?${params.toString()}`);
+    getTrainingsFiltered: async (filters, page = 1, perPage = 10, projectId) => {
+        const merged = { ...filters, page, per_page: perPage };
+        if (projectId != null && !merged.project_id) {
+            merged.project_id = projectId;
+        }
+        const params = new URLSearchParams(merged);
+        const response = await getAxiosInstance().get(`/v1/trainings/filtered?${params.toString()}`, withProjectHeader(projectId));
         return response.data;
     },
 

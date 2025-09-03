@@ -12,6 +12,7 @@ class Training extends Model
     protected $table = 'training';
 
     protected $fillable = [
+        'project_id',
         'nom',
         'description',
         'duree_seance',
@@ -23,6 +24,11 @@ class Training extends Model
     ];
 
     protected $dates = ['deleted_at', 'rentre'];
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class);
+    }
 
     public function training_type()
     {
