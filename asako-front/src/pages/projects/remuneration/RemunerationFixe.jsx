@@ -9,6 +9,7 @@ import AsakoPagination from "components/AsakoPagination";
 import RemunerationFixePaiementModal from "./RemunerationFixePaiementModal";
 import cashingService from "services/cashingService";
 import MemberDetailsModal from "./memberDetailsModal";
+import dashboardService from "services/dashboardService";
 import "../../../assets/css/projects/cashing/remunerationFixe.scss";
 
 const ConfirmModal = ({
@@ -51,13 +52,13 @@ const useDebounce = (delay = 500) => {
 
 const RemunerationFixe = () => {
   const { projectId } = useParams();
-const [showDetails, setShowDetails] = useState(false);
-const [selectedMember, setSelectedMember] = useState(null);
+  const [showDetails, setShowDetails] = useState(false);
+  const [selectedMember, setSelectedMember] = useState(null);
 
-const openMemberDetails = (m) => {
-  setSelectedMember(m);
-  setShowDetails(true);
-};
+  const openMemberDetails = (m) => {
+    setSelectedMember(m);
+    setShowDetails(true);
+  };
   // ----- Caisse totale (uniquement) -----
   const [cashTotal, setCashTotal] = useState(0);
   const [cashLoading, setCashLoading] = useState(false);
@@ -91,6 +92,8 @@ const openMemberDetails = (m) => {
     year: currentYear,
     month: currentMonth,
   });
+
+  const [validYears, setValidYears] = useState([]);
 
   const [roleOptions, setRoleOptions] = useState([{ value: "", label: "Tous les rôles" }]);
   const [profilOptions, setProfilOptions] = useState([{ value: "", label: "Tous les profils" }]);
@@ -178,6 +181,48 @@ const openMemberDetails = (m) => {
       .catch(() => {/* ignore */ });
     return () => { alive = false; };
   }, []);
+
+  useEffect(() => {
+    let alive = true;
+    if (!projectId) return;
+    dashboardService.getValideYear(projectId)
+      .then((yrs) => {
+        if (!alive) return;
+        const list = (Array.isArray(yrs) ? yrs : [])
+          .map(Number)
+          .filter((n) => Number.isFinite(n))
+          .sort((a, b) => b - a); // tri décroissant
+
+        if (list.length) {
+          setValidYears(list);
+          const selected = Number(filters.year);
+          if (!list.includes(selected)) {
+            setFilters((f) => ({ ...f, year: String(list[0]) }));
+          }
+        } else {
+          // Fallback: si le back ne renvoie rien → afficher seulement l'année courante
+          const y = now.getFullYear();
+          setValidYears([y]);
+          setFilters((f) => {
+            const maxMonth = now.getMonth() + 1;
+            const nextMonth = Number(f.month) > maxMonth ? String(maxMonth) : f.month;
+            return { ...f, year: String(y), month: nextMonth };
+          });
+        }
+      })
+      .catch(() => {
+        // En cas d’erreur, on applique aussi le fallback à l’année courante
+        const y = now.getFullYear();
+        setValidYears([y]);
+        setFilters((f) => {
+          const maxMonth = now.getMonth() + 1;
+          const nextMonth = Number(f.month) > maxMonth ? String(maxMonth) : f.month;
+          return { ...f, year: String(y), month: nextMonth };
+        });
+      });
+    return () => { alive = false; };
+  }, [projectId]); 
+
 
   // init montants éditables avec valeurs back
   const seedEditsFromRows = useCallback((list) => {
@@ -343,7 +388,7 @@ const openMemberDetails = (m) => {
                 prime: payload.prime,
                 penalite: payload.penalite,
               }
-              : r
+            : r
           )
         );
         setServerTotals((t) => ({ ...t, [userId]: Number(saved?.salaire_total ?? 0) }));
@@ -387,9 +432,18 @@ const openMemberDetails = (m) => {
     setFilters((f) => ({ ...f, profil: v }));
   };
   const onYearChange = (e) => {
-    const v = e?.target?.value ?? "";
-    setFilters((f) => ({ ...f, year: v || currentYear }));
+    const yStr = e?.target?.value ?? currentYear;
+    const y = Number(yStr);
+    setFilters((f) => {
+      let nextMonth = f.month;
+      if (y === now.getFullYear()) {
+        const maxMonth = now.getMonth() + 1; // 1..mois courant
+        if (Number(nextMonth) > maxMonth) nextMonth = String(maxMonth);
+      }
+      return { ...f, year: String(y), month: nextMonth };
+    });
   };
+
   const onMonthChange = (e) => {
     const v = e?.target?.value ?? "";
     setFilters((f) => ({ ...f, month: v || currentMonth }));
@@ -493,10 +547,10 @@ const openMemberDetails = (m) => {
 
         <div className="card shadow rounded-4 border-0 mb-4">
           <div className="card-body p-4">
-            <h3 className="mb-4">Filtres</h3>
+            <h3 className="mb-1 pl-1"> Filtres</h3>
 
-            <div className="card mb-4 p-3 cardFilter">
-              <div className="card-body p-2">
+            <div className="card p-0 cardFilter">
+              <div className="card-body p-2 mt-2">
                 <div className="row align-items-end">
                   <div className="col-md-3">
                     <div className="form-group mb-0">
@@ -595,7 +649,6 @@ const openMemberDetails = (m) => {
                     value={filters.month}
                     onChange={onMonthChange}
                   >
-                    <option value="">Tous</option>
                     {(() => {
                       const selectedYear = Number(filters.year) || now.getFullYear();
                       let monthsCount = 12;
@@ -620,13 +673,14 @@ const openMemberDetails = (m) => {
                     value={filters.year}
                     onChange={onYearChange}
                   >
-                    <option value="">Toutes</option>
-                    {[now.getFullYear() - 2, now.getFullYear() - 1, now.getFullYear()].map((y) => (
-                      <option key={y} value={String(y)}>
-                        {y}
-                      </option>
-                    ))}
+                    {(validYears.length ? validYears : [now.getFullYear()])
+                      .map((year) => (
+                        <option key={year} value={String(year)}>
+                          {year}
+                        </option>
+                      ))}
                   </select>
+
                 </div>
               </div>
             </div>
@@ -668,15 +722,16 @@ const openMemberDetails = (m) => {
                       return (
                         <tr key={m.id}>
                           <td>
-                          <button
-                            type="button"
-                            className="btn btn-link p-0 text-decoration-none text-dark"
-                            onClick={() => openMemberDetails(m)}
-                            title="Voir les détails du membre"
-                          >
-                            {`${m.first_name ?? ""} ${m.last_name ?? ""}`.trim() || "—"}
-                          </button>
-                        </td>
+                            <button
+                              type="button"
+                              className="btn btn-link p-0 text-decoration-none"
+                              onClick={() => openMemberDetails(m)}
+                              title="Voir les détails du membre"
+                              style={{ color: "#5E17EB" }}
+                            >
+                              {`${m.first_name ?? ""} ${m.last_name ?? ""}`.trim() || "—"}
+                            </button>
+                          </td>
 
                           <td>{m.profil ?? "-"}</td>
                           <td>

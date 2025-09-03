@@ -10,6 +10,7 @@ import notifyService from "services/notifyService";
 import RemunerationCalculModal from "./RemunerationCalculModal";
 import ModalMembresInactifs from "./ModalMembersInactifs";
 import MemberPointsDetaislModal from "./memberPointsDetaislModal"; 
+import dashboardService from "services/dashboardService";
 import "../../../assets/css/projects/cashing/remunerationTable.scss";
 
 const RemunerationTable = () => {
@@ -48,10 +49,35 @@ const RemunerationTable = () => {
   const [filters, setFilters] = useState({ name: '', role: '', profil: '' });
   const [filterOptions, setFilterOptions] = useState({ roles: [], profils: [] });
 
-  // Période
-  const today = new Date();
-  const [selectedYear, setSelectedYear] = useState(today.getFullYear());
-  const [selectedMonth, setSelectedMonth] = useState(today.getMonth() + 1);
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth() + 1;
+  const lastAvailableMonth = currentMonth;
+
+  const [selectedYear, setSelectedYear] = useState(currentYear);
+  const [selectedMonth, setSelectedMonth] = useState(lastAvailableMonth);
+  const [validYears, setValidYears] = useState([]);
+
+  const getMonthsForYear = (year) => {
+    if (Number(year) < currentYear) {
+      return Array.from({ length: 12 }, (_, i) => i + 1);
+    }
+    const count = Math.max(1, lastAvailableMonth);
+    return Array.from({ length: count }, (_, i) => i + 1);
+  };
+
+  const monthsForSelectedYear = getMonthsForYear(selectedYear);
+
+  useEffect(() => {
+    if (Number(selectedYear) === currentYear) {
+      const maxMonth = Math.max(1, lastAvailableMonth);
+      if (selectedMonth > maxMonth) {
+        setSelectedMonth(maxMonth);
+        setPage(1);
+      }
+    }
+  }, [selectedYear]);
+
 
   const beneficeTotalDuMois = 0;
   const [projectName, setProjectName] = useState("");
@@ -106,6 +132,41 @@ const RemunerationTable = () => {
     return () => { alive = false; };
   }, [projectId, isAdminOrManagerOrCaissier, userInfo?.id]);
 
+  useEffect(() => {
+    let alive = true;
+    if (!projectId) return;
+    dashboardService.getValideYear(projectId)
+      .then((yrs) => {
+        if (!alive) return;
+        const list = (Array.isArray(yrs) ? yrs : [])
+          .map(Number)
+          .filter((n) => Number.isFinite(n))
+          .sort((a, b) => b - a);
+
+        if (list.length) {
+          setValidYears(list);
+          if (!list.includes(Number(selectedYear))) {
+            setSelectedYear(list[0]);
+          }
+        } else {
+          const y = currentYear;
+          setValidYears([y]);
+          setSelectedYear(y);
+  
+          const maxMonth = now.getMonth() + 1;
+          if (selectedMonth > maxMonth) setSelectedMonth(maxMonth);
+        }
+      })
+      .catch(() => {
+        const y = currentYear;
+        setValidYears([y]);
+        setSelectedYear(y);
+        const maxMonth = now.getMonth() + 1;
+        if (selectedMonth > maxMonth) setSelectedMonth(maxMonth);
+      });
+    return () => { alive = false; };
+  }, [projectId]);
+
   // Chargement données + liste des payés
   useEffect(() => {
     if (!projectId) return;
@@ -148,6 +209,8 @@ const RemunerationTable = () => {
 
   const handleResetFilters = () => {
     setFilters({ name: '', role: '', profil: '' });
+    setSelectedYear(currentYear);
+    setSelectedMonth(lastAvailableMonth);
     setPage(1);
   };
 
@@ -274,7 +337,13 @@ const RemunerationTable = () => {
             <button
               className="btn btn-secondary px-2 py-6 w-100 mt-1 pt-10 reset align-self-start"
               onClick={handleResetFilters}
-              disabled={!filters.name && !filters.role && !filters.profil}
+              disabled={
+                !filters.name &&
+                !filters.role &&
+                !filters.profil &&
+                selectedYear === currentYear &&
+                selectedMonth === lastAvailableMonth
+              }
             >
               Effacer les filtres
             </button>
@@ -299,6 +368,7 @@ const RemunerationTable = () => {
                 <div className="col-md-8 ">
                   <div className="row align-items-center">
                     <div className="blocfiltre col-md-4 d-flex align-items-center gap-2 justify-content-start mb-2 mb-md-0">
+                      {/* Mois */}
                       <select
                         className="form-control form-select-sm select-compact me-3"
                         value={selectedMonth}
@@ -307,25 +377,31 @@ const RemunerationTable = () => {
                           setPage(1);
                         }}
                       >
-                        {[...Array(12)].map((_, i) => (
-                          <option value={i + 1} key={i}>
-                            {new Date(0, i).toLocaleString('fr', { month: 'long' }).charAt(0).toUpperCase() +
-                              new Date(0, i).toLocaleString('fr', { month: 'long' }).slice(1)}
-                          </option>
-                        ))}
+                        {monthsForSelectedYear.map((m) => {
+                          const label = new Date(0, m - 1).toLocaleString('fr', { month: 'long' });
+                          const labelCap = label.charAt(0).toUpperCase() + label.slice(1);
+                          return (
+                            <option key={m} value={m}>{labelCap}</option>
+                          );
+                        })}
                       </select>
+                      {/* Année */}                      
                       <select
                         className="form-control form-select-sm select-compact me-3"
                         value={selectedYear}
                         onChange={e => {
-                          setSelectedYear(Number(e.target.value));
+                          const y = Number(e.target.value);
+                          setSelectedYear(y);
                           setPage(1);
+                          if (y === currentYear) {
+                            const maxMonth = Math.max(1, currentMonth);
+                            if (selectedMonth > maxMonth) setSelectedMonth(maxMonth);
+                          }
                         }}
                       >
-                        {[...Array(5)].map((_, idx) => {
-                          const year = today.getFullYear() - idx;
-                          return <option key={year} value={year}>{year}</option>
-                        })}
+                        {(validYears.length ? validYears : [currentYear]).map((year) => (
+                          <option key={year} value={year}>{year}</option>
+                        ))}
                       </select>
                     </div>
 
@@ -384,8 +460,9 @@ const RemunerationTable = () => {
                               <td className="fw-semibold text-dark">
                                 <button
                                   type="button"
-                                  className="btn btn-link p-0 text-decoration-none text-dark"
+                                  className="btn btn-link p-0 text-decoration-none"
                                   onClick={() => { setSelectedMember(item); setShowMemberPoints(true); }}
+                                  style={{ color: "#5E17EB" }}
                                 >
                                   {item.first_name} {item.last_name}
                                 </button>
@@ -401,8 +478,7 @@ const RemunerationTable = () => {
                                 ) : (
                                   <span
                                     role="button"
-                                    className={`badge fs-8 fw-semibold px-2 py-1 text-dark text-center ${isPaid ? 'bg-success' : 'bg-danger'} ${
-                                      !permLoading && canPay ? 'cursor-pointer' : 'cursor-not-allowed disabled'
+                                    className={`badge fs-8 fw-semibold px-2 py-1 text-dark text-center ${isPaid ? 'bg-success' : 'bg-danger'} ${!permLoading && canPay ? 'cursor-pointer' : 'cursor-not-allowed disabled'
                                     } same-width-badge`}
                                     onClick={
                                       !permLoading && canPay
