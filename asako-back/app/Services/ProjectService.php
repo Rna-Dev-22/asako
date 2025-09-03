@@ -81,21 +81,45 @@ class ProjectService
         return $this->userService->getMembersByProject($projectId);
     }
 
-    public function getFilteredAndPaginatedMember(int $projectId, array $filters, int $perPage = User::USER_PAGINATION) : LengthAwarePaginator {
+    public function getFilteredAndPaginatedMember(
+        int $projectId,
+        array $filters,
+        int $perPage = User::USER_PAGINATION
+    ) : LengthAwarePaginator {
+        
+        if (!isset($filters['name']) && isset($filters['search'])) {
+            $filters['name'] = $filters['search'];
+        }
+
+        if (!isset($filters['profils']) && isset($filters['profil']) && $filters['profil'] !== '' && $filters['profil'] !== null) {
+            $filters['profils'] = [ (int) $filters['profil'] ];
+        } elseif (isset($filters['profils'])) {
+            $filters['profils'] = array_values(array_filter(array_map('intval', (array) $filters['profils'])));
+        }
+        
+        if (!isset($filters['roles']) && isset($filters['role']) && $filters['role'] !== '' && $filters['role'] !== null) {
+            $filters['roles'] = [ (int) $filters['role'] ];
+        } elseif (isset($filters['roles'])) {
+            $filters['roles'] = array_values(array_filter(array_map('intval', (array) $filters['roles'])));
+        }
+       
+        if (isset($filters['per_page']) && is_numeric($filters['per_page']) && (int)$filters['per_page'] > 0) {
+            $perPage = (int) $filters['per_page'];
+        } else {
+            
+            $filters['per_page'] = $perPage;
+        }
+        
         return $this->userService->getFilteredAndPaginatedMembersByProject($projectId, $filters, $perPage);
     }
 
     /**
      * addMember Ajoute un membre au projet
-     *
-     * @param  mixed $member
-     * @param  mixed $projectId
-     * @return void
      */
     public function addMember(array $member, int $projectId) : void {
         try {
             DB::transaction(function() use ($member, $projectId) {
-                $newMember = $this->userService->registerFromAddingMemberToProject($member);
+                $newMember = $this->userService->registerFromAddingMemberToProject($member, $projectId);
                 $this->projectUserProfilService->attributeProfil($newMember->id, $projectId, $member['profil_id']);
                 $profileExists = $this->projectUserProfilRepository->checkExistProjectUserProfil($projectId, $newMember->id);
                 if (!$profileExists) {
@@ -114,28 +138,17 @@ class ProjectService
             throw $e;
         }
     }
-    
     /**
      * removeMember Enleve un membre du projet
-     *
-     * @param  mixed $memberId
-     * @param  mixed $projectId
-     * @return void
      */
     public function removeMember(int $memberId, int $projectId) : void {
         DB::transaction(function() use ($memberId, $projectId) {
-            $this->projectUserProfilService->removeProfil($memberId, $projectId); 
+            $this->projectUserProfilService->removeProfil($memberId, $projectId);
             $this->projectUserRoleService->removeMemberFromProject($memberId, $projectId);
         });
     }
-    
     /**
      * updateMember Met à jour un membre du projet
-     *
-     * @param  mixed $member
-     * @param  mixed $projectId
-     * @param  mixed $memberId
-     * @return void
      */
     public function updateMember(array $member, int $projectId, int $memberId) : void {
         DB::transaction(function() use ($member, $projectId, $memberId) {
@@ -147,9 +160,6 @@ class ProjectService
 
     /**
      * Crée un nouveau projet
-     *
-     * @param CreateProjectRequest $request la requête contenant les informations du projet
-     * @return void
      */
     public function createProject(CreateProjectRequest $request) : Project {
         $data = $request->validated();
@@ -174,8 +184,6 @@ class ProjectService
 
     /**
      * Récupère tous les projets du client connecté
-     *
-     * @return Array les projets du client connecté et le nombre de projet
      */
     public function getClientConnectedProject(): array {
     $projects = $this->projectRepository->findLabelledByClient(auth()->user()->id);
@@ -200,23 +208,44 @@ class ProjectService
 
     /**
      * Met à jour le projet
-     * 
-     * @param UpdateProjectRequest $request la requête contenant les nouveaux informations du projet
-     * @param $id l'identifiant du projet
      */
     public function updateProject(UpdateProjectRequest $request, $id) : void {
         $data = $request->validated();
         $this->projectRepository->update($data, $id);
     }
 
-
     /**
      * Supprime le projet
-     * 
-     * @param integer $id l'identifiant du projet à supprimer
      */
     public function deleteProject($id) : void {
         $this->projectRepository->delete($id);
     }
+
+    public function updateRemunerationType(int $projectId, int $remunerationTypeId): void
+    {
+        $project = $this->projectRepository->findProjectModelById($projectId);
+        $project->remuneration_type_id = $remunerationTypeId;
+        $project->save();
+    }
+    public function getRemunerationType(int $projectId): ?int
+    {
+        $project = $this->projectRepository->findProjectModelById($projectId);
+        return $project->remuneration_type_id;
+    }
+    public function getRemunerationFixe($projectId, $userId): ?float
+    {
+        $remuneration = $this->projectRepository->findRemunerationFixeByUserAndProject($projectId, $userId);
+        return $remuneration ? $remuneration->salaire : null;
+    }
+     public function getUserPermissionsInProject(int $projectId, int $userId): ?array
+    {
+        return $this->userRepository->findUserPermissionsInProject($userId, $projectId);
+    }
+
+    public function getUserRolesInProject(int $projectId, int $userId): array
+    {
+        return $this->projectRepository->findUserRoleIdsInProject($projectId, $userId);
+    }
+
 
 }

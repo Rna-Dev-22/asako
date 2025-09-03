@@ -1,0 +1,136 @@
+.cardFilter {
+    box-shadow: none !important;
+}
+
+.btnDeleteFilter {
+    height: 47px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.remuneration-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+
+  .filter-group {
+    margin-bottom: 0;
+    min-width: 100px;
+
+    .form-label {
+      margin-bottom: 0.25rem;
+      font-size: 0.875rem;
+      color:var(--font-color-gray);
+    }
+
+    .form-control-sm {
+      min-width: 110px;
+    }
+  }
+
+  .reset-btn {
+    margin-left: 0.5rem;
+    height: 43px;
+    display: flex;
+    align-items: center;
+  }
+}
+
+
+.titreTableau{
+  padding-bottom: 30px !important;
+}
+
+ .table td {
+    vertical-align: middle !important;
+    font-size: 0.875rem !important;
+    white-space: nowrap;
+    padding: 3px 15px !important;
+}
+.annulationHeader{
+  background-color: var(--primary-color) !important;
+  color: var(--font-color-light) !important;
+  border: none !important;
+}
+
+.bold{
+  font-weight: bold !important;
+  color: var(--primary-color) !important;
+}
+.PrimePenaliteInput {
+  width: 100px !important;
+  text-align: right;
+  padding-right: 8px;
+}
+.salaire{
+  width: 4rem !important;
+  text-align: right;
+  padding-right: 8px;
+}
+.column {
+  width: 4rem !important;
+}
+
+.primeButton{
+  margin-left: 10px;
+  display: inline-block;
+}
+.penaliteButton{
+  margin-left: 10px;
+  display: inline-block;
+}
+
+.buttonValidate{
+width: 32px;
+height: 32px;
+box-shadow:0 2px 4px rgba(0,0,0,0.1) ;
+}
+
+.table td:nth-child(4),
+.table td:nth-child(5),
+.table th:nth-child(7) {
+  text-align: right !important;
+  padding: 15px !important;
+}
+
+.table td input[type="number"] {
+  text-align: right !important;
+  padding-right: 8px !important;
+}
+.status-column{
+  text-align: center !important;
+  padding-right: 12px !important;
+
+}
+
+.modal-header-custom {
+  background-color: var(--primary-color) !important;
+  color: var(--font-color-light);
+}
+
+.modal-title-custom {
+  color:var(--font-color-light);
+  font-weight: 600;
+}
+
+.modal-header-custom .btn-close {
+  filter: invert(1);
+}
+.ConfirmButton{
+  background-color: var(--danger-color) !important;
+}
+.same-width-badge {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px !important;
+  height: 20px; 
+  font-size: 1rem;
+  border-radius: 6px;
+  padding: 0 !important;
+  line-height: 1 !important;
+}
+.table-bordered th, .table-bordered td {
+    border: 1px solid var(--bg-button-task-hover) !important;
+}

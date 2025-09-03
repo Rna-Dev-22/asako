@@ -8,6 +8,8 @@ use App\Services\CashMovementService;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response as Http;
+use Throwable;
 
 class CashMovementController extends ConnectedController
 {
@@ -80,17 +82,20 @@ class CashMovementController extends ConnectedController
      *
      * @return JsonResponse
      */
-    public function addCashMovement(CashMovementRequest $request, $projectId) : JsonResponse {
+    public function addCashMovement(CashMovementRequest $request, int $projectId): JsonResponse {
         $data = $request->validated();
         try {
-            $cashMovement = $this->cashMovementService->addCashMovement($data, $projectId);
-            return response()->json($cashMovement);
-        } catch (\Exception $e) {
-            return responseWithErrorAndDefaultMessage($e);
+            $movement = $this->cashMovementService->addCashMovement($data, $projectId);
+            return response()->json([
+                'id'   => data_get($movement, 'id'),
+                'data' => $movement,
+            ], http::HTTP_CREATED);
+        } catch (Throwable $e) {
+            return responseWithErrorAndDefaultMessage($e); // gère code/trace/logs
         }
     }
 
-    
+
     /**
      * updateCashMovement API pour mettre à jour le mouvement de caisse
      *
@@ -98,11 +103,11 @@ class CashMovementController extends ConnectedController
      * @param  mixed $cashMovementId
      * @return JsonResponse
      */
-    public function updateCashMovement(CashMovementRequest $request,$projectId, $cashMovementId) : JsonResponse {
-        $data = $request->validated();
+    public function updateCashMovement(CashMovementRequest $request, $projectId, $cashMovementId) : JsonResponse {
+        $payload = $request->validated();
         try {
-            $this->cashMovementService->updateCashMovement($data, $cashMovementId);
-            return response()->json();
+            $updated = $this->cashMovementService->updateCashMovement($payload, $cashMovementId);
+            return response()->json($updated);
         } catch (\Exception $e) {
             return response()->json(['message'=>$e->getMessage()], 500);
         }

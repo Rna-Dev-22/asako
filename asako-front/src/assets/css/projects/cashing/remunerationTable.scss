@@ -56,11 +56,14 @@
   border-radius: 0.25rem;
   transition: background-color 0.3s ease;
 }
-.same-width-badge {
-  min-width: 4rem;
-  display: inline-block;
+.same-width-badge {  
+  width: 100px !important;
+  display: flex;
+  margin-left: 5% ;
+  justify-content: center;
+  align-items: center;
   text-align: center;
-  border-radius: 1rem;  
+  border-radius: 1rem;
 }
 .table-scroll-4 {
   max-height: 250px;
@@ -77,3 +80,22 @@
   gap: 20px;
 }
 
+.table td {
+    vertical-align: middle !important;
+    font-size: 0.875rem !important;
+    white-space: nowrap;
+    padding: 3px 15px !important;
+    height: 50px !important;
+}
+
+.bold{
+  font-weight: bold !important;
+  color: var(--primary-color) !important;
+}
+.status-column{
+  text-align: center !important;
+  justify-content: center !important;
+  align-items: center !important;
+  display: flex !important;
+  padding-right: 12px !important;
+}

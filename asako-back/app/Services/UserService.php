@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Mail\RegisterMail;
 use App\Models\Client;
-use App\Models\PasswordReset;
 use App\Models\User;
 use App\Repositories\UserRepository;
 use Illuminate\Database\Eloquent\Collection;
@@ -12,13 +11,14 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use App\Models\SalaireFixe;
 
 class UserService
 {
     protected $userRepository;
     protected $passwordResetService;
 
-    public function __construct(UserRepository $userRepository, PasswordResetService $passwordResetService) 
+    public function __construct(UserRepository $userRepository, PasswordResetService $passwordResetService)
     {
         $this->userRepository = $userRepository;
         $this->passwordResetService = $passwordResetService;
@@ -56,7 +56,7 @@ class UserService
         $expires = date("U") + 1800;
         return $token;
     }
-    
+
     /**
      * getUserProfilInProject Récupère l'utilisateur avec son profil dans un projet
      *
@@ -86,19 +86,67 @@ class UserService
         return $user;
     }
 
-    public function registerFromAddingMemberToProject(array $member) : User {
+    public function registerFromAddingMemberToProject(array $member, int $projectId) : User {
         try {
-            return $this->userRepository->create($member);
+     
+            $user = $this->userRepository->create($member);
+            
+            if (isset($member['salaire']) && $member['salaire'] !== null && $member['salaire'] !== '') {
+                $this->upsertSalaireFixe($user->id, $projectId, $member['salaire']);
+            }
+
+            return $user;
+
         } catch (\App\Exceptions\UserExistException $e) {
-            return $this->userRepository->findByMail($member['mail']);
+            // Si l’utilisateur existe déjà : récupérer l’existant + upsert salaire éventuel
+            $user = $this->userRepository->findByMail($member['mail']);
+
+            if ($user && isset($member['salaire']) && $member['salaire'] !== null && $member['salaire'] !== '') {
+                $this->upsertSalaireFixe($user->id, $projectId, $member['salaire']);
+            }
+
+            return $user;
         }
     }
 
+    /**
+     * Upsert dans `salaire_fixes` (clé unique user_id + project_id).
+     */
+    protected function upsertSalaireFixe(int $userId, int $projectId, $salaire) : void
+    {
+        $amount = is_numeric($salaire) ? (float)$salaire : null;
+        if ($amount === null) {
+            return;
+        }
+
+        SalaireFixe::updateOrCreate(
+            ['user_id' => $userId, 'project_id' => $projectId],
+            ['salaire' => $amount]
+        );
+    }
+
+  
     public function getMembersByProject(int $projectId) : Collection {
+        // Liste non paginée (période par défaut côté repo : année/mois courants)
         return $this->userRepository->findByProject($projectId);
     }
 
-    public function getFilteredAndPaginatedMembersByProject(int $projectId, array $filters, int $perPage = User::USER_PAGINATION) : LengthAwarePaginator {
+    public function getFilteredAndPaginatedMembersByProject(
+        int $projectId,
+        array $filters,
+        int $perPage = User::USER_PAGINATION
+    ) : LengthAwarePaginator {
+        if (!isset($filters['per_page'])) {
+            $filters['per_page'] = $perPage;
+        }
+        
+        if (!isset($filters['year']) || $filters['year'] === '' || $filters['year'] === null) {
+            $filters['year'] = (int) now()->year;
+        }
+        if (!isset($filters['month']) || $filters['month'] === '' || $filters['month'] === null) {
+            $filters['month'] = (int) now()->month;
+        }
+
         return $this->userRepository->findFilteredAndPaginatedByProject($projectId, $filters, $perPage);
     }
 
