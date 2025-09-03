@@ -5,18 +5,21 @@ namespace App\Repositories;
 use App\Models\Training;
 use App\Models\TrainingType;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Carbon;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class TrainingRepository
 {
-    public function getAllTrainings()
-    {
-        return Training::with('training_type')->get();
-    }
-
-    public function getPaginated($perPage = 10)
+    public function getAllTrainings(?int $projectId = null): Collection
     {
         return Training::with('training_type')
+            ->when($projectId, fn($q) => $q->where('project_id', $projectId), fn($q) => $q->whereRaw('0=1'))
+            ->get();
+    }
+
+    public function getPaginated(int $perPage = 10, ?int $projectId = null): LengthAwarePaginator
+    {
+        return Training::with('training_type')
+            ->when($projectId, fn($q) => $q->where('project_id', $projectId), fn($q) => $q->whereRaw('0=1'))
             ->orderByDesc('created_at')
             ->paginate($perPage);
     }
@@ -49,27 +52,27 @@ class TrainingRepository
 
     public function create(array $data): Training
     {
-        $training = Training::create($data);
+        return Training::create($data)->load('training_type');
+    }
+
+    public function find(int $id, ?int $projectId = null): Training
+    {
+        return Training::with('training_type')
+            ->where('id', $id)
+            ->when($projectId, fn($q) => $q->where('project_id', $projectId))
+            ->firstOrFail();
+    }
+
+    public function update(int $id, array $data, ?int $projectId = null): Training
+    {
+        $training = $this->find($id, $projectId);
+        $training->update($data);
         return $training->load('training_type');
     }
 
-
-    public function find(int $id): Training
+    public function delete(int $id, ?int $projectId = null): bool
     {
-        return Training::with('training_type')->findOrFail($id);
-    }
-
-    public function update(int $id, array $data): Training
-    {
-        $training = Training::findOrFail($id);
-        $training->update($data);
-        return $training;
-    }
-
-    public function delete(int $id): bool
-    {
-        $training = Training::findOrFail($id);
-        return $training->delete();
+        return $this->find($id, $projectId)->delete();
     }
 
     public function restore(int $id): Training
@@ -81,18 +84,23 @@ class TrainingRepository
 
     public function forceDelete(int $id): bool
     {
-        $training = Training::withTrashed()->findOrFail($id);
-        return $training->forceDelete();
+        return Training::withTrashed()->findOrFail($id)->forceDelete();
     }
 
-    public function getFilteredPaginated(array $filters, $perPage = 10)
+    public function getFilteredPaginated(array $filters, int $perPage = 10): LengthAwarePaginator
     {
         $query = Training::with('training_type');
+
+        if (empty($filters['project_id'])) {
+            return Training::whereRaw('0=1')->paginate($perPage);
+        }
+
+        $query->where('project_id', $filters['project_id']);
 
         if (!empty($filters['nom'])) {
             $query->where(function($q) use ($filters) {
                 $q->where('nom', 'like', '%' . $filters['nom'] . '%')
-                ->orWhere('description', 'like', '%' . $filters['nom'] . '%');
+                  ->orWhere('description', 'like', '%' . $filters['nom'] . '%');
             });
         }
 
