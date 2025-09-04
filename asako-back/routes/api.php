@@ -251,6 +251,8 @@ Route::group([
     Route::get('/', [TrainingController::class, 'index']);
     Route::post('/', [TrainingController::class, 'store']);
     Route::get('/filtered', [TrainingController::class, 'getFilteredTrainings']);
+    Route::get('/{id}/with-students', [TrainingController::class, 'showWithStudents']);
+    Route::post('/{id}/students/bulk-attach', [TrainingController::class, 'bulkAttachStudents']);
     Route::get('/{id}', [TrainingController::class, 'show']);
     Route::put('/{id}', [TrainingController::class, 'update']);
     Route::delete('/{id}', [TrainingController::class, 'destroy']);

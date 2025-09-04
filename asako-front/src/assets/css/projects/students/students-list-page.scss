@@ -57,7 +57,7 @@
 .voir-plus-btn {
   background: none;
   border: none;
-  color: var(--primary-color);
+  color: var(--link-color);
   padding: 0;
   font-size: 0.98em;
   margin-top: 0.35rem;
@@ -148,4 +148,29 @@
   text-decoration: underline;
   font-weight: 500;
   word-break: break-word;
+}
+
+.training-list__table thead th {
+  vertical-align: top !important;   /* ou middle si tu préfères centré verticalement */
+  padding-top: 0.6em;
+  padding-bottom: 0.6em;
+}
+
+.training-list__table thead th.col-formation {
+  text-align: center !important;
+}
+
+.td-formation {
+  min-width: 140px;
+  max-width: 220px;
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  text-align: left;
+}
+
+.no-break-text {
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: normal;
 }

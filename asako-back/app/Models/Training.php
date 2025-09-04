@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\StudentTraining;
 
 class Training extends Model
 {
@@ -38,5 +39,22 @@ class Training extends Model
     public function getTypeNameAttribute()
     {
         return $this->training_type ? $this->training_type->nom_type : null;
+    }
+
+    public function students()
+    {
+      return $this->belongsToMany(Student::class, 'student_training', 'training_id', 'student_id')
+          ->using(StudentTraining::class)
+          ->withPivot(['created_at','updated_at','deleted_at'])
+          ->withTimestamps()
+          ->wherePivotNull('deleted_at');
+    }
+
+    public function studentsWithTrashedPivot()
+    {
+      return $this->belongsToMany(Student::class, 'student_training', 'training_id', 'student_id')
+          ->using(StudentTraining::class)
+          ->withPivot(['created_at','updated_at','deleted_at'])
+          ->withTimestamps();
     }
 }

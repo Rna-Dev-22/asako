@@ -14,9 +14,9 @@ class StudentController extends Controller
         $this->studentService = $studentService;
     }
 
-    public function index(Request $request, $projectId)
+    public function index(Request $request, int $projectId)
     {
-        $perPage = $request->get('per_page', \App\Repositories\StudentRepository::DEFAULT_PER_PAGE);
+        $perPage = (int) $request->get('per_page', \App\Repositories\StudentRepository::DEFAULT_PER_PAGE);
 
         $filters = [
             'project_id' => $projectId,
@@ -36,16 +36,16 @@ class StudentController extends Controller
         ]);
     }
 
-    public function show($projectId, $id)
+    public function show(int $projectId, int $id)
     {
         $student = $this->studentService->getStudentById($id);
-        if (!$student || $student->project_id != $projectId) {
+        if (!$student || (int)$student->project_id !== (int)$projectId) {
             return response()->json(['message' => 'Étudiant introuvable dans ce projet'], 404);
         }
-        return response()->json($student);
+        return response()->json($student->load('trainings'));
     }
 
-    public function store(Request $request, $projectId)
+    public function store(Request $request, int $projectId)
     {
         $request->merge([
             'phone'         => $request->phone ?: null,
@@ -64,18 +64,21 @@ class StudentController extends Controller
             'remark'        => 'nullable|string',
             'facebook_name' => 'nullable|string|max:255',
             'facebook_link' => 'nullable|string|max:255',
+
+            'training_ids'   => 'sometimes|array',
+            'training_ids.*' => 'integer|exists:training,id',
         ]);
 
-        $validated['project_id'] = $projectId;
+        $validated['project_id'] = (int)$projectId;
 
         $student = $this->studentService->createStudent($validated);
         return response()->json($student, 201);
     }
 
-    public function update(Request $request, $projectId, $id)
+    public function update(Request $request, int $projectId, int $id)
     {
         $student = $this->studentService->getStudentById($id);
-        if (!$student || $student->project_id != $projectId) {
+        if (!$student || (int)$student->project_id !== (int)$projectId) {
             return response()->json(['message' => 'Étudiant introuvable dans ce projet'], 404);
         }
 
@@ -96,23 +99,25 @@ class StudentController extends Controller
             'remark'        => 'nullable|string',
             'facebook_name' => 'nullable|string|max:255',
             'facebook_link' => 'nullable|string|max:255',
+
+            'training_ids'   => 'sometimes|array',
+            'training_ids.*' => 'integer|exists:training,id',
         ]);
 
         $student = $this->studentService->updateStudent($id, $validated);
         return response()->json($student);
     }
 
-    public function destroy($projectId, $id)
+    public function destroy(int $projectId, int $id)
     {
         $student = $this->studentService->getStudentById($id);
-        if (!$student || $student->project_id != $projectId) {
+        if (!$student || (int)$student->project_id !== (int)$projectId) {
             return response()->json(['message' => 'Étudiant introuvable dans ce projet'], 404);
         }
 
         $deleted = $this->studentService->deleteStudent($id);
-        if ($deleted) {
-            return response()->json(['message' => 'Étudiant supprimé avec succès']);
-        }
-        return response()->json(['message' => 'Erreur lors de la suppression'], 500);
+        return $deleted
+            ? response()->json(['message' => 'Étudiant supprimé avec succès'])
+            : response()->json(['message' => 'Erreur lors de la suppression'], 500);
     }
 }
