@@ -11,6 +11,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
     // State pour montrer ou non le modal
     const [show, setShow] = useState(false);
     const [loadSubmit, setLoadSubmit] = useState(false);
+    const ROLE_PERSONNEL_ADMIN = "3";
 
     // Type de rémunération du projet (1=fixed, 2=variable)
     const [remType, setRemType] = useState(null);
@@ -41,7 +42,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
         }));
         setSelectedOptions({
             roles: isTrainersRoute ? [{ value: formateurRoleId, label: "Formateur" }] : [],
-            profil_id: isTrainersRoute ? "3" : ""
+            profil_id: isTrainersRoute ? ROLE_PERSONNEL_ADMIN : ""
         });
     }, [optionData, isTrainersRoute]);
 
@@ -88,7 +89,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
         });
         setSelectedOptions({
             roles: isTrainersRoute ? [{ value: formateurRoleId, label: "Formateur" }] : [],
-            profil_id: isTrainersRoute ? "3" : ""
+            profil_id: isTrainersRoute ? ROLE_PERSONNEL_ADMIN : ""
         });
         onLoad(false);
     };
