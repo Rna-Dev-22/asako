@@ -3,16 +3,20 @@ import FormMultiSelect from "components/FormMultiSelect.jsx";
 import React, { useEffect, useState } from "react";
 import { Col, Form, Modal, Row, Spinner } from "react-bootstrap";
 import teamService from "services/teamService";
-import { formatMemberForm } from "utils/FormFormatter";
 import FormSelect from "components/FormSelect.jsx";
+import notifyService from "services/notifyService";
+import projectService from "services/projectService"; // ← AJOUT
 
 const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRoute }) => {
     // State pour montrer ou non le modal
     const [show, setShow] = useState(false);
     const [loadSubmit, setLoadSubmit] = useState(false);
+    const ROLE_PERSONNEL_ADMIN = "3";
 
-    // Les informations controllées du formulaire
-    const [formData, setFormData] = useState({
+    // Type de rémunération du projet (1=fixed, 2=variable)
+    const [remType, setRemType] = useState(null);
+
+    const initialFormData = {
         first_name: "",
         last_name: "",
         name: "",
@@ -21,106 +25,85 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
         mail: "",
         facebook_link: "",
         facebook_username: "",
-        profil_id: ""
-    });
+        profil_id: "",
+        salaire: ""
+    };
 
-    // Les options selectionnés dans les multi-selects
-    const [selectedOptions, setSelectedOptions] = useState({
-        roles: [],
-        profil_id: ""
-    });
-
-    // Les erreurs de validation du formulaire
+    const [formData, setFormData] = useState(initialFormData);
+    const [selectedOptions, setSelectedOptions] = useState({ roles: [], profil_id: "" });
     const [errors, setErrors] = useState({});
 
     useEffect(() => {
         const formateurRoleId = optionData.roles.find(role => role.label === "Formateur")?.value || "";
-        setFormData({
-            first_name: "",
-            last_name: "",
-            name: "",
+        setFormData(prev => ({
+            ...initialFormData,
             roles: isTrainersRoute ? [formateurRoleId] : [],
-            phone: "",
-            mail: "",
-            facebook_link: "",
-            facebook_username: "",
-            profil_id: isTrainersRoute ? "3" : ""
-        });
+            profil_id: isTrainersRoute ? ROLE_PERSONNEL_ADMIN : "",
+        }));
         setSelectedOptions({
             roles: isTrainersRoute ? [{ value: formateurRoleId, label: "Formateur" }] : [],
-            profil_id: isTrainersRoute ? "3" : ""
+            profil_id: isTrainersRoute ? ROLE_PERSONNEL_ADMIN : ""
         });
     }, [optionData, isTrainersRoute]);
 
-    // Changer la valeur d'une input
+    const fetchRemType = async () => {
+        try {
+            const res = await projectService.getProjectById(projectId);
+            const p = res?.data ?? res;
+            setRemType(Number(p?.remuneration_type_id) || null);
+        } catch {
+            setRemType(null);
+        }
+    };
+
     const handleInputChange = (e) => {
-        const {name, value} = e.target;
-        setFormData({
-            ...formData,
-            [name]: value
-        });
-    }
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+    };
 
     const handleRolesChange = (selected) => {
         if (!isTrainersRoute) {
             const roles = selected.map(option => option.value);
-            setFormData({
-                ...formData,
-                roles: roles
-            });
-            setSelectedOptions({
-                ...selectedOptions,
-                roles: selected
-            });
+            setFormData(prev => ({ ...prev, roles }));
+            setSelectedOptions(prev => ({ ...prev, roles: selected }));
         }
     };
 
     const handleProfilChange = (e) => {
         const { value } = e.target;
         if (!isTrainersRoute) {
-            setFormData({
-                ...formData,
-                profil_id: value
-            });
-            setSelectedOptions({
-                ...selectedOptions,
-                profil_id: value
-            });
+            setFormData(prev => ({ ...prev, profil_id: value }));
+            setSelectedOptions(prev => ({ ...prev, profil_id: value }));
         }
-    }
+    };
 
-    const handleShow = () => {
+    const handleShow = async () => {
         setShow(true);
         onLoad(true);
-        const formateurRoleId = optionData.roles.find(role => role.label === "formateur")?.value || "";
+        await fetchRemType(); // ← récupérer le type à l’ouverture
+        const formateurRoleId = optionData.roles.find(role => role.label === "Formateur")?.value || "";
         setFormData({
-            first_name: "",
-            last_name: "",
-            name: "",
+            ...initialFormData,
             roles: isTrainersRoute ? [formateurRoleId] : [],
-            phone: "",
-            mail: "",
-            facebook_link: "",
-            facebook_username: "",
-            profil_id: isTrainersRoute ? "3" : ""
+            profil_id: isTrainersRoute ? ROLE_PERSONNEL_ADMIN : "",
         });
         setSelectedOptions({
             roles: isTrainersRoute ? [{ value: formateurRoleId, label: "Formateur" }] : [],
-            profil_id: isTrainersRoute ? "3" : ""
+            profil_id: isTrainersRoute ? ROLE_PERSONNEL_ADMIN : ""
         });
-    }
+        onLoad(false);
+    };
 
-    // Fermer le modal
     const handleClose = () => {
         setShow(false);
         onLoad(false);
     };
 
-    // Submitter le formulaire
     const handleSubmit = async (e) => {
         e.preventDefault();
         onLoad(true);
         setLoadSubmit(true);
+        setErrors({});
 
         if (!formData.mail || !formData.mail.trim()) {
             setErrors({ mail: ["Email requis"] });
@@ -128,11 +111,29 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
             setLoadSubmit(false);
             return;
         }
+        
+        const payload = {
+            ...formData,
+            contact: {
+                phone: formData.phone,
+                facebook_link: formData.facebook_link,
+                facebook_username: formData.facebook_username
+            }
+        };
+        delete payload.phone;
+        delete payload.facebook_link;
+        delete payload.facebook_username;
 
-        const userId = generateUserIdFromForm(formData);
+        // Si projet en rémunération VARIABLE, ne pas envoyer salaire
+        if (remType !== 1) {
+            delete payload.salaire;
+        }
+
         try {
             const existingMembers = await teamService.getMemberByProjectId(projectId);
-            const profileId = isTrainersRoute ? "3" : formData.profil_id;
+
+            const profileId = isTrainersRoute ? ROLE_PERSONNEL_ADMIN : formData.profil_id;
+            const userId = generateUserIdFromForm(formData);
             const userExists = existingMembers.some(member =>
                 member.user_id === userId &&
                 member.project_id === parseInt(projectId) &&
@@ -146,8 +147,15 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                 setLoadSubmit(false);
                 return;
             }
-            const formattedData = formatMemberForm(formData);
-            await teamService.addNewMemberToProject(formattedData, projectId);
+
+            await teamService.addNewMemberToProject(payload, projectId);
+
+            notifyService.success(
+                <div>
+                    <strong>{formData.first_name} {formData.last_name}</strong> a été ajouté(e) au projet avec succès.
+                </div>
+            );
+
             loadData();
             handleClose();
         } catch (error) {
@@ -158,158 +166,139 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
         }
     };
 
-    // Fonction placeholder pour générer un user_id (à adapter)
     const generateUserIdFromForm = (formData) => {
-        return formData.mail ? hashEmail(formData.mail) : Math.floor(Math.random() * 1000); // Exemple fictif
+        return formData.mail ? hashEmail(formData.mail) : Math.floor(Math.random() * 1000);        
     };
+    const hashEmail = (email) =>
+        email.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0) % 1000;
 
-    const hashEmail = (email) => {
-        return email.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) % 1000;
-    };
+    const showError = (field) =>
+        errors[field]?.[0] || errors[field] || (errors.general ? errors.general : null);
 
-    // Affiche l'erreur du field désigné
-    const showError = (field) => {
-        if (errors[field] && errors[field].length > 0) {
-            return errors[field][0];
-        }
-        return errors[field] || (errors.general ? errors.general : null);
-    };
-
+    const isFixe = remType === 1;
 
     return (
         <>
-            <button 
-                className="asako-btn asako-btn-primary"
-                onClick={handleShow}
-            >
+            <button className="asako-btn asako-btn-primary" onClick={handleShow}>
                 {isTrainersRoute ? "Ajouter un nouveau formateur" : "Ajouter un nouveau membre"}
             </button>
-        
-            <Modal show={show} centered dialogClassName="asako__modal new-member__modal" size={"xl"}>
+
+            <Modal show={show} centered dialogClassName="asako__modal new-member__modal" size="xl">
                 <Modal.Header className="header">
                     <Modal.Title>
                         <h4>{isTrainersRoute ? "Ajouter un nouveau formateur" : "Ajouter un nouveau membre"}</h4>
                     </Modal.Title>
                     <i className="bi bi-x-lg" onClick={handleClose}></i>
                 </Modal.Header>
+
                 <Modal.Body className="form">
                     <Form onSubmit={handleSubmit}>
-                        <Row>
-                            <Col md={6} className="mb-3">
+                        {/* Ligne 1 : Prénom / Nom */}
+                        <Row className="gy-4">
+                            <Col md={6} className="mb-0">
                                 <FormText
-                                    name={"first_name"}
-                                    label={"Prénom"}
-                                    classIcon={"bi bi-person-fill"}
-                                    placeholder={"Prénom"}
-                                    value={formData.first_name}
-                                    handleChange={handleInputChange}
-                                    error={showError("first_name")}
-                                    autoFocus={true}
+                                    name="first_name" label="Prénom" classIcon="bi bi-person-fill"
+                                    placeholder="Prénom" value={formData.first_name}
+                                    handleChange={handleInputChange} error={showError("first_name")}
+                                    autoFocus required
+                                />
+                            </Col>
+                            <Col md={6} className="mb-0">
+                                <FormText
+                                    name="last_name" label="Nom" classIcon="bi bi-person-fill"
+                                    placeholder="Nom" value={formData.last_name}
+                                    handleChange={handleInputChange} error={showError("last_name")}
                                     required
                                 />
                             </Col>
-
-                            <Col md={6} className="mb-3">
-                                <FormText
-                                    name={"last_name"}
-                                    label={"Nom"}
-                                    classIcon={"bi bi-person-fill"}
-                                    placeholder={"Nom"}
-                                    value={formData.last_name}
-                                    handleChange={handleInputChange}
-                                    error={showError("last_name")}
-                                    required
-                                />
-                            </Col>
-
-                            <Col md={10} className="mb-3">
-                                <FormMultiSelect
-                                    name={"roles"}
-                                    label={"Poste"}
-                                    classIcon={"bi bi-person-badge"}
-                                    placeholder={"Poste"}
-                                    value={selectedOptions.roles}
-                                    options={optionData.roles}
-                                    handleChange={isTrainersRoute ? () => {} : handleRolesChange}
-                                    error={showError("roles")}
-                                    isDisabled={isTrainersRoute}
-                                    required
-                                />
-                            </Col>
-
-                            <Col md={2} className="mb-3">
-                                <FormSelect
-                                    name={"profil_id"}
-                                    label={"Profil"}
-                                    classIcon={"bi bi-person-badge"}
-                                    placeholder={"Profil"}
-                                    error={showError("profil_id")}
-                                    options={optionData.profils}
-                                    handleChange={isTrainersRoute ? () => {} : handleProfilChange}
-                                    value={formData.profil_id}
-                                    disabled={isTrainersRoute}
-                                    required
-                                />
-                            </Col>
-
-
-                            <Col md={6} className="mb-3">
-                                <FormText
-                                    name={"phone"}
-                                    label={"Téléphone"}
-                                    classIcon={"bi bi-phone-fill"}
-                                    placeholder={"Téléphone"}
-                                    value={formData.phone}
-                                    handleChange={handleInputChange}
-                                    error={showError("contact.phone")}
-                                    required
-                                />
-                            </Col>
-
-                            <Col md={6} className="mb-3">
-                                <FormText
-                                    name={"mail"}
-                                    label={"Addresse éléctronique"}
-                                    classIcon={"bi bi-envelope-fill"}
-                                    placeholder={"Addresse éléctronique"}
-                                    value={formData.mail}
-                                    handleChange={handleInputChange}
-                                    error={showError("contact.mail")}
-                                    required
-                                />
-                            </Col>
-
-                            <Col md={6} className="mb-3">
-                                <FormText
-                                    name={"facebook_username"}
-                                    label={"Nom d'utilisateur facebook"}
-                                    classIcon={"bi bi-facebook"}
-                                    placeholder={"Nom d'utilisateur facebook"}
-                                    value={formData.facebook_username}
-                                    handleChange={handleInputChange}
-                                    error={showError("contact.facebook_username")}
-                                />
-                            </Col>
-                            
-                            <Col md={6} className="mb-3">
-                                <FormText
-                                    name={"facebook_link"}
-                                    label={"Lien du compte facebook"}
-                                    classIcon={"bi bi-hash"}
-                                    placeholder={"Lien du compte facebook"}
-                                    value={formData.facebook_link}
-                                    handleChange={handleInputChange}
-                                    error={showError("contact.facebook_link")}
-                                />
-                            </Col>
-
                         </Row>
-                        <button className="asako-btn asako-btn-primary w-50" disabled={loadSubmit}>Enregistrer {loadSubmit && <Spinner size="sm"/>}</button>
+
+                        {/* Ligne 2 : Poste / Profil / (Salaire si FIXE) */}
+                        <Row className="gy-4 mt-3">
+                            <Col md={6} className="mb-0">
+                                <FormMultiSelect
+                                    name="roles" label="Poste" classIcon="bi bi-person-badge"
+                                    placeholder="Poste" value={selectedOptions.roles}
+                                    options={optionData.roles}
+                                    handleChange={isTrainersRoute ? () => { } : handleRolesChange}
+                                    error={showError("roles")} isDisabled={isTrainersRoute}
+                                    classNamePrefix="rs" required
+                                />
+                            </Col>
+
+                            <Col md={isFixe ? 3 : 6} className="mb-0">
+                                <FormSelect
+                                    name="profil_id" label="Profil" classIcon="bi bi-person-badge"
+                                    placeholder="Profil" error={showError("profil_id")}
+                                    options={optionData.profils}
+                                    handleChange={isTrainersRoute ? () => { } : handleProfilChange}
+                                    value={formData.profil_id} disabled={isTrainersRoute} required
+                                />
+                            </Col>
+
+                            {isFixe && (
+                                <Col md={3} className="mb-0">
+                                    <FormText
+                                        name="salaire" label="Salaire" classIcon="bi bi-currency-dollar"
+                                        placeholder="Salaire" value={formData.salaire || ""}
+                                        handleChange={handleInputChange} error={showError("salaire")}
+                                        required
+                                    />
+                                </Col>
+                            )}
+                        </Row>
+
+                        {/* Ligne 3 : Téléphone / Email */}
+                        <Row className="gy-4  mt-3">
+                            <Col md={6} className="mb-0">
+                                <FormText
+                                    name="phone" label="Téléphone" classIcon="bi bi-phone-fill"
+                                    placeholder="Téléphone" value={formData.phone}
+                                    handleChange={handleInputChange} error={showError("contact.phone")}
+                                    required
+                                />
+                            </Col>
+                            <Col md={6} className="mb-0">
+                                <FormText
+                                    name="mail" label="Adresse électronique" classIcon="bi bi-envelope-fill"
+                                    placeholder="Adresse électronique" value={formData.mail}
+                                    handleChange={handleInputChange} error={showError("contact.mail")}
+                                    required
+                                />
+                            </Col>
+                        </Row>
+
+                        {/* Ligne 4 : Facebook username / link */}
+                        <Row className="gy-4 mt-3">
+                            <Col md={6} className="mb-0">
+                                <FormText
+                                    name="facebook_username" label="Nom d'utilisateur Facebook" classIcon="bi bi-facebook"
+                                    placeholder="Nom d'utilisateur Facebook" value={formData.facebook_username}
+                                    handleChange={handleInputChange} error={showError("contact.facebook_username")}
+                                />
+                            </Col>
+                            <Col md={6} className="mb-0">
+                                <FormText
+                                    name="facebook_link" label="Lien du compte Facebook" classIcon="bi bi-hash"
+                                    placeholder="Lien du compte Facebook" value={formData.facebook_link}
+                                    handleChange={handleInputChange} error={showError("contact.facebook_link")}
+                                />
+                            </Col>
+                        </Row>
+
+                        <div className="d-flex justify-content-center mt-4">
+                            <button className="asako-btn asako-btn-primary w-50" disabled={loadSubmit}>
+                                Enregistrer {loadSubmit && <Spinner size="sm" />}
+                            </button>
+                        </div>
+
                         {errors.general && <p style={{ color: "red" }}>{errors.general}</p>}
                     </Form>
+
                 </Modal.Body>
             </Modal>
         </>
-    )
-}
+    );
+};
+
 export default NewMemberModal;

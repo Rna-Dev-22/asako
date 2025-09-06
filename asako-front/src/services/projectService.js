@@ -1,85 +1,149 @@
 import getAxiosInstance from "config/axiosConfig";
 
 const projectService = {
+  getUserProfil: async (userId, projectId) => {
+    const response = await getAxiosInstance().get(
+      `v1/projects/${projectId}/user-profils/${userId}`
+    );
+    return response.data;
+  },
 
-    getUserProfil: async (userId, projectId) => {
-        const response = await getAxiosInstance().get(`v1/projects/${projectId}/user-profils/${userId}`);
-        return response.data;
+  /** Récupère tous les types de projets */
+  getAllTypeProject: async () => {
+      const response = await getAxiosInstance().get(`/v1/projects/types`);
+      return response.data;
     },
 
-    /**
-     * Récupère tous les types de projets
-     * 
-     * @returns Tous les types de projets
-     */
-    getAllTypeProject: async () => {
-        try {
-            const response = await getAxiosInstance().get(`/v1/projects/types`);
-            return response.data;
-        } catch (error) {
-            throw error;
-        }
-    },
-
-    /**
-     * Récupère la liste des projets de l'utilisateur connecté.
-     * 
-     * @returns Array
-     */
     getClientConnectedProject: async () => {
-        try {
-            const response = await getAxiosInstance().get(`/v1/projects`);
-            return response.data[0];
-        } catch (error) {
-            throw error;
-        }
-    },
+      const response = await getAxiosInstance().get(`/v1/projects`);
+      return response.data[0];
+  },
+  createProject: async (data) => {
+    const response = await getAxiosInstance().post(`/v1/projects`, data);
+    return response.data;
+  },
 
-    /**
-     * Enregistre un nouveau projet.
-     * 
-     * @param {Array} data Les informations du nouveau projet
-     * @returns 
-     */
-    createProject: async (data) => {
-        try {
-            const response = await getAxiosInstance().post(`/v1/projects`, data);
-            return response.data;
-        } catch (error) {
-            throw error;
-        }
-    },
+  /** Mise à jour projet */
+  updateProject: async (data, id) => {
+    const response = await getAxiosInstance().put(`/v1/projects/${id}`, data);
+    return response.data[0];
+  },
 
-    updateProject: async (data, id) => {
-        try {
-            const response = await getAxiosInstance().put(`/v1/projects/${id}`, data);
-            return response.data[0];
-        } catch (error) {
-            throw error;
-        }
-    },
+  /** Suppression projet */
+  deleteProject: async (id) => {
+    const response = await getAxiosInstance().delete(`/v1/projects/${id}`);
+    return response.data[0];
+  },
 
-    deleteProject: async (id) => {
-        try {
-            const response = await getAxiosInstance().delete(`/v1/projects/${id}`);
-            return response.data[0];
-        } catch (error) {
-            throw error;
-        }
+  /** Type du projet (id) */
+  getProjectType: async (id) => {
+    const response = await getAxiosInstance().get(`/v1/projects/${id}`);
+    return response.data.project_type_id;
+  },
+
+  /** Projet par id (retourne au moins { id, name, project_type_id, remuneration_type_id }) */
+  getProjectById: async (projectId) => {
+    const response = await getAxiosInstance().get(`/v1/projects/${projectId}`);
+    return response.data;
     },
 
 
-    getProjectType: async (id) => {
-        try {
-            const response = await getAxiosInstance().get(`/v1/projects/${id}`);
-            return response.data.project_type_id;
-        }catch (error) {
-            console.error("Erreur dans getProjectType:", error);
-            throw error;
-        }
+    getRemunerationType: async (projectId) => {
+      const response = await getAxiosInstance().get(
+        `/v1/projects/${projectId}/remuneration-type`
+      );
+      return response.data;
+    },
+    updateRemunerationType: async (projectId, typeId) => {
+      const response = await getAxiosInstance().put(
+        `/v1/projects/${projectId}/remuneration-type`,
+        { remuneration_type_id: typeId }
+      );
+      return response.data;
+  },
+
+  getRemunerationFixe: async (projectId, userId) => {
+    try {
+      const response = await getAxiosInstance().get(
+        `/v1/projects/${projectId}/members/${userId}/remuneration-fixe`
+      );
+      return response.data;
+    } catch (error) {
+      if (error?.response?.status === 404) {
+        return { salaire: null };
+      }
+      throw error;
     }
+  },
 
-}
+  updateRemunerationFixe: async (projectId, userId, salaire) => {
+    const response = await getAxiosInstance().put(
+      `/v1/projects/${projectId}/members/${userId}/remuneration-fixe`,
+      { salaire }
+    );
+    return response.data;
+  },
 
+  getUserRoles: async (userId, projectId) => {
+    const res = await getAxiosInstance().get(
+      `/v1/projects/${projectId}/user-roles/${userId}`
+    );
+    return res.data;
+  },
+
+  getRemFixes: async (projectId, { year, month, userIds = [] } = {}) => {
+    const params = new URLSearchParams();
+    if (year) params.set("year", year);
+    if (month) params.set("month", month);
+    userIds.forEach((id) => params.append("user_ids[]", id));
+
+    const res = await getAxiosInstance().get(
+      `/v1/projects/${projectId}/remunerations-fixes?${params.toString()}`
+    );
+    return res.data;
+  },
+
+  upsertRemFix: async (projectId, payload) => {
+    const res = await getAxiosInstance().post(
+      `/v1/projects/${projectId}/remunerations-fixes`,
+      payload
+    );
+    return res.data;
+  },
+
+  /**
+   * Met à jour uniquement les montants (prime, pénalité, total) d’une ligne
+   */
+  updateRemFixAmounts: async (remFixId, { prime, penalite, salaire_total }) => {
+    const res = await getAxiosInstance().put(
+      `/v1/remuneration-fixe/${remFixId}/amounts`,
+      { prime, penalite, salaire_total }
+    );
+    return res.data;
+  },
+
+  /**
+   * Met à jour le statut payé/non payé d’une ligne
+   */
+  updateRemFixStatus: async (remFixId, status) => {
+    const res = await getAxiosInstance().put(
+      `/v1/remuneration-fixe/${remFixId}/status`,
+      { status: !!status }
+    );
+    return res.data;
+  },
+  updateRemFixCashMovement: async (remFixId, cashMovementId) => {
+    const res = await getAxiosInstance().put(
+      `/v1/remuneration-fixe/${remFixId}/cash-movement`,
+      { cash_movement_id: cashMovementId }
+    );
+    return res.data;
+  },
+  getAllRemunerationTypes: async () => {
+    const response = await getAxiosInstance().get(`/v1/remuneration-types`);
+    return response.data;
+  },
+
+};
 
 export default projectService;

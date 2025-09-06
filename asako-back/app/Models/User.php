@@ -8,6 +8,9 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Tymon\JWTAuth\Contracts\JWTSubject;
+use App\Models\Profil;
+use App\Models\Role;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class User extends Authenticatable implements JWTSubject
 {
@@ -85,4 +88,59 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasMany(\App\Models\TaskCardResponsibleMember::class, 'user_id');
     }
 
+      public function profil(): BelongsToMany
+    {
+        return $this->belongsToMany(\App\Models\Profil::class, 'project_user_profils', 'user_id', 'profil_id')
+            ->withPivot(['project_id', 'deleted_at']);
+           
+    }
+    /**
+     * Rôles de l'utilisateur par projet (pivot: project_user_roles).
+     * Filtre par défaut les pivots soft-supprimés (deleted_at IS NULL).
+     */
+     public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(\App\Models\Role::class, 'project_user_roles', 'user_id', 'role_id')
+            ->withPivot(['project_id', 'deleted_at'])
+            ->wherePivotNull('deleted_at');
+    }
+
+    /**
+     * Rôles dans un projet donné (tient compte du filtre deleted_at).
+     */
+    public function rolesInProject(int $projectId): BelongsToMany
+    {
+        return $this->roles()->wherePivot('project_id', $projectId);
+    }
+
+    /**
+     * Profil dans un projet donné (retourne le premier si unique).
+     */
+    public function profilInProject(int $projectId): ?\App\Models\Profil
+    {
+        return $this->profil()->wherePivot('project_id', $projectId)->first();
+    }
+    /**
+     * Vérifie si l'utilisateur possède un rôle (id ou nom) dans un projet.
+     */
+    public function hasRoleInProject(int $projectId, $roleIdOrName): bool
+    {
+        $q = $this->rolesInProject($projectId);
+
+        if (is_numeric($roleIdOrName)) {
+            $q->where('roles.id', (int)$roleIdOrName);
+        } else {
+            $q->where('roles.name', (string)$roleIdOrName);
+        }
+
+        return $q->exists();
+    }
+
+    /**
+     * (Optionnel) Nom complet en accessoire.
+     */
+    public function getFullNameAttribute(): string
+    {
+        return trim(($this->first_name ?? '') . ' ' . ($this->last_name ?? ''));
+    }
 }
