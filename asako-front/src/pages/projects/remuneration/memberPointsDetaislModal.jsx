@@ -245,9 +245,9 @@ const MemberPointsDetaislModal = ({ show, onClose, user, projectId }) => {
             ) : allZero ? (
               <div
                 className="text-muted text-center d-flex justify-content-center align-items-center"
-                style={{ minHeight: 180 }}
+                style={{ minHeight: 30 }}
               >
-                Aucun enregistrement de points disponible pour cette année.
+                <p className="noSalary">Aucun enregistrement de salaire disponible pour cette année.</p>
               </div>
             ) : (
               <div className="member-details-modal__chart">
