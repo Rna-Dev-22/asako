@@ -100,6 +100,8 @@ Route::group([
     Route::get('/{projectId}/remunerations-fixes-paginated', [RemunerationFixeController::class, 'getFilteredByProjectPaginated']);
     Route::get('/{projectId}/user-roles/{userId}', [ProjectController::class, 'getUserRolesInProject']);
     Route::get('{projectId}/members-filtered', [ProjectController::class, 'getFilteredAndPaginatedMembers']);
+    Route::get('/{projectId}/trainers/{userId}/trainings', [TrainingController::class, 'getTrainerTrainingsByUser']);
+    Route::post('/{projectId}/trainers/{userId}/trainings/sync', [TrainingController::class, 'syncTrainerTrainings']);
 
 });
 
@@ -263,6 +265,9 @@ Route::group([
     Route::get('/filtered', [TrainingController::class, 'getFilteredTrainings']);
     Route::get('/{id}/with-students', [TrainingController::class, 'showWithStudents']);
     Route::post('/{id}/students/bulk-attach', [TrainingController::class, 'bulkAttachStudents']);
+    Route::get('/{id}/with-trainers', [TrainingController::class, 'showWithTrainers']);
+    Route::post('/{id}/trainers/bulk-attach', [TrainingController::class, 'bulkAttachTrainers']);
+    Route::post('/{id}/trainers/sync', [TrainingController::class, 'softSyncTrainers']);
     Route::get('/{id}', [TrainingController::class, 'show']);
     Route::put('/{id}', [TrainingController::class, 'update']);
     Route::delete('/{id}', [TrainingController::class, 'destroy']);
