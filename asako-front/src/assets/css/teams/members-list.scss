@@ -152,6 +152,36 @@
             justify-content: flex-end;
             padding: 10px;
         }
+
+        /* Quand le menu est ouvert ou que le bouton est activé */
+        .see-trainings-btn.btn-light.dropdown-toggle.show,
+        .see-trainings-btn.btn-light:active,
+        .dropdown.show > .see-trainings-btn.btn-light.dropdown-toggle {
+            background-color: var(--primary-color-light) !important;
+            border-color: var(--primary-color) !important;
+            color: var(--font-color) !important;
+        }
+
+        /* Repos + hover (menu fermé) */
+        .see-trainings-btn.btn-light {
+            background-color: var(--font-color-light) !important; /* toujours blanc au repos */
+            border-color: var(--primary-color-light) !important;  /* gris clair */
+            color: var(--font-color) !important;
+        }
+
+        .see-trainings-btn.btn-light:hover:not(.show):not(:active) {
+            background-color: var(--primary-color-light) !important;
+            border-color: var(--primary-color) !important;
+            color: var(--font-color) !important;
+        }
+
+        /* Annuler le fond gris laissé par Bootstrap sur focus */
+        .see-trainings-btn.btn-light:focus,
+        .see-trainings-btn.btn-light:focus-visible {
+            background-color: var(--font-color-light) !important; /* toujours blanc au repos */
+            border-color: var(--primary-color-light) !important;  /* gris clair */
+            color: var(--font-color) !important; /* halo bleu discret */
+        }
     }
 
     .member-card:hover {

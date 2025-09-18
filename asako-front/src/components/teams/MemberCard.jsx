@@ -1,28 +1,31 @@
-import React, { useMemo } from "react";
-import { Badge, Card, Col, Row } from "react-bootstrap";
+import React, { useMemo, useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { Badge, Card, Col, Row, Spinner, Dropdown } from "react-bootstrap";
 import ModifyMemberModal from "./ModifyMemberModal.jsx";
 import ModifyFormateurModal from "./ModifyFormateurModal.jsx";
 import RemoveMemberModal from "./RemoveMemberModal.jsx";
 import RemoveFormateurModal from "./RemoveFormateurModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
+import teamService from "services/teamService";
 
 const MemberCard = ({
   member = {},
   loadData,
   optionData,
   isTrainersRoute,
-  remunerationTypeId,  
+  remunerationTypeId,
   canSeeAllSalaries,
   canModify,
 }) => {
   const { userInfo } = useProfil();
+  const { projectId } = useParams();
 
   const isMe = String(member?.id ?? "") === String(
     userInfo?.id ?? userInfo?.user_id ?? userInfo?.user?.id ?? ""
   );
 
   const canSeeThisSalary = remunerationTypeId === 1 && (canSeeAllSalaries || isMe);
-  
+
   const formatAr = (val) => {
     if (val === null || val === undefined || val === "") return null;
     const n = Number(val);
@@ -48,6 +51,99 @@ const MemberCard = ({
 
   const ModifyModalComponent = isTrainersRoute ? ModifyFormateurModal : ModifyMemberModal;
   const RemoveModalComponent = isTrainersRoute ? RemoveFormateurModal : RemoveMemberModal;
+
+  const [trainerTrainings, setTrainerTrainings] = useState([]);
+  const [trainingsLoading, setTrainingsLoading] = useState(false);
+  const [trainingsError, setTrainingsError] = useState("");
+
+  useEffect(() => {
+    let on = true;
+    const fetchTrainings = async () => {
+      if (!isTrainersRoute) return;
+      if (!member?.id || !projectId) return;
+      setTrainingsLoading(true);
+      setTrainingsError("");
+      try {
+        const res = await teamService.getTrainerTrainings(Number(projectId), Number(member.id));
+        const list = Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
+        if (on) {
+          setTrainerTrainings(list);
+        }
+      } catch (e) {
+        if (on) {
+          setTrainerTrainings([]);
+          setTrainingsError("Échec du chargement des formations.");
+        }
+      } finally {
+        on && setTrainingsLoading(false);
+      }
+    };
+    fetchTrainings();
+    return () => { on = false; };
+  }, [isTrainersRoute, member?.id, projectId]);
+
+  const renderTrainerTrainingsMenu = () => {
+    if (!isTrainersRoute) return null;
+
+    const label = (t) => (t?.nom ?? t?.name ?? "Formation");
+
+    const pillStyle = {
+      color: "var(--font-color)",
+      padding: "1px 8px",
+      display: "inline-block",
+      maxWidth: 210,
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+    };
+
+    return (
+      <Dropdown>
+        <Dropdown.Toggle variant="light" size="sm" className="see-trainings-btn">
+          {trainingsLoading ? (
+            <>
+              <Spinner animation="border" size="sm" className="me-2" /> Chargement
+            </>
+          ) : (
+            "Voir les formations"
+          )}
+        </Dropdown.Toggle>
+
+        <Dropdown.Menu
+          style={{ maxHeight: 300, overflowY: "auto", minWidth: 260, borderRadius: 10 }}
+          align="start"
+        >
+          {trainingsLoading && (
+            <Dropdown.Item as="div" disabled className="d-flex align-items-center">
+              <Spinner animation="border" size="sm" className="me-2" /> Chargement…
+            </Dropdown.Item>
+          )}
+
+          {!trainingsLoading && trainingsError && (
+            <Dropdown.Item as="div" disabled className="text-danger">
+              {trainingsError}
+            </Dropdown.Item>
+          )}
+
+          {!trainingsLoading && !trainingsError && trainerTrainings.length === 0 && (
+            <Dropdown.Item as="div" disabled className="text-muted">
+              Aucune formation
+            </Dropdown.Item>
+          )}
+
+          {!trainingsLoading && !trainingsError && trainerTrainings.length > 0 &&
+            trainerTrainings.map((t) => (
+              <Dropdown.Item as="div" key={t.id ?? t.training_id ?? label(t)}>
+                <span style={pillStyle} title={label(t)}>
+                  {label(t)}
+                </span>
+              </Dropdown.Item>
+            ))
+          }
+        </Dropdown.Menu>
+      </Dropdown>
+    );
+  };
 
   return (
     <Card className="member-card mb-4">
@@ -112,15 +208,21 @@ const MemberCard = ({
       </Card.Body>
 
       {canModify && (
-        <Card.Footer className="footer">
-          <ModifyModalComponent
-            member={member}
-            loadData={loadData}
-            optionData={optionData}
-            salaire={member?.salaire ?? null}
-            remunerationTypeId={remunerationTypeId}
-          />
-          <RemoveModalComponent member={member} loadData={loadData} />
+        <Card.Footer className="footer d-flex justify-content-between align-items-center flex-wrap" style={{ gap: 8 }}>
+          <div className="d-flex align-items-center gap-2">
+            {renderTrainerTrainingsMenu()}
+          </div>
+
+          <div className="d-flex align-items-center gap-2">
+            <ModifyModalComponent
+              member={member}
+              loadData={loadData}
+              optionData={optionData}
+              salaire={member?.salaire ?? null}
+              remunerationTypeId={remunerationTypeId}
+            />
+            <RemoveModalComponent member={member} loadData={loadData} />
+          </div>
         </Card.Footer>
       )}
     </Card>
