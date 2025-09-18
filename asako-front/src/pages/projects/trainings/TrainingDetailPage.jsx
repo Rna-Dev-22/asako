@@ -1,4 +1,3 @@
-// TrainingDetailPage.jsx
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { Card, Table, Modal, Spinner } from 'react-bootstrap';
@@ -6,14 +5,11 @@ import teamService from 'services/teamService';
 import AsakoPagination from 'components/AsakoPagination';
 import { formatFrenchDate } from 'utils/DateFormatter';
 import { toast } from 'react-toastify';
-
-// Cards formateur
 import MemberCard from 'components/teams/MemberCard';
-
 import '../../../assets/css/projects/trainings/training-list-page.scss';
 import '../../../assets/css/projects/students/students-list-page.scss';
 
-const TABLE_COLS = 3;               // pour les apprenants
+const TABLE_COLS = 3;
 const PAGE_SIZE_LIST = 20;
 const PAGE_SIZE_MODAL = 10;
 const LINKED_FETCH_LIMIT = 100000;
@@ -22,8 +18,8 @@ const INITIAL_PAGE = 1;
 const PAGING_DELAY_MS = 120;
 const MODAL_PAGING_DELAY_MS = 120;
 const UI_GAP_PX = 8;
+const TRAINER_ROLE_ID = 5;
 
-/* ---------- Helpers rendu ---------- */
 const renderFacebookCell = (s) => {
   const name = (s.facebook_name || '').trim();
   const link = (s.facebook_link || '').trim();
@@ -44,9 +40,6 @@ const renderFacebookCell = (s) => {
   return <span className="text-muted">Non renseigné</span>;
 };
 
-/* =========================================================
-   MODAL : Ajout de FORMATEURS (multi-sélection)
-========================================================= */
 const BulkAttachTrainersModal = ({ show, onClose, trainingId, projectId, onDone }) => {
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -55,17 +48,23 @@ const BulkAttachTrainersModal = ({ show, onClose, trainingId, projectId, onDone 
   const [searchEmail, setSearchEmail] = useState('');
   const [page, setPage] = useState(INITIAL_PAGE);
 
-  const [serverAllMembers, setServerAllMembers] = useState([]); // membres du projet
-  const [linkedTrainerIds, setLinkedTrainerIds] = useState([]); // déjà liés
-  const [linkedTrainers, setLinkedTrainers] = useState([]);     // pour stats header
+  const [serverAllMembers, setServerAllMembers] = useState([]);
+  const [linkedTrainerIds, setLinkedTrainerIds] = useState([]);
+  const [linkedTrainers, setLinkedTrainers] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
 
+  // Formateurs déjà LIÉS
   useEffect(() => {
     let mounted = true;
     const loadLinked = async () => {
       if (!show) return;
       try {
-        const resLinked = await teamService.getTrainingWithTrainers(trainingId, INITIAL_PAGE, LINKED_FETCH_LIMIT, projectId);
+        const resLinked = await teamService.getTrainingWithTrainers(
+          trainingId,
+          INITIAL_PAGE,
+          LINKED_FETCH_LIMIT,
+          projectId
+        );
         const linked = Array.isArray(resLinked?.trainers?.data) ? resLinked.trainers.data : [];
         const ids = linked.map(u => u.id);
         if (mounted) {
@@ -87,16 +86,25 @@ const BulkAttachTrainersModal = ({ show, onClose, trainingId, projectId, onDone 
   const loadOptions = useCallback(async () => {
     if (!show || !projectId) return;
     setLoading(true);
+    let mounted = true;
     try {
-      const res = await teamService.getMembersPaginated(projectId, 1, LINKED_FETCH_LIMIT, {}, {});
+      const res = await teamService.getMembersPaginated(
+        projectId,
+        1,
+        LINKED_FETCH_LIMIT,
+        { roles: [TRAINER_ROLE_ID] }
+      );
       const list = Array.isArray(res?.data) ? res.data : [];
-      setServerAllMembers(list);
+      if (mounted) setServerAllMembers(list);
     } catch {
-      setServerAllMembers([]);
-      toast.error('Échec du chargement des membres du projet.');
+      if (mounted) {
+        setServerAllMembers([]);
+        toast.error('Échec du chargement des formateurs.');
+      }
     } finally {
-      setLoading(false);
+      if (mounted) setLoading(false);
     }
+    return () => { mounted = false; };
   }, [show, projectId]);
 
   useEffect(() => { loadOptions(); }, [loadOptions]);
@@ -108,31 +116,10 @@ const BulkAttachTrainersModal = ({ show, onClose, trainingId, projectId, onDone 
     setSearchName('');
     setSearchEmail('');
   }, [show]);
-
-  // ✅ Détection robuste d’un "formateur"
-  const isTrainer = (m) => {
-    const r = m.roles;
-    const role = m.role;
-    const profil = m.profil;
-
-    if (Array.isArray(r)) {
-      const names = r.map(x => (typeof x === 'string' ? x : (x?.name ?? ''))).join(',').toLowerCase();
-      if (names.includes('formateur')) return true;
-    } else if (r) {
-      if (String(r).toLowerCase().includes('formateur')) return true;
-    }
-    if (role && String(role).toLowerCase().includes('formateur')) return true;
-    if (profil && String(profil).toLowerCase().includes('formateur')) return true;
-
-    // Fallback : inclure quand même si le rôle n’est pas renseigné (évite liste vide)
-    return true;
-  };
-
   const nonLinkedSorted = useMemo(() => {
     const linkedSet = new Set(linkedTrainerIds);
     return serverAllMembers
       .filter(m => !linkedSet.has(m.id))
-      .filter(m => isTrainer(m))
       .filter(m => {
         const fullName = `${m.first_name || ''} ${m.last_name || ''}`.toLowerCase();
         const email = `${m.mail || ''}`.toLowerCase();
@@ -173,7 +160,7 @@ const BulkAttachTrainersModal = ({ show, onClose, trainingId, projectId, onDone 
       setSubmitting(true);
       await teamService.bulkAttachTrainersToTraining(Number(trainingId), toSend, Number(projectId));
       toast.success('Formateur(s) ajouté(s) à la formation.');
-      if (typeof onDone === 'function') onDone();
+      onDone && onDone();
       onClose();
     } catch {
       toast.error('Échec de l’ajout des formateurs.');
@@ -252,7 +239,7 @@ const BulkAttachTrainersModal = ({ show, onClose, trainingId, projectId, onDone 
           className="mb-3"
         >
           <div className="row g-3 align-items-end">
-            <div className="col-md-6">
+            <div className="col-md-5">
               <label htmlFor="trainerSearchName" className="form-label">Nom & Prénom</label>
               <input
                 id="trainerSearchName"
@@ -263,7 +250,7 @@ const BulkAttachTrainersModal = ({ show, onClose, trainingId, projectId, onDone 
                 onChange={(e) => { setSearchName(e.currentTarget.value); handleModalSetPage(INITIAL_PAGE); }}
               />
             </div>
-            <div className="col-md-6">
+            <div className="col-md-4">
               <label htmlFor="trainerSearchEmail" className="form-label">E-mail</label>
               <input
                 id="trainerSearchEmail"
@@ -274,12 +261,12 @@ const BulkAttachTrainersModal = ({ show, onClose, trainingId, projectId, onDone 
                 onChange={(e) => { setSearchEmail(e.currentTarget.value); handleModalSetPage(INITIAL_PAGE); }}
               />
             </div>
-            {/* "Déjà liés" retiré */}
-            <div className="col-md-12 d-flex justify-content-end">
+            <div className="col-md-3 d-grid">
               <button
                 type="button"
-                className="btn btn-secondary d-flex align-items-center justify-content-center gap-2"
+                className="btn btn-secondary w-75 d-flex align-items-center justify-content-center gap-2"
                 onClick={() => { setSearchName(''); setSearchEmail(''); handleModalSetPage(INITIAL_PAGE); }}
+                disabled={!searchName && !searchEmail}
               >
                 Effacer les filtres
               </button>
@@ -332,9 +319,6 @@ const BulkAttachTrainersModal = ({ show, onClose, trainingId, projectId, onDone 
   );
 };
 
-/* =========================================================
-   MODAL : Ajout d’APPRENANTS (inchangé)
-========================================================= */
 const BulkAttachStudentsModal = ({ show, onClose, trainingId, projectId, onDone }) => {
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -353,7 +337,12 @@ const BulkAttachStudentsModal = ({ show, onClose, trainingId, projectId, onDone 
     const loadLinked = async () => {
       if (!show) return;
       try {
-        const resLinked = await teamService.getTrainingWithStudents(trainingId, INITIAL_PAGE, LINKED_FETCH_LIMIT);
+        const resLinked = await teamService.getTrainingWithStudents(
+          trainingId,
+          INITIAL_PAGE,
+          LINKED_FETCH_LIMIT,
+          projectId
+        );
         const linked = Array.isArray(resLinked?.students?.data) ? resLinked.students.data : [];
         const ids = linked.map(s => s.id);
         if (mounted) {
@@ -370,11 +359,12 @@ const BulkAttachStudentsModal = ({ show, onClose, trainingId, projectId, onDone 
     };
     loadLinked();
     return () => { mounted = false; };
-  }, [show, trainingId]);
+  }, [show, trainingId, projectId]);
 
   const loadOptions = useCallback(async () => {
     if (!show) return;
     setLoading(true);
+    let mounted = true;
     try {
       const res = await teamService.getStudentsPaginated(
         projectId,
@@ -383,13 +373,16 @@ const BulkAttachStudentsModal = ({ show, onClose, trainingId, projectId, onDone 
         { nom_prenom: searchName, email: searchEmail, facebook: searchFacebook }
       );
       const list = Array.isArray(res?.data) ? res.data : [];
-      setServerAllOptions(list);
+      if (mounted) setServerAllOptions(list);
     } catch {
-      setServerAllOptions([]);
-      toast.error('Échec du chargement des apprenants.');
+      if (mounted) {
+        setServerAllOptions([]);
+        toast.error('Échec du chargement des apprenants.');
+      }
     } finally {
-      setLoading(false);
+      if (mounted) setLoading(false);
     }
+    return () => { mounted = false; };
   }, [show, projectId, searchName, searchEmail, searchFacebook]);
 
   useEffect(() => { loadOptions(); }, [loadOptions]);
@@ -438,9 +431,9 @@ const BulkAttachStudentsModal = ({ show, onClose, trainingId, projectId, onDone 
     }
     try {
       setSubmitting(true);
-      await teamService.bulkAttachStudentsToTraining(Number(trainingId), toSend);
+      await teamService.bulkAttachStudentsToTraining(Number(trainingId), toSend, Number(projectId));
       toast.success('Apprenant(s) ajouté(s) à la formation.');
-      if (typeof onDone === 'function') onDone();
+      onDone && onDone();
       onClose();
     } catch {
       toast.error('Échec de l’ajout des apprenants.');
@@ -556,8 +549,9 @@ const BulkAttachStudentsModal = ({ show, onClose, trainingId, projectId, onDone 
             <div className="col-md-3 d-grid">
               <button
                 type="button"
-                className="btn btn-secondary w-75 d-flex align-items-center justify-content-center gap-2"
+                className="btn btn-secondary w-100 d-flex align-items-center justify-content-center gap-2"
                 onClick={() => { setSearchName(''); setSearchEmail(''); setSearchFacebook(''); handleModalSetPage(INITIAL_PAGE); }}
+                disabled={!searchName && !searchEmail && !searchFacebook}
               >
                 Effacer les filtres
               </button>
@@ -573,6 +567,9 @@ const BulkAttachStudentsModal = ({ show, onClose, trainingId, projectId, onDone 
               <th>Facebook (nom + lien)</th>
             </tr>
           </thead>
+        </Table>
+
+        <Table bordered striped className="training-list__table mb-2">
           <tbody>{renderRows()}</tbody>
         </Table>
 
@@ -610,11 +607,6 @@ const BulkAttachStudentsModal = ({ show, onClose, trainingId, projectId, onDone 
     </Modal>
   );
 };
-
-/* =========================================================
-   PAGE : Détail formation + apprenants (gauche) + détails (droite)
-          + formateurs en MemberCard (sans filtre ni pagination)
-========================================================= */
 const TrainingDetailPage = () => {
   const { projectId: projectIdParam, trainingId: trainingIdParam } = useParams();
   const projectId = projectIdParam ? Number(projectIdParam) : undefined;
@@ -622,7 +614,6 @@ const TrainingDetailPage = () => {
 
   const [training, setTraining] = useState(null);
 
-  // ---- Apprenants
   const [page, setPage] = useState(INITIAL_PAGE);
   const [rawStudents, setRawStudents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -631,16 +622,19 @@ const TrainingDetailPage = () => {
   const [filters, setFilters] = useState({ nom_prenom: '', email: '', facebook: '' });
   const [showBulk, setShowBulk] = useState(false);
 
-  // ---- Formateurs (simple, sans filtre/pagination)
   const [rawTrainers, setRawTrainers] = useState([]);
   const [trainerLoading, setTrainerLoading] = useState(true);
   const [showBulkTrainers, setShowBulkTrainers] = useState(false);
 
-  /* ----- Chargement formation + apprenants liés ----- */
   const loadAllStudentsLinked = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await teamService.getTrainingWithStudents(Number(trainingId), INITIAL_PAGE, LINKED_FETCH_LIMIT, projectId);
+      const res = await teamService.getTrainingWithStudents(
+        Number(trainingId),
+        INITIAL_PAGE,
+        LINKED_FETCH_LIMIT,
+        projectId
+      );
       setTraining(res.training);
       const list = Array.isArray(res?.students?.data) ? res.students.data : [];
       setRawStudents(list);
@@ -653,11 +647,15 @@ const TrainingDetailPage = () => {
     }
   }, [trainingId, projectId]);
 
-  /* ----- Chargement formateurs liés (SANS filtre/pagination) ----- */
   const loadAllTrainersLinked = useCallback(async () => {
     setTrainerLoading(true);
     try {
-      const res = await teamService.getTrainingWithTrainers(Number(trainingId), INITIAL_PAGE, LINKED_FETCH_LIMIT, projectId);
+      const res = await teamService.getTrainingWithTrainers(
+        Number(trainingId),
+        INITIAL_PAGE,
+        LINKED_FETCH_LIMIT,
+        projectId
+      );
       if (!training) setTraining(res.training);
       const list = Array.isArray(res?.trainers?.data) ? res.trainers.data : [];
       setRawTrainers(list);
@@ -672,7 +670,6 @@ const TrainingDetailPage = () => {
   useEffect(() => { loadAllStudentsLinked(); }, [loadAllStudentsLinked]);
   useEffect(() => { loadAllTrainersLinked(); }, [loadAllTrainersLinked]);
 
-  /* ----- Filtres + pagination (apprenants) ----- */
   const filteredStudents = useMemo(() => {
     const qName = (filters.nom_prenom || '').trim().toLowerCase();
     const qMail = (filters.email || '').trim().toLowerCase();
@@ -710,31 +707,26 @@ const TrainingDetailPage = () => {
     setTimeout(() => setPaging(false), PAGING_DELAY_MS);
   };
 
-  // 🔧 mapping trainer -> MemberCard (facebook + téléphone robustes)
   const toMemberCardModel = (u) => {
-    const rolesCsv = (u.roles ?? u.role ?? "").toString();
+    const rolesCsv = (u.roles ?? u.role ?? '').toString();
     let roles = rolesCsv
-      ? rolesCsv.split(",").map(r => ({ name: r.trim() })).filter(r => r.name)
+      ? rolesCsv.split(',').map(r => ({ name: r.trim() })).filter(r => r.name)
       : [];
-
-    if (!roles.some(r => r.name?.toLowerCase() === "formateur")) {
-      roles = [{ name: "Formateur" }, ...roles];
+    if (!roles.some(r => r.name?.toLowerCase() === 'formateur')) {
+      roles = [{ name: 'Formateur' }, ...roles];
     }
-
     const contact = u.contact ?? {};
     const facebook_username =
-      u.facebook_name ?? contact.facebook_username ?? u.facebook_username ?? "";
-    const facebook_link =
-      u.facebook_link ?? contact.facebook_link ?? "";
-    const phone =
-      u.phone ?? u.telephone ?? contact.phone ?? contact.telephone ?? "";
+      u.facebook_name ?? contact.facebook_username ?? u.facebook_username ?? '';
+    const facebook_link = u.facebook_link ?? contact.facebook_link ?? '';
+    const phone = u.phone ?? u.telephone ?? contact.phone ?? contact.telephone ?? '';
 
     return {
       id: u.id,
       first_name: u.first_name,
       last_name: u.last_name,
       mail: u.mail,
-      profil: u.profil || "Personnel Administratif",
+      profil: u.profil || 'Personnel Administratif',
       roles,
       contact: { facebook_username, facebook_link, phone },
       salaire: null,
@@ -774,7 +766,7 @@ const TrainingDetailPage = () => {
                     className="form-control"
                     placeholder="Rechercher nom ou prénom"
                     value={filters.nom_prenom || ''}
-                    onChange={(e) => { const val = e.currentTarget.value; setFilters(prev => ({ ...prev, nom_prenom: val })); }}
+                    onChange={(e) => setFilters(prev => ({ ...prev, nom_prenom: e.currentTarget.value }))}
                   />
                 </div>
                 <div className="col-md-6">
@@ -785,7 +777,7 @@ const TrainingDetailPage = () => {
                     className="form-control"
                     placeholder="Adresse email"
                     value={filters.email || ''}
-                    onChange={(e) => { const val = e.currentTarget.value; setFilters(prev => ({ ...prev, email: val })); }}
+                    onChange={(e) => setFilters(prev => ({ ...prev, email: e.currentTarget.value }))}
                   />
                 </div>
                 <div className="col-md-9">
@@ -796,7 +788,7 @@ const TrainingDetailPage = () => {
                     className="form-control"
                     placeholder="Nom ou lien Facebook"
                     value={filters.facebook || ''}
-                    onChange={(e) => { const val = e.currentTarget.value; setFilters(prev => ({ ...prev, facebook: val })); }}
+                    onChange={(e) => setFilters(prev => ({ ...prev, facebook: e.currentTarget.value }))}
                   />
                 </div>
                 <div className="col-md-3 d-grid">
@@ -864,9 +856,7 @@ const TrainingDetailPage = () => {
         </Card>
       </div>
 
-      {/* Colonne droite : Détails + Formateurs (cards, 1 par ligne) */}
       <div className="col-md-5">
-        {/* Détails formation — même style que la liste de gauche */}
         <Card className="mb-4 training-list-card">
           <Card.Header>
             <div className="training-header-title">
@@ -934,7 +924,6 @@ const TrainingDetailPage = () => {
           </Card.Body>
         </Card>
 
-        {/* Formateurs liés → MemberCard, 1 card par ligne + compteur & titre violets */}
         <Card>
           <Card.Header className="d-flex justify-content-between align-items-center">
             <div className="training-header-title m-0">
@@ -946,7 +935,6 @@ const TrainingDetailPage = () => {
               </span>
             </div>
 
-            {/* bouton à droite du titre */}
             <button
               onClick={() => setShowBulkTrainers(true)}
               className="btn-formation"
@@ -966,7 +954,6 @@ const TrainingDetailPage = () => {
               <div className="empty-message">Aucun formateur lié.</div>
             ) : (
               <div className="members-list-container">
-                {/* colonne => 1 card par ligne */}
                 <div className="d-flex flex-column gap-3">
                   {rawTrainers.map((u) => (
                     <div key={u.id} className="w-100">
@@ -988,7 +975,6 @@ const TrainingDetailPage = () => {
         </Card>
       </div>
 
-      {/* Modals */}
       <BulkAttachStudentsModal
         show={showBulk}
         onClose={() => setShowBulk(false)}
