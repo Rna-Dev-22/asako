@@ -3,6 +3,9 @@ import { Card, Table, Spinner } from "react-bootstrap";
 import AsakoPagination from "components/AsakoPagination";
 import "../../../assets/css/projects/trainings/training-list-page.scss";
 import TrainingLine from "components/trainings/TrainingLine";
+import { useHistory, useRouteMatch } from "react-router-dom";
+
+const COL_COUNT = 9;
 
 const TrainingsListPage = ({
   trainings,
@@ -14,6 +17,13 @@ const TrainingsListPage = ({
   onDelete,
   isLoading,
 }) => {
+  const history = useHistory();
+  const { url } = useRouteMatch();
+
+  const openDetails = (training) => {
+    if (!training?.id) return;
+    history.push(`${url}/${training.id}`);
+  };
 
   return (
     <>
@@ -30,7 +40,6 @@ const TrainingsListPage = ({
           <button
             onClick={onNewTraining}
             className="btn-formation"
-            style={{ minWidth: 160 }}
           >
             Nouvelle formation
           </button>
@@ -63,14 +72,14 @@ const TrainingsListPage = ({
             <tbody>
               {isLoading ? (
                 <tr>
-                  <td colSpan={10} className="text-center py-4">
+                  <td colSpan={COL_COUNT} className="text-center py-4">
                     <Spinner animation="border" size="sm" className="me-2" />
                     Chargement des formations en cours...
                   </td>
                 </tr>
               ) : trainings.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="text-center">
+                  <td colSpan={COL_COUNT} className="text-center">
                     Aucune formation enregistrée.
                   </td>
                 </tr>
@@ -81,6 +90,7 @@ const TrainingsListPage = ({
                     training={t}
                     onEdit={() => onEdit && onEdit(t)}
                     onDelete={onDelete}
+                    onOpenDetails={openDetails}
                   />
                 ))
               )}

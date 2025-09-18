@@ -1,18 +1,58 @@
 import React, { useState, useRef, useEffect } from "react";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
 import { formatFrenchDate } from "utils/DateFormatter";
+import teamService from "services/teamService";
 
 const DEFAULT_LINE_HEIGHT_PX = 20;
 const MAX_REMARK_LINES = 3;
 const OVERFLOW_TOLERANCE = 2;
 
-const StudentLine = ({ student, onEdit, onRemove }) => {
+const initialFormationFromStudent = (student) => {
+  if (Array.isArray(student?.trainings) && student.trainings.length > 0) {
+    const names = student.trainings.map(t => t?.nom).filter(Boolean);
+    if (names.length > 0) return names.join("\n");
+  }
+  return "";
+};
+
+const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
   const [showFullRemark, setShowFullRemark] = useState(false);
   const [remarkOverflow, setRemarkOverflow] = useState(false);
   const remarkRef = useRef(null);
   const phoneText = (student.phone ?? "").toString().trim();
   const emailText = (student.email ?? "").toString().trim();
   const remarkText = (student.remark ?? "").toString().trim();
+
+  const fullName = `${student.last_name ?? ""} ${student.first_name ?? ""}`.trim() || "Non renseigné";
+
+  const [formationText, setFormationText] = useState(initialFormationFromStudent(student));
+  const [showFullFormation, setShowFullFormation] = useState(false);
+  const [formationOverflow, setFormationOverflow] = useState(false);
+  const formationRef = useRef(null);
+
+  useEffect(() => {
+    let disposed = false;
+
+    const needFetch =
+      !formationText &&
+      student?.id &&
+      (!Array.isArray(student?.trainings) || student.trainings.length === 0);
+
+    if (needFetch && projectId && student?.id) {
+      (async () => {
+        try {
+          const detail = await teamService.getStudentById(projectId, student.id);
+          const trainings = Array.isArray(detail?.trainings) ? detail.trainings : [];
+          const names = trainings.map(t => t?.nom).filter(Boolean).join("\n");
+          if (!disposed) setFormationText(names || "");
+        } catch {
+          if (!disposed) setFormationText("");
+        }
+      })();
+    }
+
+    return () => { disposed = true; };
+  }, [formationText, projectId, student?.id, student?.trainings_count]);
 
   useEffect(() => {
     if (!remarkText) {
@@ -26,10 +66,25 @@ const StudentLine = ({ student, onEdit, onRemove }) => {
     }
   }, [remarkText, showFullRemark]);
 
+  useEffect(() => {
+    if (!formationText) {
+      setFormationOverflow(false);
+      return;
+    }
+    if (formationRef.current) {
+      const el = formationRef.current;
+      const lineHeight = parseFloat(getComputedStyle(el).lineHeight) || DEFAULT_LINE_HEIGHT_PX;
+      setFormationOverflow(el.scrollHeight > lineHeight * MAX_REMARK_LINES + OVERFLOW_TOLERANCE);
+    }
+  }, [formationText, showFullFormation]);
+
+  const formationList = formationText
+    ? formationText.split("\n").map(f => f.trim()).filter(Boolean)
+    : [];
+
   return (
     <tr className="text-center">
-      <td className="td-break-word">{student.last_name}</td>
-      <td className="td-break-word">{student.first_name}</td>
+      <td className="td-break-word">{fullName}</td>
       <td className="td-phone">
         {phoneText || <span className="text-muted">Non renseigné</span>}
       </td>
@@ -37,16 +92,16 @@ const StudentLine = ({ student, onEdit, onRemove }) => {
         {emailText || <span className="text-muted">Non renseigné</span>}
       </td>
       <td className="td-birthdate">{formatFrenchDate(student.birth_date)}</td>
-      <td className="td-remark">
+      <td className="td-remark no-break-text">
         {remarkText ? (
           <>
             <div
               ref={remarkRef}
-          className={
-            !showFullRemark
-              ? "remark-three-lines"
-              : "remark-full-lines"
-          }
+              className={
+                !showFullRemark 
+                ? "remark-three-lines"
+                : "remark-full-lines"
+              }
             >
               {remarkText}
             </div>
@@ -91,6 +146,46 @@ const StudentLine = ({ student, onEdit, onRemove }) => {
           student.facebook_name
         ) : (
           <span className="text-muted">Non renseigné</span>
+        )}
+      </td>
+      <td className="td-formation no-break-text">
+        {formationList.length > 0 ? (
+          <>
+            <div
+              ref={formationRef}
+              className={!showFullFormation ? "remark-three-lines" : "remark-full-lines"}
+            >
+              {formationList.map((f, idx) => (
+                <div key={idx}>- {f}</div>
+              ))}
+            </div>
+            {formationOverflow && !showFullFormation && (
+              <div className="d-flex justify-content-center">
+                <button
+                  className="voir-plus-btn"
+                  type="button"
+                  onClick={() => setShowFullFormation(true)}
+                >
+                  Voir plus
+                </button>
+              </div>
+            )}
+            {showFullFormation && (
+              <div className="d-flex justify-content-center">
+                <button
+                  className="voir-plus-btn"
+                  type="button"
+                  onClick={() => setShowFullFormation(false)}
+                >
+                  Voir moins
+                </button>
+              </div>
+            )}
+          </>
+        ) : (
+          (typeof student?.trainings_count === "number" && student.trainings_count > 0)
+            ? <span className="text-muted">Chargement…</span>
+            : <span className="text-muted">Non renseigné</span>
         )}
       </td>
       <td className="action">

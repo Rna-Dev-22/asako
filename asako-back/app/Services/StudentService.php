@@ -46,4 +46,14 @@ class StudentService
         }
         return $this->studentRepository->getPaginated($perPage, $filters);
     }
+
+    public function attachTrainingsWithRestore(int $studentId, array $trainingIds): void
+    {
+        $this->studentRepository->attachTrainingsWithRestore($studentId, $trainingIds);
+    }
+
+    public function softDetachTraining(int $studentId, int $trainingId): void
+    {
+        $this->studentRepository->softDetachTraining($studentId, $trainingId);
+    }
 }

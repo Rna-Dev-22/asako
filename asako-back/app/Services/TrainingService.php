@@ -4,11 +4,11 @@ namespace App\Services;
 
 use App\Repositories\TrainingRepository;
 use Illuminate\Http\JsonResponse;
-use App\Models\Training;
-use Illuminate\Http\Request;
 
 class TrainingService
 {
+    private const DEFAULT_PER_PAGE = 10;
+
     protected $trainingRepository;
 
     public function __construct(TrainingRepository $trainingRepository)
@@ -54,10 +54,11 @@ class TrainingService
         }
     }
 
-    public function getAllTrainings()
+    public function getAllTrainings(): JsonResponse
     {
-        $perPage = request('per_page', 10);
-        $trainings = $this->trainingRepository->getPaginated($perPage);
+        $perPage   = (int) request('per_page', self::DEFAULT_PER_PAGE);
+        $projectId = request('project_id');
+        $trainings = $this->trainingRepository->getPaginated($perPage, $projectId);
 
         return response()->json([
             'data' => $trainings->items(),
@@ -72,6 +73,13 @@ class TrainingService
 
     public function createTraining(array $data): JsonResponse
     {
+        if (empty($data['project_id'])) {
+            return response()->json(
+                ['error' => 'project_id est requis'],
+                Response::HTTP_UNPROCESSABLE_ENTITY
+            );
+        }
+
         $training = $this->trainingRepository->create($data);
         return response()->json(['data' => $training, 'message' => 'Training created successfully'], 201);
     }
@@ -79,7 +87,8 @@ class TrainingService
     public function getTrainingById($id): JsonResponse
     {
         try {
-            $training = $this->trainingRepository->find((int)$id);
+            $projectId = request('project_id');
+            $training = $this->trainingRepository->find((int) $id, $projectId);
             return response()->json(['data' => $training], 200);
         } catch (\Exception $e) {
             return response()->json(['error' => 'Training not found'], 404);
@@ -89,7 +98,8 @@ class TrainingService
     public function updateTraining($id, array $data): JsonResponse
     {
         try {
-            $training = $this->trainingRepository->update((int)$id, $data);
+            $projectId = request('project_id');
+            $training = $this->trainingRepository->update((int) $id, $data, $projectId);
             return response()->json(['data' => $training, 'message' => 'Training updated successfully'], 200);
         } catch (\Exception $e) {
             return response()->json(['error' => 'Training not found'], 404);
@@ -99,17 +109,22 @@ class TrainingService
     public function deleteTraining($id): JsonResponse
     {
         try {
-            $deleted = $this->trainingRepository->delete($id);
+            $projectId = request('project_id');
+            $this->trainingRepository->delete((int) $id, $projectId);
             return response()->json(['message' => 'Training deleted successfully']);
         } catch (\Exception $e) {
             return response()->json(['error' => 'Training not found'], 404);
         }
     }
 
-    public function getFilteredTrainings()
+    public function getFilteredTrainings(): JsonResponse
     {
         $filters = request()->all();
-        $perPage = request('per_page', 10);
+        $perPage = (int) request('per_page', self::DEFAULT_PER_PAGE);
+
+        if (empty($filters['project_id'])) {
+            $filters['project_id'] = request('project_id');
+        }
 
         $trainings = $this->trainingRepository->getFilteredPaginated($filters, $perPage);
 
@@ -124,4 +139,24 @@ class TrainingService
         ]);
     }
 
+    public function getTrainingWithStudents(int $trainingId, int $perPage = 10): JsonResponse
+    {
+        $result = $this->trainingRepository->findWithStudentsPaginated($trainingId, $perPage);
+        return response()->json([
+            'training' => $result['training'],
+            'students' => $result['students'],
+        ]);
+    }
+
+    public function attachManyStudentsWithRestore(int $trainingId, array $studentIds): JsonResponse
+    {
+        $this->trainingRepository->attachManyStudentsWithRestore($trainingId, $studentIds);
+        return response()->json(['ok' => true]);
+    }
+
+    public function softSyncStudents(int $trainingId, array $studentIds): JsonResponse
+    {
+        $this->trainingRepository->softSyncStudents($trainingId, $studentIds);
+        return response()->json(['ok' => true]);
+    }
 }

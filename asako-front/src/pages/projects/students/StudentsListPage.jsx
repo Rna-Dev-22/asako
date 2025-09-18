@@ -143,7 +143,7 @@ const StudentsListPage = () => {
                             <div className="col-md-3 mb-2 d-flex align-items-end ms-auto">
                                 <button
                                     type="button"
-                                    className="asako-btn-secondary w-100 py-2"
+                                    className="btn btn-secondary w-100 py-2"
                                     onClick={resetFilters}
                                 >Effacer les filtres</button>
                             </div>
@@ -170,24 +170,24 @@ const StudentsListPage = () => {
                 </Card.Header>
                 <Card.Body>
                     <ul>
-                        <li><strong>Nom=</strong> Nom de l'apprenant</li>
-                        <li><strong>Prénom=</strong> Prénom de l'apprenant</li>
+                        <li><strong>Nom & Prénom=</strong> Nom complet de l'apprenant</li>
                         <li><strong>Tel.=</strong> Téléphone de l'apprenant</li>
                         <li><strong>Email=</strong> Adresse Mail de l'apprenant</li>
                         <li><strong>Date N.=</strong> Date de naissance de l'apprenant</li>
                         <li><strong>N.B.=</strong> Remarque à propos de l'apprenant</li>
                         <li><strong>Facebook=</strong> Compte Facebook de l'apprenant</li>
+                        <li><strong>Formation=</strong> Nom(s) de formation liés à l'apprenant</li>
                     </ul>
                     <Table bordered striped className="training-list__table">
                         <thead>
                             <tr>
-                                <th className="col-nom">Nom</th>
-                                <th className="col-prenom">Prénom</th>
+                                <th className="col-fullname">Nom & Prénom</th>
                                 <th className="col-phone">Tel.</th>
                                 <th className="col-email">E-mail</th>
                                 <th className="col-birthdate">Date N.</th>
                                 <th className="col-remark">N.B.</th>
                                 <th className="col-facebook">Facebook</th>
+                                <th className="col-formation">Formation</th>
                                 <th className="action">Action</th>
                             </tr>
                         </thead>
@@ -210,6 +210,7 @@ const StudentsListPage = () => {
                                     <StudentLine
                                         key={student.id}
                                         student={student}
+                                        projectId={projectId}
                                         onEdit={handleShowEdit}
                                         onRemove={handleShowRemove}
                                     />
