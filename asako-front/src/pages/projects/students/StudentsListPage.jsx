@@ -143,7 +143,7 @@ const StudentsListPage = () => {
                             <div className="col-md-3 mb-2 d-flex align-items-end ms-auto">
                                 <button
                                     type="button"
-                                    className="btn btn-secondary w-100 py-2"
+                                    className="btn btn-secondary w-100 py-2 btn-erase-filters"
                                     onClick={resetFilters}
                                 >Effacer les filtres</button>
                             </div>
