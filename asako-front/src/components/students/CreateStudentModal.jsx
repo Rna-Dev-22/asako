@@ -204,7 +204,7 @@ const CreateStudentModal = ({ show, setShow, onSave, projectId }) => {
           )}
           <div className="d-flex justify-content-center">
             <button
-              className="asako-btn asako-btn-primary btn-wide"
+              className="asako-btn asako-btn-primary btn-wide btn-save-student"
               disabled={loading}
             >
               Enregistrer {loading && <Spinner size="sm" />}
