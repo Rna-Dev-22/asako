@@ -27,7 +27,10 @@
   width: 115px;
   white-space: pre-line !important;
   word-break: break-word;
+}
 
+.card-body .training-list__table td.td-birthdate {
+  text-align: center !important;
 }
 
 .col-email,
