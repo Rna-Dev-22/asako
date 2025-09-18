@@ -169,15 +169,7 @@ const StudentsListPage = () => {
                     >Nouvel apprenant</button>
                 </Card.Header>
                 <Card.Body>
-                    <ul>
-                        <li><strong>Nom & Prénom=</strong> Nom complet de l'apprenant</li>
-                        <li><strong>Tel.=</strong> Téléphone de l'apprenant</li>
-                        <li><strong>Email=</strong> Adresse Mail de l'apprenant</li>
-                        <li><strong>Date N.=</strong> Date de naissance de l'apprenant</li>
-                        <li><strong>N.B.=</strong> Remarque à propos de l'apprenant</li>
-                        <li><strong>Facebook=</strong> Compte Facebook de l'apprenant</li>
-                        <li><strong>Formation=</strong> Nom(s) de formation liés à l'apprenant</li>
-                    </ul>
+                    
                     <Table bordered striped className="training-list__table">
                         <thead>
                             <tr>
