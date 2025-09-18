@@ -176,8 +176,8 @@ const StudentsListPage = () => {
                                 <th className="col-fullname">Nom & Prénom</th>
                                 <th className="col-phone">Tel.</th>
                                 <th className="col-email">E-mail</th>
-                                <th className="col-birthdate">Date N.</th>
-                                <th className="col-remark">N.B.</th>
+                                <th className="col-birthdate">Naissance</th>
+                                <th className="col-remark">Remarque</th>
                                 <th className="col-facebook">Facebook</th>
                                 <th className="col-formation">Formation</th>
                                 <th className="action">Action</th>
