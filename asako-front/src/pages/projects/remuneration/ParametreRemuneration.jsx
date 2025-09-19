@@ -28,10 +28,8 @@ const ParametreRemuneration = () => {
       Promise.all([
         projectService.getProjectById(projectId),
         projectService.getRemunerationType(projectId),
-
         dashboardService.getNbOrderInProject(projectId),
         dashboardService.getNbMemberInProject(projectId),
-
         cashingService.getProjectFlow(projectId)
       ])
       .then(([project, remunerationType,ordersResult, membersResult, cashingResult]) => {
@@ -48,7 +46,6 @@ const ParametreRemuneration = () => {
           ordersnumber: ordersResult ,
           totalcaissing: cashingResult?.total_profit ?? 0, 
         });
-        console.log(projectInformation);
       })
         .catch(() => {
           setError("Erreur lors de la récupération du projet ou du type de rémunération.");
