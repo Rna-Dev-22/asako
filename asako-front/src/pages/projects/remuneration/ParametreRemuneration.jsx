@@ -6,6 +6,7 @@ import "../../../assets/css/projects/cashing/parametreRemuneration.scss";
 import dashboardService from "services/dashboardService";
 import cashingService from "services/cashingService";
 import { Card } from "react-bootstrap";
+import { formatMGA } from "utils/NumberFormatter";
 
 const ParametreRemuneration = () => {
   const { projectId } = useParams();
@@ -61,10 +62,6 @@ const ParametreRemuneration = () => {
     }
   }, [projectId]);
 
-  function formatNumber(num) {
-    return new Intl.NumberFormat("fr-FR").format(num);
-  }
-
   // Handler pour changer le type de rémunération
   const handleChange = async (typeId) => {
     if (Number(remunerationTypeId) === Number(typeId)) return;
@@ -106,7 +103,7 @@ const ParametreRemuneration = () => {
               <div className="bg-white p-3 border rounded shadow-sm">
                 <strong>
                   <h5 className="mb-2">Caisse total</h5>
-                  <p className="fw-bold mb-0">{formatNumber(projectInformation.totalcaissing)} Ar</p>
+                  <p className="fw-bold mb-0">{formatMGA(projectInformation.totalcaissing)} Ar</p>
                 </strong>
               </div>
             </div>
