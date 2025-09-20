@@ -40,4 +40,15 @@ class ClientRepository
         $client = $this->model->where(['mail' => $mail])->first();
         return $client;
     }
+        /**
+     * findById Récupère un client par son ID
+     *
+     * @param int $clientId
+     * @return Client|null
+     */
+    public function findById(int $clientId): ?Client
+    {
+        return $this->model->find($clientId);
+    }
+
 }

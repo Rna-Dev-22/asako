@@ -4,21 +4,49 @@ namespace App\Services;
 
 use App\Models\Member;
 use App\Repositories\MemberRepository;
+use App\Services\MemberRoleService;
+use App\Services\UserService;
+use App\Repositories\ProjectRepository;
+use App\Services\PasswordResetService;
+use App\Repositories\RoleRepository;
+use App\Services\ProjectUserRoleService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator as PaginationLengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use App\Models\Profil;
+use App\Mail\MemberAddedMail;
 
 class MemberService
 {
     protected $memberRepository;
     protected $memberRoleService;
-    public function __construct(MemberRepository $memberRepository, MemberRoleService $memberRoleService)
-    {
+    protected $userService;
+    protected $projectRepository;
+    protected $passwordResetService;
+    protected $roleRepository;
+    protected $projectUserRoleService;
+    protected $contactService;
+    public function __construct(
+        MemberRepository $memberRepository,
+        MemberRoleService $memberRoleService,
+        UserService $userService,
+        ProjectRepository $projectRepository,
+        PasswordResetService $passwordResetService,
+        RoleRepository $roleRepository,
+        ProjectUserRoleService $projectUserRoleService,
+        ContactService $contactService
+    ) {
         $this->memberRepository = $memberRepository;
         $this->memberRoleService = $memberRoleService;
+        $this->userService = $userService;
+        $this->projectRepository = $projectRepository;
+        $this->passwordResetService = $passwordResetService;
+        $this->roleRepository = $roleRepository;
+        $this->projectUserRoleService = $projectUserRoleService;
+        $this->contactService = $contactService;
     }
-            
+        
     /**
      * removeMember Enlève le membre du projet
      *
@@ -41,6 +69,7 @@ class MemberService
             $this->memberRoleService->updateMemberRole($data['roles'], $memberId);    
         });
     }
+
     
     /**
      * getMemberByProject Récupère les membres dans le projets

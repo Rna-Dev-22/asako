@@ -27,6 +27,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RemunerationPointsController;
 use App\Http\Controllers\ResetPasswordController;
+use App\Models\Project;
 
 /*
 |--------------------------------------------------------------------------
@@ -78,6 +79,7 @@ Route::group([
     Route::put('/{id}', [ProjectController::class, 'updateProject']);
     Route::delete('/{id}', [ProjectController::class, 'deleteProject']);
     Route::post('/{projectId}/members', [ProjectController::class, 'addMember']);
+    Route::post('/{projectId}/members/{memberId}/resend-email', [ProjectController::class, 'resendEmail']);
     Route::get('/{projectId}/members', [ProjectController::class, 'getMembers']);
     Route::put('/{projectId}/members/{memberId}', [ProjectController::class, 'updateMember']);
     Route::delete('/{projectId}/members/{memberId}', [ProjectController::class, 'removeMember']);

@@ -26,7 +26,8 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
         facebook_link: "",
         facebook_username: "",
         profil_id: "",
-        salaire: ""
+        salaire: "",
+        sendEmail: false,
     };
 
     const [formData, setFormData] = useState(initialFormData);
@@ -265,6 +266,20 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                                     handleChange={handleInputChange} error={showError("contact.mail")}
                                     required
                                 />
+                                <Row className="gy-4 mt-3">
+                                    <Col md={6}>
+                                        <Form.Group controlId="sendEmail">
+                                            <Form.Check
+                                                type="checkbox"
+                                                label="Envoyer un email"
+                                                checked={formData.sendEmail || false}
+                                                onChange={(e) =>
+                                                    setFormData({ ...formData, sendEmail: e.target.checked })
+                                                }
+                                            />
+                                        </Form.Group>
+                                    </Col>
+                                </Row>
                             </Col>
                         </Row>
 
