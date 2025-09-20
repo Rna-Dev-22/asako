@@ -43,4 +43,11 @@ class Project extends Model
             self::TYPE_BOUTIQUE => 'BOUTIQUE',
         ];
     }
+    
+    public function users()
+    {
+        return $this->belongsToMany(User::class, 'project_user_profils', 'project_id', 'user_id')
+                    ->withTimestamps();
+    }
+
 }

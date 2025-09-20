@@ -9,6 +9,9 @@ use App\Http\Requests\UpdateProjectRequest;
 use App\Services\ProjectService;
 use Illuminate\Http\JsonResponse;
 use App\Models\Project;
+use Illuminate\Http\Request;
+
+
 
 class ProjectController extends ConnectedController
 {
@@ -89,14 +92,27 @@ class ProjectController extends ConnectedController
     {
         try {
             $member = $request->validated();
-            $this->projectService->addMember($member, $projectId);
+            $sendEmail = $request->boolean('sendEmail');
+
+            $this->projectService->addMember($member, $projectId, $sendEmail);
+
             return response()->json();
         } catch (\Exception $e) {
             return response()->json([$e->getMessage()], 500);
         }
     }
 
-    public function updateMember(int $projectId, int $memberId)
+    public function resendEmail(int $projectId, int $memberId): \Illuminate\Http\JsonResponse
+    {
+        try {
+            $this->projectService->resendMemberEmail($memberId, $projectId);
+            return response()->json(['message' => 'Email renvoyé avec succès']);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function updateMember(MemberRequest $request, int $projectId, int $memberId) : JsonResponse
     {
         request()->validate([
             'first_name' => 'sometimes|string',
