@@ -198,6 +198,12 @@ const CashMovement = () => {
                                     formClass={"multi-select"}
                                 />
                             </Col>
+
+                            <Col md={12}>
+                                <FormMultiSelect
+                                    label={"designation"}
+                                />
+                            </Col>
                         </Row>
                     </Form>
                 </Card.Body>
