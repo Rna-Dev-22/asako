@@ -25,9 +25,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Repositories\ProjectUserProfilRepository;
 
-
-
-
 class ProjectService
 {
     protected $projectRepository;
@@ -170,12 +167,12 @@ class ProjectService
 
             Mail::to($member->mail) 
                 ->send(new MemberAddedMail($sender, $member, $project, $token, $roles, $contact, $profilName));
-        } catch (\Throwable $e) {
-            Log::error("ResendMemberEmail error: ".$e->getMessage(), [
-                'trace' => $e->getTraceAsString()
-            ]);
-            throw $e; 
-        }
+            } catch (\Throwable $e) {
+                Log::error("ResendMemberEmail error: ".$e->getMessage(), [
+                    'trace' => $e->getTraceAsString()
+                ]);
+                throw $e; 
+            }
     }
 
     /**

@@ -196,8 +196,7 @@ const MemberCard = ({
                 )}
               </p>
               <p className="mail-container">
-                <i className="bi bi-envelope-fill" />{" "}
-                {member?.mail || "Non renseigné"}
+                <i className="bi bi-envelope-fill" />{member?.mail || "Non renseigné"}
               </p>
               <p>
                 {member?.contact?.facebook_username ? (
@@ -223,8 +222,7 @@ const MemberCard = ({
                 )}
               </p>
               <p>
-                <i className="bi bi-phone-fill" />{" "}
-                {member?.contact?.phone || "Non renseigné"}
+                <i className="bi bi-phone-fill" /> {member?.contact?.phone || "Non renseigné"}
               </p>
             </div>
           </div>

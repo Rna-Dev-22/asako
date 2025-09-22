@@ -28,7 +28,6 @@ const RenvoyerMail = ({ member, loadData }) => {
       notifyService.error(
         <div>Une erreur est survenue lors de l'envoi de l'email.</div>
       );
-      console.error(error);
     } finally {
       setLoading(false);
     }

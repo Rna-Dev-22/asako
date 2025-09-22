@@ -69,7 +69,6 @@ class MemberService
             $this->memberRoleService->updateMemberRole($data['roles'], $memberId);    
         });
     }
-
     
     /**
      * getMemberByProject Récupère les membres dans le projets

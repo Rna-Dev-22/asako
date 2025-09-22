@@ -29,7 +29,6 @@ const teamService = {
     );
     return response.data;
   },
- 
 
   addNewMemberToProject: async (data, projectId) => {
     const response = await getAxiosInstance().post(
