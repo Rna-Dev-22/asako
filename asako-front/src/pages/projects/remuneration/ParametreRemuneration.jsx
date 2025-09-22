@@ -82,43 +82,68 @@ const ParametreRemuneration = () => {
     <div className="row">
       <div className="col-12">
         <div className=" rounded p-0 mb-3">
-          <div className="row text-left">
-            <div className=" col-md-4 mb-3 mb-md-0">
-              <div className="bg-white p-3 border rounded shadow-sm">
-                <strong>
-                  <h5 className="mb-2">Nombres d'équipes</h5>
-                  <p className="fw-bold mb-0">{projectInformation.membersnumber}</p>
-                </strong>
-              </div>
-            </div>
+          <div className="row text-right">
             <div className="col-md-4 mb-3 mb-md-0">
               <div className="bg-white p-3 border rounded shadow-sm">
-                <strong>
-                  <h5 className="mb-2">Nombres de commandes</h5>
-                  <p className="fw-bold mb-0">{projectInformation.ordersnumber}</p>
-                </strong>
+                <h5 className="mb-2">Nombre</h5>
+                <p
+                  className="fw-bold mb-0 text-end"
+                  style={{ fontSize: "1.9rem", color: "#4709c2", fontWeight: "bold" }}
+                >
+                  {projectInformation.membersnumber}
+                </p>
               </div>
             </div>
+
+            <div className="col-md-4 mb-3 mb-md-0">
+              <div className="bg-white p-3 border rounded shadow-sm">
+                <h5 className="mb-2">Nombres de commandes</h5>
+                <p
+                  className="fw-bold mb-0 text-end"
+                  style={{ fontSize: "1.9rem", color: "#4709c2", fontWeight: "bold" }}
+                >
+                  {projectInformation.ordersnumber}
+                </p>
+              </div>
+            </div>
+
             <div className="col-md-4">
               <div className="bg-white p-3 border rounded shadow-sm">
-                <strong>
-                  <h5 className="mb-2">Caisse total</h5>
-                  <p className="fw-bold mb-0">{formatMGA(projectInformation.totalcaissing)} Ar</p>
-                </strong>
+                <h5 className="mb-2">Caisse total(en Ar)</h5>
+                <p
+                  className="fw-bold mb-0 text-end"
+                  style={{ fontSize: "1.9rem", color: "#4709c2", fontWeight: "bold" }}
+                >
+                  {formatMGA(projectInformation.totalcaissing)} 
+                </p>
               </div>
             </div>
           </div>
+
         </div>
         <div className="bg-white rounded shadow-sm p-4 mb-3">
           <Card className="project">
             <Card.Header>
-              <h5>Nom:{filteredProject.name} ({filteredProject.project_type})</h5>
+              <h5>
+                <span style={{ fontWeight: "bold", color: "#4709c2" }}>Nom :</span>{" "}
+                {filteredProject.name}
+              </h5>
             </Card.Header>
             <Card.Body>
-              <h5>Description:</h5><div dangerouslySetInnerHTML={{ __html: filteredProject.description }} />
+              <h6
+                style={{ marginBottom: "0.9rem" }}
+              >
+                Type de projet : {filteredProject.project_type}
+              </h6>
+
+              <h5>
+                <span style={{ fontWeight: "bold", color: "#4709c2" }}>Description :</span>
+              </h5>
+              <div dangerouslySetInnerHTML={{ __html: filteredProject.description }} />
             </Card.Body>
           </Card>
         </div>
+
         <div className="bg-white rounded shadow-sm p-4">
           <div className="h4 mb-3">Type de rémunération</div>
           <hr className="my-2" />
