@@ -34,6 +34,22 @@
   padding-right: 1rem;
 }
 
+.text-purple {
+ color: var(--primary-color);
+  font-weight: bold;
+  font-size: 1.9rem;
+}
+
+.text-purple-bold {
+ color: var(--primary-color);
+  font-weight: bold;
+}
+
+.mb-9 {
+  margin-bottom: 0.9rem;
+}
+
+
 @media (max-width: 576px) {
   .param-remu-container.wide {
     max-width: 100%;
