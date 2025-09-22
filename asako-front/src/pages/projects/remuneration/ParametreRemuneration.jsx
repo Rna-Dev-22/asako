@@ -114,9 +114,9 @@ const ParametreRemuneration = () => {
         <div className="bg-white rounded shadow-sm p-4 mb-3">
           <Card className="project">
             <Card.Header>
-              <h5>
-                <span className="text-purple-bold">Nom :</span> {filteredProject.name}
-              </h5>
+              <h4>
+                <span >Nom :</span> {filteredProject.name}
+              </h4>
             </Card.Header>
             <Card.Body>
               <h6 className="mb-9">
@@ -124,7 +124,7 @@ const ParametreRemuneration = () => {
               </h6>
 
               <h5>
-                <span className="text-purple-bold">Description :</span>
+                <span >Description :</span>
               </h5>
               <div dangerouslySetInnerHTML={{ __html: filteredProject.description }} />
             </Card.Body>
