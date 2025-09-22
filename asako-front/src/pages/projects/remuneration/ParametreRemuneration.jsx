@@ -86,10 +86,7 @@ const ParametreRemuneration = () => {
             <div className="col-md-4 mb-3 mb-md-0">
               <div className="bg-white p-3 border rounded shadow-sm">
                 <h5 className="mb-2">Nombre</h5>
-                <p
-                  className="fw-bold mb-0 text-end"
-                  style={{ fontSize: "1.9rem", color: "#4709c2", fontWeight: "bold" }}
-                >
+                <p className="fw-bold mb-0 text-end text-purple">
                   {projectInformation.membersnumber}
                 </p>
               </div>
@@ -98,10 +95,7 @@ const ParametreRemuneration = () => {
             <div className="col-md-4 mb-3 mb-md-0">
               <div className="bg-white p-3 border rounded shadow-sm">
                 <h5 className="mb-2">Nombres de commandes</h5>
-                <p
-                  className="fw-bold mb-0 text-end"
-                  style={{ fontSize: "1.9rem", color: "#4709c2", fontWeight: "bold" }}
-                >
+                <p className="fw-bold mb-0 text-end text-purple">
                   {projectInformation.ordersnumber}
                 </p>
               </div>
@@ -109,35 +103,28 @@ const ParametreRemuneration = () => {
 
             <div className="col-md-4">
               <div className="bg-white p-3 border rounded shadow-sm">
-                <h5 className="mb-2">Caisse total(en Ar)</h5>
-                <p
-                  className="fw-bold mb-0 text-end"
-                  style={{ fontSize: "1.9rem", color: "#4709c2", fontWeight: "bold" }}
-                >
-                  {formatMGA(projectInformation.totalcaissing)} 
+                <h5 className="mb-2">Caisse total (en Ar)</h5>
+                <p className="fw-bold mb-0 text-end text-purple">
+                  {formatMGA(projectInformation.totalcaissing)}
                 </p>
               </div>
             </div>
           </div>
-
         </div>
         <div className="bg-white rounded shadow-sm p-4 mb-3">
           <Card className="project">
             <Card.Header>
               <h5>
-                <span style={{ fontWeight: "bold", color: "#4709c2" }}>Nom :</span>{" "}
-                {filteredProject.name}
+                <span className="text-purple-bold">Nom :</span> {filteredProject.name}
               </h5>
             </Card.Header>
             <Card.Body>
-              <h6
-                style={{ marginBottom: "0.9rem" }}
-              >
+              <h6 className="mb-9">
                 Type de projet : {filteredProject.project_type}
               </h6>
 
               <h5>
-                <span style={{ fontWeight: "bold", color: "#4709c2" }}>Description :</span>
+                <span className="text-purple-bold">Description :</span>
               </h5>
               <div dangerouslySetInnerHTML={{ __html: filteredProject.description }} />
             </Card.Body>
