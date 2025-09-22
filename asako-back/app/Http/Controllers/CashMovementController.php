@@ -47,6 +47,15 @@ class CashMovementController extends ConnectedController
         }
     }
 
+    public function getAllProductsByProject($projectId) : JsonResponse {
+    try {
+        $products = $this->cashMovementService->getAllProductsByProject($projectId);
+        return response()->json($products);
+    } catch (Exception $e) {
+        return response()->json(['message' => $e->getMessage()], 500);
+    }
+}
+
     /**
      * getAllCashMovementOptionByProject Récupère tous les options (fournisseurs, responsable, type de mouvement, caisse) nécessaires pour l'écriture d'un mouvement de caisse
      *
