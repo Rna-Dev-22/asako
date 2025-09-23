@@ -259,10 +259,24 @@ const MemberCard = ({
                     </a>
                   </>
                 ) : (
-                  <>
-                    <i className="bi bi-facebook" />{" "}
-                    {member?.contact?.facebook_username || "Non renseigné"}
-                  </>
+                  member?.contact?.facebook_username ? (
+                    <>
+                      <i className="bi bi-facebook ms-2" style={{ marginRight: 5 }} />
+                      <a
+                        className="ms-2"
+                        href={member?.contact?.facebook_link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {member?.contact?.facebook_username}
+                      </a>
+                    </>
+                  ) : (
+                    <>
+                      <i className="bi bi-facebook" />{" "}
+                      {member?.contact?.facebook_username || "Non renseigné"}
+                    </>
+                  )
                 )}
               </p>
               <p className="phone-container">
