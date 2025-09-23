@@ -50,9 +50,8 @@ class CashMovementRepository
             }
         }
     if (isset($filters['product']) && !empty($filters['product'])) {
-    $query->where('product', 'like', '%' . $filters['product'] . '%');
+        $query->where('product', 'like', '%' . $filters['product'] . '%');
     }
-
     
     $normalizeToArray = function($val) {
         if ($val === null) return [];
