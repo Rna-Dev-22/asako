@@ -168,9 +168,11 @@ const MemberCard = ({
             </Col>
             <Col md={9}>
               <div className="member-name-phone">
-                <h4>{`${member?.first_name ?? ""} ${
-                  member?.last_name ?? ""
-                }`.trim()}</h4>
+                <h4>
+                  <span style={{ display: "block" }}>{member?.first_name ?? ""}</span>
+                  <span style={{ display: "block" }}>{member?.last_name ?? ""}</span>
+                </h4>
+
                 <p className="phone">{member?.profil ?? "-"}</p>
                 {renderSalaire()}
               </div>
@@ -216,11 +218,14 @@ const MemberCard = ({
                   </>
                 ) : (
                   <>
-                    <i className="bi bi-facebook" />{" "}
-                    {member?.contact?.facebook_username || "Non renseigné"}
+                    <i className="bi bi-facebook" />
+                    <span style={{ color: "black", marginLeft: 5 }}>
+                      {member?.contact?.facebook_username || "Non renseigné"}
+                    </span>
                   </>
                 )}
               </p>
+
               <p>
                 <i className="bi bi-phone-fill" /> {member?.contact?.phone || "Non renseigné"}
               </p>
