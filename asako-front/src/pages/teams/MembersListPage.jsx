@@ -71,6 +71,7 @@ const MembersListPage = () => {
   const [members, setMembers] = useState([]);
   const [onAddLoad, setOnAddLoad] = useState(false);
   const [onLoad, setOnLoad] = useState(true);
+  const [search, setSearch] = useState("");
 
     // Les options pour les selects
     const [optionData, setOptionData] = useState({
@@ -83,18 +84,28 @@ const MembersListPage = () => {
       teamService
         .getMemberByProjectId(projectId)
         .then((result) => {
-          const filteredMembers = isTrainersRoute
+          let filteredMembers = isTrainersRoute
             ? result.filter((member) =>
                 member.roles?.some(
                   (role) => role.name?.toLowerCase() === "formateur"
                 )
               )
             : result;
+          // Filtrage par recherche
+          if (search.trim()) {
+            const s = search.trim().toLowerCase();
+            filteredMembers = filteredMembers.filter((m) => {
+              const nom = (m.last_name || "").toLowerCase();
+              const prenom = (m.first_name || "").toLowerCase();
+              const numero = (m.contact?.phone || "").toLowerCase();
+              return nom.includes(s) || prenom.includes(s) || numero.includes(s);
+            });
+          }
           setMembers(filteredMembers);
         })
         .catch((error) => console.error(error))
         .finally(() => setOnLoad(false));
-    }, [projectId, isTrainersRoute]);
+    }, [projectId, isTrainersRoute, search]);
 
     useEffect(() => {
       loadData();
@@ -117,75 +128,84 @@ const MembersListPage = () => {
           <div className="row page-title-header">
             <div className="col-12">
               <div className="page-header">
-              <h1>
-                Listes des{" "}
-                <span style={{ color: "var(--primary-color)" }}>
-                  {isTrainersRoute ? "formateurs" : "responsables"}
-                </span>
-              </h1>
-
-              {/* Bouton visible si Admin OU Manager OU Caissier */}
-              {canAdd &&
-                (isTrainersRoute ? (
-                  <NewFormateurModal
-                    projectId={projectId}
-                    loadData={loadData}
-                    optionData={optionData}
-                    onLoad={setOnAddLoad}
+                <h1>
+                  Listes des{" "}
+                  <span style={{ color: "var(--primary-color)" }}>
+                    {isTrainersRoute ? "formateurs" : "responsables"}
+                  </span>
+                </h1>
+                {/* Champ de recherche */}
+                <div style={{ maxWidth: 350, margin: "18px 0 0 0" }}>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Rechercher nom, prénom ou numéro..."
+                    value={search}
+                    onChange={e => setSearch(e.target.value)}
                   />
-                ) : (
-                  <NewMemberModal
-                    projectId={projectId}
-                    loadData={loadData}
-                    optionData={optionData}
-                    onLoad={setOnAddLoad}
-                    isTrainersRoute={isTrainersRoute}
-                  />
-                ))}
+                </div>
+                {/* Bouton visible si Admin OU Manager OU Caissier */}
+                {canAdd &&
+                  (isTrainersRoute ? (
+                    <NewFormateurModal
+                      projectId={projectId}
+                      loadData={loadData}
+                      optionData={optionData}
+                      onLoad={setOnAddLoad}
+                    />
+                  ) : (
+                    <NewMemberModal
+                      projectId={projectId}
+                      loadData={loadData}
+                      optionData={optionData}
+                      onLoad={setOnAddLoad}
+                      isTrainersRoute={isTrainersRoute}
+                    />
+                  ))}
+              </div>
             </div>
           </div>
-        </div>
 
-        <Row>
-          {onLoad ? (
-            Array(8)
-              .fill(null)
-              .map((_, index) => (
-                <Col md={3} key={index}>
-                  <MemberLoader />
-                </Col>
-              ))
-          ) : members.length === 0 ? (
-            <div className="empty-message">
-              {isTrainersRoute
-                ? "Aucun formateur disponible"
-                : "Aucun membre disponible"}
-            </div>
-          ) : (
-            <>
-              {members.map((member) => (
-                <Col md={3} key={member.id}>
-                  <MemberCard
-                    member={member}
-                    optionData={optionData}
-                    isTrainersRoute={isTrainersRoute}                   
-                    remunerationTypeId={remType}
-                    canSeeAllSalaries={canSeeAllSalaries}
-                    canModify={canSeeAllSalaries}                   
-                    loadData={loadData}
-                  />
-                </Col>
-              ))}
-              {onAddLoad && (
-                <Col md={3}>
-                  <MemberLoader />
-                </Col>
-              )}
-            </>
-          )}
-        </Row>
-      </div>
-    </>
+          <Row>
+            {onLoad ? (
+              Array(8)
+                .fill(null)
+                .map((_, index) => (
+                  <Col md={3} key={index}>
+                    <MemberLoader />
+                  </Col>
+                ))
+            ) : members.length === 0 ? (
+              <div className="empty-message">
+                {isTrainersRoute
+                  ? "Aucun formateur disponible"
+                  : "Aucun membre disponible"}
+              </div>
+            ) : (
+              <>
+                {members.map((member) => (
+                  <Col md={3} key={member.id}>
+                    <MemberCard
+                      member={member}
+                      optionData={optionData}
+                      isTrainersRoute={isTrainersRoute}                   
+                      remunerationTypeId={remType}
+                      canSeeAllSalaries={canSeeAllSalaries}
+                      canModify={canSeeAllSalaries}                   
+                      loadData={loadData}
+                    />
+                  </Col>
+                ))}
+                {onAddLoad && (
+                  <Col md={3}>
+                    <MemberLoader />
+                  </Col>
+                )}
+              </>
+            )}
+          </Row>
+        </div>
+      </>
   );
 };
 export default MembersListPage;
