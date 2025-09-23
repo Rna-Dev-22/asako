@@ -28,6 +28,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RemunerationPointsController;
 use App\Models\Project;
 
+use App\Http\Controllers\SearchController;
+
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -42,6 +44,9 @@ use App\Models\Project;
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
+
+// Recherche utilisateur par nom, prénom ou téléphone
+Route::get('/search/users', [SearchController::class, 'search']);
 
 Route::group([
     'prefix' => 'v1/remunerations'
