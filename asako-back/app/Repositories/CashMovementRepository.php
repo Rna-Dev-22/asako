@@ -49,10 +49,11 @@ class CashMovementRepository
                 $query->where('movement_date', '<=', $filters['end_date']);
             }
         }
-            if (isset($filters['product']) && !empty($filters['product'])) {
-        $query->where('product', $filters['product']);
+    if (isset($filters['product']) && !empty($filters['product'])) {
+    $query->where('product', 'like', '%' . $filters['product'] . '%');
     }
 
+    
     $normalizeToArray = function($val) {
         if ($val === null) return [];
         return is_array($val) ? $val : [$val];
