@@ -24,12 +24,12 @@ class CashMovementRepository
     }
 
     public function findAllProductsByProject(int $projectId) {
-    return $this->vCashMovementLib
-        ->where('project_id', $projectId)
-        ->select('product')
-        ->distinct()
-        ->orderBy('product')
-        ->pluck('product'); 
+        return $this->vCashMovementLib
+            ->where('project_id', $projectId)
+            ->select('product')
+            ->distinct()
+            ->orderBy('product')
+            ->pluck('product'); 
     }
 
     public function findFilteredByProject(array $filters, int $projectId) : LengthAwarePaginator {
