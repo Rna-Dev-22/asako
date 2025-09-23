@@ -206,11 +206,15 @@ const MemberCard = ({
             </Col>
             <Col md={9}>
               <div className="member-name-phone">
-                <h4>
-                  <span className="member-card-name"> {member?.first_name ?? ""} </span>
-                  <span className="member-card-name"> {member?.last_name ?? ""} </span>
-                </h4>
-
+                {/* Nom et prénom sur 2 lignes uniquement pour formateurs */}
+                {isTrainersRoute ? (
+                  <h4 style={{lineHeight: 1.2, marginBottom: 0}}>
+                    <span>{member?.first_name ?? ""}</span><br/>
+                    <span>{member?.last_name ?? ""}</span>
+                  </h4>
+                ) : (
+                  <h4>{`${member?.first_name ?? ""} ${member?.last_name ?? ""}`.trim()}</h4>
+                )}
                 <p className="phone">{member?.profil ?? "-"}</p>
                 {renderSalaire()}
               </div>
@@ -245,19 +249,29 @@ const MemberCard = ({
                 {member?.mail || "Non renseigné"}
               </p>
               <p>
-                {member?.contact?.facebook_username ? (
-                  <>
-                    <i className="bi bi-facebook ms-2" />
-                    <a
-                      className="ms-2"
-                      href={member?.contact?.facebook_link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {member?.contact?.facebook_username}
-                    </a>
-                  </>
+                {isTrainersRoute ? (
+                  member?.contact?.facebook_username ? (
+                    <>
+                      <i
+                        className="bi bi-facebook ms-2"
+                        style={{ marginRight: 5 }}
+                      />
+                      <a
+                        className="ms-2"
+                        href={member?.contact?.facebook_link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ color: "var(--link-color)" }}
+                      >
+                        {member?.contact?.facebook_username}
+                      </a>
+                    </>
+                  ) : (
+                    <>
+                      <i className="bi bi-facebook" />{" "}
+                      <span style={{ color: "#222" }}>{member?.contact?.facebook_username || "Non renseigné"}</span>
+                    </>
+                  )
                 ) : (
                   member?.contact?.facebook_username ? (
                     <>
