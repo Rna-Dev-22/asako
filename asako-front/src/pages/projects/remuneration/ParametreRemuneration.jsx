@@ -7,6 +7,7 @@ import dashboardService from "services/dashboardService";
 import cashingService from "services/cashingService";
 import { Card } from "react-bootstrap";
 import { formatMGA } from "utils/NumberFormatter";
+import DeleteProjectById from "components/projects/projectbyId/DeleteProject";
 
 const ParametreRemuneration = () => {
   const { projectId } = useParams();
@@ -17,6 +18,7 @@ const ParametreRemuneration = () => {
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
   const [filteredProject, setFilteredProject] = useState({});
+  const [thisproject,setthisproject]=useState({});
   const [projectInformation, setProjectInformation] = useState({
     membersnumber: 0,
     ordersnumber: 0,
@@ -37,6 +39,7 @@ const ParametreRemuneration = () => {
       ])
         .then(([project, remunerationType, ordersResult, membersResult, cashingResult, result]) => {
           setProjectName(project.name);
+          setthisproject(project);
 
           setRemunerationTypeId(
             remunerationType && remunerationType.remuneration_type_id !== undefined
@@ -114,9 +117,13 @@ const ParametreRemuneration = () => {
         <div className="bg-white rounded shadow-sm p-4 mb-3">
           <Card className="project">
             <Card.Header>
-              <h4>
-                <span >Nom :</span> <span className="text-purple-valeur">{filteredProject.name}</span> 
-              </h4>
+              <div className="d-flex justify-content-between align-items-center">
+                <h4 className="mb-0">
+                  <span>Nom :</span>{" "}
+                  <span className="text-purple-valeur">{filteredProject.name}</span>
+                </h4>
+                <DeleteProjectById data={thisproject} />
+              </div>
             </Card.Header>
             <Card.Body>
               <h6>
