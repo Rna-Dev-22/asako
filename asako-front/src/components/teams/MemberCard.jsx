@@ -268,8 +268,9 @@ const MemberCard = ({
                     </>
                   ) : (
                     <>
-                      <i className="bi bi-facebook" />{" "}
-                      <span style={{ color: "#222" }}>{member?.contact?.facebook_username || "Non renseigné"}</span>
+                     <span style={{ color: "black", marginLeft: 5 }}>
+                      {member?.contact?.facebook_username || "Non renseigné"}
+                    </span>
                     </>
                   )
                 ) : (
