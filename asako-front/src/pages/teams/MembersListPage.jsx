@@ -5,6 +5,7 @@ import { Col, Row } from "react-bootstrap";
 import NewMemberModal from "components/teams/NewMemberModal.jsx";
 import NewFormateurModal from "components/teams/NewFormateurModal.jsx";
 import teamService from "services/teamService";
+import { searchUsers } from "services/userSearchService";
 import utilService from "services/utilService";
 import profilService from "services/profilService";
 import projectService from "services/projectService";
@@ -79,21 +80,40 @@ const MembersListPage = () => {
 
     const loadData = useCallback(() => {
       setOnLoad(true);
-      teamService
-        .getMemberByProjectId(projectId)
-        .then((result) => {
-          const filteredMembers = isTrainersRoute
-            ? result.filter((member) =>
-                member.roles?.some(
-                  (role) => role.name?.toLowerCase() === "formateur"
-                )
+      if (isTrainersRoute && search.trim().length > 0) {
+        // Recherche formateurs via API backend
+        searchUsers(search)
+          .then((result) => {
+            // On ne garde que les utilisateurs ayant le rôle formateur
+            const filtered = result.filter((member) =>
+              member.roles?.some(
+                (role) => role.name?.toLowerCase() === "formateur"
               )
-            : result;
-          setMembers(filteredMembers);
-        })
-        .catch((error) => console.error(error))
-        .finally(() => setOnLoad(false));
-    }, [projectId, isTrainersRoute]);
+            );
+            setMembers(filtered);
+          })
+          .catch((error) => {
+            setMembers([]);
+            console.error(error);
+          })
+          .finally(() => setOnLoad(false));
+      } else {
+        teamService
+          .getMemberByProjectId(projectId)
+          .then((result) => {
+            const filteredMembers = isTrainersRoute
+              ? result.filter((member) =>
+                  member.roles?.some(
+                    (role) => role.name?.toLowerCase() === "formateur"
+                  )
+                )
+              : result;
+            setMembers(filteredMembers);
+          })
+          .catch((error) => console.error(error))
+          .finally(() => setOnLoad(false));
+      }
+    }, [projectId, isTrainersRoute, search]);
 
     useEffect(() => {
       loadData();
@@ -110,17 +130,8 @@ const MembersListPage = () => {
         .catch((error) => console.error(error));
     }, [projectId]);
 
-    const filteredMembers = search.trim().length === 0
-      ? members
-      : members.filter((member) => {
-          const s = search.toLowerCase();
-          return (
-            (member.first_name && member.first_name.toLowerCase().includes(s)) ||
-            (member.last_name && member.last_name.toLowerCase().includes(s)) ||
-            (member.contact?.phone && member.contact.phone.toLowerCase().includes(s)) ||
-            (member.id && String(member.id).includes(s))
-          );
-        });
+    // Pour les formateurs, la recherche est déjà faite côté backend
+    const filteredMembers = members;
 
     return (
       <>
@@ -134,10 +145,10 @@ const MembersListPage = () => {
                     {isTrainersRoute ? "formateurs" : "responsables"}
                   </span>
                 </h1>
-                <div style={{ maxWidth: 350, margin: "20px 0" }}>
+                <div className="search-bar-container">
                   <input
                     type="text"
-                    className="form-control"
+                    className="form-control search-input"
                     placeholder="Recherche nom, prénom, numéro..."
                     value={search}
                     onChange={e => setSearch(e.target.value)}
