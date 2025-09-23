@@ -33,6 +33,10 @@ class CashMovementService
         $this->cashRegisterService = $cashRegisterService;
     }
     
+    public function getAllProductsByProject($projectId) {
+    return $this->cashMovementRepository->findAllProductsByProject($projectId);
+}
+
     /**
      * getCashMovementByCashRegisterId Récupère les mouvements dans une caisse
      *
