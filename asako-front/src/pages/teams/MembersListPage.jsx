@@ -20,8 +20,8 @@ const MembersListPage = () => {
   const { isAdmin, isManager, isCaissier } = useProfil();
 
   const [canAdd, setCanAdd] = useState(false);
-  const [canSeeAllSalaries, setCanSeeAllSalaries] = useState(false); // ← passe aux cartes
-  const [remType, setRemType] = useState(null);                      // ← passe aux cartes (1=fixed)
+  const [canSeeAllSalaries, setCanSeeAllSalaries] = useState(false); 
+  const [remType, setRemType] = useState(null);                      
 
   useEffect(() => {
     let mounted = true;
@@ -46,7 +46,6 @@ const MembersListPage = () => {
     return () => { mounted = false; };
   }, [projectId, isAdmin, isManager, isCaissier]);
 
-  // Charger le type de rémunération du projet 1 seule fois
   useEffect(() => {
     let on = true;
     setRemType(null);
@@ -69,10 +68,10 @@ const MembersListPage = () => {
   }, [projectId]);
 
   const [members, setMembers] = useState([]);
+  const [search, setSearch] = useState("");
   const [onAddLoad, setOnAddLoad] = useState(false);
   const [onLoad, setOnLoad] = useState(true);
 
-    // Les options pour les selects
     const [optionData, setOptionData] = useState({
       roles: [],
       profils: [],
@@ -111,81 +110,101 @@ const MembersListPage = () => {
         .catch((error) => console.error(error));
     }, [projectId]);
 
+    const filteredMembers = search.trim().length === 0
+      ? members
+      : members.filter((member) => {
+          const s = search.toLowerCase();
+          return (
+            (member.first_name && member.first_name.toLowerCase().includes(s)) ||
+            (member.last_name && member.last_name.toLowerCase().includes(s)) ||
+            (member.contact?.phone && member.contact.phone.toLowerCase().includes(s)) ||
+            (member.id && String(member.id).includes(s))
+          );
+        });
+
     return (
       <>
         <div className="members-list-container">
           <div className="row page-title-header">
             <div className="col-12">
               <div className="page-header">
-              <h1>
-                Listes des{" "}
-                <span style={{ color: "var(--primary-color)" }}>
-                  {isTrainersRoute ? "formateurs" : "responsables"}
-                </span>
-              </h1>
-
-              {/* Bouton visible si Admin OU Manager OU Caissier */}
-              {canAdd &&
-                (isTrainersRoute ? (
-                  <NewFormateurModal
-                    projectId={projectId}
-                    loadData={loadData}
-                    optionData={optionData}
-                    onLoad={setOnAddLoad}
+                <h1>
+                  Listes des{" "}
+                  <span style={{ color: "var(--primary-color)" }}>
+                    {isTrainersRoute ? "formateurs" : "responsables"}
+                  </span>
+                </h1>
+                <div style={{ maxWidth: 350, margin: "20px 0" }}>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Recherche nom, prénom, numéro..."
+                    value={search}
+                    onChange={e => setSearch(e.target.value)}
                   />
-                ) : (
-                  <NewMemberModal
-                    projectId={projectId}
-                    loadData={loadData}
-                    optionData={optionData}
-                    onLoad={setOnAddLoad}
-                    isTrainersRoute={isTrainersRoute}
-                  />
-                ))}
+                </div>
+      
+                {canAdd &&
+                  (isTrainersRoute ? (
+                    <NewFormateurModal
+                      projectId={projectId}
+                      loadData={loadData}
+                      optionData={optionData}
+                      onLoad={setOnAddLoad}
+                    />
+                  ) : (
+                    <NewMemberModal
+                      projectId={projectId}
+                      loadData={loadData}
+                      optionData={optionData}
+                      onLoad={setOnAddLoad}
+                      isTrainersRoute={isTrainersRoute}
+                    />
+                  ))}
+              </div>
             </div>
           </div>
-        </div>
 
-        <Row>
-          {onLoad ? (
-            Array(8)
-              .fill(null)
-              .map((_, index) => (
-                <Col md={3} key={index}>
-                  <MemberLoader />
-                </Col>
-              ))
-          ) : members.length === 0 ? (
-            <div className="empty-message">
-              {isTrainersRoute
-                ? "Aucun formateur disponible"
-                : "Aucun membre disponible"}
-            </div>
-          ) : (
-            <>
-              {members.map((member) => (
-                <Col md={3} key={member.id}>
-                  <MemberCard
-                    member={member}
-                    optionData={optionData}
-                    isTrainersRoute={isTrainersRoute}                   
-                    remunerationTypeId={remType}
-                    canSeeAllSalaries={canSeeAllSalaries}
-                    canModify={canSeeAllSalaries}                   
-                    loadData={loadData}
-                  />
-                </Col>
-              ))}
-              {onAddLoad && (
-                <Col md={3}>
-                  <MemberLoader />
-                </Col>
-              )}
-            </>
-          )}
-        </Row>
-      </div>
-    </>
-  );
+          <Row>
+            {onLoad ? (
+              Array(8)
+                .fill(null)
+                .map((_, index) => (
+                  <Col md={3} key={index}>
+                    <MemberLoader />
+                  </Col>
+                ))
+            ) : filteredMembers.length === 0 ? (
+              <div className="empty-message">
+                {isTrainersRoute
+                  ? "Aucun formateur disponible"
+                  : "Aucun membre disponible"}
+              </div>
+            ) : (
+              <>
+                {filteredMembers.map((member) => (
+                  <Col md={3} key={member.id}>
+                    <MemberCard
+                      member={member}
+                      optionData={optionData}
+                      isTrainersRoute={isTrainersRoute}
+                      remunerationTypeId={remType}
+                      canSeeAllSalaries={canSeeAllSalaries}
+                      canModify={canSeeAllSalaries}
+                      loadData={loadData}
+                    />
+                  </Col>
+                ))}
+                {onAddLoad && (
+                  <Col md={3}>
+                    <MemberLoader />
+                  </Col>
+                )}
+              </>
+            )}
+          </Row>
+        </div>
+      </>
+    );
 };
 export default MembersListPage;

@@ -158,6 +158,7 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
 
     return (
         <>
+        
             <button
                 className="asako-btn asako-btn-primary"
                 onClick={handleShow}
