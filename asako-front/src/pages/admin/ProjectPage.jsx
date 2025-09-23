@@ -15,6 +15,8 @@ const ProjectPage = () => {
         .then(result => {
             setProjects(result.projects);
             setNbProject(result.nb_project);
+            console.log('a',result.projects);
+            console.log('b',projects);
         })
         .catch(error => console.error(error))
         .finally(() => setLoading(false));
