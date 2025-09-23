@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Repositories\TrainingRepository;
 use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class TrainingService
 {
@@ -159,4 +160,39 @@ class TrainingService
         $this->trainingRepository->softSyncStudents($trainingId, $studentIds);
         return response()->json(['ok' => true]);
     }
+
+    public function getTrainerTrainingsByUser(int $projectId, int $userId): \Illuminate\Http\JsonResponse
+    {
+        $list = $this->trainingRepository->getTrainerTrainingsForUserInProject($projectId, $userId);
+        return response()->json(['data' => $list]);
+    }
+
+    public function getTrainingWithTrainers(int $trainingId, int $perPage = self::DEFAULT_PER_PAGE): JsonResponse
+    {
+        $perPage = (int) request('per_page', $perPage);
+        $result = $this->trainingRepository->findWithTrainersPaginated($trainingId, $perPage);
+
+        return response()->json([
+            'training' => $result['training'],
+            'trainers' => $result['trainers'],
+        ]);
+    }
+
+    public function attachManyTrainersWithRestore(int $trainingId, array $userIds): JsonResponse
+    {
+        $this->trainingRepository->attachManyTrainersWithRestore($trainingId, $userIds);
+        return response()->json(['ok' => true]);
+    }
+
+    public function softSyncTrainers(int $trainingId, array $userIds): JsonResponse
+    {
+        $this->trainingRepository->softSyncTrainers($trainingId, $userIds);
+        return response()->json(['ok' => true]);
+    }
+    public function softSyncTrainingsForTrainer(int $projectId, int $userId, array $trainingIds): JsonResponse
+    {
+        $this->trainingRepository->softSyncTrainingsForTrainer($projectId, $userId, $trainingIds);
+        return response()->json(['ok' => true]);
+    }
+
 }

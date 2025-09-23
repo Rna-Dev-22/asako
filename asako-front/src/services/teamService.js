@@ -14,6 +14,14 @@ const teamService = {
     return response.data;
   },
 
+  resendMemberEmail: async (memberId, projectId) => {
+      const response = await getAxiosInstance().post(
+        `v1/projects/${projectId}/members/${memberId}/resend-email`
+      );
+      return response.data;
+  },
+
+
   updateMember: async (data, memberId, projectId) => {
     const response = await getAxiosInstance().put(
       `v1/projects/${projectId}/members/${memberId}`,
@@ -31,13 +39,25 @@ const teamService = {
   },
 
   getAllRole: async () => {
-    const response = await getAxiosInstance().get(`v1/roles`);
+    const response = await getAxiosInstance().get(`/v1/roles`);
     return response.data;
   },
 
   getMemberByProjectId: async (projectId) => {
     const response = await getAxiosInstance().get(
       `/v1/projects/${projectId}/members`
+    );
+    return response.data;
+  },
+
+  getTrainerTrainings: async (projectId, userId, page = 1, perPage = 100) => {
+    const cfg = {
+      ...withProjectHeader(projectId),
+      params: { page, per_page: perPage, ...(projectId != null ? { project_id: projectId } : {}) },
+    };
+    const response = await getAxiosInstance().get(
+      `/v1/projects/${projectId}/trainers/${userId}/trainings`,
+      cfg
     );
     return response.data;
   },
@@ -135,6 +155,43 @@ const teamService = {
     const response = await getAxiosInstance().get(`/v1/trainings`, cfg);
     return response.data;
   },
+
+  getTrainingWithTrainers: async (trainingId, page = 1, perPage = 10, projectId) => {
+    const cfg = {
+      ...withProjectHeader(projectId),
+      params: { page, per_page: perPage, ...(projectId != null ? { project_id: projectId } : {}) },
+    };
+    const response = await getAxiosInstance().get(`/v1/trainings/${trainingId}/with-trainers`, cfg);
+    return response.data;
+  },
+
+  bulkAttachTrainersToTraining: async (trainingId, userIds, projectId) => {
+    const cfg = {
+      ...withProjectHeader(projectId),
+      params: projectId != null ? { project_id: projectId } : {},
+    };
+    const response = await getAxiosInstance().post(`/v1/trainings/${trainingId}/trainers/bulk-attach`, { user_ids: userIds }, cfg);
+    return response.data;
+  },
+
+  softSyncTrainersForTraining: async (trainingId, userIds, projectId) => {
+    const cfg = {
+      ...withProjectHeader(projectId),
+      params: projectId != null ? { project_id: projectId } : {},
+    };
+    const response = await getAxiosInstance().post(`/v1/trainings/${trainingId}/trainers/sync`, { user_ids: userIds }, cfg);
+    return response.data;
+  },
+
+  syncTrainerTrainings: async (projectId, userId, training_ids) => {
+    const response = await getAxiosInstance().post(
+      `/v1/projects/${projectId}/trainers/${userId}/trainings/sync`,
+      { training_ids },
+      { headers: { "X-Project-Id": String(projectId) } }
+    );
+    return response.data;
+  },
+
 
   // ------- TRAINING TYPES -------
   getTrainingTypes: async () => {
@@ -241,3 +298,5 @@ export const getMemberFullName = (member) =>
   `${member.first_name} ${member.last_name}`;
 export const getStudentFullName = (student) =>
   `${student.first_name} ${student.last_name}`;
+export const getTrainerFullName = (user) =>
+  `${user.first_name} ${user.last_name}`;
