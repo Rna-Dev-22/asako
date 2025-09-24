@@ -13,6 +13,8 @@ import CashRegisterFlow from "components/projects/cashing/CashRegisterFlow.jsx";
 import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 import CashMovementModalBilletage from "./CashMovementModalBilletage.jsx";
 import "../../../assets/css/projects/cashing/cash-movement-page.scss";
+import { useRef } from "react";
+import { Spinner } from "react-bootstrap";
 
 const CashMovement = () => {
     const history = useHistory();
@@ -24,6 +26,8 @@ const CashMovement = () => {
     const { projectType, getProjectType } = useProfil();
     const [designsearch, setdesignsearch] = useState("");
     const FORMATION = 1;
+    const debounceRef = useRef(null);
+    const [loadingspinner, setLoadingspinner] = useState(false);
     const [pagination, setPagination] = useState({
         per_page: 1,
         total: 0,
@@ -126,9 +130,23 @@ const CashMovement = () => {
         const value = e.target.value;
         setFilters(prev => ({ ...prev, product: value }));
         setdesignsearch(value);
-        loadData();
+        if (debounceRef.current) {
+            clearTimeout(debounceRef.current);
+            setLoadingspinner(true);
+        }
+        debounceRef.current = setTimeout(() => {
+            loadData();
+            setLoadingspinner(false);
+        }, 3000);
     };
 
+    const handleResetdesign = () => {
+        setFilters({ product: "" });
+        setdesignsearch("");
+        setLoadingspinner(false);
+        if (debounceRef.current) clearTimeout(debounceRef.current);
+        loadData();
+    };
 
     const handleFilter = (event) => {
         event.preventDefault();
@@ -220,24 +238,39 @@ const CashMovement = () => {
                                 />
                             </Col>
                             <Col md={12}>
-                                <label htmlFor="designation">Désignation</label>
-                                <input
-                                    list="designationList"
-                                    id="designation"
-                                    name="product"
-                                    placeholder="Chercher une désignation..."
-                                    value={filters.product || ""}
-                                    onChange={handleDesignationChange}
-                                    className="form-control"
-                                />
-                                <datalist id="designationList">
-                                    {products.map((p, idx) => (
-                                        <option key={idx} value={p} />
-                                    ))}
-                                </datalist>
+                                <label htmlFor="designation"><strong>Désignation</strong></label>
+                                <div className="input-group">
+                                    <input
+                                        list="designationList"
+                                        id="designation"
+                                        name="product"
+                                        placeholder="Chercher une désignation..."
+                                        value={filters.product || ""}
+                                        onChange={handleDesignationChange}
+                                        className="form-control"
+                                    />
+
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-secondary"
+                                        onClick={filters.product ? handleResetdesign : undefined}
+                                    >
+                                        {loadingspinner ? (
+                                            <Spinner animation="border" size="sm" />
+                                        ) : filters.product ? (
+                                            "❌" // croix si du texte
+                                        ) : (
+                                            "🔍" // loupe par défaut
+                                        )}
+                                    </button>
+
+                                    <datalist id="designationList">
+                                        {products.map((p, idx) => (
+                                            <option key={idx} value={p} />
+                                        ))}
+                                    </datalist>
+                                </div>
                             </Col>
-
-
                         </Row>
                     </Form>
                 </Card.Body>
@@ -324,5 +357,4 @@ const CashMovement = () => {
         </>
     );
 };
-
 export default CashMovement;
