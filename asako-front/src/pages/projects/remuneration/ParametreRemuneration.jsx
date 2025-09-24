@@ -9,6 +9,7 @@ import { Card } from "react-bootstrap";
 import { formatMGA } from "utils/NumberFormatter";
 import DeleteProjectById from "components/projects/projectbyId/DeleteProject";
 import ModifyProjectById from "components/projects/projectbyId/UpdateProject";
+import AddProjectId from "components/projects/projectbyId/AddProjectId";
 
 const ParametreRemuneration = () => {
   const { projectId } = useParams();
@@ -19,7 +20,7 @@ const ParametreRemuneration = () => {
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
   const [filteredProject, setFilteredProject] = useState({});
-  const [thisproject,setthisproject]=useState({});
+  const [thisproject, setthisproject] = useState({});
   const [projectInformation, setProjectInformation] = useState({
     membersnumber: 0,
     ordersnumber: 0,
@@ -123,8 +124,6 @@ const ParametreRemuneration = () => {
                   <span>Nom :</span>{" "}
                   <span className="text-purple-valeur">{filteredProject.name}</span>
                 </h4>
-                <DeleteProjectById data={thisproject} />
-                <ModifyProjectById data={thisproject} />
               </div>
             </Card.Header>
             <Card.Body>
@@ -138,7 +137,6 @@ const ParametreRemuneration = () => {
             </Card.Body>
           </Card>
         </div>
-
         <div className="bg-white rounded shadow-sm p-4">
           <div className="h4 mb-3">Type de rémunération</div>
           <hr className="my-2" />
@@ -197,6 +195,14 @@ const ParametreRemuneration = () => {
               )}
             </>
           )}
+        </div>
+        <div className="bg-white rounded shadow-sm p-4 mt-3">
+          <div className="h4 mb-3">Gestion de projet</div>
+          <div className="row">
+            <AddProjectId />
+            <ModifyProjectById data={thisproject} />
+            <DeleteProjectById data={thisproject} />
+          </div>
         </div>
       </div>
     </div>

@@ -73,9 +73,9 @@ const ModifyProjectById = ({ data }) => {
 
     return (
         <>
-            <button className="asako-btn-icon asako-btn-primary mr-2" onClick={handleShow}>
-                <i className="bi bi-gear-fill"></i>
-            </button>
+            <div className="col-12 mb-2" onClick={handleShow}>
+                <button className="btn btn-success w-100"><strong>modifier le projet {data.name}</strong></button>
+            </div>
 
             <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal">
                 <Form onSubmit={handleSubmit} className="project-form">
