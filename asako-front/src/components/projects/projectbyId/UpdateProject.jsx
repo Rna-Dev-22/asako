@@ -25,7 +25,13 @@ const ModifyProjectById = ({ data }) => {
         projectService.getAllTypeProject()
             .then(result => setTypes(result))
             .catch(error => console.error(error));
-    }, []);
+
+        if (data && Object.keys(data).length > 0) {
+            setName(data.name || "");
+            setDescription(data.description || "");
+            setType(data.project_type_id || "");
+        }
+    }, [data]);
 
     const [show, setShow] = useState(false);
 
