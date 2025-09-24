@@ -8,6 +8,7 @@ import cashingService from "services/cashingService";
 import { Card } from "react-bootstrap";
 import { formatMGA } from "utils/NumberFormatter";
 import DeleteProjectById from "components/projects/projectbyId/DeleteProject";
+import ModifyProjectById from "components/projects/projectbyId/UpdateProject";
 
 const ParametreRemuneration = () => {
   const { projectId } = useParams();
@@ -39,7 +40,6 @@ const ParametreRemuneration = () => {
       ])
         .then(([project, remunerationType, ordersResult, membersResult, cashingResult, result]) => {
           setProjectName(project.name);
-          setthisproject(project);
 
           setRemunerationTypeId(
             remunerationType && remunerationType.remuneration_type_id !== undefined
@@ -54,6 +54,7 @@ const ParametreRemuneration = () => {
           });
           const filtered = result.projects.find(p => p.id === Number(projectId)) || {};
           setFilteredProject(filtered);
+          setthisproject(filtered);
         })
         .catch(() => {
           setError("Erreur lors de la récupération du projet ou du type de rémunération.");
@@ -123,6 +124,7 @@ const ParametreRemuneration = () => {
                   <span className="text-purple-valeur">{filteredProject.name}</span>
                 </h4>
                 <DeleteProjectById data={thisproject} />
+                <ModifyProjectById data={thisproject} />
               </div>
             </Card.Header>
             <Card.Body>
