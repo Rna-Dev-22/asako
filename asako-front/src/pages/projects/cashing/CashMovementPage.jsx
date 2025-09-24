@@ -15,6 +15,8 @@ import CashMovementModalBilletage from "./CashMovementModalBilletage.jsx";
 import "../../../assets/css/projects/cashing/cash-movement-page.scss";
 import { useRef } from "react";
 import { Spinner } from "react-bootstrap";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faTimes, faSearch } from "@fortawesome/free-solid-svg-icons";
 
 const CashMovement = () => {
     const history = useHistory();
@@ -258,10 +260,11 @@ const CashMovement = () => {
                                         {loadingspinner ? (
                                             <Spinner animation="border" size="sm" />
                                         ) : filters.product ? (
-                                            "❌" // croix si du texte
+                                            <FontAwesomeIcon icon={faTimes} />
                                         ) : (
-                                            "🔍" // loupe par défaut
+                                            <FontAwesomeIcon icon={faSearch} />
                                         )}
+
                                     </button>
 
                                     <datalist id="designationList">
