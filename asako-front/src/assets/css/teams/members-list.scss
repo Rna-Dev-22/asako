@@ -16,7 +16,7 @@
     .search-input:focus {
         border-color: var(--primary-color);
         outline: none;
-        box-shadow: 0 0 0 2px rgba(0,123,255,0.1);
+        box-shadow: 0 0 0 2px var(--primary-color-light, #e3f0ff);
     }
     
     h1 {

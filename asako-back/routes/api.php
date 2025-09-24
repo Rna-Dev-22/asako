@@ -28,25 +28,18 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RemunerationPointsController;
 use App\Models\Project;
 
-use App\Http\Controllers\SearchController;
+use App\Http\Controllers\TeamController;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| is assigned the "api" middleware group. Enjoy building your API!
-|
-*/
+
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-// Recherche utilisateur par nom, prénom ou téléphone
-Route::get('/search/users', [SearchController::class, 'search']);
+ 
+Route::group(['prefix' => 'v1/users'], function () {
+    Route::get('search', [TeamController::class, 'search']);
+});
 
 Route::group([
     'prefix' => 'v1/remunerations'

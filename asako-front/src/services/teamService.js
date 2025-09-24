@@ -1,3 +1,4 @@
+
 import getAxiosInstance from "config/axiosConfig";
 
 const withProjectHeader = (projectId) =>
@@ -6,7 +7,10 @@ const withProjectHeader = (projectId) =>
     : {};
 
 const teamService = {
-  // ------- MEMBERS -------
+  searchUsers: async (query) => {
+    const response = await getAxiosInstance().get(`/v1/users/search?q=${encodeURIComponent(query)}`);
+    return response.data;
+  },
   deleteMember: async (memberId, projectId) => {
     const response = await getAxiosInstance().delete(
       `v1/projects/${projectId}/members/${memberId}`
@@ -62,7 +66,6 @@ const teamService = {
     return response.data;
   },
 
-  // ------- TRAININGS (scopé projet) -------
   createTraining: async (data, projectId) => {
     const payload = {
       ...data,
@@ -119,7 +122,6 @@ const teamService = {
     return response.data;
   },
 
-  // Détail + apprenants liés (paginé côté API)
   getTrainingWithStudents: async (trainingId, page = 1, perPage = 10, projectId) => {
     const cfg = {
       ...withProjectHeader(projectId),
@@ -132,7 +134,6 @@ const teamService = {
     return response.data;
   },
 
-  // Attache en masse des apprenants à une formation
   bulkAttachStudentsToTraining: async (trainingId, studentIds, projectId) => {
     const cfg = {
       ...withProjectHeader(projectId),
@@ -146,7 +147,6 @@ const teamService = {
     return response.data;
   },
 
-  // Options pour un select (gros per_page)
   getTrainingOptions: async (perPage = 1000, projectId) => {
     const cfg = {
       ...withProjectHeader(projectId),
@@ -193,7 +193,6 @@ const teamService = {
   },
 
 
-  // ------- TRAINING TYPES -------
   getTrainingTypes: async () => {
     const response = await getAxiosInstance().get(`/v1/trainings/types`);
     return response.data;
@@ -219,7 +218,6 @@ const teamService = {
     return response.data;
   },
 
-  // ------- STUDENTS (scopé projet) -------
   getStudentsPaginated: async (projectId, page = 1, perPage = 10, filters = {}) => {
     const params = new URLSearchParams({ ...filters, page, per_page: perPage });
     const response = await getAxiosInstance().get(
@@ -258,7 +256,6 @@ const teamService = {
     return response.data;
   },
 
-  // ------- MEMBERS (filtered) -------
   getMembersPaginated: async (projectId, page = 1, perPage = 10, filters = {}, options = {}) => {
     const params = new URLSearchParams();
     if (filters.name) params.set("name", String(filters.name));
