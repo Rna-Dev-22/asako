@@ -19,7 +19,6 @@ const ModifyProjectById = ({ data }) => {
     const quillModule = quillConfig.getQuillModuleForProject();
     const quillFormat = quillConfig.getQuillFormatForProject();
 
-
     const [types, setTypes] = useState([]);
 
     useEffect(() => {
@@ -29,7 +28,6 @@ const ModifyProjectById = ({ data }) => {
     }, []);
 
     const [show, setShow] = useState(false);
-
 
     const handleClose = () => {
         setShow(false);
@@ -69,7 +67,6 @@ const ModifyProjectById = ({ data }) => {
             })
             .catch(error => setErrors(error.response.data.errors));
     }
-
 
     return (
         <>
@@ -118,7 +115,6 @@ const ModifyProjectById = ({ data }) => {
                                 )}
                             </Form.Select>
                         </Form.Group>
-
                         <Form.Group controlId="UpdateProjectFormDescription" className="project__form--group description-form mb-3">
                             <Form.Label>
                                 <span> <i className="bi bi-info-circle"></i> </span>
@@ -150,5 +146,4 @@ const ModifyProjectById = ({ data }) => {
         </>
     );
 }
-
 export default ModifyProjectById;

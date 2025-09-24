@@ -20,8 +20,6 @@ const DeleteProjectById = ({ data }) => {
             .catch(error => console.error(error))
             .finally(() => setLoading(false));
     };
-
-
     return (
         <>
             <div className="col-12">
