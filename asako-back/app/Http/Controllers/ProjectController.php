@@ -9,6 +9,7 @@ use App\Http\Requests\UpdateProjectRequest;
 use App\Services\ProjectService;
 use Illuminate\Http\JsonResponse;
 use App\Models\Project;
+use Illuminate\Support\Facades\Log;
 
 class ProjectController extends ConnectedController
 {
@@ -43,7 +44,7 @@ class ProjectController extends ConnectedController
     }
 
     public function getMembers(int $projectId) : JsonResponse
- {
+    {
         try {
             $members = $this->projectService->getMembers($projectId);
             return response()->json($members);
@@ -52,8 +53,24 @@ class ProjectController extends ConnectedController
         }
     }
 
+    public function getMemberById(int $projectId, int $memberId): JsonResponse
+    {
+        try {
+            $member = $this->projectService->getMemberById($projectId, $memberId);
+
+            if (!$member) {
+                return response()->json(['message' => 'Membre non trouvé dans le projet'], 404);
+            }
+
+            return response()->json($member, 200);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+
     public function getFilteredAndPaginatedMembers(int $projectId, FilterMemberRequest $request) : JsonResponse
-   {
+    {
         try {
             $validated = $request->validated();
             $extras = $request->only([
@@ -281,10 +298,4 @@ class ProjectController extends ConnectedController
         return response()->json(['error' => $e->getMessage()], 500);
     }
 }
-
-
-
-
-    
-
 }
