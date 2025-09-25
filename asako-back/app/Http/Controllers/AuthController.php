@@ -35,7 +35,56 @@ class AuthController extends Controller
             return responseWithErrorAndDefaultMessage($e);
         }
     }
+
+
+
+
+
+
+
+
+
+
+        public function forgotPassword(Request $request)
+    {
+
+        return response()->json([
+            'message' => 'Un email de réinitialisation a été envoyé.'
+        ]);
+    }
     
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     /**
      * getProfil API pour récupèrer le profil de l'utilisateur dans un projet
      *

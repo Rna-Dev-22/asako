@@ -54,6 +54,11 @@ class UserService
         return auth()->attempt($credentials);
     }
 
+        public function findByEmail(string $email): ?User // Utilisez le type hint de votre modèle User
+    {
+        return $this->userRepository->findByEmail($email);
+    }
+
     public function sendIniatePassword(int $userId) : string {
         $token = bin2hex(random_bytes($userId));
         $expires = date("U") + 1800;

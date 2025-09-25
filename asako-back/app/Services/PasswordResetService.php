@@ -22,6 +22,12 @@ class PasswordResetService
         return $this->passwordResetRepository->findByToken($token)['user_id'];
     }
 
+    public function createToken(array $data): void
+    {
+        $this->passwordResetRepository->create($data);
+    }
+
+
     public function createPasswordResetToken($userId) : string {
         $token = bin2hex(random_bytes(50));
         $data = [

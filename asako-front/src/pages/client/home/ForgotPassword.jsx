@@ -6,8 +6,8 @@ import "../../../assets/css/client/auth/forgot-password.css";
 import clientService from "services/clientService";
 
 const ForgotPassword = () => {
-    const [mail, setMail] = useState("tiavina@gmail.com");
-    const [password, setPassword] = useState("malalaniaina");
+    const [mail, setMail] = useState("ornellanatsoa@gmail.com");
+    const [password, setPassword] = useState("ornellanatsoa");
 
     const handleSubmit = async (event) => {
         event.preventDefault();

@@ -81,7 +81,7 @@ const Login = () => {
                         {loading ? <>Connexion <Spinner size="sm"/></> : 'Se Connecter' }
                     </button>
                     <div className="forgotPassword">
-                        <a href="forgot-password">Mot de passe oublié ?</a>
+                        <a href="/forgot-password">Mot de passe oublié ?</a>
                     </div>
                 </Form>
                 <hr />

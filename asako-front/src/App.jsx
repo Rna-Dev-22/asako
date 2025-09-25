@@ -12,6 +12,7 @@ import "bootstrap-icons/font/bootstrap-icons.css";
 import './App.scss';
 import "./index.scss";
 import 'react-toastify/dist/ReactToastify.css';
+import ForgotPassword from 'pages/client/home/ForgotPassword.jsx';
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
             <Route path="/members/define-password/:token" component={ DefinePassword } />
             <Route path="/login" component={ Login } />
             <Route path="/sign" component={ Sign } />
+            <Route path="/forgot-password" component={ ForgotPassword } />
             <Route exact path="/projects/choose" component={ProjectPage} />
             <Route path="/projects/:projectId" component={ProjectRoute} />
             <Redirect to="/home"/>  

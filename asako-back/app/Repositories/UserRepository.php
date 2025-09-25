@@ -272,6 +272,11 @@ public function findFilteredAndPaginatedByProject(
         return $q->orderBy('first_name')->orderBy('last_name')->get();
     }
 
+        public function findByEmail(string $email): ?User
+    {
+        return User::where('mail', $email)->first();
+    }
+
     public function softSyncTrainingsForTrainer(int $userId, array $trainingIds): void
     {
         DB::transaction(function () use ($userId, $trainingIds) {
