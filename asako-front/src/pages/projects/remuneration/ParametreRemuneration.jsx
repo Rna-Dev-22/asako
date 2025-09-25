@@ -7,6 +7,9 @@ import dashboardService from "services/dashboardService";
 import cashingService from "services/cashingService";
 import { Card } from "react-bootstrap";
 import { formatMGA } from "utils/NumberFormatter";
+import DeleteProjectById from "components/projects/projectbyId/DeleteProject";
+import ModifyProjectById from "components/projects/projectbyId/UpdateProject";
+import AddProjectId from "components/projects/projectbyId/AddProjectId";
 
 const ParametreRemuneration = () => {
   const { projectId } = useParams();
@@ -17,6 +20,7 @@ const ParametreRemuneration = () => {
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
   const [filteredProject, setFilteredProject] = useState({});
+  const [thisproject, setthisproject] = useState({});
   const [projectInformation, setProjectInformation] = useState({
     membersnumber: 0,
     ordersnumber: 0,
@@ -51,6 +55,7 @@ const ParametreRemuneration = () => {
           });
           const filtered = result.projects.find(p => p.id === Number(projectId)) || {};
           setFilteredProject(filtered);
+          setthisproject(filtered);
         })
         .catch(() => {
           setError("Erreur lors de la récupération du projet ou du type de rémunération.");
@@ -114,9 +119,12 @@ const ParametreRemuneration = () => {
         <div className="bg-white rounded shadow-sm p-4 mb-3">
           <Card className="project">
             <Card.Header>
-              <h4>
-                <span >Nom :</span> <span className="text-purple-valeur">{filteredProject.name}</span> 
-              </h4>
+              <div className="d-flex justify-content-between align-items-center">
+                <h4 className="mb-0">
+                  <span>Nom :</span>{" "}
+                  <span className="text-purple-valeur">{filteredProject.name}</span>
+                </h4>
+              </div>
             </Card.Header>
             <Card.Body>
               <h6>
@@ -129,7 +137,6 @@ const ParametreRemuneration = () => {
             </Card.Body>
           </Card>
         </div>
-
         <div className="bg-white rounded shadow-sm p-4">
           <div className="h4 mb-3">Type de rémunération</div>
           <hr className="my-2" />
@@ -188,6 +195,14 @@ const ParametreRemuneration = () => {
               )}
             </>
           )}
+        </div>
+        <div className="bg-white rounded shadow-sm p-4 mt-3">
+          <div className="h4 mb-3">Gestion de projet</div>
+          <div className="row">
+            <AddProjectId />
+            <ModifyProjectById data={thisproject} />
+            <DeleteProjectById data={thisproject} />
+          </div>
         </div>
       </div>
     </div>
