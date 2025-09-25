@@ -16,6 +16,7 @@ const DeleteProjectById = ({ data }) => {
             .then(() => {
                 handleClose();
                 window.location.href = `/projects/choose`;
+                //comment ajouter ici une notification qui dit le projet nom du projet est supprimer un peu comme une snack bar au dessus
             })
             .catch(error => console.error(error))
             .finally(() => setLoading(false));

@@ -124,6 +124,7 @@ const ParametreRemuneration = () => {
                   <span>Nom :</span>{" "}
                   <span className="text-purple-valeur">{filteredProject.name}</span>
                 </h4>
+                <ModifyProjectById data={thisproject}/>
               </div>
             </Card.Header>
             <Card.Body>
@@ -200,7 +201,6 @@ const ParametreRemuneration = () => {
           <div className="h4 mb-3">Gestion de projet</div>
           <div className="row">
             <AddProjectId />
-            <ModifyProjectById data={thisproject} />
             <DeleteProjectById data={thisproject} />
           </div>
         </div>

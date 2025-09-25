@@ -70,15 +70,16 @@ const ModifyProjectById = ({ data }) => {
         projectService.updateProject(data, initialData.id)
             .then(() => {
                 setShow(false);
+                window.location.reload();
             })
             .catch(error => setErrors(error.response.data.errors));
     }
 
     return (
         <>
-            <div className="col-12 mb-2" onClick={handleShow}>
-                <button className="btn btn-success w-100"><strong>modifier le projet {data.name}</strong></button>
-            </div>
+            <button className="asako-btn-icon asako-btn-info ms-2" onClick={handleShow}>
+                <i className="bi bi-pencil-fill"></i>
+            </button>
 
             <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal">
                 <Form onSubmit={handleSubmit} className="project-form">
