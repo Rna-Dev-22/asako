@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\MemberRole;
 use App\Models\ProjectUserRole;
 use App\Repositories\ProjectUserRoleRepository;
+use Illuminate\Support\Facades\DB;
 
 class ProjectUserRoleService
 {
@@ -43,5 +44,21 @@ class ProjectUserRoleService
         $this->projectUserRoleRepository->deleteUserFromProject($memberId, $projectId);
     }
 
-    
+        /**
+     * Récupère tous les roles d'un membre dans un projet
+     *
+     * @param int $memberId
+     * @param int $projectId
+     * @return array<int>
+     */
+    public function getProjectUserRoles(int $memberId, int $projectId): array
+    {
+        return DB::table('project_user_roles')
+            ->where('user_id', $memberId)
+            ->where('project_id', $projectId)
+            ->pluck('role_id')
+            ->map(fn ($id) => (int) $id)
+            ->toArray();
+    }
+
 }
