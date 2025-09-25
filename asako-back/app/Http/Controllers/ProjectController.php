@@ -9,7 +9,6 @@ use App\Http\Requests\UpdateProjectRequest;
 use App\Services\ProjectService;
 use Illuminate\Http\JsonResponse;
 use App\Models\Project;
-use Illuminate\Support\Facades\Log;
 
 class ProjectController extends ConnectedController
 {
