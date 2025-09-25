@@ -12,8 +12,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-
 class UserRepository
 {
     protected $model;
@@ -67,6 +65,12 @@ class UserRepository
         return $this->model->find($userId);
     }
 
+    public function isUserInProject(int $userId, int $projectId) : bool {
+        return $this->vUsersWithProfilInProject
+            ->where(['id' => $userId, 'project_id' => $projectId])
+            ->exists();
+    }
+    
     public function findUsersWithProfilInProjectById(int $userId, int $projectId) : VUsersWithProfilInProject {
         return $this->vUsersWithProfilInProject
             ->where(['id' => $userId, 'project_id' => $projectId])

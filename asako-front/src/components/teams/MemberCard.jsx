@@ -1,5 +1,5 @@
 import React, { useMemo, useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams,useHistory } from "react-router-dom";
 import { Badge, Card, Col, Row, Spinner, Dropdown } from "react-bootstrap";
 import ModifyMemberModal from "./ModifyMemberModal.jsx";
 import ModifyFormateurModal from "./ModifyFormateurModal.jsx";
@@ -20,7 +20,7 @@ const MemberCard = ({
 }) => {
   const { userInfo } = useProfil();
   const { projectId } = useParams();
-
+  const history = useHistory();
   const isMe =
     String(member?.id ?? "") ===
     String(userInfo?.id ?? userInfo?.user_id ?? userInfo?.user?.id ?? "");
@@ -162,7 +162,16 @@ const MemberCard = ({
         <div>
           <Row className="member-information mb-3">
             <Col md={3}>
-              <div className="member-image">
+              <div className="member-image"
+                style={{cursor: member?.id ? 'pointer' : 'default'}}
+                onClick={() => {
+                    if (member?.id) {
+                      history.push(`/projects/${projectId}/members/${member.id}`);
+                    } else {
+                      console.warn("Member ID undefined, impossible de naviguer");
+                    }
+                    }}
+              >
                 <i className="bi bi-person" />
               </div>
             </Col>
