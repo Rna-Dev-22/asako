@@ -38,8 +38,7 @@ jobs:
           source: "./asako-front/build/*"
           target: "/domains/preprod-asako.rna-dev.mg/public_html/asako/asako-front/build/"
           rm: true
-          recursive: true
-          force: true 
+          overwrite: true
 
       # --- 4. Déploiement du backend Laravel ---
       - name: Deploy Laravel code via SSH
@@ -52,8 +51,7 @@ jobs:
           source: "./asako-back/*"
           target: "/domains/preprod-asako.rna-dev.mg/public_html/asako/asako-back/"
           rm: true
-          recursive: true
-          force: true
+          overwrite: true
           exclude: |
             node_modules
             vendor
