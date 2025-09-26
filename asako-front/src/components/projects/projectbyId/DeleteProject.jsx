@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Modal, Spinner } from "react-bootstrap";
 import projectService from "services/projectService";
+import { toast } from "react-toastify";
 
 const DeleteProjectById = ({ data }) => {
     const [show, setShow] = useState(false);
@@ -14,33 +15,54 @@ const DeleteProjectById = ({ data }) => {
         await new Promise(resolve => setTimeout(resolve, 2000));
         projectService.deleteProject(data.id)
             .then(() => {
+                toast.success(`Le projet "${data.name}" a été supprimé avec succès ✅`);
                 handleClose();
-                window.location.href = `/projects/choose`;
+                setTimeout(() => {
+                    window.location.href = `/projects/choose`;
+                }, 1500);
             })
-            .catch(error => console.error(error))
+            .catch(error => {
+                console.error(error);
+                toast.error("Erreur lors de la suppression ❌");
+            })
             .finally(() => setLoading(false));
     };
+
     return (
         <>
             <div className="col-12">
-                <button className="btn btn-danger w-100" onClick={handleShow}><strong>supprimer le projet {data.name}</strong></button>
+                <button
+                    className="asako-btn asako-btn-danger w-100"
+                    onClick={handleShow}
+                    type="submit"
+                    disabled={loading}
+                >
+                    Supprimer le projet {data.name}
+                </button>
             </div>
 
             <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal">
                 <Modal.Header className="header">
-                    <Modal.Title> {data.name} </Modal.Title>
+                    <Modal.Title>{data.name}</Modal.Title>
                     <i className="bi bi-x-lg" onClick={handleClose}></i>
                 </Modal.Header>
                 <Modal.Body className="project__modal--body">
-                    Le projet <span> {data.name} </span> va ếtre supprimé de manière définitive?
+                    Le projet <span>{data.name}</span> va être supprimé de manière définitive ?
                 </Modal.Body>
                 <Modal.Footer>
                     <button className="asako-btn asako-btn-secondary" onClick={handleClose}>Fermer</button>
-                    <button className="asako-btn asako-btn-danger" onClick={handleDelete} type="submit" disabled={loading}>Supprimer {loading && <Spinner size="sm" />}</button>
+                    <button
+                        className="asako-btn asako-btn-danger"
+                        onClick={handleDelete}
+                        type="submit"
+                        disabled={loading}
+                    >
+                        Supprimer {loading && <Spinner size="sm" />}
+                    </button>
                 </Modal.Footer>
             </Modal>
         </>
     );
-}
+};
 
 export default DeleteProjectById;
