@@ -77,7 +77,7 @@ const ModifyProjectById = ({ data }) => {
 
     return (
         <>
-            <button className="asako-btn-icon asako-btn-info ms-2" onClick={handleShow}>
+            <button className="asako-btn-primary-reverse" title="Modifier le projet" onClick={handleShow}>
                 <i className="bi bi-pencil-fill"></i>
             </button>
 
