@@ -35,8 +35,8 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASSWORD }}
           protocol: ftps
-          local-dir: ./asako-front/build
-          server-dir: /domains/preprod-asako.rna-dev.mg/public_html/asako/asako-front/build
+          local-dir: ./asako-front/build/
+          server-dir: /domains/preprod-asako.rna-dev.mg/public_html/asako/asako-front/build/
 
       # --- 4. Déploiement du backend Laravel ---
       - name: Deploy Laravel code via SFTP
@@ -46,8 +46,8 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASSWORD }}
           protocol: ftps
-          local-dir: ./asako-back
-          server-dir: /domains/preprod-asako.rna-dev.mg/public_html/asako/asako-back
+          local-dir: ./asako-back/
+          server-dir: /domains/preprod-asako.rna-dev.mg/public_html/asako/asako-back/
           exclude: |
             **/node_modules/**
             **/vendor/**
@@ -61,7 +61,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}           # clé privée au lieu du mot de passe
           script: |
-            cd /domains/preprod-asako.rna-dev.mg/public_html/asako/asako-back
+            cd /domains/preprod-asako.rna-dev.mg/public_html/asako/asako-back/
             composer install --no-dev --optimize-autoloader
             cp -n .env.example .env
             php artisan key:generate
