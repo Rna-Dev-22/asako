@@ -28,7 +28,7 @@ jobs:
         run: CI=false npm run build
 
       # --- 3. Déploiement du frontend ---
-      - name: Deploy React build via SFTP
+      - name: Deploy React build via SSH
         uses: appleboy/scp-action@master
         with:
           host: ${{ secrets.SSH_HOST }}
@@ -37,9 +37,12 @@ jobs:
           port: 22
           source: "./asako-front/build/*"
           target: "/domains/preprod-asako.rna-dev.mg/public_html/asako/asako-front/build/"
+          rm: true
+          recursive: true
+          force: true 
 
       # --- 4. Déploiement du backend Laravel ---
-      - name: Deploy Laravel code via SFTP
+      - name: Deploy Laravel code via SSH
         uses: appleboy/scp-action@master
         with:
           host: ${{ secrets.SSH_HOST }}
@@ -49,6 +52,8 @@ jobs:
           source: "./asako-back/*"
           target: "/domains/preprod-asako.rna-dev.mg/public_html/asako/asako-back/"
           rm: true
+          recursive: true
+          force: true
           exclude: |
             node_modules
             vendor
