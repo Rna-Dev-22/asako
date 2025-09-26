@@ -49,7 +49,7 @@ jobs:
 
       # 8. Installe les dépendances React dans le container frontend
       - name: Install React dependencies
-        run: docker exec asako-frontend npm install
+        run: docker exec asako-frontend npm install --legacy-peer-deps
 
       # 9. Build du React
       - name: Build React
