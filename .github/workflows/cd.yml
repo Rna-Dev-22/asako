@@ -36,8 +36,7 @@ jobs:
           key: ${{ secrets.SSH_KEY }}
           port: 22
           source: "./asako-front/build/*"
-          target: "/domains/preprod-asako.rna-dev.mg/public_html/asako/asako-front/build/"
-          rm: true
+          target: "/domains/preprod-asako.rna-dev.mg/public_html/asako/asako-front/"
           overwrite: true
 
       # --- 4. Déploiement du backend Laravel ---
