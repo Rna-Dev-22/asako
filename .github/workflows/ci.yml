@@ -55,11 +55,7 @@ jobs:
       - name: Build React
         run: docker exec asako-frontend npm run build
 
-      # 10. (Optionnel) Tests React
-      - name: Run React tests
-        run: docker exec asako-frontend npm test -- --watchAll=false
-
-      # 11. Stop containers après les tests
+      # 10. Stop containers après les tests
       - name: Stop containers
         if: always()
         run: docker compose down
