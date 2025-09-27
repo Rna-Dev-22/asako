@@ -144,6 +144,7 @@ const MembersListPage = () => {
               <span>{isTrainersRoute ? "formateurs" : "responsables"}</span>
             </h1>
 
+<<<<<<< HEAD
             {/* Barre de recherche */}
             <div className="search-container">
               <input
@@ -153,6 +154,86 @@ const MembersListPage = () => {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
+=======
+    useEffect(() => {
+      loadData();
+    }, [loadData]);
+
+    useEffect(() => {
+      Promise.all([teamService.getAllRole(), profilService.getAllProfil()])
+        .then(([roles, profils]) => {
+          setOptionData({
+            roles: utilService.configureRoleOption(roles),
+            profils: utilService.configureRoleOption(profils),
+          });
+        })
+        .catch((error) => console.error(error));
+    }, [projectId]);
+
+    const filteredMembers = search.trim().length === 0
+      ? members
+      : members.filter((member) => {
+          const s = search.toLowerCase();
+          return (
+            (member.first_name && member.first_name.toLowerCase().includes(s)) ||
+            (member.last_name && member.last_name.toLowerCase().includes(s)) ||
+            (member.contact?.phone && member.contact.phone.toLowerCase().includes(s)) ||
+            (member.id && String(member.id).includes(s))
+          );
+        });
+
+    return (
+      <>
+        <div className="members-list-container">
+          <div className="row page-title-header">
+            <div className="col-12">
+              <div className="page-header">
+                <h1>
+                  Listes des{" "}
+                  <span>
+                    {isTrainersRoute ? "formateurs" : "responsables"}
+                  </span>
+                </h1>
+                <div style={{ maxWidth: 350, margin: "20px 0" }}>
+                  <div className="search-input-wrapper">
+  <input
+    type="text"
+    className="form-control search-input"
+    placeholder="Recherche nom, prénom, numéro..."
+    value={search}
+    onChange={e => setSearch(e.target.value)}
+  />
+  {search && (
+    <button
+      className="clear-btn"
+      onClick={() => setSearch("")}
+    >
+      ✕
+    </button>
+  )}
+</div>
+
+                </div>
+      
+                {canAdd &&
+                  (isTrainersRoute ? (
+                    <NewFormateurModal
+                      projectId={projectId}
+                      loadData={loadData}
+                      optionData={optionData}
+                      onLoad={setOnAddLoad}
+                    />
+                  ) : (
+                    <NewMemberModal
+                      projectId={projectId}
+                      loadData={loadData}
+                      optionData={optionData}
+                      onLoad={setOnAddLoad}
+                      isTrainersRoute={isTrainersRoute}
+                    />
+                  ))}
+              </div>
+>>>>>>> 54e2fe13 (correction scss dans front)
             </div>
 
             {/* Filtre status */}
