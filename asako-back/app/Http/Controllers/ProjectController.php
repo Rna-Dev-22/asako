@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Request;
 use App\Http\Requests\CreateProjectRequest;
 use App\Http\Requests\FilterMemberRequest;
 use App\Http\Requests\MemberRequest;
@@ -87,6 +88,60 @@ class ProjectController extends ConnectedController
         } catch (\Exception $e) {
             return response()->json([$e->getMessage()], 500);
         }
+    }
+
+    public function getCataloguebool($id)
+    {
+        $project = Project::findOrFail($id);
+        return response()->json(['an_bolean_catalogue' => $project->an_bolean_catalogue]);
+    }
+
+    public function getNomCatalogue($id)
+    {
+        $project = Project::findOrFail($id);
+        return response()->json(['catalogue_name' => $project->catalogue_name]);
+    }
+
+    public function updateCataloguebool(Request $request, $id)
+    {
+        $request->validate([
+            'an_bolean_catalogue' => 'required|boolean',
+        ]);
+
+        $project = Project::findOrFail($id);
+        $project->an_bolean_catalogue = $request->an_bolean_catalogue;
+        $project->save();
+
+        return response()->json(['message' => 'Catalogue mis à jour', 'project' => $project->an_bolean_catalogue]);
+    }
+
+    public function updateCataloguename(Request $request, $id)
+    {
+        $request->validate([
+            'catalogue_name' => "required|string|max:100|unique:projects,catalogue_name",
+        ]);
+
+        $project = Project::findOrFail($id);
+        $project->catalogue_name = $request->catalogue_name;
+        $project->save();
+
+        return response()->json(['message' => 'Nom mis à jour', 'project' => $project]);
+    }
+
+    public function checkCatalogueName($name)
+    {
+        $project = Project::where('catalogue_name', $name)->first();
+
+        if ($project) {
+            return response()->json([
+                'exists' => true,
+                'project' => $project
+            ], 200);
+        }
+
+        return response()->json([
+            'exists' => false
+        ], 200);
     }
 
     public function removeMember(int $projectId, int $memberId) : JsonResponse

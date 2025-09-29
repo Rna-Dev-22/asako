@@ -83,6 +83,11 @@ Route::group([
     Route::post('/', [ProjectController::class, 'createProject']);
     Route::put('/{id}', [ProjectController::class, 'updateProject']);
     Route::delete('/{id}', [ProjectController::class, 'deleteProject']);
+    Route::get('/{id}/cataloguebool', [ProjectController::class, 'getCataloguebool']);
+    Route::get('/{id}/cataloguename', [ProjectController::class, 'getNomCatalogue']);
+    Route::patch('/{id}/cataloguebool', [ProjectController::class, 'updateCataloguebool']);
+    Route::patch('/{id}/cataloguename', [ProjectController::class, 'updateCataloguename']);
+    Route::get('/catalogue/check/{name}', [ProjectController::class, 'checkCatalogueName']);
     Route::post('/{projectId}/members', [ProjectController::class, 'addMember']);
     Route::post('/{projectId}/members/{memberId}/resend-email', [ProjectController::class, 'resendEmail']);
     Route::get('/{projectId}/members', [ProjectController::class, 'getMembers']);

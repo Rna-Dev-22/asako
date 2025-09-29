@@ -10,13 +10,13 @@ const projectService = {
 
   /** Récupère tous les types de projets */
   getAllTypeProject: async () => {
-      const response = await getAxiosInstance().get(`/v1/projects/types`);
-      return response.data;
-    },
+    const response = await getAxiosInstance().get(`/v1/projects/types`);
+    return response.data;
+  },
 
-    getClientConnectedProject: async () => {
-      const response = await getAxiosInstance().get(`/v1/projects`);
-      return response.data[0];
+  getClientConnectedProject: async () => {
+    const response = await getAxiosInstance().get(`/v1/projects`);
+    return response.data[0];
   },
   createProject: async (data) => {
     const response = await getAxiosInstance().post(`/v1/projects`, data);
@@ -45,21 +45,21 @@ const projectService = {
   getProjectById: async (projectId) => {
     const response = await getAxiosInstance().get(`/v1/projects/${projectId}`);
     return response.data;
-    },
+  },
 
 
-    getRemunerationType: async (projectId) => {
-      const response = await getAxiosInstance().get(
-        `/v1/projects/${projectId}/remuneration-type`
-      );
-      return response.data;
-    },
-    updateRemunerationType: async (projectId, typeId) => {
-      const response = await getAxiosInstance().put(
-        `/v1/projects/${projectId}/remuneration-type`,
-        { remuneration_type_id: typeId }
-      );
-      return response.data;
+  getRemunerationType: async (projectId) => {
+    const response = await getAxiosInstance().get(
+      `/v1/projects/${projectId}/remuneration-type`
+    );
+    return response.data;
+  },
+  updateRemunerationType: async (projectId, typeId) => {
+    const response = await getAxiosInstance().put(
+      `/v1/projects/${projectId}/remuneration-type`,
+      { remuneration_type_id: typeId }
+    );
+    return response.data;
   },
 
   getRemunerationFixe: async (projectId, userId) => {
@@ -144,6 +144,30 @@ const projectService = {
     return response.data;
   },
 
+  getCatalogueBool: async (projectId) => {
+    const response = await getAxiosInstance().get(`/v1/projects/${projectId}/cataloguebool`);
+    return response.data.an_bolean_catalogue;
+  },
+
+  updateCatalogueBool: async (projectId, value) => {
+    const response = await getAxiosInstance().patch(`/v1/projects/${projectId}/cataloguebool`, { an_bolean_catalogue: value });
+    return response.data.project;
+  },
+
+  getCatalogueName: async (projectId) => {
+    const response = await getAxiosInstance().get(`/v1/projects/${projectId}/cataloguename`);
+    return response.data.catalogue_name;
+  },
+
+  updateCatalogueName: async (projectId, value) => {
+    const response = await getAxiosInstance().patch(`/v1/projects/${projectId}/cataloguename`, { catalogue_name: value });
+    return response.data.project;
+  },
+
+  rearchCatalogueName: async(catalogue_name) => {
+    const response = await getAxiosInstance().get(`/v1/projects/catalogue/check/${catalogue_name}`);
+    return response.data;
+  }
 };
 
 export default projectService;
