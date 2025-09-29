@@ -28,10 +28,10 @@ class UpdateProjectRequest extends FormRequest
             'description' => '',
             'an_bolean_catalogue' => ['sometimes', 'boolean'],
             'catalogue_name' => [
-            'sometimes', 
-            'nullable',
-            'string', 
-            'max:100',
+                'sometimes', 
+                'nullable',
+                'string', 
+                'max:100',
         ]
         ];
     }
