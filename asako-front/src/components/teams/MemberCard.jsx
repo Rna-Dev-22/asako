@@ -1,6 +1,6 @@
 import React, { useMemo, useEffect, useState } from "react";
 import { useParams,useHistory } from "react-router-dom";
-import { Badge, Card, Col, Row, Spinner, Dropdown } from "react-bootstrap";
+import { Badge, Card, Col, Row, Spinner, Dropdown, Image } from "react-bootstrap";
 import ModifyMemberModal from "./ModifyMemberModal.jsx";
 import ModifyFormateurModal from "./ModifyFormateurModal.jsx";
 import RemoveMemberModal from "./RemoveMemberModal.jsx";
@@ -177,14 +177,39 @@ const MemberCard = ({
                     }
                     }}
               >
-                <i className="bi bi-person" />
+                  {member.avatar ? (
+                    <Image
+                      src={member.avatar}
+                      roundedCircle
+                      style={{ width: "50px", height: "50px", objectFit: "cover", border: "2px solid #dee2e6" }}
+                      alt="Avatar"
+                    />
+                  ) : (
+                    <div
+                      className="rounded-circle bg-light text-dark d-flex justify-content-center align-items-center"
+                      style={{ width: "50px", height: "50px", fontSize: "20px", fontWeight: "700", border: "2px solid #dee2e6" }}
+                    >
+                      {member.first_name ? member.first_name.charAt(0).toUpperCase() : "M"}
+                    </div>
+                  )}
               </div>
             </Col>
             <Col md={9}>
-              <div className="member-name-phone">
-                <h4>{`${member?.first_name ?? ""} ${
-                  member?.last_name ?? ""
-                }`.trim()}</h4>
+              <div className="member-name-phone"
+              style={{cursor: member?.id ? 'pointer' : 'default'}}
+              onClick={() => {
+                  if (member?.id) {
+                    history.push(`/projects/${projectId}/members/${member.id}`);
+                  } else {
+                    console.warn("Member ID undefined, impossible de naviguer");
+                  }
+                  }}
+              >
+                <h4>
+                  <span style={{ display: "block" }}>{member?.first_name ?? ""}</span>
+                  <span style={{ display: "block" }}>{member?.last_name ?? ""}</span>
+                </h4>
+
                 <p className="phone">{member?.profil ?? "-"}</p>
                 {renderSalaire()}
               </div>
