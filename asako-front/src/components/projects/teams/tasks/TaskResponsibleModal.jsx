@@ -74,7 +74,7 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
     if (!show) return;
     setIsLoading(true);
     try {
-      const result = await teamService.getMemberByProjectId(projectId);
+      const result = await teamService.getMembersByProjectId(projectId);
       setOptionsMembers(result.map(member => ({
         label: `${member.first_name} ${member.last_name}`,
         value: member.id
