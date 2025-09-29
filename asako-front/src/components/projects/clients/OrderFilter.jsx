@@ -32,7 +32,7 @@ const OrderFilter = ({filtered}) => {
     const loadOptions = async () => {
         try {
             const [members, orderStatus, products] = await Promise.all([
-                teamService.getMemberByProjectId(projectId),
+                teamService.getMembersByProjectId(projectId),
                 orderService.getOrderStatus(projectId),
                 productService.getAllProduct(projectId)
             ]);
