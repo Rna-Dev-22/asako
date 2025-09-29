@@ -16,7 +16,7 @@ const ModalMembresInactifs = ({ show, onClose , selectedMonth, selectedYear }) =
     setLoading(true);
 
     Promise.all([
-      teamService.getMemberByProjectId(projectId),
+      teamService.getMembersByProjectId(projectId),
       taskService.getPaginated(projectId, 1, 100, {}, 
       selectedYear,
       selectedMonth)
