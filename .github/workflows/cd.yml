@@ -25,6 +25,8 @@ jobs:
         run: npm install --legacy-peer-deps
       - name: Build React
         working-directory: ./asako-front
+        env:
+          REACT_APP_API_URL: ${{ secrets.REACT_APP_API_URL }}
         run: CI=false npm run build
 
       # --- 3. Déploiement du frontend ---
