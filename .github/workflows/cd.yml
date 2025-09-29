@@ -66,7 +66,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}           # clé privée au lieu du mot de passe
           script: |
-            cd /domains/preprod-asako.rna-dev.mg/public_html/asako/asako-back/
+            cd domains/preprod-asako.rna-dev.mg/public_html/asako/asako-back/
             composer install --no-dev --optimize-autoloader
             cp -n .env.example .env
             php artisan key:generate
