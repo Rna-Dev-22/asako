@@ -32,9 +32,7 @@ const MemberProfilePage = () => {
   if (loading) {
     return (
       <div className="d-flex justify-content-center mt-5">
-        <Spinner animation="border" role="status">
-          <span className="visually-hidden">Chargement...</span>
-        </Spinner>
+        <Spinner animation="border" role="status"></Spinner>
       </div>
     );
   }
@@ -58,10 +56,7 @@ const MemberProfilePage = () => {
   return (
     <div className="container mt-5">
       <Card className="shadow-lg border-0 rounded-4">
-        
-        {/* Header avec avatar */}
         <Card.Header className="bg-primary text-white text-center p-4">
-          {/* Avatar avec fallback */}
           {member.avatar ? (
             <Image
               src={member.avatar}
@@ -87,8 +82,7 @@ const MemberProfilePage = () => {
             <Badge bg="dark" className="ms-2 mt-2">{member.profil.name}</Badge>
           )}
         </Card.Header>
-
-        {/* Body avec tabs */}
+        
         <Card.Body>
           <Tabs defaultActiveKey="infos" className="mb-3" justify>
             
