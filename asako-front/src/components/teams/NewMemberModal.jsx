@@ -131,7 +131,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
         }
 
         try {
-            const existingMembers = await teamService.getMemberByProjectId(projectId);
+            const existingMembers = await teamService.getMembersByProjectId(projectId);
 
             const profileId = isTrainersRoute ? ROLE_PERSONNEL_ADMIN : formData.profil_id;
             const userId = generateUserIdFromForm(formData);
