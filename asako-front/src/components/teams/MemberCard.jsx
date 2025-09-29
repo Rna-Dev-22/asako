@@ -1,6 +1,6 @@
 import React, { useMemo, useEffect, useState } from "react";
 import { useParams,useHistory } from "react-router-dom";
-import { Badge, Card, Col, Row, Spinner, Dropdown, Image } from "react-bootstrap";
+import { Badge, Card, Col, Row, Spinner, Dropdown,Image } from "react-bootstrap";
 import ModifyMemberModal from "./ModifyMemberModal.jsx";
 import ModifyFormateurModal from "./ModifyFormateurModal.jsx";
 import RemoveMemberModal from "./RemoveMemberModal.jsx";
@@ -8,6 +8,7 @@ import RenvoyerMail from "./RenvoyerMail.jsx";
 import RemoveFormateurModal from "./RemoveFormateurModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import teamService from "services/teamService";
+import "../../assets/css/teams/members-list.scss";
 
 const MemberCard = ({
   member = {},
@@ -176,14 +177,11 @@ const MemberCard = ({
                     <Image
                       src={member.avatar}
                       roundedCircle
-                      style={{ width: "50px", height: "50px", objectFit: "cover", border: "2px solid #dee2e6" }}
+                      className="member-avatar-img"
                       alt="Avatar"
                     />
                   ) : (
-                    <div
-                      className="rounded-circle bg-light text-dark d-flex justify-content-center align-items-center"
-                      style={{ width: "50px", height: "50px", fontSize: "20px", fontWeight: "700", border: "2px solid #dee2e6" }}
-                    >
+                    <div className="member-avatar-fallback">
                       {member.first_name ? member.first_name.charAt(0).toUpperCase() : "M"}
                     </div>
                   )}

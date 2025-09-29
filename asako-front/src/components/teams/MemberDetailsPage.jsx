@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import teamService from "services/teamService";
 import { Spinner, Alert, Card, Tabs, Tab, Badge, Image } from "react-bootstrap";
+import "../../assets/css/teams/members-list.scss";
 
 const MemberProfilePage = () => {
   const { projectId, memberId } = useParams();
@@ -61,14 +62,12 @@ const MemberProfilePage = () => {
             <Image
               src={member.avatar}
               roundedCircle
-              style={{ width: "100px", height: "100px", objectFit: "cover" }}
-              className="mb-3 border border-3 border-light"
+              className="member-avatar-img-lg"
               alt="Avatar"
             />
           ) : (
             <div
-              className="rounded-circle bg-light text-dark mx-auto mb-3 d-flex justify-content-center align-items-center"
-              style={{ width: "100px", height: "100px", fontSize: "36px", fontWeight: "700" }}
+              className="member-avatar-fallback-lg"
             >
               {member.first_name ? member.first_name.charAt(0).toUpperCase() : "M"}
             </div>
@@ -82,7 +81,7 @@ const MemberProfilePage = () => {
             <Badge bg="dark" className="ms-2 mt-2">{member.profil.name}</Badge>
           )}
         </Card.Header>
-        
+
         <Card.Body>
           <Tabs defaultActiveKey="infos" className="mb-3" justify>
             
