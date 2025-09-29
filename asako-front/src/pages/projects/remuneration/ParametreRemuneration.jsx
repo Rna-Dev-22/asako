@@ -10,7 +10,7 @@ import { formatMGA } from "utils/NumberFormatter";
 import DeleteProjectById from "components/projects/projectbyId/DeleteProject";
 import ModifyProjectById from "components/projects/projectbyId/UpdateProject";
 import AddProjectId from "components/projects/projectbyId/AddProjectId";
-import { Link } from "react-router-dom/cjs/react-router-dom.min";
+import CatalogueForm from "components/projects/Catalogue";
 
 const ParametreRemuneration = () => {
   const { projectId } = useParams();
@@ -68,43 +68,6 @@ const ParametreRemuneration = () => {
     }
   }, [projectId]);
 
-  const [isCatalogueActive, setIsCatalogueActive] = useState(
-    () => localStorage.getItem("catalogueActive") === "true"
-  );
-  const [catalogueName, setCatalogueName] = useState(
-    () => localStorage.getItem("catalogueName") || ""
-  );
-  const [errorname, setErrorname] = useState("");
-  const [showPopup, setShowPopup] = useState(false);
-
-  const handleInputChange = (e) => {
-    setCatalogueName(e.target.value);
-  };
-
-  const handleValidate = () => {
-    if (!catalogueName.trim()) {
-      setErrorname("Le nom du catalogue est obligatoire");
-      return;
-    }
-    setErrorname("");
-
-    localStorage.setItem("catalogueName", catalogueName);
-    setShowPopup(false);
-  };
-
-  const handleCatalogueToggle = () => {
-    const newState = !isCatalogueActive;
-    setIsCatalogueActive(newState);
-    localStorage.setItem("catalogueActive", newState);
-
-    if (newState) {
-      setShowPopup(true);
-    } else {
-      localStorage.removeItem("catalogueName");
-      setCatalogueName("");
-    }
-  };
-
   const handleChange = async (typeId) => {
     if (Number(remunerationTypeId) === Number(typeId)) return;
     setSaving(true);
@@ -120,6 +83,7 @@ const ParametreRemuneration = () => {
     }
     setSaving(false);
   };
+
   return (
     <div className="row">
       <div className="col-12">
@@ -167,9 +131,7 @@ const ParametreRemuneration = () => {
               <h6>
                 Type de projet : <span className="text-purple-valeur">{filteredProject.project_type}</span>
               </h6>
-              <h6>
-                <span >Description :</span>
-              </h6>
+              <h6><span>Description :</span></h6>
               <div dangerouslySetInnerHTML={{ __html: filteredProject.description }} />
             </Card.Body>
           </Card>
@@ -241,61 +203,10 @@ const ParametreRemuneration = () => {
             <DeleteProjectById data={thisproject} />
           </div>
         </div>
-        <div className="bg-white rounded shadow-sm p-4 mt-3 d-flex justify-content-between align-items-center">
-          <div>
-            <div className="h4 mb-1">Catalogue pour le client</div>
-            <p className="mb-0">
-              Activez cette fonctionnalité afin que l’application génère automatiquement une
-              interface dédiée, permettant à vos clients de consulter vos produits et de passer
-              commande
-            </p>
-          </div>
-          <label className="switch">
-            <input
-              type="checkbox"
-              checked={isCatalogueActive}
-              onChange={handleCatalogueToggle}
-            />
-            <span className="slider round"></span>
-          </label>
-        </div>
-        {showPopup && (
-          <div className="bg-light p-4 rounded shadow-sm mt-3">
-            <div className="h4 mb-1">Créer votre identifiant unique pour le catalogue</div>
-            <p>
-              Cet identifiant servira à générer un lien comme :
-              /catalogue/votre-identifiant
-              pour avoir accès à votre catalogue.
-            </p>
-            <input
-              type="text"
-              className="form-control"
-              placeholder="Nom unique du catalogue"
-              value={catalogueName}
-              onChange={handleInputChange}
-            />
-            {errorname && (
-              <div className="invalid-feedback d-block">
-                {errorname}
-              </div>
-            )}
-            <button className="asako-btn asako-btn-primary w-100" onClick={handleValidate}>
-              Enregistrer
-            </button>
-          </div>
-        )}
-        {isCatalogueActive && catalogueName && !showPopup && (
-          <div className="bg-white rounded shadow-sm p-2 mt-3">
-            <div className="h4 mb-0">
-              Lien de votre catalogue :{" "}
-              <Link to={`/catalogue/${catalogueName}`} target="_blank">
-                {catalogueName}
-              </Link>
-            </div>
-          </div>
-        )}
+        <CatalogueForm />
       </div>
     </div>
   );
 };
+
 export default ParametreRemuneration;
