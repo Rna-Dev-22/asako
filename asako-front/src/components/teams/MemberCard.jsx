@@ -134,21 +134,29 @@ const MemberCard = ({
       </Card.Body>
 
       {canModify && (
-        <Card.Footer className="footer d-flex justify-content-between align-items-center flex-wrap" style={{ gap: 8 }}>
+        <Card.Footer className="footer d-flex justify-content-between align-items-center flex-wrap" style={{ gap: 12 }}>
           <div className="d-flex align-items-center gap-2">
             {renderTrainerTrainingsMenu()}
           </div>
 
-          <div className="d-flex align-items-center gap-2">
-            <RenvoyerMail member={member} loadData={loadData} />
-            <ModifyModalComponent
+          <div className="footer-buttons">
+            
+            <div title="Informer l’utilisateur par email qu’il a été inscrit dans le projet">
+              <RenvoyerMail member={member} loadData={loadData} />
+            </div>
+            <div title="Modifier les informations du membre">
+              <ModifyModalComponent
               member={member}
               loadData={loadData}
               optionData={optionData}
               salaire={member?.salaire ?? null}
               remunerationTypeId={remunerationTypeId}
             />
-            <RemoveModalComponent member={member} loadData={loadData} />
+            </div>     
+            <div title="Retirer ce membre du projet">
+                <RemoveModalComponent member={member} loadData={loadData} />
+            </div>
+            
           </div>
         </Card.Footer>
       )}

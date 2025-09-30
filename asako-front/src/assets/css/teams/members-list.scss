@@ -152,6 +152,42 @@
             justify-content: flex-end;
             padding: 10px;
         }
+            .footer-buttons{
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+
+        /* Quand le menu est ouvert ou que le bouton est activé */
+        .see-trainings-btn.btn-light.dropdown-toggle.show,
+        .see-trainings-btn.btn-light:active,
+        .dropdown.show > .see-trainings-btn.btn-light.dropdown-toggle {
+            background-color: var(--primary-color-light) !important;
+            border-color: var(--primary-color) !important;
+            color: var(--font-color) !important;
+        }
+
+        /* Repos + hover (menu fermé) */
+        .see-trainings-btn.btn-light {
+            background-color: var(--font-color-light) !important; /* toujours blanc au repos */
+            border-color: var(--primary-color-light) !important;  /* gris clair */
+            color: var(--font-color) !important;
+        }
+
+        .see-trainings-btn.btn-light:hover:not(.show):not(:active) {
+            background-color: var(--primary-color-light) !important;
+            border-color: var(--primary-color) !important;
+            color: var(--font-color) !important;
+        }
+
+        /* Annuler le fond gris laissé par Bootstrap sur focus */
+        .see-trainings-btn.btn-light:focus,
+        .see-trainings-btn.btn-light:focus-visible {
+            background-color: var(--font-color-light) !important; /* toujours blanc au repos */
+            border-color: var(--primary-color-light) !important;  /* gris clair */
+            color: var(--font-color) !important; /* halo bleu discret */
+        }
     }
 
     .member-card:hover {
@@ -186,4 +222,51 @@
             }
         }
     }
+}
+
+.member-avatar-img {
+  width: 50px;
+  height: 50px;
+  border: 2px solid var(--border-color); 
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.member-avatar-fallback {
+  width: 50px;
+  height: 50px;
+  border: 2px solid var(--border-color);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+  background-color: var(--bg-light); 
+  color: var(--text-dark);
+}
+
+.member-avatar-img-lg {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--border-color);
+  display: block;
+  margin: 0 auto 1rem auto; 
+}
+
+.member-avatar-fallback-lg {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 36px;
+  font-weight: 700;
+  border: 3px solid var(--border-color);
+  background-color: var(--bg-light);
+  color: var(--text-dark);
+  margin: 0 auto 1rem auto; 
 }
