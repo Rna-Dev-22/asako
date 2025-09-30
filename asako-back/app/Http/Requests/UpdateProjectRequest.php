@@ -25,7 +25,14 @@ class UpdateProjectRequest extends FormRequest
     {
         return [
             'name' => 'required',
-            'description' => ''
+            'description' => '',
+            'an_bolean_catalogue' => ['sometimes', 'boolean'],
+            'catalogue_name' => [
+                'sometimes', 
+                'nullable',
+                'string', 
+                'max:100',
+        ]
         ];
     }
 

@@ -25,6 +25,8 @@ jobs:
         run: npm install --legacy-peer-deps
       - name: Build React
         working-directory: ./asako-front
+        env:
+          REACT_APP_API_URL: ${{ secrets.REACT_APP_API_URL }}
         run: CI=false npm run build
 
       # --- 3. Déploiement du frontend ---
@@ -36,10 +38,17 @@ jobs:
           key: ${{ secrets.SSH_KEY }}
           port: 22
           source: "./asako-front/build/"
-          target: "/domains/preprod-asako.rna-dev.mg/asako-front/"
+          target: "domains/preprod-asako.rna-dev.mg/public_html/asako/"
           overwrite: true
 
-      # --- 4. Déploiement du backend Laravel ---
+      # --- 4. Clean up ---
+      - name: Cleanup unwanted dirs before deploy
+        run: |
+          rm -rf ./asako-back/vendor
+          rm -rf ./asako-back/node_modules
+          rm -rf ./asako-back/.git
+
+      # --- 5. Déploiement du backend Laravel ---
       - name: Deploy Laravel code via SSH
         uses: appleboy/scp-action@master
         with:
@@ -48,14 +57,10 @@ jobs:
           key: ${{ secrets.SSH_KEY }}
           port: 22
           source: "./asako-back/*"
-          target: "/domains/preprod-asako.rna-dev.mg/public_html/asako/asako-back/"
+          target: "domains/preprod-asako.rna-dev.mg/public_html/asako/"
           overwrite: true
-          exclude: |
-            node_modules
-            vendor
-            .git
 
-      # --- 5. Tâches Laravel distantes ---
+      # --- 6. Tâches Laravel distantes ---
       - name: Run Laravel commands over SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -63,7 +68,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}           # clé privée au lieu du mot de passe
           script: |
-            cd /domains/preprod-asako.rna-dev.mg/public_html/asako/asako-back/
+            cd domains/preprod-asako.rna-dev.mg/public_html/asako/asako-back/
             composer install --no-dev --optimize-autoloader
             cp -n .env.example .env
             php artisan key:generate

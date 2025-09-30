@@ -319,7 +319,7 @@ class ProjectService
         $remuneration = $this->projectRepository->findRemunerationFixeByUserAndProject($projectId, $userId);
         return $remuneration ? $remuneration->salaire : null;
     }
-     public function getUserPermissionsInProject(int $projectId, int $userId): ?array
+    public function getUserPermissionsInProject(int $projectId, int $userId): ?array
     {
         return $this->userRepository->findUserPermissionsInProject($userId, $projectId);
     }

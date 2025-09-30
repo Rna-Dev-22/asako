@@ -10,6 +10,7 @@ import { formatMGA } from "utils/NumberFormatter";
 import DeleteProjectById from "components/projects/projectbyId/DeleteProject";
 import ModifyProjectById from "components/projects/projectbyId/UpdateProject";
 import AddProjectId from "components/projects/projectbyId/AddProjectId";
+import CatalogueForm from "components/projects/Catalogue";
 
 const ParametreRemuneration = () => {
   const { projectId } = useParams();
@@ -25,7 +26,7 @@ const ParametreRemuneration = () => {
     membersnumber: 0,
     ordersnumber: 0,
     totalcaissing: 0
-  })
+  });
 
   useEffect(() => {
     if (projectId) {
@@ -67,7 +68,6 @@ const ParametreRemuneration = () => {
     }
   }, [projectId]);
 
-  // Handler pour changer le type de rémunération
   const handleChange = async (typeId) => {
     if (Number(remunerationTypeId) === Number(typeId)) return;
     setSaving(true);
@@ -83,6 +83,7 @@ const ParametreRemuneration = () => {
     }
     setSaving(false);
   };
+
   return (
     <div className="row">
       <div className="col-12">
@@ -131,9 +132,7 @@ const ParametreRemuneration = () => {
               <h6>
                 Type de projet : <span className="text-purple-valeur">{filteredProject.project_type}</span>
               </h6>
-              <h6>
-                <span >Description :</span>
-              </h6>
+              <h6><span>Description :</span></h6>
               <div dangerouslySetInnerHTML={{ __html: filteredProject.description }} />
             </Card.Body>
           </Card>
@@ -204,10 +203,10 @@ const ParametreRemuneration = () => {
             <DeleteProjectById data={thisproject} />
           </div>
         </div>
+        <CatalogueForm />
       </div>
     </div>
   );
-
 };
 
 export default ParametreRemuneration;
