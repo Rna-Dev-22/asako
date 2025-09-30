@@ -328,4 +328,5 @@ Route::group([
     Route::delete('/{id}', [ProductCustomController::class, 'destroy']);
     Route::get('/', [ProductCustomController::class, 'index']);
     Route::get('/{id}', [ProductCustomController::class, 'show']);
+    Route::get('/getproduct/{project_id}',[ProductCustomController::class,'getProductsByProject']);
 });

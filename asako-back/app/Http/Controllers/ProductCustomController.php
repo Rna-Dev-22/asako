@@ -68,6 +68,16 @@ class ProductCustomController extends Controller
         ], 201);
     }
 
+    public function getProductsByProject($projectId)
+    {
+        $products = Product::with('productItem')
+            ->where('project_id', $projectId)
+            ->whereNull('delete_at')          
+            ->get();
+
+        return response()->json($products, 200);
+    }
+
     /**
      * Modifier produit + productitem
      */
