@@ -83,29 +83,22 @@ class ProductCustomController extends Controller
         return response()->json($product->load('productItem'), 200);
     }
 
- public function destroy($id)
-{
-    $product = Product::with('productItem')->findOrFail($id);
-    $now = Carbon::now();
-    $updates = ['delete_at' => $now];
+    public function destroy($id)
+    {
+        $product = Product::with('productItem')->findOrFail($id);
+        $now = Carbon::now();
+        $updates = ['delete_at' => $now];
+        
+        $product->update($updates);
 
-    // 1. Tente la mise à jour du produit
-    $product->update($updates);
+        $product->refresh(); 
 
-    // 2. Recharge les données du modèle depuis la base de données
-    $product->refresh(); 
+        if ($product->productItem) {
+            $product->productItem->update($updates);
+        }
 
-    // 3. Vérifie si le champ a bien été mis à jour
-    
-    
-    // 4. Traitement de l'item (non vérifié ici, mais on assume que si le produit a marché, l'item aussi)
-    if ($product->productItem) {
-        $product->productItem->update($updates);
-        // Note: Sans transaction, si cet update échoue, le code renverra quand même 200 !
+        return response()->json(['message' => 'Produit supprimé (soft delete)'], 200);
     }
-
-    return response()->json(['message' => 'Produit supprimé (soft delete)'], 200);
-}
 
 
 }
