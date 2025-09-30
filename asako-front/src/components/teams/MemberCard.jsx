@@ -1,10 +1,9 @@
 import React, { useMemo, useEffect, useState } from "react";
-import { useParams,useHistory } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { Badge, Card, Col, Row, Spinner, Dropdown } from "react-bootstrap";
 import ModifyMemberModal from "./ModifyMemberModal.jsx";
 import ModifyFormateurModal from "./ModifyFormateurModal.jsx";
 import RemoveMemberModal from "./RemoveMemberModal.jsx";
-import RenvoyerMail from "./RenvoyerMail.jsx";
 import RemoveFormateurModal from "./RemoveFormateurModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import teamService from "services/teamService";
@@ -17,13 +16,14 @@ const MemberCard = ({
   remunerationTypeId,
   canSeeAllSalaries,
   canModify,
+  updateMembersList,
 }) => {
   const { userInfo } = useProfil();
   const { projectId } = useParams();
-  const history = useHistory();
-  const isMe =
-    String(member?.id ?? "") ===
-    String(userInfo?.id ?? userInfo?.user_id ?? userInfo?.user?.id ?? "");
+
+  const isMe = String(member?.id ?? "") === String(
+    userInfo?.id ?? userInfo?.user_id ?? userInfo?.user?.id ?? ""
+  );
 
   const canSeeThisSalary = remunerationTypeId === 1 && (canSeeAllSalaries || isMe);
 
@@ -40,28 +40,17 @@ const MemberCard = ({
     return (
       <p
         className="salary"
-        style={{
-          fontWeight: "bold",
-          color: "var(--primary-color)",
-          marginBottom: 0,
-        }}
+        style={{ fontWeight: "bold", color: "var(--primary-color)", marginBottom: 0 }}
       >
         {formatAr(valeur) ?? "Salaire non renseigné"}
       </p>
     );
   };
 
-  const roles = useMemo(
-    () => (Array.isArray(member?.roles) ? member.roles : []),
-    [member?.roles]
-  );
+  const roles = useMemo(() => (Array.isArray(member?.roles) ? member.roles : []), [member?.roles]);
 
-  const ModifyModalComponent = isTrainersRoute
-    ? ModifyFormateurModal
-    : ModifyMemberModal;
-  const RemoveModalComponent = isTrainersRoute
-    ? RemoveFormateurModal
-    : RemoveMemberModal;
+  const ModifyModalComponent = isTrainersRoute ? ModifyFormateurModal : ModifyMemberModal;
+  const RemoveModalComponent = isTrainersRoute ? RemoveFormateurModal : RemoveMemberModal;
 
   const [trainerTrainings, setTrainerTrainings] = useState([]);
   const [trainingsLoading, setTrainingsLoading] = useState(false);
@@ -155,6 +144,7 @@ const MemberCard = ({
       </Dropdown>
     );
   };
+  const isActif = member?.status === 'actif' || member?.status === 1;
 
   return (
     <Card className="member-card mb-4">
@@ -162,26 +152,13 @@ const MemberCard = ({
         <div>
           <Row className="member-information mb-3">
             <Col md={3}>
-              <div className="member-image"
-                style={{cursor: member?.id ? 'pointer' : 'default'}}
-                onClick={() => {
-                    if (member?.id) {
-                      history.push(`/projects/${projectId}/members/${member.id}`);
-                    } else {
-                      console.warn("Member ID undefined, impossible de naviguer");
-                    }
-                    }}
-              >
+              <div className="member-image">
                 <i className="bi bi-person" />
               </div>
             </Col>
             <Col md={9}>
               <div className="member-name-phone">
-                <h4>
-                  <span style={{ display: "block" }}>{member?.first_name ?? ""}</span>
-                  <span style={{ display: "block" }}>{member?.last_name ?? ""}</span>
-                </h4>
-
+                <h4>{`${member?.first_name ?? ""} ${member?.last_name ?? ""}`.trim()}</h4>
                 <p className="phone">{member?.profil ?? "-"}</p>
                 {renderSalaire()}
               </div>
@@ -192,13 +169,8 @@ const MemberCard = ({
             <div className="roles">
               <p>
                 {roles.length ? (
-                  roles.map((role) => (
-                    <Badge
-                      bg="secondary"
-                      key={role?.id ?? role?.name}
-                      pill
-                      className="m-1 role-badge"
-                    >
+                  roles.map((role, index) => (
+                    <Badge bg="secondary" key={role?.id ?? role?.name ?? index} pill className="m-1 role-badge">
                       {role?.name ?? "-"}
                     </Badge>
                   ))
@@ -206,16 +178,19 @@ const MemberCard = ({
                   <span className="text-muted">Aucun rôle</span>
                 )}
               </p>
+
+              <p style={{ fontWeight: "bold", color: (member?.status === 'actif' || member?.status === 1) ? 'green' : 'red', marginBottom: 5 }}>
+                Statut : {(member?.status === 'actif' || member?.status === 1) ? "Actif" : "Inactif"}
+              </p>
+
+
               <p className="mail-container">
-                <i className="bi bi-envelope-fill" />{member?.mail || "Non renseigné"}
+                <i className="bi bi-envelope-fill" /> {member?.mail || "Non renseigné"}
               </p>
               <p>
                 {member?.contact?.facebook_username ? (
                   <>
-                    <i
-                      className="bi bi-facebook ms-2"
-                      style={{ marginRight: 5 }}
-                    />
+                    <i className="bi bi-facebook ms-2" style={{ marginRight: 5 }} />
                     <a
                       className="ms-2"
                       href={member?.contact?.facebook_link}
@@ -227,14 +202,10 @@ const MemberCard = ({
                   </>
                 ) : (
                   <>
-                    <i className="bi bi-facebook" />
-                    <span style={{ color: "black", marginLeft: 5 }}>
-                      {member?.contact?.facebook_username || "Non renseigné"}
-                    </span>
+                    <i className="bi bi-facebook" /> {member?.contact?.facebook_username || "Non renseigné"}
                   </>
                 )}
               </p>
-
               <p>
                 <i className="bi bi-phone-fill" /> {member?.contact?.phone || "Non renseigné"}
               </p>
@@ -250,10 +221,10 @@ const MemberCard = ({
           </div>
 
           <div className="d-flex align-items-center gap-2">
-            <RenvoyerMail member={member} loadData={loadData} />
             <ModifyModalComponent
               member={member}
               loadData={loadData}
+              updateMembersList={updateMembersList}
               optionData={optionData}
               salaire={member?.salaire ?? null}
               remunerationTypeId={remunerationTypeId}
