@@ -152,6 +152,12 @@
             justify-content: flex-end;
             padding: 10px;
         }
+            .footer-buttons{
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                flex-wrap: wrap;
+            }
 
         /* Quand le menu est ouvert ou que le bouton est activé */
         .see-trainings-btn.btn-light.dropdown-toggle.show,
