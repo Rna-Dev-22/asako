@@ -1,6 +1,6 @@
 import React, { useMemo, useEffect, useState } from "react";
 import { useParams,useHistory } from "react-router-dom";
-import { Badge, Card, Col, Row, Spinner, Dropdown } from "react-bootstrap";
+import { Badge, Card, Col, Row, Spinner, Dropdown,Image } from "react-bootstrap";
 import ModifyMemberModal from "./ModifyMemberModal.jsx";
 import ModifyFormateurModal from "./ModifyFormateurModal.jsx";
 import RemoveMemberModal from "./RemoveMemberModal.jsx";
@@ -8,6 +8,7 @@ import RenvoyerMail from "./RenvoyerMail.jsx";
 import RemoveFormateurModal from "./RemoveFormateurModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import teamService from "services/teamService";
+import "../../assets/css/teams/members-list.scss";
 
 const MemberCard = ({
   member = {},
@@ -172,11 +173,31 @@ const MemberCard = ({
                     }
                     }}
               >
-                <i className="bi bi-person" />
+                  {member.avatar ? (
+                    <Image
+                      src={member.avatar}
+                      roundedCircle
+                      className="member-avatar-img"
+                      alt="Avatar"
+                    />
+                  ) : (
+                    <div className="member-avatar-fallback">
+                      {member.first_name ? member.first_name.charAt(0).toUpperCase() : "M"}
+                    </div>
+                  )}
               </div>
             </Col>
             <Col md={9}>
-              <div className="member-name-phone">
+              <div className="member-name-phone"
+              style={{cursor: member?.id ? 'pointer' : 'default'}}
+              onClick={() => {
+                  if (member?.id) {
+                    history.push(`/projects/${projectId}/members/${member.id}`);
+                  } else {
+                    console.warn("Member ID undefined, impossible de naviguer");
+                  }
+                  }}
+              >
                 <h4>
                   <span style={{ display: "block" }}>{member?.first_name ?? ""}</span>
                   <span style={{ display: "block" }}>{member?.last_name ?? ""}</span>

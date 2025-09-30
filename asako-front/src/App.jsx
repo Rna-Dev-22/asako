@@ -26,7 +26,6 @@ export default function App() {
             <Route path="/login" component={ Login } />
             <Route path="/sign" component={ Sign } />
             <Route exact path="/projects/choose" component={ProjectPage} />
-            <Route path="/projects/:projectId/members/:memberId" component={MemberDetailsPage} />
             <Route path="/catalogue/:name" component={Catalogue} />
             <Route path="/projects/:projectId" component={ProjectRoute} />
             <Redirect to="/home"/>  
