@@ -9,7 +9,7 @@ class ProductItem extends Model
 {
     use HasFactory;
 
-    protected $table = 'productitems'; 
+    protected $table = 'productitems';
 
     protected $fillable = [
         'designation',
@@ -18,6 +18,11 @@ class ProductItem extends Model
         'prix_vente',
         'tva',
         'type_produit',
-        'nombre',
+        'nombre'
     ];
+
+    public function product()
+    {
+        return $this->hasOne(Product::class, 'product_id');
+    }
 }
