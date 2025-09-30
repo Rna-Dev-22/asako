@@ -8,7 +8,7 @@ import RemoveMemberModal from "./RemoveMemberModal.jsx";
 import RemoveFormateurModal from "./RemoveFormateurModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import teamService from "services/teamService";
-import { Link } from "react-router-dom"; // <-- ajoute ceci tout en haut
+import { Link } from "react-router-dom"; 
 
 const MemberCard = ({
   member = {},
@@ -46,17 +46,10 @@ const MemberCard = ({
     );
   };
 
-  const roles = useMemo(
-    () => (Array.isArray(member?.roles) ? member.roles : []),
-    [member?.roles]
-  );
+  const roles = useMemo(() => (Array.isArray(member?.roles) ? member.roles : []), [member?.roles]);
 
-  const ModifyModalComponent = isTrainersRoute
-    ? ModifyFormateurModal
-    : ModifyMemberModal;
-  const RemoveModalComponent = isTrainersRoute
-    ? RemoveFormateurModal
-    : RemoveMemberModal;
+  const ModifyModalComponent = isTrainersRoute ? ModifyFormateurModal : ModifyMemberModal;
+  const RemoveModalComponent = isTrainersRoute ? RemoveFormateurModal : RemoveMemberModal;
 
   const [trainerTrainings, setTrainerTrainings] = useState([]);
   const [trainingsLoading, setTrainingsLoading] = useState(false);

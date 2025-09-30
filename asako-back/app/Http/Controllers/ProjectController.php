@@ -188,56 +188,57 @@ class ProjectController extends ConnectedController
     }
 
     public function updateMember(MemberRequest $request, int $projectId, int $memberId) : JsonResponse
-    {
-        request()->validate([
-            'first_name' => 'sometimes|string',
-            'last_name'  => 'sometimes|string',
-            'mail'       => 'sometimes|nullable|email',
-            'contact'    => 'sometimes|array',
-            'contact.phone' => 'sometimes|nullable|string',
-            'contact.facebook_username' => 'sometimes|nullable|string',
-            'contact.facebook_link'     => 'sometimes|nullable|string',
-            'roles'      => 'sometimes|array',
-            'roles.*'    => 'integer|exists:roles,id',
-            'profil_id'  => 'sometimes|nullable|integer|exists:profils,id',
+{
+    request()->validate([
+        'first_name' => 'sometimes|string',
+        'last_name'  => 'sometimes|string',
+        'mail'       => 'sometimes|nullable|email',
+        'contact'    => 'sometimes|array',
+        'contact.phone' => 'sometimes|nullable|string',
+        'contact.facebook_username' => 'sometimes|nullable|string',
+        'contact.facebook_link'     => 'sometimes|nullable|string',
+        'roles'      => 'sometimes|array',
+        'roles.*'    => 'integer|exists:roles,id',
+        'profil_id'  => 'sometimes|nullable|integer|exists:profils,id',
+        'status' => 'sometimes|in:0,1',
 
-            'training_ids'   => 'sometimes|array',
-            'training_ids.*' => 'integer|exists:training,id',
-        ]);
+        'training_ids'   => 'sometimes|array',
+        'training_ids.*' => 'integer|exists:training,id',
+    ]);
 
-        $data = request()->only([
-            'first_name','last_name','mail','contact','roles','profil_id'
-        ]);
+    $data = request()->only([
+        'first_name','last_name','mail','contact','roles','profil_id', 'status'
+    ]);
 
+    try {
+        app(\App\Services\UserService::class)->updateMember($data, (int) $memberId, (int) $projectId);
+    } catch (\Throwable $e) {
+        return response()->json([
+            'ok' => false,
+            'error' => 'Impossible de mettre à jour le membre.',
+            'message' => $e->getMessage(),
+        ], 500);
+    }
+
+    $trainingIds = request('training_ids', null);
+    if (is_array($trainingIds)) {
         try {
-            app(\App\Services\UserService::class)->updateMember($data, (int) $memberId);
+            app(\App\Services\UserService::class)->softSyncTrainerTrainings(
+                (int) $projectId,
+                (int) $memberId,
+                array_map('intval', $trainingIds)
+            );
         } catch (\Throwable $e) {
             return response()->json([
-                'ok' => false,
-                'error' => 'Impossible de mettre à jour le membre.',
+                'ok' => true,
+                'warning' => 'Membre mis à jour, mais échec de la synchronisation des formations.',
                 'message' => $e->getMessage(),
-            ], 500);
+            ], 200);
         }
-
-        $trainingIds = request('training_ids', null);
-        if (is_array($trainingIds)) {
-            try {
-                app(\App\Services\UserService::class)->softSyncTrainerTrainings(
-                    (int) $projectId,
-                    (int) $memberId,
-                    array_map('intval', $trainingIds)
-                );
-            } catch (\Throwable $e) {
-                return response()->json([
-                    'ok' => true,
-                    'warning' => 'Membre mis à jour, mais échec de la synchronisation des formations.',
-                    'message' => $e->getMessage(),
-                ], 200);
-            }
-        }
-
-        return response()->json(['ok' => true]);
     }
+
+    return response()->json(['ok' => true]);
+}
 
     /**
      * API pour la création d'un projet

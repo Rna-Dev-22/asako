@@ -12,12 +12,14 @@ class ProjectUserRole extends Model
     protected $table = 'project_user_roles';
     public $timestamps = false;
 
-    protected $fillable = ['user_id', 'project_id', 'role_id'];
+    protected $fillable = ['user_id', 'project_id', 'role_id',
+        'status', ];
 
     protected $casts = [
         'user_id'    => 'int',
         'project_id' => 'int',
         'role_id'    => 'int',
+        'status'     => 'int', 
         'deleted_at' => 'datetime',
     ];
 
@@ -26,8 +28,33 @@ class ProjectUserRole extends Model
         return $q->where('user_id', $userId)->where('project_id', $projectId);
     }
 
-    public function scopeActive($q)
+   public function scopeActive($q)
     {
-        return $q->whereNull('deleted_at');
+        return $q->where('status', 1) 
+                 ->whereNull('deleted_at');
+    }
+
+    /**
+     * Scope pour les membres inactifs
+     */
+    public function scopeInactive($q)
+    {
+        return $q->where('status', 0);
+    }
+
+    /**
+     * Helper : savoir si le membre est actif
+     */
+    public function isActive(): bool
+    {
+        return $this->status === 1;
+    }
+
+    /**
+     * Helper : savoir si le membre est inactif
+     */
+    public function isInactive(): bool
+    {
+        return $this->status === 0;
     }
 }
