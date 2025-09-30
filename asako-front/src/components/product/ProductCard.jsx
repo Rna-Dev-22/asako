@@ -26,8 +26,8 @@ export default function ProductCard({ product, onEdit, onDelete }) {
                 </div>
 
                 <div className="mt-auto d-flex justify-content-end gap-2">
-                    <Button size="sm" variant="outline-primary" onClick={onEdit}>Modifier</Button>
-                    <Button size="sm" variant="outline-danger" onClick={onDelete}>Supprimer</Button>
+                    <Button size="sm" className="asako-btn-primary-reverse" variant="outline-primary" onClick={onEdit}>Modifier</Button>
+                    <Button size="sm" className="asako-btn asako-btn-danger w-80" variant="outline-primary" onClick={onDelete}>Supprimer</Button>
                 </div>
             </Card.Body>
         </Card>

@@ -34,7 +34,6 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
             };
             const res = await productService.createCustom(payload);
             onSuccess(res);
-            // reset
             setForm({
                 name: "",
                 designation: "",
@@ -56,8 +55,13 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
     return (
         <Modal show={show} onHide={onHide}>
             <Form onSubmit={handleSubmit}>
-                <Modal.Header closeButton>
+                <Modal.Header className="text-white">
                     <Modal.Title>Ajouter un produit</Modal.Title>
+                    <i
+                        className="bi bi-x-lg fs-4 ms-auto"
+                        onClick={onHide}
+                        style={{ cursor: 'pointer' }}
+                    ></i>
                 </Modal.Header>
                 <Modal.Body>
                     {error && <div className="alert alert-danger">{error}</div>}

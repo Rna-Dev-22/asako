@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import productService from "services/productService";
+import projectService from "services/projectService";
 import ProductCard from "components/product/ProductCard";
 import AddProductModal from "components/product/AddProductModal";
 import EditProductModal from "components/product/EditProductModal";
@@ -18,6 +19,7 @@ import {
 
 export default function ProductPage() {
     const { projectId } = useParams();
+    const [projectName, setProjectName] = useState(null);
 
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -42,7 +44,6 @@ export default function ProductPage() {
             let data = [];
             if (productService.getProductbyidproject(projectId)) {
                 data = await productService.getProductbyidproject(projectId);
-                console.log(data);
             }
             setProducts(Array.isArray(data) ? data : []);
         } catch (err) {
@@ -56,7 +57,17 @@ export default function ProductPage() {
     useEffect(() => {
         if (!projectId) return;
         fetchProducts();
+        fetchProjectName();
     }, [projectId]);
+
+    const fetchProjectName = async () => {
+        try {
+            const projectData = await projectService.getProjectById(projectId);
+            setProjectName(projectData.name);
+        } catch (err) {
+            console.error("Erreur fetchProjectName:", err);
+        }
+    };
 
     const filtered = useMemo(() => {
         if (!debouncedQuery) return products;
@@ -125,7 +136,7 @@ export default function ProductPage() {
     return (
         <Container className="mt-4">
             <div className="d-flex justify-content-between align-items-center mb-3">
-                <h2>Produits du projet #{projectId}</h2>
+                <h2>Produits du projet {projectName}</h2>
                 <Button className="asako-btn asako-btn-primary w-20" onClick={() => setShowAdd(true)}>Ajouter</Button>
             </div>
 
@@ -137,7 +148,7 @@ export default function ProductPage() {
                         value={query}
                         onChange={(e) => {
                             setQuery(e.target.value);
-                            setPage(1); 
+                            setPage(1);
                         }}
                         aria-label="Recherche produits"
                         aria-describedby="search-icon"

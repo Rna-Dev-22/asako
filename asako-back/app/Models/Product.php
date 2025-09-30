@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
 {
@@ -12,7 +13,7 @@ class Product extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'name', 'project_id', 'product_id'
+        'name', 'project_id', 'product_id', 'delete_at'
     ];
 
     public function productItem()

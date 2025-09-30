@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ProductItem extends Model
 {
@@ -18,7 +19,8 @@ class ProductItem extends Model
         'prix_vente',
         'tva',
         'type_produit',
-        'nombre'
+        'nombre',
+        'delete_at'
     ];
 
     public function product()

@@ -20,11 +20,16 @@ export default function DeleteProductModal({ show, onHide, product, onSuccess })
 
     return (
         <Modal show={show} onHide={onHide}>
-            <Modal.Header closeButton>
-                <Modal.Title>Supprimer le produit</Modal.Title>
+            <Modal.Header className="text-white">
+                <Modal.Title >Supprimer le produit</Modal.Title>
+                <i
+                    className="bi bi-x-lg fs-4 ms-auto"
+                    onClick={onHide}
+                    style={{ cursor: 'pointer' }}
+                ></i>
             </Modal.Header>
             <Modal.Body>
-                Êtes-vous sûr de vouloir supprimer (soft-delete) le produit <strong>"{product?.name}"</strong> ?
+                Êtes-vous sûr de vouloir supprimer le produit <strong>"{product?.name}"</strong> ?
             </Modal.Body>
             <Modal.Footer>
                 <Button variant="secondary" onClick={onHide} disabled={loading}>Annuler</Button>
