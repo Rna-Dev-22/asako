@@ -264,3 +264,22 @@
   color: var(--text-dark);
   margin: 0 auto 1rem auto; 
 }
+
+.salary {
+  font-weight: bold;
+  color: var(--primary-color);
+  margin-bottom: 0;
+}
+
+.status {
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.status.actif {
+  color: green;
+}
+
+.status.inactif {
+  color: red;
+}

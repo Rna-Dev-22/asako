@@ -194,7 +194,6 @@ class ProjectController extends ConnectedController
         'roles.*'    => 'integer|exists:roles,id',
         'profil_id'  => 'sometimes|nullable|integer|exists:profils,id',
         'status' => 'sometimes|in:0,1',
-
         'training_ids'   => 'sometimes|array',
         'training_ids.*' => 'integer|exists:training,id',
     ]);

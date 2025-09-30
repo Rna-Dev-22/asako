@@ -1,6 +1,14 @@
 import React, { useMemo, useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { Badge, Card, Col, Row, Spinner, Dropdown, Image } from "react-bootstrap";
+import { useParams, useHistory } from "react-router-dom";
+import {
+  Badge,
+  Card,
+  Col,
+  Row,
+  Spinner,
+  Dropdown,
+  Image,
+} from "react-bootstrap";
 import ModifyMemberModal from "./ModifyMemberModal.jsx";
 import ModifyFormateurModal from "./ModifyFormateurModal.jsx";
 import RemoveMemberModal from "./RemoveMemberModal.jsx";
@@ -21,13 +29,14 @@ const MemberCard = ({
 }) => {
   const { userInfo } = useProfil();
   const { projectId } = useParams();
-  const navigate = useNavigate();
+  const history = useHistory();
 
-  const isMe = String(member?.id ?? "") === String(
-    userInfo?.id ?? userInfo?.user_id ?? userInfo?.user?.id ?? ""
-  );
+  const isMe =
+    String(member?.id ?? "") ===
+    String(userInfo?.id ?? userInfo?.user_id ?? userInfo?.user?.id ?? "");
 
-  const canSeeThisSalary = remunerationTypeId === 1 && (canSeeAllSalaries || isMe);
+  const canSeeThisSalary =
+    remunerationTypeId === 1 && (canSeeAllSalaries || isMe);
 
   const formatAr = (val) => {
     if (val === null || val === undefined || val === "") return null;
@@ -40,19 +49,21 @@ const MemberCard = ({
     if (!canSeeThisSalary) return null;
     const valeur = member?.salaire ?? null;
     return (
-      <p
-        className="salary"
-        style={{ fontWeight: "bold", color: "var(--primary-color)", marginBottom: 0 }}
-      >
-        {formatAr(valeur) ?? "Salaire non renseigné"}
-      </p>
+      <p className="salary">{formatAr(valeur) ?? "Salaire non renseigné"}</p>
     );
   };
 
-  const roles = useMemo(() => (Array.isArray(member?.roles) ? member.roles : []), [member?.roles]);
+  const roles = useMemo(
+    () => (Array.isArray(member?.roles) ? member.roles : []),
+    [member?.roles]
+  );
 
-  const ModifyModalComponent = isTrainersRoute ? ModifyFormateurModal : ModifyMemberModal;
-  const RemoveModalComponent = isTrainersRoute ? RemoveFormateurModal : RemoveMemberModal;
+  const ModifyModalComponent = isTrainersRoute
+    ? ModifyFormateurModal
+    : ModifyMemberModal;
+  const RemoveModalComponent = isTrainersRoute
+    ? RemoveFormateurModal
+    : RemoveMemberModal;
 
   const [trainerTrainings, setTrainerTrainings] = useState([]);
   const [trainingsLoading, setTrainingsLoading] = useState(false);
@@ -66,8 +77,15 @@ const MemberCard = ({
       setTrainingsLoading(true);
       setTrainingsError("");
       try {
-        const res = await teamService.getTrainerTrainings(Number(projectId), Number(member.id));
-        const list = Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
+        const res = await teamService.getTrainerTrainings(
+          Number(projectId),
+          Number(member.id)
+        );
+        const list = Array.isArray(res?.data)
+          ? res.data
+          : Array.isArray(res)
+          ? res
+          : [];
         if (on) {
           setTrainerTrainings(list);
         }
@@ -81,13 +99,15 @@ const MemberCard = ({
       }
     };
     fetchTrainings();
-    return () => { on = false; };
+    return () => {
+      on = false;
+    };
   }, [isTrainersRoute, member?.id, projectId]);
 
   const renderTrainerTrainingsMenu = () => {
     if (!isTrainersRoute) return null;
 
-    const label = (t) => (t?.nom ?? t?.name ?? "Formation");
+    const label = (t) => t?.nom ?? t?.name ?? "Formation";
 
     const pillStyle = {
       color: "var(--font-color)",
@@ -101,10 +121,15 @@ const MemberCard = ({
 
     return (
       <Dropdown>
-        <Dropdown.Toggle variant="light" size="sm" className="see-trainings-btn">
+        <Dropdown.Toggle
+          variant="light"
+          size="sm"
+          className="see-trainings-btn"
+        >
           {trainingsLoading ? (
             <>
-              <Spinner animation="border" size="sm" className="me-2" /> Chargement
+              <Spinner animation="border" size="sm" className="me-2" />{" "}
+              Chargement
             </>
           ) : (
             "Voir les formations"
@@ -112,12 +137,22 @@ const MemberCard = ({
         </Dropdown.Toggle>
 
         <Dropdown.Menu
-          style={{ maxHeight: 300, overflowY: "auto", minWidth: 260, borderRadius: 10 }}
+          style={{
+            maxHeight: 300,
+            overflowY: "auto",
+            minWidth: 260,
+            borderRadius: 10,
+          }}
           align="start"
         >
           {trainingsLoading && (
-            <Dropdown.Item as="div" disabled className="d-flex align-items-center">
-              <Spinner animation="border" size="sm" className="me-2" /> Chargement…
+            <Dropdown.Item
+              as="div"
+              disabled
+              className="d-flex align-items-center"
+            >
+              <Spinner animation="border" size="sm" className="me-2" />{" "}
+              Chargement…
             </Dropdown.Item>
           )}
 
@@ -127,21 +162,24 @@ const MemberCard = ({
             </Dropdown.Item>
           )}
 
-          {!trainingsLoading && !trainingsError && trainerTrainings.length === 0 && (
-            <Dropdown.Item as="div" disabled className="text-muted">
-              Aucune formation
-            </Dropdown.Item>
-          )}
+          {!trainingsLoading &&
+            !trainingsError &&
+            trainerTrainings.length === 0 && (
+              <Dropdown.Item as="div" disabled className="text-muted">
+                Aucune formation
+              </Dropdown.Item>
+            )}
 
-          {!trainingsLoading && !trainingsError && trainerTrainings.length > 0 &&
+          {!trainingsLoading &&
+            !trainingsError &&
+            trainerTrainings.length > 0 &&
             trainerTrainings.map((t) => (
               <Dropdown.Item as="div" key={t.id ?? t.training_id ?? label(t)}>
                 <span style={pillStyle} title={label(t)}>
                   {label(t)}
                 </span>
               </Dropdown.Item>
-            ))
-          }
+            ))}
         </Dropdown.Menu>
       </Dropdown>
     );
@@ -160,7 +198,7 @@ const MemberCard = ({
                 style={{ cursor: member?.id ? "pointer" : "default" }}
                 onClick={() => {
                   if (member?.id) {
-                    navigate(`/projects/${projectId}/members/${member.id}`);
+                    history(`/projects/${projectId}/members/${member.id}`);
                   } else {
                     console.warn("Member ID undefined, impossible de naviguer");
                   }
@@ -175,7 +213,9 @@ const MemberCard = ({
                   />
                 ) : (
                   <div className="member-avatar-fallback">
-                    {member.first_name ? member.first_name.charAt(0).toUpperCase() : "M"}
+                    {member.first_name
+                      ? member.first_name.charAt(0).toUpperCase()
+                      : "M"}
                   </div>
                 )}
               </div>
@@ -186,15 +226,19 @@ const MemberCard = ({
                 style={{ cursor: member?.id ? "pointer" : "default" }}
                 onClick={() => {
                   if (member?.id) {
-                    navigate(`/projects/${projectId}/members/${member.id}`);
+                    history(`/projects/${projectId}/members/${member.id}`);
                   } else {
                     console.warn("Member ID undefined, impossible de naviguer");
                   }
                 }}
               >
                 <h4>
-                  <span style={{ display: "block" }}>{member?.first_name ?? ""}</span>
-                  <span style={{ display: "block" }}>{member?.last_name ?? ""}</span>
+                  <span style={{ display: "block" }}>
+                    {member?.first_name ?? ""}
+                  </span>
+                  <span style={{ display: "block" }}>
+                    {member?.last_name ?? ""}
+                  </span>
                 </h4>
                 <p className="phone">{member?.profil ?? "-"}</p>
                 {renderSalaire()}
@@ -207,7 +251,12 @@ const MemberCard = ({
               <p>
                 {roles.length ? (
                   roles.map((role, index) => (
-                    <Badge bg="secondary" key={role?.id ?? role?.name ?? index} pill className="m-1 role-badge">
+                    <Badge
+                      bg="secondary"
+                      key={role?.id ?? role?.name ?? index}
+                      pill
+                      className="m-1 role-badge"
+                    >
                       {role?.name ?? "-"}
                     </Badge>
                   ))
@@ -216,17 +265,21 @@ const MemberCard = ({
                 )}
               </p>
 
-              <p style={{ fontWeight: "bold", color: isActif ? "green" : "red", marginBottom: 5 }}>
+              <p className={`status ${isActif ? "actif" : "inactif"}`}>
                 Statut : {isActif ? "Actif" : "Inactif"}
               </p>
 
               <p className="mail-container">
-                <i className="bi bi-envelope-fill" /> {member?.mail || "Non renseigné"}
+                <i className="bi bi-envelope-fill" />{" "}
+                {member?.mail || "Non renseigné"}
               </p>
               <p>
                 {member?.contact?.facebook_username ? (
                   <>
-                    <i className="bi bi-facebook ms-2" style={{ marginRight: 5 }} />
+                    <i
+                      className="bi bi-facebook ms-2"
+                      style={{ marginRight: 5 }}
+                    />
                     <a
                       className="ms-2"
                       href={member?.contact?.facebook_link}
@@ -238,12 +291,14 @@ const MemberCard = ({
                   </>
                 ) : (
                   <>
-                    <i className="bi bi-facebook" /> {member?.contact?.facebook_username || "Non renseigné"}
+                    <i className="bi bi-facebook" />{" "}
+                    {member?.contact?.facebook_username || "Non renseigné"}
                   </>
                 )}
               </p>
               <p>
-                <i className="bi bi-phone-fill" /> {member?.contact?.phone || "Non renseigné"}
+                <i className="bi bi-phone-fill" />{" "}
+                {member?.contact?.phone || "Non renseigné"}
               </p>
             </div>
           </div>
@@ -251,7 +306,10 @@ const MemberCard = ({
       </Card.Body>
 
       {canModify && (
-        <Card.Footer className="footer d-flex justify-content-between align-items-center flex-wrap" style={{ gap: 8 }}>
+        <Card.Footer
+          className="footer d-flex justify-content-between align-items-center flex-wrap"
+          style={{ gap: 8 }}
+        >
           <div className="d-flex align-items-center gap-2">
             {renderTrainerTrainingsMenu()}
           </div>

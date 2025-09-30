@@ -20,10 +20,10 @@ class StatusChanged extends Mailable
      * @return void
      */
     public function __construct(User $user, int $newStatus)
-{
+    {
     $this->user = $user;
     $this->newStatus = $newStatus;
-}
+    }
 
     /**
      * Build the message.
@@ -31,12 +31,12 @@ class StatusChanged extends Mailable
      * @return $this
      */
     public function build()
-{
+    {
     return $this->subject('Changement de statut')
                 ->view('mails.status_changed')
                 ->with([
                     'user' => $this->user,
                     'newStatus' => $this->newStatus,
                 ]);
-}
+    }
 }
