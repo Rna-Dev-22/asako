@@ -88,9 +88,11 @@ class ProductCustomController extends Controller
         $product = Product::with('productItem')->findOrFail($id);
         $now = Carbon::now();
         $updates = ['delete_at' => $now];
+        
         $product->update($updates);
 
         $product->refresh(); 
+
         if ($product->productItem) {
             $product->productItem->update($updates);
         }
