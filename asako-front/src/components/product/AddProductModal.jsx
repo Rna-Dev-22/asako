@@ -61,9 +61,8 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                     <i
                         className="bi bi-x-lg fs-4 ms-auto close-button-custom"
                         onClick={onHide}
-                    ></i>
-                <Modal.Header closeButton>
-                    <Modal.Title>Ajouter un produit</Modal.Title>
+                    >
+                    </i>
                 </Modal.Header>
                 <Modal.Body>
                     {error && <div className="alert alert-danger">{error}</div>}

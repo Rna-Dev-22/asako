@@ -71,7 +71,6 @@ export default function ProductPage() {
         }
     };
 
-
     const filtered = useMemo(() => {
         if (!debouncedQuery) return products;
         return products.filter((p) => {

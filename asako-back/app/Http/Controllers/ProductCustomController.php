@@ -10,9 +10,6 @@ use Illuminate\Support\Facades\DB;
 
 class ProductCustomController extends Controller
 {
-    /**
-     * Lister tous les produits actifs (delete_at null)
-     */
     public function index()
     {
         $products = Product::with('productItem')
@@ -22,9 +19,6 @@ class ProductCustomController extends Controller
         return response()->json($products, 200);
     }
 
-    /**
-     * Voir un produit spécifique
-     */
     public function show($id)
     {
         $product = Product::with('productItem')
@@ -35,9 +29,6 @@ class ProductCustomController extends Controller
         return response()->json($product, 200);
     }
 
-    /**
-     * Créer un produit + productitem
-     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -51,12 +42,10 @@ class ProductCustomController extends Controller
             'nombre' => 'integer|min:0'
         ]);
 
-        // Créer l’item
         $item = ProductItem::create($request->only([
             'designation','description','prix_achat','prix_vente','tva','type_produit','nombre'
         ]));
 
-        // Créer le produit lié
         $product = Product::create([
             'name' => $request->name,
             'project_id' => $request->project_id,
@@ -79,14 +68,10 @@ class ProductCustomController extends Controller
         return response()->json($products, 200);
     }
 
-    /**
-     * Modifier produit + productitem
-     */
     public function update(Request $request, $id)
     {
         $product = Product::with('productItem')->findOrFail($id);
 
-        // product_id non modifiable
         $product->update($request->only(['name', 'project_id']));
 
         if ($product->productItem) {
@@ -98,19 +83,14 @@ class ProductCustomController extends Controller
         return response()->json($product->load('productItem'), 200);
     }
 
-    /**
-     * Soft delete produit + item
-     */
     public function destroy($id)
     {
         $product = Product::with('productItem')->findOrFail($id);
         $now = Carbon::now();
         $updates = ['delete_at' => $now];
-        
         $product->update($updates);
 
         $product->refresh(); 
-
         if ($product->productItem) {
             $product->productItem->update($updates);
         }
