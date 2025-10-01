@@ -546,7 +546,7 @@ const BulkAttachStudentsModal = ({ show, onClose, trainingId, projectId, onDone 
                 onChange={(e) => { setSearchFacebook(e.currentTarget.value); handleModalSetPage(INITIAL_PAGE); }}
               />
             </div>
-            <div className="col-md-3 d-grid">
+            <div className="col-md-3 align-items-end">
               <button
                 type="button"
                 className="btn btn-secondary w-100 d-flex align-items-center justify-content-center gap-2"
