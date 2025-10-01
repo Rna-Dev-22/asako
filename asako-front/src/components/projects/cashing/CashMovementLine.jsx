@@ -9,6 +9,7 @@ import { formatDate } from "utils/pipes/formatter";
 import { Link } from "react-router-dom";
 import RemoveCashMovementModal from "./RemoveCashMovementModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
+import { formatMGA } from "utils/NumberFormatter.js";
 
 const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn }) => {
     const { projectId } = useParams();
@@ -24,7 +25,7 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
         unit_price: cashMovement.unit_price,
         total_inflow: cashMovement.total_inflow || 0,
         total_outflow: cashMovement.total_outflow || 0
-        
+
     });
     const [errors, setErrors] = useState({});
     const [optionsMembers, setOptionsMembers] = useState([]);
@@ -36,8 +37,8 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
 
     useEffect(() => {
         isAdmin(projectId)
-        .then(result => setAdmin(result))
-        .catch(error => console.log(error));
+            .then(result => setAdmin(result))
+            .catch(error => console.error(error));
     }, [projectId, isAdmin]);
 
     useEffect(() => {
@@ -52,7 +53,7 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
 
     const handleChange = (event) => {
         const { name, value } = event.target;
-    
+
         setFormData((prevData) => {
             const updatedFormData = {
                 ...prevData,
@@ -69,7 +70,7 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
         const typeId = parseInt(formData.cash_movement_type_id);
         const selectedMovementType = cashMovementTypes.find(type => type.id === typeId);
         const isFormationType = selectedMovementType?.name?.toLowerCase() === "formation";
-        const dataToSend = {...formData,};
+        const dataToSend = { ...formData, };
         if (isFormationType || hideSupplierColumn) {
             dataToSend.supplier_id = null;
         }
@@ -129,7 +130,7 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
                             handleChange={handleChange}
                             options={optionsMembers}
                             error={showError(errors, "member_id")}
-                    />
+                        />
                     </td>
                     <td>
                         <FormSelect
@@ -224,36 +225,36 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
                     <td className="movement_date">{formatDate(cashMovement.movement_date)}</td>
                     <td className="responsable">{cashMovement.member_first_name}</td>
                     <td className="cash_register">{cashMovement.cash_register_name || "Non renseigné"}</td>
-                    <td className="type"><Badge pill bg={cashingService.isInflow(cashMovement) ? 'success' : 'danger'} style={{padding: '5px 10px', textWrap: 'wrap'}}>{cashMovement.cash_movement_type_name || "Non renseigné"}</Badge></td>
+                    <td className="type"><Badge className="type_badge" pill bg={cashingService.isInflow(cashMovement) ? 'success' : 'danger'}>{cashMovement.cash_movement_type_name || "Non renseigné"}</Badge></td>
                     <td className={`product ${hideSupplierColumn ? 'product-wide' : ''}`}>
                         {cashMovement.product || "Non renseigné"}
                     </td>
                     {!hideSupplierColumn && (
                         <td className="supplier">
                             <Link to={`/projects/${projectId}/suppliers/${cashMovement.supplier_id}`}>
-                            {cashMovement.supplier_name}
+                                {cashMovement.supplier_name}
                             </Link>
                         </td>
                     )}
                     <td className="quantity">{cashMovement.quantity}</td>
-                    <td className="unit_price">{cashMovement.unit_price.toLocaleString()}</td>
-                    <td className="total_inflow">{cashMovement.total_inflow.toLocaleString()}</td>
-                    <td className="total_outflow">{cashMovement.total_outflow.toLocaleString()}</td>
-                    {admin && 
-                    <td className="action">
-                        <div className="asako-btn-group">
-                            <OverlayTrigger
-                                placement="left"
-                                delay={{ show: 250, hide: 400 }}
-                                overlay={tooltipValidate}
-                            >
-                                <button className="asako-btn-icon asako-btn-primary" onClick={() => setOnInput(true)}>
-                                    <i className="bi bi-pencil-fill"></i>
-                                </button>
-                            </OverlayTrigger>
-                            <RemoveCashMovementModal cashMovement={cashMovement} loadData={loadData}/>
-                        </div>
-                    </td>
+                    <td className="unit_price">{formatMGA(cashMovement.unit_price)}</td>
+                    <td className="total_inflow">{formatMGA(cashMovement.total_inflow)}</td>
+                    <td className="total_outflow">{formatMGA(cashMovement.total_outflow)}</td>
+                    {admin &&
+                        <td className="action">
+                            <div className="asako-btn-group">
+                                <OverlayTrigger
+                                    placement="left"
+                                    delay={{ show: 250, hide: 400 }}
+                                    overlay={tooltipValidate}
+                                >
+                                    <button className="asako-btn-icon asako-btn-primary" onClick={() => setOnInput(true)}>
+                                        <i className="bi bi-pencil-fill"></i>
+                                    </button>
+                                </OverlayTrigger>
+                                <RemoveCashMovementModal cashMovement={cashMovement} loadData={loadData} />
+                            </div>
+                        </td>
                     }
                 </>
             )}
