@@ -210,6 +210,7 @@ const ParametreRemuneration = () => {
             </>
           )}
         </div>
+        <CatalogueForm />
         <div className="bg-white rounded shadow-sm p-4 mt-3">
           <div className="h4 mb-3">Gestion de projet</div>
           <div className="row">
@@ -217,7 +218,6 @@ const ParametreRemuneration = () => {
             <DeleteProjectById data={thisproject} />
           </div>
         </div>
-        <CatalogueForm />
       </div>
     </div>
   );

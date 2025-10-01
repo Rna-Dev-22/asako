@@ -2,7 +2,8 @@ import React, { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import projectService from "services/projectService";
 import notifyService from "services/notifyService";
-import { Modal, Form } from "react-bootstrap";
+import { Modal, Form, Button, Spinner } from "react-bootstrap";
+import "../../assets/styles/components/_catalogueParametre.scss"
 
 const CatalogueForm = () => {
     const { projectId } = useParams();
@@ -10,6 +11,9 @@ const CatalogueForm = () => {
     const [catalogueName, setCatalogueName] = useState("");
     const [errorname, setErrorname] = useState("");
     const [showPopup, setShowPopup] = useState(false);
+    const [showConfirm, setShowConfirm] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const domainOrigin = window.location.origin;
 
     useEffect(() => {
         if (projectId) {
@@ -37,35 +41,50 @@ const CatalogueForm = () => {
         }
         setErrorname("");
         try {
+            setCatalogueName("");
+            setLoading(true);
             const updatedName = await projectService.updateCatalogueName(projectId, catalogueName);
+            await projectService.updateCatalogueBool(projectId, true);
             setCatalogueName(updatedName.catalogue_name);
             setShowPopup(false);
+            setIsCatalogueActive(true);
             notifyService.success("page ajoutée avec succès");
         } catch (error) {
             console.error("Erreur lors de la mise à jour du catalogue:", error);
             setErrorname("Ce nom existe déjà, veuillez en choisir un autre.");
         }
+        finally{setLoading(false);}
     };
 
-    const handleCatalogueToggle = async () => {
+    const handleCatalogueToggle = () => {
         const newState = !isCatalogueActive;
-        try {
-            const updatedValue = await projectService.updateCatalogueBool(projectId, newState);
-            setIsCatalogueActive(updatedValue);
-            if (updatedValue) {
-                setShowPopup(true);
-            } else {
-                setShowPopup(false);
-                setCatalogueName("");
-            }
-        } catch (error) {
-            console.error("Erreur lors de la mise à jour du catalogue:", error);
+        if (newState) {
+            setShowPopup(true);
+        } else {
+            setShowConfirm(true);
         }
     };
 
+    const confirmDisable = async () => {
+        try {
+            setLoading(true);
+            await projectService.updateCatalogueBool(projectId, false);
+            setIsCatalogueActive(false);
+            setCatalogueName("");
+            setShowConfirm(false);
+            notifyService.success("Catalogue désactivé avec succès");
+        } catch (error) {
+            console.error("Erreur lors de la désactivation:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const cancelDisable = () => {
+        setShowConfirm(false);
+    };
 
     const handleClose = () => {
-        setErrorname({});
         setShowPopup(false);
         setIsCatalogueActive(!isCatalogueActive);
     };
@@ -84,10 +103,10 @@ const CatalogueForm = () => {
                         <p className="mb-0 mt-3">
                             Lien de votre catalogue :{" "}
                             <Link to={`/catalogue/${catalogueName}`} target="_blank">
-                                {catalogueName}
+                                {domainOrigin} /catalogue/{catalogueName}
                             </Link>
                         </p>
-                    ):(<p></p>)}
+                    ) : (<p></p>)}
                 </div>
                 <label className="switch">
                     <input
@@ -106,15 +125,15 @@ const CatalogueForm = () => {
                         <Modal.Body>
                             <p>
                                 Cet identifiant servira à générer un lien comme :
-                                <br />
-                                /catalogue/votre-identifiant
-                                <br />
+                                <p className="text-violet-gras">
+                                    /catalogue/{catalogueName ? catalogueName : "votre-identifiant"}
+                                </p>
                                 permettant à vos clients de consulter vos produits et de passer commande
                             </p>
                             <Form.Group>
                                 <Form.Control
                                     type="text"
-                                    placeholder="Nom unique du catalogue"
+                                    placeholder="Identifiant unique pour votre catalogue"
                                     value={catalogueName}
                                     onChange={handleInputChange}
                                     isInvalid={!!errorname}
@@ -125,13 +144,29 @@ const CatalogueForm = () => {
                             </Form.Group>
                         </Modal.Body>
                         <Modal.Footer>
-                            <button className="asako-btn asako-btn-primary w-100" type="submit">
-                                Enregistrer
+                            <button className="asako-btn asako-btn-primary w-100 py-2" type="submit">
+                                {loading ? (<><Spinner animation="border" size="sm" /> Enregistrement...</>) : "Enregistrer"}
                             </button>
                         </Modal.Footer>
                     </Form>
                 </Modal>
-
+                <Modal show={showConfirm} onHide={cancelDisable} centered>
+                    <Modal.Header className="text-white">
+                        <Modal.Title>Désactiver le catalogue</Modal.Title>
+                        <i className="bi bi-x-lg ms-auto" onClick={cancelDisable}></i>
+                    </Modal.Header>
+                    <Modal.Body>
+                        Êtes-vous sûr de vouloir <strong>désactiver votre espace de catalogue</strong> ?
+                    </Modal.Body>
+                    <Modal.Footer>
+                        <Button className="asako-btn asako-btn-secondary" onClick={cancelDisable} disabled={loading}>
+                            Annuler
+                        </Button>
+                        <Button variant="danger" className="asako-btn asako-btn-danger" onClick={confirmDisable} disabled={loading}>
+                            {loading ? (<><Spinner animation="border" size="sm" /> Désactivation...</>) : "Désactiver"}
+                        </Button>
+                    </Modal.Footer>
+                </Modal>
             </div>
         </>
     );
