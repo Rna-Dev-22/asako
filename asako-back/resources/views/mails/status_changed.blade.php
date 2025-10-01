@@ -8,6 +8,6 @@
 </head>
 <body>
     <p>Bonjour {{ $user->first_name }},</p>
-<p>Votre statut a été modifié : <strong>{{ $newStatus ? 'Actif' : 'Inactif' }}</strong>.</p>
+    <p>Votre statut a été modifié : <strong>{{ $newStatus ? 'Actif' : 'Inactif' }}</strong>.</p>
 </body>
 </html>

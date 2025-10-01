@@ -61,10 +61,10 @@ class ProjectUserRoleService
             ->toArray();
     }
     public function updateStatus(int $userId, int $projectId, int $status): void
-{
-    \App\Models\ProjectUserRole::forUserProject($userId, $projectId)
-        ->update(['status' => $status]);
-}
+    {
+    ProjectUserRole::forUserProject($userId, $projectId)
+            ->update(['status' => $status]);
+    }
 
 
 }

@@ -312,3 +312,22 @@
   font-weight: 500;
   white-space: nowrap;
 }
+
+.members-list-container {
+  .page-header {
+    h1 span {
+      color: var(--primary-color);
+    }
+
+    .search-container {
+      max-width: 350px;
+      margin: 20px 0;
+    }
+
+    .status-filter-container {
+      max-width: 200px;
+      margin: 10px 0;
+    }
+  }
+}
+
