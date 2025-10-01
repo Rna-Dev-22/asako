@@ -38,7 +38,7 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
     useEffect(() => {
         isAdmin(projectId)
             .then(result => setAdmin(result))
-            .catch(error => console.error);
+            .catch(error => console.error(error));
     }, [projectId, isAdmin]);
 
     useEffect(() => {
