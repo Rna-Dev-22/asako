@@ -105,7 +105,7 @@ const CatalogueForm = () => {
                         commande
                     </p>
                     {isCatalogueActive && !showPopup ? (
-                        <div className="mb-0 mt-3">
+                        <div className="mb-0 mt-2">
                             <p>
                                 Lien de votre catalogue :{" "}
                                 <Link to={`/catalogue/${catalogueName}`} target="_blank">
