@@ -1,21 +1,12 @@
 import React, { useMemo, useEffect, useState } from "react";
-import { useParams, useHistory } from "react-router-dom";
-import {
-  Badge,
-  Card,
-  Col,
-  Row,
-  Spinner,
-  Dropdown,
-  Image,
-} from "react-bootstrap";
+import { useParams } from "react-router-dom";
+import { Badge, Card, Col, Row, Spinner, Dropdown } from "react-bootstrap";
 import ModifyMemberModal from "./ModifyMemberModal.jsx";
 import ModifyFormateurModal from "./ModifyFormateurModal.jsx";
 import RemoveMemberModal from "./RemoveMemberModal.jsx";
 import RemoveFormateurModal from "./RemoveFormateurModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import teamService from "services/teamService";
-import "../../assets/css/teams/members-list.scss";
 
 const MemberCard = ({
   member = {},
@@ -29,7 +20,6 @@ const MemberCard = ({
 }) => {
   const { userInfo } = useProfil();
   const { projectId } = useParams();
-  const history = useHistory();
 
   const isMe =
     String(member?.id ?? "") ===
@@ -109,16 +99,6 @@ const MemberCard = ({
 
     const label = (t) => t?.nom ?? t?.name ?? "Formation";
 
-    const pillStyle = {
-      color: "var(--font-color)",
-      padding: "1px 8px",
-      display: "inline-block",
-      maxWidth: 210,
-      whiteSpace: "nowrap",
-      overflow: "hidden",
-      textOverflow: "ellipsis",
-    };
-
     return (
       <Dropdown>
         <Dropdown.Toggle
@@ -136,15 +116,7 @@ const MemberCard = ({
           )}
         </Dropdown.Toggle>
 
-        <Dropdown.Menu
-          style={{
-            maxHeight: 300,
-            overflowY: "auto",
-            minWidth: 260,
-            borderRadius: 10,
-          }}
-          align="start"
-        >
+        <Dropdown.Menu className="trainings-menu" align="start">
           {trainingsLoading && (
             <Dropdown.Item
               as="div"
@@ -175,7 +147,7 @@ const MemberCard = ({
             trainerTrainings.length > 0 &&
             trainerTrainings.map((t) => (
               <Dropdown.Item as="div" key={t.id ?? t.training_id ?? label(t)}>
-                <span style={pillStyle} title={label(t)}>
+                <span className="training-pill" title={label(t)}>
                   {label(t)}
                 </span>
               </Dropdown.Item>
@@ -193,52 +165,16 @@ const MemberCard = ({
         <div>
           <Row className="member-information mb-3">
             <Col md={3}>
-              <div
-                className="member-image"
-                style={{ cursor: member?.id ? "pointer" : "default" }}
-                onClick={() => {
-                  if (member?.id) {
-                    history(`/projects/${projectId}/members/${member.id}`);
-                  } else {
-                    console.warn("Member ID undefined, impossible de naviguer");
-                  }
-                }}
-              >
-                {member.avatar ? (
-                  <Image
-                    src={member.avatar}
-                    roundedCircle
-                    className="member-avatar-img"
-                    alt="Avatar"
-                  />
-                ) : (
-                  <div className="member-avatar-fallback">
-                    {member.first_name
-                      ? member.first_name.charAt(0).toUpperCase()
-                      : "M"}
-                  </div>
-                )}
+              <div className="member-image">
+                <i className="bi bi-person" />
               </div>
             </Col>
             <Col md={9}>
-              <div
-                className="member-name-phone"
-                style={{ cursor: member?.id ? "pointer" : "default" }}
-                onClick={() => {
-                  if (member?.id) {
-                    history(`/projects/${projectId}/members/${member.id}`);
-                  } else {
-                    console.warn("Member ID undefined, impossible de naviguer");
-                  }
-                }}
-              >
+              <div className="member-name-phone">
                 <h4>
-                  <span style={{ display: "block" }}>
-                    {member?.first_name ?? ""}
-                  </span>
-                  <span style={{ display: "block" }}>
-                    {member?.last_name ?? ""}
-                  </span>
+                  {`${member?.first_name ?? ""} ${
+                    member?.last_name ?? ""
+                  }`.trim()}
                 </h4>
                 <p className="phone">{member?.profil ?? "-"}</p>
                 {renderSalaire()}
@@ -276,10 +212,7 @@ const MemberCard = ({
               <p>
                 {member?.contact?.facebook_username ? (
                   <>
-                    <i
-                      className="bi bi-facebook ms-2"
-                      style={{ marginRight: 5 }}
-                    />
+                    <i className="bi bi-facebook ms-2" />
                     <a
                       className="ms-2"
                       href={member?.contact?.facebook_link}
@@ -296,7 +229,7 @@ const MemberCard = ({
                   </>
                 )}
               </p>
-              <p>
+              <p className="phone-container">
                 <i className="bi bi-phone-fill" />{" "}
                 {member?.contact?.phone || "Non renseigné"}
               </p>
@@ -306,10 +239,7 @@ const MemberCard = ({
       </Card.Body>
 
       {canModify && (
-        <Card.Footer
-          className="footer d-flex justify-content-between align-items-center flex-wrap"
-          style={{ gap: 8 }}
-        >
+        <Card.Footer className="footer d-flex justify-content-between align-items-center flex-wrap">
           <div className="d-flex align-items-center gap-2">
             {renderTrainerTrainingsMenu()}
           </div>

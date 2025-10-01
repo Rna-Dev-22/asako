@@ -12,13 +12,13 @@ class ProjectUserRole extends Model
     protected $table = 'project_user_roles';
     public $timestamps = false;
 
-    protected $fillable = ['user_id', 'project_id', 'role_id','status'];
+    protected $fillable = ['user_id', 'project_id', 'role_id', 'status'];
 
     protected $casts = [
         'user_id'    => 'int',
         'project_id' => 'int',
         'role_id'    => 'int',
-        'status'     => 'int', 
+        'status'     => 'int',
         'deleted_at' => 'datetime',
     ];
 
@@ -29,8 +29,8 @@ class ProjectUserRole extends Model
 
     public function scopeActive($q)
     {
-        return $q->where('status', 1) 
-                 ->whereNull('deleted_at');
+        return $q->where('status', 1)
+            ->whereNull('deleted_at');
     }
 
     /**

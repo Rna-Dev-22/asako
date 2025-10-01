@@ -6,7 +6,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use App\Models\User; 
+use App\Models\User;
 
 class StatusChanged extends Mailable
 {
@@ -21,8 +21,8 @@ class StatusChanged extends Mailable
      */
     public function __construct(User $user, int $newStatus)
     {
-    $this->user = $user;
-    $this->newStatus = $newStatus;
+        $this->user = $user;
+        $this->newStatus = $newStatus;
     }
 
     /**
@@ -32,11 +32,11 @@ class StatusChanged extends Mailable
      */
     public function build()
     {
-    return $this->subject('Changement de statut')
-                ->view('mails.status_changed')
-                ->with([
-                    'user' => $this->user,
-                    'newStatus' => $this->newStatus,
-                ]);
+        return $this->subject('Changement de statut')
+            ->view('mails.status_changed')
+            ->with([
+                'user' => $this->user,
+                'newStatus' => $this->newStatus,
+            ]);
     }
 }
