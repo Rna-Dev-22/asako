@@ -265,7 +265,7 @@ const MemberCard = ({
       </Card.Body>
 
       {canModify && (
-        <Card.Footer className="footer d-flex justify-content-between align-items-center flex-wrap" style={{ gap: 12 }}>
+        <Card.Footer className="footer footer-gap">
           <div className="d-flex align-items-center gap-2">
             {renderTrainerTrainingsMenu()}
           </div>
