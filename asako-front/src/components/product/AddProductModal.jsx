@@ -112,7 +112,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
 
                 <Modal.Footer>
                     <Button variant="secondary" onClick={onHide} disabled={loading}>Annuler</Button>
-                    <Button variant="primary" type="submit" disabled={loading}>
+                    <Button variant="primary" className="asako-btn asako-btn-primary" type="submit" disabled={loading}>
                         {loading ? (<><Spinner animation="border" size="sm" /> En cours...</>) : "Créer"}
                     </Button>
                 </Modal.Footer>

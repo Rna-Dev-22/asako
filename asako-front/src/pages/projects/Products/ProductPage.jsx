@@ -147,7 +147,6 @@ export default function ProductPage() {
                     <InputGroup.Text id="search-icon">
                         <FontAwesomeIcon icon={faSearch} />
                     </InputGroup.Text>
-                    <InputGroup.Text id="search-icon">🔎</InputGroup.Text>
                     <Form.Control
                         placeholder="Rechercher par nom, désignation ou description..."
                         value={query}
