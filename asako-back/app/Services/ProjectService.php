@@ -285,9 +285,11 @@ class ProjectService
     /**
      * Met à jour le projet
      */
-    public function updateProject(UpdateProjectRequest $request, $id) : void {
+    public function updateProject(UpdateProjectRequest $request, $id)
+    {
         $data = $request->validated();
-        $this->projectRepository->update($data, $id);
+        $project = $this->projectRepository->update($data, $id);
+        return $project;
     }
 
     /**

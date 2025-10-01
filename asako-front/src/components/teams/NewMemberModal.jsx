@@ -285,9 +285,9 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                                     handleChange={handleInputChange} error={showError("contact.facebook_link")}
                                 />
                             </Col>
-                        </Row>
-                        
-                                                    {/* Ligne 5 : Envoi email */}
+                        </Row> 
+                          
+                            {/* Ligne 5 : Envoi email */}
                             <Form.Group controlId="sendEmail" className="mt-3">
                                 <Form.Check
                                     type="switch"

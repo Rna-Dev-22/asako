@@ -2,3 +2,15 @@
     display: flex;
     justify-content: flex-end;
 }
+.asako-btn-primary-reverse {
+    border-radius: 8px;       
+    padding: 4px 12px;        
+    font-size: 14px;           
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.asako-btn-primary-reverse i {
+    font-size: 0.9rem;       
+}

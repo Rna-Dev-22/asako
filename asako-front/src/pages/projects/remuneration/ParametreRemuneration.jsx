@@ -11,7 +11,7 @@ import DeleteProjectById from "components/projects/projectbyId/DeleteProject";
 import ModifyProjectById from "components/projects/projectbyId/UpdateProject";
 import AddProjectId from "components/projects/projectbyId/AddProjectId";
 import CatalogueForm from "components/projects/Catalogue";
-
+import ModifyProjectModal from "components/admin/ModifyProjectModal";
 const ParametreRemuneration = () => {
   const { projectId } = useParams();
   const [projectName, setProjectName] = useState("");
@@ -84,6 +84,11 @@ const ParametreRemuneration = () => {
     setSaving(false);
   };
 
+  const updateProject = (updatedProject) => {
+    setthisproject(prev => ({ ...prev, ...updatedProject }));
+    setFilteredProject(prev => ({ ...prev, ...updatedProject }));
+  }
+
   return (
     <div className="row">
       <div className="col-12">
@@ -125,7 +130,10 @@ const ParametreRemuneration = () => {
                   <span>Nom :</span>{" "}
                   <span className="text-purple-valeur">{filteredProject.name}</span>
                 </h4>
-                <ModifyProjectById data={thisproject}/>
+                    <ModifyProjectModal 
+                      data={thisproject} 
+                      update={updateProject}
+                    />
               </div>
             </Card.Header>
             <Card.Body>

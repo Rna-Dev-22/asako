@@ -97,10 +97,13 @@ class ProjectRepository
      * @param Array $data les nouvelles informations du projet
      * @return void
      */
-    public function update($data, $id) : void {
+    public function update($data, $id) : Project
+    {
         $project = $this->model->findOrFail($id);
         $project->update($data);
+        return $project; 
     }
+
 
     /**
      * Supprime le projet 
