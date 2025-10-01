@@ -287,7 +287,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                             </Col>
                         </Row>
                         
-                                                    {/* Ligne 5 : Envoi email */}
+                            {/* Ligne 5 : Envoi email */}
                             <Form.Group controlId="sendEmail" className="mt-3">
                                 <Form.Check
                                     type="switch"

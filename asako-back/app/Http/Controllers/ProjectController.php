@@ -150,8 +150,8 @@ class ProjectController extends ConnectedController
     public function updateProject(UpdateProjectRequest $request, $id) : JsonResponse
     {
         try {
-            $this->projectService->updateProject($request, $id);
-            return response()->json(['Projet met à jour'], 200);
+            $project = $this->projectService->updateProject($request, $id);
+            return response()->json($project, 200);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
