@@ -43,7 +43,9 @@ const MembersListPage = () => {
         setCanSeeAllSalaries(false);
       }
     })();
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, [projectId, isAdmin, isManager, isCaissier]);
 
   // Charger le type de rémunération du projet 1 seule fois
@@ -65,7 +67,9 @@ const MembersListPage = () => {
         setRemType(typeId !== null ? Number(typeId) : null);
       })
       .catch(() => on && setRemType(null));
-    return () => { on = false; };
+    return () => {
+      on = false;
+    };
   }, [projectId]);
 
   const [members, setMembers] = useState([]);
@@ -86,10 +90,10 @@ const MembersListPage = () => {
       .then((result) => {
         const filteredMembers = isTrainersRoute
           ? result.filter((member) =>
-            member.roles?.some(
-              (role) => role.name?.toLowerCase() === "formateur"
+              member.roles?.some(
+                (role) => role.name?.toLowerCase() === "formateur"
+              )
             )
-          )
           : result;
         setMembers(filteredMembers);
       })
@@ -119,7 +123,8 @@ const MembersListPage = () => {
       return (
         (member.first_name && member.first_name.toLowerCase().includes(s)) ||
         (member.last_name && member.last_name.toLowerCase().includes(s)) ||
-        (member.contact?.phone && member.contact.phone.toLowerCase().includes(s)) ||
+        (member.contact?.phone &&
+          member.contact.phone.toLowerCase().includes(s)) ||
         (member.id && String(member.id).includes(s))
       );
     })
@@ -137,26 +142,26 @@ const MembersListPage = () => {
           <div className="page-header">
             <h1>
               Listes des{" "}
-              <span style={{ color: "var(--primary-color)" }}>
-                {isTrainersRoute ? "formateurs" : "responsables"}
-              </span>
+              <span>{isTrainersRoute ? "formateurs" : "responsables"}</span>
             </h1>
-            <div style={{ maxWidth: 350, margin: "20px 0" }}>
+
+            {/* Barre de recherche */}
+            <div className="search-container">
               <input
                 type="text"
                 className="form-control"
                 placeholder="Recherche nom, prénom, numéro..."
                 value={search}
-                onChange={e => setSearch(e.target.value)}
+                onChange={(e) => setSearch(e.target.value)}
               />
             </div>
 
             {/* Filtre status */}
-            <div style={{ maxWidth: 200, margin: "10px 0" }}>
+            <div className="status-filter-container">
               <select
                 className="form-control"
                 value={statusFilter}
-                onChange={e => setStatusFilter(e.target.value)}
+                onChange={(e) => setStatusFilter(e.target.value)}
               >
                 <option value="all">Tous</option>
                 <option value="active">Actif</option>
