@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { Card, Table } from "react-bootstrap";
 import cashingService from "services/cashingService";
 import AsakoPagination from "components/AsakoPagination.jsx";
+import { formatMGA } from "utils/NumberFormatter";
 
 const CashRegisterFlow = (loadData) => {
     const { projectId } = useParams();
@@ -60,11 +61,11 @@ const CashRegisterFlow = (loadData) => {
                             </tr>
                         </thead>
                         <tbody>
-                            {cashRegisterData.length === 0 && <tr><td colSpan={2} style={{textAlign: 'center'}}>Aucun Caisse</td></tr>}
-                            {cashRegisterData.map(cashRegister => 
+                            {cashRegisterData.length === 0 && <tr><td colSpan={2} style={{ textAlign: 'center' }}>Aucun Caisse</td></tr>}
+                            {cashRegisterData.map(cashRegister =>
                                 <tr key={cashRegister.id}>
                                     <td className="name">{cashRegister.name}</td>
-                                    <td className="balance">{`${cashRegister.total_profit.toLocaleString()} Ar`}</td>
+                                    <td className="balance">{`${formatMGA(cashRegister.total_profit)} Ar`}</td>
                                 </tr>
                             )}
                         </tbody>
