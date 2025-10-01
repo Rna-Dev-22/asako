@@ -10,7 +10,7 @@ const ModifyProjectById = ({ data }) => {
     const initialData = data;
     const [name, setName] = useState(data.name);
     const [description, setDescription] = useState(data.description);
-    const [type, setType] = useState(data.project_type_id);
+    const [type, setType] = useState(data.project_type_id?.toString() || "");
     const [errors, setErrors] = useState({
         name: [],
         description: [],
@@ -23,13 +23,31 @@ const ModifyProjectById = ({ data }) => {
 
     useEffect(() => {
         projectService.getAllTypeProject()
-            .then(result => setTypes(result))
-            .catch(error => console.error(error));
+            .then(result => {
+                console.log("Types chargés:", result);
+                console.log("Type attendu:", data.project_type_id);
+
+                setTypes(result);
+                console.log("Projet reçu:", data);
+
+                if (data && Object.keys(data).length > 0) {
+                let typeId = data.project_type_id?.toString() || "";
+                setType(typeId);
+                console.log("Type défini:", typeId);
+                if (!typeId && data.project_type) {
+                    // Cherche l'ID correspondant au nom (ex: "Formation")
+                    const foundType = result.find(t => t.name === data.project_type);
+                    typeId = foundType ? foundType.id.toString() : "";
+                }
+                setType(typeId);
+                console.log("Type défini:", typeId);
+                }
+            })
+            .catch(error => console.error("Error fetching project types:", error));
 
         if (data && Object.keys(data).length > 0) {
             setName(data.name || "");
             setDescription(data.description || "");
-            setType(data.project_type_id || "");
         }
     }, [data]);
 
@@ -42,7 +60,6 @@ const ModifyProjectById = ({ data }) => {
 
     const handelemodif = () => {
         handleClose();
-        window.location.reload();
     }
 
     const handleShow = () => setShow(true);
@@ -57,7 +74,13 @@ const ModifyProjectById = ({ data }) => {
     const initValue = () => {
         setName(initialData.name);
         setDescription(initialData.description);
-        setType(initialData.type);
+        setType(initialData.project_type_id?.toString() || "");
+        let typeId = initialData.project_type_id?.toString() || "";
+       if (!typeId && initialData.project_type) {
+           const foundType = types.find(t => t.name === initialData.project_type);
+           typeId = foundType ? foundType.id.toString() : "";
+       }
+       setType(typeId);
         setErrors({});
     }
 
@@ -112,15 +135,19 @@ const ModifyProjectById = ({ data }) => {
                                 <span> <i className="bi bi-tags"></i> </span>
                                 Type de projet
                             </Form.Label>
-                            <Form.Select
-                                className="form-control project__form--input"
-                                value={type}
-                                onChange={e => setType(e.target.value)}
-                            >
-                                {types.map((item) =>
-                                    <option value={item.id} key={item.id} >{item.name}</option>
-                                )}
-                            </Form.Select>
+                                <Form.Select
+                                    className="form-control project__form--input"
+                                    value={type}
+                                    onChange={e => setType(e.target.value)}
+                                    disabled={types.length === 0}
+                                >
+                                    <option value="">Sélectionner un type</option>
+                                    {types.map((item) => (
+                                        <option value={item.id.toString()} key={item.id}>
+                                            {item.name}
+                                        </option>
+                                    ))}
+                                </Form.Select>
                         </Form.Group>
                         <Form.Group controlId="UpdateProjectFormDescription" className="project__form--group description-form mb-3">
                             <Form.Label>
