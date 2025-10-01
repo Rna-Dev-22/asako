@@ -98,7 +98,7 @@ const AddProjectId = () => {
     return (
         <>
             <div className="col-12 mb-2">
-                <button className="asako-btn asako-btn-primary w-100" onClick={handleShow}><strong>Ajouter un projet</strong></button>
+                <button className="asako-btn-param asako-btn-primary w-100" onClick={handleShow}><strong>Ajouter un projet</strong></button>
             </div>
 
             <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal">

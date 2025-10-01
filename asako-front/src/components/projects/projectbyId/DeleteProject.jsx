@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Modal, Spinner } from "react-bootstrap";
 import projectService from "services/projectService";
 import { toast } from "react-toastify";
+import '../../../assets/css/admin/project.scss';
 
 const DeleteProjectById = ({ data }) => {
     const [show, setShow] = useState(false);
@@ -15,7 +16,7 @@ const DeleteProjectById = ({ data }) => {
         await new Promise(resolve => setTimeout(resolve, 2000));
         projectService.deleteProject(data.id)
             .then(() => {
-                toast.success(`Le projet "${data.name}" a été supprimé avec succès ✅`);
+                toast.success(`Le projet "${data.name}" a été supprimé avec succès`);
                 handleClose();
                 setTimeout(() => {
                     window.location.href = `/projects/choose`;
@@ -32,7 +33,7 @@ const DeleteProjectById = ({ data }) => {
         <>
             <div className="col-12">
                 <button
-                    className="asako-btn asako-btn-danger w-100"
+                    className="asako-btn-param asako-btn-danger w-100"
                     onClick={handleShow}
                     type="submit"
                     disabled={loading}
