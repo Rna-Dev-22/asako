@@ -25,7 +25,7 @@ const ModifyProjectById = ({ data }) => {
         projectService.getAllTypeProject()
             .then(result => {
                 setTypes(result);
-                
+
                 if (data && Object.keys(data).length > 0) {
                 let typeId = data.project_type_id?.toString() || "";
                 setType(typeId);
@@ -70,10 +70,10 @@ const ModifyProjectById = ({ data }) => {
         setDescription(initialData.description);
         setType(initialData.project_type_id?.toString() || "");
         let typeId = initialData.project_type_id?.toString() || "";
-       if (!typeId && initialData.project_type) {
-           const foundType = types.find(t => t.name === initialData.project_type);
-           typeId = foundType ? foundType.id.toString() : "";
-       }
+        if (!typeId && initialData.project_type) {
+            const foundType = types.find(t => t.name === initialData.project_type);
+            typeId = foundType ? foundType.id.toString() : "";
+        }
        setType(typeId);
         setErrors({});
     }
