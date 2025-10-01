@@ -24,23 +24,17 @@ const ModifyProjectById = ({ data }) => {
     useEffect(() => {
         projectService.getAllTypeProject()
             .then(result => {
-                console.log("Types chargés:", result);
-                console.log("Type attendu:", data.project_type_id);
-
                 setTypes(result);
-                console.log("Projet reçu:", data);
-
+                
                 if (data && Object.keys(data).length > 0) {
                 let typeId = data.project_type_id?.toString() || "";
                 setType(typeId);
-                console.log("Type défini:", typeId);
                 if (!typeId && data.project_type) {
                     // Cherche l'ID correspondant au nom (ex: "Formation")
                     const foundType = result.find(t => t.name === data.project_type);
                     typeId = foundType ? foundType.id.toString() : "";
                 }
                 setType(typeId);
-                console.log("Type défini:", typeId);
                 }
             })
             .catch(error => console.error("Error fetching project types:", error));
