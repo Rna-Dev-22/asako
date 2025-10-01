@@ -8,7 +8,7 @@ import RemoveMemberModal from "./RemoveMemberModal.jsx";
 import RemoveFormateurModal from "./RemoveFormateurModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import teamService from "services/teamService";
-import { Link } from "react-router-dom"; 
+import { Link } from "react-router-dom"; // <-- ajoute ceci tout en haut
 
 const MemberCard = ({
   member = {},
@@ -46,17 +46,10 @@ const MemberCard = ({
     );
   };
 
-  const roles = useMemo(
-    () => (Array.isArray(member?.roles) ? member.roles : []),
-    [member?.roles]
-  );
+  const roles = useMemo(() => (Array.isArray(member?.roles) ? member.roles : []), [member?.roles]);
 
-  const ModifyModalComponent = isTrainersRoute
-    ? ModifyFormateurModal
-    : ModifyMemberModal;
-  const RemoveModalComponent = isTrainersRoute
-    ? RemoveFormateurModal
-    : RemoveMemberModal;
+  const ModifyModalComponent = isTrainersRoute ? ModifyFormateurModal : ModifyMemberModal;
+  const RemoveModalComponent = isTrainersRoute ? RemoveFormateurModal : RemoveMemberModal;
 
   const [trainerTrainings, setTrainerTrainings] = useState([]);
   const [trainingsLoading, setTrainingsLoading] = useState(false);
@@ -101,16 +94,6 @@ const MemberCard = ({
     if (!isTrainersRoute) return null;
 
     const label = (t) => t?.nom ?? t?.name ?? "Formation";
-
-    const pillStyle = {
-      color: "var(--font-color)",
-      padding: "1px 8px",
-      display: "inline-block",
-      maxWidth: 210,
-      whiteSpace: "nowrap",
-      overflow: "hidden",
-      textOverflow: "ellipsis",
-    };
 
     return (
       <Dropdown>
@@ -169,8 +152,7 @@ const MemberCard = ({
       </Dropdown>
     );
   };
-
-  const isActif = member?.status === "actif" || member?.status === 1;
+  const isActif = member?.status === 'actif' || member?.status === 1;
 
   return (
     <Card className="member-card mb-4">
