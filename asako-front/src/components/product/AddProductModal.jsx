@@ -68,12 +68,12 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
 
                     <Form.Group className="mb-2">
                         <Form.Label>Nom</Form.Label>
-                        <Form.Control name="name" value={form.name} onChange={handleChange} />
+                        <Form.Control name="name" value={form.name} onChange={handleChange} required />
                     </Form.Group>
 
                     <Form.Group className="mb-2">
                         <Form.Label>Désignation</Form.Label>
-                        <Form.Control name="designation" value={form.designation} onChange={handleChange} />
+                        <Form.Control name="designation" value={form.designation} onChange={handleChange} required/>
                     </Form.Group>
 
                     <Form.Group className="mb-2">
@@ -84,22 +84,22 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                     <div className="row">
                         <div className="col mb-2">
                             <Form.Label>Prix achat</Form.Label>
-                            <Form.Control name="prix_achat" value={form.prix_achat} onChange={handleChange} />
+                            <Form.Control name="prix_achat" type="number" min={0} step="any" value={form.prix_achat} onChange={handleChange} required/>
                         </div>
                         <div className="col mb-2">
                             <Form.Label>Prix vente</Form.Label>
-                            <Form.Control name="prix_vente" value={form.prix_vente} onChange={handleChange} />
+                            <Form.Control name="prix_vente" type="number" min={0} step="any" value={form.prix_vente} onChange={handleChange} required/>
                         </div>
                     </div>
 
                     <div className="row">
                         <div className="col mb-2">
                             <Form.Label>TVA (%)</Form.Label>
-                            <Form.Control name="tva" value={form.tva} onChange={handleChange} />
+                            <Form.Control name="tva" type="number" min={0} step="any" value={form.tva} onChange={handleChange} required/>
                         </div>
                         <div className="col mb-2">
                             <Form.Label>Nombre</Form.Label>
-                            <Form.Control name="nombre" value={form.nombre} onChange={handleChange} />
+                            <Form.Control name="nombre" type="number" min={0}  value={form.nombre} onChange={handleChange} required/>
                         </div>
                     </div>
 
@@ -111,7 +111,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
 
                 <Modal.Footer>
                     <Button variant="secondary" onClick={onHide} disabled={loading}>Annuler</Button>
-                    <Button variant="primary" type="submit" disabled={loading}>
+                    <Button variant="primary" className="asako-btn asako-btn-primary" type="submit" disabled={loading}>
                         {loading ? (<><Spinner animation="border" size="sm" /> En cours...</>) : "Créer"}
                     </Button>
                 </Modal.Footer>

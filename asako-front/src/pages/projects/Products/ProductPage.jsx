@@ -6,6 +6,8 @@ import ProductCard from "components/product/ProductCard";
 import AddProductModal from "components/product/AddProductModal";
 import EditProductModal from "components/product/EditProductModal";
 import DeleteProductModal from "components/product/DeleteProductModal";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faTimes,faSearch } from "@fortawesome/free-solid-svg-icons";
 import {
     Container,
     Row,
@@ -142,7 +144,9 @@ export default function ProductPage() {
 
             <div className="mb-3 d-flex justify-content-between align-items-center">
                 <InputGroup style={{ maxWidth: 520 }}>
-                    <InputGroup.Text id="search-icon">🔎</InputGroup.Text>
+                    <InputGroup.Text id="search-icon">
+                        <FontAwesomeIcon icon={faSearch} />
+                    </InputGroup.Text>
                     <Form.Control
                         placeholder="Rechercher par nom, désignation ou description..."
                         value={query}
@@ -154,7 +158,7 @@ export default function ProductPage() {
                         aria-describedby="search-icon"
                     />
                     <Button variant="outline-secondary" onClick={() => { setQuery(""); setDebouncedQuery(""); }}>
-                        Clear
+                        <FontAwesomeIcon icon={faTimes} />
                     </Button>
                 </InputGroup>
 
