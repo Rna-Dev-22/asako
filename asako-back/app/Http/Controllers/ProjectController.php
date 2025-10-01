@@ -10,6 +10,7 @@ use App\Http\Requests\UpdateProjectRequest;
 use App\Services\ProjectService;
 use Illuminate\Http\JsonResponse;
 use App\Models\Project;
+use Illuminate\Validation\Rule;
 
 class ProjectController extends ConnectedController
 {
@@ -121,8 +122,14 @@ class ProjectController extends ConnectedController
 
     public function updateCataloguename(Request $request, $id)
     {
+
         $request->validate([
-            'catalogue_name' => "required|string|max:100|unique:projects,catalogue_name",
+            'catalogue_name' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::unique('projects', 'catalogue_name')->ignore($id),
+            ],
         ]);
 
         $project = Project::findOrFail($id);
@@ -274,8 +281,8 @@ class ProjectController extends ConnectedController
     public function updateProject(UpdateProjectRequest $request, $id): JsonResponse
     {
         try {
-            $this->projectService->updateProject($request, $id);
-            return response()->json(['Projet met à jour'], 200);
+            $project = $this->projectService->updateProject($request, $id);
+            return response()->json($project, 200);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }

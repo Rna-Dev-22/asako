@@ -26,6 +26,8 @@ use App\Http\Controllers\RemunerationTypeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RemunerationPointsController;
+use App\Http\Controllers\ProductItemController;
+use App\Http\Controllers\ProductCustomController;
 use App\Models\Project;
 
 /*
@@ -126,8 +128,6 @@ Route::prefix('v1/projects/{projectId}/members/{userId}')->group(function () {
     Route::put('salaire-fixe',  [SalaireFixeController::class, 'update']);
     Route::get('salaire-fixe/history',  [SalaireFixeController::class, 'history']);  
 });
-
-
 
 
 Route::group([
@@ -308,4 +308,25 @@ Route::group([
     Route::get('/{id}', [StudentController::class, 'show']);
     Route::put('/{id}', [StudentController::class, 'update']);
     Route::delete('/{id}', [StudentController::class, 'destroy']);
+});
+
+Route::group([
+    'prefix' => 'v1/productItems'
+], function () {
+    Route::get('/', [ProductItemController::class, 'index']);  
+    Route::post('/', [ProductItemController::class, 'store']);  
+    Route::get('/{id}', [ProductItemController::class, 'show']); 
+    Route::put('/{id}', [ProductItemController::class, 'update']);
+    Route::delete('/{id}', [ProductItemController::class, 'destroy']); 
+});
+
+Route::group([
+    'prefix' => 'v1/custom/products'
+], function () {
+    Route::post('/', [ProductCustomController::class, 'store']);
+    Route::put('/{id}', [ProductCustomController::class, 'update']);
+    Route::delete('/{id}', [ProductCustomController::class, 'destroy']);
+    Route::get('/', [ProductCustomController::class, 'index']);
+    Route::get('/{id}', [ProductCustomController::class, 'show']);
+    Route::get('/getproduct/{project_id}',[ProductCustomController::class,'getProductsByProject']);
 });

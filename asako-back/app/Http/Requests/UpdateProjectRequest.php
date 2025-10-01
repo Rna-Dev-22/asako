@@ -26,6 +26,7 @@ class UpdateProjectRequest extends FormRequest
         return [
             'name' => 'required',
             'description' => '',
+            'project_type_id' => 'required|integer|exists:project_types,id',
             'an_bolean_catalogue' => ['sometimes', 'boolean'],
             'catalogue_name' => [
                 'sometimes', 
@@ -39,6 +40,8 @@ class UpdateProjectRequest extends FormRequest
     public function messages() {
         return [
             'name.required' => 'Le nom du projet est requis',
+            'project_type_id.required' => 'Le type de projet est requis',
+            'project_type_id.exists' => 'Le type de projet sélectionné est invalide',
         ];
     }
 }

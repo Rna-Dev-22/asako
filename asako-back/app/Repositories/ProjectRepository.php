@@ -9,7 +9,6 @@ use App\Models\VProjectsWithUserProfil;
 use App\Models\ViewActiveProjectsWithUser;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use App\Models\RemunerationFixe;
 use App\Models\ProjectUserRole;
 
@@ -97,10 +96,13 @@ class ProjectRepository
      * @param Array $data les nouvelles informations du projet
      * @return void
      */
-    public function update($data, $id) : void {
+    public function update($data, $id) : Project
+    {
         $project = $this->model->findOrFail($id);
         $project->update($data);
+        return $project; 
     }
+
 
     /**
      * Supprime le projet 

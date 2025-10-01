@@ -139,10 +139,26 @@
         }
       }
     }
+
     .footer {
       display: flex;
       justify-content: flex-end;
       padding: 10px;
+    }
+
+    .footer-gap {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-buttons {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     /* Quand le menu est ouvert ou que le bouton est activé */
