@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Modal, Button, Form, Spinner } from "react-bootstrap";
 import productService from "services/productService";
+import "../../assets/styles/components/_productmodal.scss";
 
 export default function EditProductModal({ show, onHide, product, onSuccess }) {
     const item = product?.product_item || {};
@@ -58,9 +59,8 @@ export default function EditProductModal({ show, onHide, product, onSuccess }) {
                 <Modal.Header className="text-white">
                     <Modal.Title >Modifier le produit</Modal.Title>
                     <i
-                        className="bi bi-x-lg fs-4 ms-auto"
+                        className="bi bi-x-lg fs-4 ms-auto close-button-custom"
                         onClick={onHide}
-                        style={{ cursor: 'pointer' }}
                     ></i>
                 </Modal.Header>
                 <Modal.Body>

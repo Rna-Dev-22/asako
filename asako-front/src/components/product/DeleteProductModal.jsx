@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Modal, Button, Spinner } from "react-bootstrap";
 import productService from "services/productService";
+import "../../assets/styles/components/_productmodal.scss";
 
 export default function DeleteProductModal({ show, onHide, product, onSuccess }) {
     const [loading, setLoading] = useState(false);
@@ -23,9 +24,8 @@ export default function DeleteProductModal({ show, onHide, product, onSuccess })
             <Modal.Header className="text-white">
                 <Modal.Title >Supprimer le produit</Modal.Title>
                 <i
-                    className="bi bi-x-lg fs-4 ms-auto"
+                    className="bi bi-x-lg fs-4 ms-auto close-button-custom"
                     onClick={onHide}
-                    style={{ cursor: 'pointer' }}
                 ></i>
             </Modal.Header>
             <Modal.Body>

@@ -11,7 +11,7 @@ class CreateProductitemsTable extends Migration
      *
      * @return void
      */
-        public function up(): void
+    public function up(): void
     {
         Schema::create('productitems', function (Blueprint $table) {
             $table->id();
@@ -32,7 +32,7 @@ class CreateProductitemsTable extends Migration
      *
      * @return void
      */
-        public function down(): void
+    public function down(): void
     {
         Schema::dropIfExists('productitems');
     }
