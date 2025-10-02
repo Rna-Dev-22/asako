@@ -4,6 +4,7 @@ import projectService from "services/projectService";
 import notifyService from "services/notifyService";
 import { Modal, Form, Button, Spinner } from "react-bootstrap";
 import "../../assets/styles/components/_catalogueParametre.scss"
+import utilService from "services/utilService";
 
 const CatalogueForm = () => {
     const { projectId } = useParams();
@@ -32,9 +33,9 @@ const CatalogueForm = () => {
 
     const handleInputChange = (e) => {
         const value = e.target.value;
-        if (/[^A-Za-z0-9]/.test(value)) {
+        if (!utilService.iswithoutspecialchar(value)) {
             setErrorname("Les valeurs valides sont uniquement des chiffres et des lettres, pas de caractère spécial ni d'espace.");
-            return;
+            return; 
         }
         setCatalogueName(value);
         setErrorname("");
