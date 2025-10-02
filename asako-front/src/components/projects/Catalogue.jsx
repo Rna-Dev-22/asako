@@ -33,7 +33,7 @@ const CatalogueForm = () => {
 
     const handleInputChange = (e) => {
         const value = e.target.value;
-        if (!utilService.IsWithoutSpecialChar(value)) {
+        if (!utilService.isWithoutSpecialChar(value)) {
             setErrorname("Les valeurs valides sont uniquement des chiffres et des lettres, pas de caractère spécial ni d'espace.");
             return; 
         }
