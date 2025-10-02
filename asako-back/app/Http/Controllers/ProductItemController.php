@@ -25,14 +25,15 @@ class ProductItemController extends Controller
             'prix_achat' => 'required|numeric',
             'prix_vente' => 'required|numeric',
             'tva' => 'numeric|min:0',
-            'type_produit' => 'nullable|string',
+            'type_produit' => 'required|integer|exists:products,id',
             'nombre' => 'integer|min:0',
         ]);
 
-        $product = ProductItem::create($validated);
+        $productItem = ProductItem::create($validated);
 
-        return response()->json($product, 201);
+        return response()->json($productItem, 201);
     }
+
 
     public function show($id)
     {
@@ -60,9 +61,31 @@ class ProductItemController extends Controller
 
     public function destroy($id)
     {
-        $product = ProductItem::findOrFail($id);
-        $product->delete();
+        $productItem = ProductItem::findOrFail($id);
+        $productItem->update(['delete_at' => now()]);
 
-        return response()->json(['message' => 'Produit supprimé avec succès']);
+        return response()->json(['message' => 'Product item supprimé (soft delete)']);
     }
+
+    public function getActiveItems()
+    {
+        return ProductItem::whereNull('delete_at')->get();
+    }
+
+    public function getItemsByProject($projectId)
+    {
+        return ProductItem::whereHas('product', function($query) use ($projectId) {
+            $query->where('project_id', $projectId)->whereNull('delete_at');
+        })->whereNull('delete_at')->get();
+    }
+
+    public function search(Request $request)
+    {
+        $q = $request->input('q');
+        return ProductItem::where(function($query) use ($q) {
+            $query->where('designation', 'LIKE', "%$q%")
+                ->orWhere('description', 'LIKE', "%$q%");
+        })->whereNull('delete_at')->get();
+    }
+
 }

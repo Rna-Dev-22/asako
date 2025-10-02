@@ -21,7 +21,7 @@ class ProductCustomController extends Controller
 
     public function show($id)
     {
-        $product = Product::with('productItem')
+        $product = Product::with('productItems')
             ->where('id', $id)
             ->whereNull('delete_at')
             ->firstOrFail();
@@ -29,76 +29,61 @@ class ProductCustomController extends Controller
         return response()->json($product, 200);
     }
 
+
     public function store(Request $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:100',
             'project_id' => 'required|integer|exists:projects,id',
-            'designation' => 'required|string',
-            'prix_achat' => 'required|numeric',
-            'prix_vente' => 'required|numeric',
-            'tva' => 'numeric|min:0',
-            'type_produit' => 'nullable|string',
-            'nombre' => 'integer|min:0'
         ]);
 
-        $item = ProductItem::create($request->only([
-            'designation','description','prix_achat','prix_vente','tva','type_produit','nombre'
-        ]));
+        $product = Product::create($validated);
 
-        $product = Product::create([
-            'name' => $request->name,
-            'project_id' => $request->project_id,
-            'product_id' => $item->id
-        ]);
-
-        return response()->json([
-            'product' => $product,
-            'item' => $item
-        ], 201);
+        return response()->json($product, 201);
     }
 
-    public function getProductsByProject($projectId)
+    public function update(Request $request, $id)
     {
-        $products = Product::with('productItem')
-            ->where('project_id', $projectId)
-            ->whereNull('delete_at')          
+        $validated = $request->validate([
+            'name' => 'required|string|max:100',
+            'project_id' => 'required|integer|exists:projects,id',
+        ]);
+
+        $product = Product::findOrFail($id);
+        $product->update($validated);
+
+        return response()->json($product, 200);
+    }
+
+    public function destroy($id)
+    {
+        $product = Product::with('productItems')->findOrFail($id);
+        $now = now();
+
+        $product->update(['delete_at' => $now]);
+        $product->productItems()->update(['delete_at' => $now]);
+
+        return response()->json(['message' => 'Produit supprimé (soft delete)'], 200);
+    }
+
+    public function search(Request $request)
+    {
+        $q = $request->input('q');
+        $products = Product::where('name', 'LIKE', "%$q%")
+            ->whereNull('delete_at')
             ->get();
 
         return response()->json($products, 200);
     }
 
-    public function update(Request $request, $id)
+    public function getProductsByProject($projectId)
     {
-        $product = Product::with('productItem')->findOrFail($id);
+        $products = Product::with('productItems')
+            ->where('project_id', $projectId)
+            ->whereNull('delete_at')
+            ->get();
 
-        $product->update($request->only(['name', 'project_id']));
-
-        if ($product->productItem) {
-            $product->productItem->update($request->only([
-                'designation','description','prix_achat','prix_vente','tva','type_produit','nombre'
-            ]));
-        }
-
-        return response()->json($product->load('productItem'), 200);
+        return response()->json($products, 200);
     }
-
-    public function destroy($id)
-    {
-        $product = Product::with('productItem')->findOrFail($id);
-        $now = Carbon::now();
-        $updates = ['delete_at' => $now];
-        
-        $product->update($updates);
-
-        $product->refresh(); 
-
-        if ($product->productItem) {
-            $product->productItem->update($updates);
-        }
-
-        return response()->json(['message' => 'Produit supprimé (soft delete)'], 200);
-    }
-
 
 }
