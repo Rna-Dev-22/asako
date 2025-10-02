@@ -4,6 +4,7 @@ import projectService from "services/projectService";
 import notifyService from "services/notifyService";
 import { Modal, Form, Button, Spinner } from "react-bootstrap";
 import "../../assets/styles/components/_catalogueParametre.scss"
+import utilService from "services/utilService";
 
 const CatalogueForm = () => {
     const { projectId } = useParams();
@@ -14,7 +15,6 @@ const CatalogueForm = () => {
     const [showConfirm, setShowConfirm] = useState(false);
     const [loading, setLoading] = useState(false);
     const domainOrigin = window.location.origin;
-    const [showEditPopup, setShowEditPopup] = useState(false);
 
     useEffect(() => {
         if (projectId) {
@@ -32,12 +32,19 @@ const CatalogueForm = () => {
     }, [projectId]);
 
     const handleInputChange = (e) => {
-        setCatalogueName(e.target.value);
+        const value = e.target.value;
+        if (!utilService.isWithoutSpecialChar(value)) {
+            setErrorname("Les valeurs valides sont uniquement des chiffres et des lettres, pas de caractère spécial ni d'espace.");
+            return; 
+        }
+        setCatalogueName(value);
+        setErrorname("");
     };
 
-    const handleValidate = async (isEdit = false) => {
+    const handleValidate = async (isEdit) => {
         if (!catalogueName.trim()) {
             setErrorname("Le nom du catalogue est obligatoire");
+            notifyService.error("le nom du catalogue est aobligatoire");
             return;
         }
         setErrorname("");
@@ -47,9 +54,7 @@ const CatalogueForm = () => {
             await projectService.updateCatalogueBool(projectId, true);
             setCatalogueName(updatedName.catalogue_name);
             setShowPopup(false);
-            setShowEditPopup(false);
             setIsCatalogueActive(true);
-
             if (isEdit) {
                 notifyService.success("Nom de catalogue modifié avec succès");
             } else {
@@ -66,6 +71,7 @@ const CatalogueForm = () => {
     const handleCatalogueToggle = () => {
         const newState = !isCatalogueActive;
         if (newState) {
+            setErrorname("");
             setShowPopup(true);
         } else {
             setShowConfirm(true);
@@ -112,12 +118,25 @@ const CatalogueForm = () => {
                                     {domainOrigin}/catalogue/{catalogueName}
                                 </Link>
                             </p>
-                            <Button
-                                className="asako-btn-primary-reverse w-100"
-                                onClick={() => setShowEditPopup(true)}
-                            >
-                                Modifier le nom du catalogue
-                            </Button>
+                            <div className="h4 mb-1">Modification du nom de catalogue</div>
+                            <p className="form-error">{errorname}</p>
+                            <div className="bg-white rounded d-flex ">
+                                <input
+                                    type="text"
+                                    placeholder="Nouveau nom de votre catalogue"
+                                    value={catalogueName}
+                                    onChange={handleInputChange}
+                                    isInvalid={!!errorname}
+                                    className="form-control w-100"
+                                    required
+                                />
+                                <Button
+                                    className="asako-btn asako-btn-primary"
+                                    onClick={() => handleValidate(false)}
+                                >
+                                    {loading ? (<><Spinner animation="border" size="sm" /> Modification...</>) : "Modifier"}
+                                </Button>
+                            </div>
                         </div>
                     ) : (<p></p>)}
                 </div>
@@ -179,39 +198,6 @@ const CatalogueForm = () => {
                             {loading ? (<><Spinner animation="border" size="sm" /> Désactivation...</>) : "Désactiver"}
                         </Button>
                     </Modal.Footer>
-                </Modal>
-                <Modal show={showEditPopup} onHide={() => setShowEditPopup(false)} centered dialogClassName="asako__modal">
-                    <Form onSubmit={(e) => { e.preventDefault(); handleValidate(true); }}>
-                        <Modal.Header>
-                            <Modal.Title>Modifier l’identifiant du catalogue</Modal.Title>
-                            <i className="bi bi-x-lg" onClick={() => setShowEditPopup(false)}></i>
-                        </Modal.Header>
-                        <Modal.Body>
-                            <p>
-                                Cet identifiant servira à générer un lien comme :
-                                <p className="text-violet-gras">
-                                    /catalogue/{catalogueName ? catalogueName : "votre-identifiant"}
-                                </p>
-                            </p>
-                            <Form.Group>
-                                <Form.Control
-                                    type="text"
-                                    placeholder="Nouveau nom de votre catalogue"
-                                    value={catalogueName}
-                                    onChange={handleInputChange}
-                                    isInvalid={!!errorname}
-                                />
-                                <Form.Control.Feedback type="invalid">
-                                    {errorname}
-                                </Form.Control.Feedback>
-                            </Form.Group>
-                        </Modal.Body>
-                        <Modal.Footer>
-                            <button className="asako-btn asako-btn-primary w-100 py-2" type="submit">
-                                {loading ? (<><Spinner animation="border" size="sm" /> Mise à jour...</>) : "Mettre à jour"}
-                            </button>
-                        </Modal.Footer>
-                    </Form>
                 </Modal>
             </div>
         </>
