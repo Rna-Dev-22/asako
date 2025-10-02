@@ -164,8 +164,8 @@ class UserService
         return $this->userRepository->findFilteredAndPaginatedByProject($projectId, $filters, $perPage);
     }
 
-    public function updateMember(array $data, int $userId) : void {
-        $this->userRepository->update($data, $userId);
+    public function updateMember(array $data, int $userId, int $projectId) : void {
+        $this->userRepository->update($data, $userId, $projectId);
     }
 
     public function softSyncTrainerTrainings(int $projectId, int $userId, array $trainingIds): void
