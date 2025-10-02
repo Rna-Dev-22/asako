@@ -35,7 +35,7 @@ const utilService = {
     },
 
     iswithoutspecialchar : (value) => {
-    return /^[A-Za-z0-9]*$/.test(value);
+        return /^[A-Za-z0-9]*$/.test(value);
     }
 }
 
