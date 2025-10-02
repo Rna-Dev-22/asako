@@ -13,11 +13,11 @@ class Product extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'name', 'project_id', 'product_id', 'delete_at'
+        'name', 'project_id', 'delete_at'
     ];
 
-    public function productItem()
+    public function productItems()
     {
-        return $this->belongsTo(ProductItem::class, 'product_id');
+        return $this->hasMany(ProductItem::class, 'type_produit');
     }
 }

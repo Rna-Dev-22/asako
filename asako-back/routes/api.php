@@ -318,23 +318,26 @@ Route::group([
     Route::delete('/{id}', [StudentController::class, 'destroy']);
 });
 
-Route::group([
-    'prefix' => 'v1/productItems'
-], function () {
-    Route::get('/', [ProductItemController::class, 'index']);  
-    Route::post('/', [ProductItemController::class, 'store']);  
-    Route::get('/{id}', [ProductItemController::class, 'show']); 
-    Route::put('/{id}', [ProductItemController::class, 'update']);
-    Route::delete('/{id}', [ProductItemController::class, 'destroy']); 
-});
-
-Route::group([
-    'prefix' => 'v1/custom/products'
+Route::group(['prefix' => 'v1/products'
 ], function () {
     Route::post('/', [ProductCustomController::class, 'store']);
     Route::put('/{id}', [ProductCustomController::class, 'update']);
     Route::delete('/{id}', [ProductCustomController::class, 'destroy']);
     Route::get('/', [ProductCustomController::class, 'index']);
     Route::get('/{id}', [ProductCustomController::class, 'show']);
-    Route::get('/getproduct/{project_id}',[ProductCustomController::class,'getProductsByProject']);
+    Route::get('/project/{project_id}', [ProductCustomController::class, 'getProductsByProject']);
+    Route::get('/search', [ProductCustomController::class, 'search']);
 });
+
+Route::group(['prefix' => 'v1/product-items'
+], function () {
+    Route::post('/', [ProductItemController::class, 'store']);
+    Route::put('/{id}', [ProductItemController::class, 'update']);
+    Route::delete('/{id}', [ProductItemController::class, 'destroy']);
+    Route::get('/', [ProductItemController::class, 'index']);
+    Route::get('/{id}', [ProductItemController::class, 'show']);
+    Route::get('/active', [ProductItemController::class, 'getActiveItems']);
+    Route::get('/project/{project_id}', [ProductItemController::class, 'getItemsByProject']);
+    Route::get('/search', [ProductItemController::class, 'search']);
+});
+

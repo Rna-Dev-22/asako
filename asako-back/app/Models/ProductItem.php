@@ -4,13 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ProductItem extends Model
 {
     use HasFactory;
 
-    protected $table = 'productitems';
+    protected $table = 'product_items';
 
     protected $fillable = [
         'designation',
@@ -18,13 +17,14 @@ class ProductItem extends Model
         'prix_achat',
         'prix_vente',
         'tva',
-        'type_produit',
+        'type_produit', // FK vers products.id
         'nombre',
         'delete_at'
     ];
 
     public function product()
     {
-        return $this->hasOne(Product::class, 'product_id');
+        return $this->belongsTo(Product::class, 'type_produit');
     }
 }
+
