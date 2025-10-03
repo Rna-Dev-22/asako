@@ -4,12 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
-use App\Http\Requests\ResetPasswordRequest;
 use App\Services\UserService;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Support\Facades\Log;
 
 class AuthController extends Controller
 {
@@ -24,16 +22,6 @@ class AuthController extends Controller
     {
         $this->middleware('auth:api', ['except' => ['login', 'register', 'resetPassword']]);
         $this->userService = $userService;
-    }
-
-    public function resetPassword(ResetPasswordRequest $request) : JsonResponse {
-        try {
-            $data = $request->validated();
-            $token = $this->userService->resetPassword($data['token'], $data['password']);
-            return $this->respondWithToken($token);
-        } catch (Exception $e) {
-            return responseWithErrorAndDefaultMessage($e);
-        }
     }
     
     /**
