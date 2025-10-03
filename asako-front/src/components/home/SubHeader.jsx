@@ -10,19 +10,19 @@ const SubHeader = () => {
                 <h2>La solution <span className="purple-color">sur mesure</span> pour <br/> piloter votre entreprise avec efficacité</h2>
                 <div className="features">
                     <span>
-                        <i class="bi bi-graph-up"></i>
+                        <i className="bi bi-graph-up"></i>
                         Statistiques
                     </span>
                     <span>
-                        <i class="bi bi-currency-dollar"></i>
+                        <i className="bi bi-currency-dollar"></i>
                         Caisse
                     </span>
                     <span>
-                        <i class="bi bi-person-lines-fill"></i>
+                        <i className="bi bi-person-lines-fill"></i>
                         Tâches
                     </span>
                     <span>
-                        <i class="bi bi-people"></i>    
+                        <i className="bi bi-people"></i>    
                         Equipe
                     </span>
                 </div>
