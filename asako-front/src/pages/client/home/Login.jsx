@@ -14,6 +14,9 @@ const Login = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(undefined);
     const history = useHistory();
+    const goToForgotPassword = () => {
+        history.push('/forgot-password');
+    };
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -81,7 +84,13 @@ const Login = () => {
                         {loading ? <>Connexion <Spinner size="sm"/></> : 'Se Connecter' }
                     </button>
                     <div className="forgotPassword">
-                        <a href="forgot-password">Mot de passe oublié ?</a>
+                        <button 
+                            type="button"
+                            onClick={goToForgotPassword}
+                            className="btn btn-link"
+                        >
+                            Mot de passe oublié ?
+                        </button>
                     </div>
                 </Form>
                 <hr />

@@ -4,11 +4,6 @@ import axiosNotAuthentified from 'config/axiosNotAuthentified';
 
 const clientService = {
 
-    resetPassword: async (data) => {
-        const response = await axiosNotAuthentified.post(`/v1/auth/reset-password`, data);
-        localStorage.setItem("asakoTokenId", response.data.access_token);
-    },
-
     getProfil: async (projectId) => {
         const response = await getAxiosInstance().get(`/v1/projects/${projectId}/profil`);
         return response.data
@@ -47,8 +42,42 @@ const clientService = {
 
     getToken: async () => {
         return localStorage.getItem('asakoTokenId');
-    }
-}
+    },
+
+    forgotPassword: async (email) => {
+        try {
+            const response = await axiosNotAuthentified.post(`/forgot-password`, { email });
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
+
+    resetPassword: async (email, code, password, passwordConfirm) => {
+        try {
+            const response = await axiosNotAuthentified.post(`/reset-password`, {
+                email,
+                code,
+                password,
+                password_confirmation: passwordConfirm // obligatoire pour la validation Laravel
+            });
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
+
+
+    verifyCode: async (email, code) => {
+        try {
+            const response = await axiosNotAuthentified.post(`/verify-reset-code`, { email, code });
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
+
+}   
 
 
 export default clientService;

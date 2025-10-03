@@ -2,30 +2,89 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ResetPasswordRequest;
-use App\Services\UserService;
-use Exception;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Hash;
+use App\Models\User;
+use App\Mail\ResetCodeMail;
 
 class ResetPasswordController extends Controller
 {
-    protected $userService;
-
-    
-    public function __construct(UserService $userService)
+    public function forgotPassword(Request $request)
     {
-        $this->middleware('auth:api', ['except' => ['login', 'register', 'resetPassword']]);
-        $this->userService = $userService;
+        $request->validate([
+            'email' => 'required|email'
+        ]);
+
+        $email = strtolower(trim($request->email));
+        $cacheKey = 'password_reset_' . $email;
+        $code = random_int(100000, 999999);
+
+        Cache::put($cacheKey, $code, now()->addMinutes(10));
+        $user = User::where('mail', $email)->first();
+
+        if ($user) {
+            Mail::to($user->mail)->send(new ResetCodeMail($code)); 
+        }
+
+        return response()->json([
+            'message' => 'Si cet email est enregistré, vous recevrez un code de réinitialisation (valable 10 minutes).'
+        ]);
     }
 
-    public function resetPassword(ResetPasswordRequest $request) : JsonResponse {
-        try {
-            $data = $request->validated();
-            $this->userService->resetPassword($data['token'], $data['password']);
-            return response()->json(null, 201);
-        } catch (Exception $e) {
-            return responseWithErrorAndDefaultMessage($e);
+    public function verifyResetCode(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'code' => 'required|digits:6'
+        ]);
+
+        $email = strtolower(trim($request->email));
+        $cacheKey = 'password_reset_' . $email;
+        $storedCode = Cache::get($cacheKey);
+
+        if (!$storedCode || $storedCode != $request->code) {
+            return response()->json(['message' => 'Code de réinitialisation invalide ou expiré.'], 400);
         }
+
+        return response()->json(['message' => 'Code de réinitialisation vérifié avec succès.']);
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'code' => 'required',
+            'password' => 'required|min:6|confirmed' 
+        ]);
+
+        $email = strtolower(trim($request->email));
+        $cacheKey = 'password_reset_' . $email;
+        $storedCode = Cache::pull($cacheKey);
+
+        if (!$storedCode || $storedCode != $request->code) {
+            return response()->json(['message' => 'Code invalide ou expiré.'], 400);
+        }
+
+        $user = User::where('mail', $email)->first();
+        if (!$user) {
+            return response()->json(['message' => 'Requête invalide.'], 400);
+        }
+
+        $user->password = Hash::make($request->password);
+        $user->save();
+        $user->tokens()->delete();
+
+        return response()->json(['message' => 'Mot de passe réinitialisé avec succès.']);
+    }
+
+    public function sayHello(Request $request)
+    {
+        $name = $request->input('name', 'Invité');
+
+        return response()->json([
+            'message' => "Bonjour, $name !"
+        ], 200);
     }
 }
