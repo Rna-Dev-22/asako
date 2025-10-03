@@ -10,15 +10,26 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 const Navbar = ({ changeSize, fullWidth }) => {
   const { userInfo, refreshUserInfo, setProfil, setProjectId } = useProfil();
   const [showProfileModal, setShowProfileModal] = useState(false);
-
   const [currentProject, setCurrentProject] = useState(null);
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const projectTypeIcons = {
+    1: 'bi bi-mortarboard',  // projetType_BOUTIQUE
+    2: 'bi bi-bag',        // projetType_FORMATION
+  };
 
   const loadProjects = () => {
   projectService.getClientConnectedProject()
-    .then(result => {
+    .then(async result => {
       setProjects(result.projects);
+      // On récupère l'ID du projetType pour chaque projet
+      const projectsWithType = await Promise.all(
+        result.projects.map(async (p) => {
+          const typeId = await projectService.getProjectType(p.id);
+          return { ...p, project_type_id: typeId };
+        })
+      );
+      setProjects(projectsWithType);
 
       // Obtenir l'ID du projet depuis l'URL
       const match = window.location.pathname.match(/\/projects\/(\d+)/);
@@ -30,7 +41,6 @@ const Navbar = ({ changeSize, fullWidth }) => {
           setCurrentProject(selected);
         }
       }
-
       //On ne sélectionne plus automatiquement le 1er projet
     })
     .catch(error => console.error(error))
@@ -127,6 +137,14 @@ const Navbar = ({ changeSize, fullWidth }) => {
                         }}
                       />
                       <span style={{marginLeft:'5px'}} className="project-item-name">{project.name}</span>
+                      <i
+                        className={projectTypeIcons[project.project_type_id] || 'bi bi-question-circle'}
+                        style={{
+                          color: currentProject?.id === project.id ? '#28a745' : (project.color || 'var(--primary-color)'),
+                          marginLeft: '10px',
+
+                        }} 
+                      />
                     </Dropdown.Item>
                   ))}
                 </Dropdown.Menu>
