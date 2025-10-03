@@ -266,20 +266,6 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                                     handleChange={handleInputChange} error={showError("contact.mail")}
                                     required
                                 />
-                                <Row className="gy-4 mt-3">
-                                    <Col md={6}>
-                                        <Form.Group controlId="sendEmail">
-                                            <Form.Check
-                                                type="checkbox"
-                                                label="Envoyer un email"
-                                                checked={formData.sendEmail || false}
-                                                onChange={(e) =>
-                                                    setFormData({ ...formData, sendEmail: e.target.checked })
-                                                }
-                                            />
-                                        </Form.Group>
-                                    </Col>
-                                </Row>
                             </Col>
                         </Row>
 
@@ -300,7 +286,19 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                                 />
                             </Col>
                         </Row>
-
+                        
+                            {/* Ligne 5 : Envoi email */}
+                            <Form.Group controlId="sendEmail" className="mt-3">
+                                <Form.Check
+                                    type="switch"
+                                    id ="sendEmail"
+                                    label="Informer l’utilisateur par email qu’il a été inscrit dans le projet"
+                                    checked={formData.sendEmail || false}
+                                    onChange={(e) =>
+                                        setFormData({ ...formData, sendEmail: e.target.checked })
+                                    }
+                                />
+                            </Form.Group>
                         <div className="d-flex justify-content-center mt-4">
                             <button className="asako-btn asako-btn-primary w-50" disabled={loadSubmit}>
                                 Enregistrer {loadSubmit && <Spinner size="sm" />}

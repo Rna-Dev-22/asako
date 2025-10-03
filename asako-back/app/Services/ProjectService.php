@@ -227,12 +227,18 @@ class ProjectService
      * updateMember Met à jour un membre du projet
      */
     public function updateMember(array $member, int $projectId, int $memberId) : void {
-        DB::transaction(function() use ($member, $projectId, $memberId) {
-            $this->userService->updateMember($member, $memberId);
-            $this->projectUserProfilService->changeProfil($memberId, $projectId, $member['profil_id']);
-            $this->projectUserRoleService->updateProjectUserRoles($member['roles'], $memberId, $projectId);
-        });
-    }
+    DB::transaction(function() use ($member, $projectId, $memberId) {
+        $this->userService->updateMember($member, $memberId);
+
+        $this->projectUserProfilService->changeProfil($memberId, $projectId, $member['profil_id']);
+        $this->projectUserRoleService->updateProjectUserRoles($member['roles'], $memberId, $projectId);
+
+        if (isset($member['status'])) {
+            $this->projectUserRoleService->updateStatus($memberId, $projectId, $member['status']);
+        }
+    });
+}
+
 
     /**
      * Crée un nouveau projet
@@ -285,9 +291,22 @@ class ProjectService
     /**
      * Met à jour le projet
      */
-    public function updateProject(UpdateProjectRequest $request, $id) : void {
+    public function updateProject(UpdateProjectRequest $request, $id)
+    {
         $data = $request->validated();
-        $this->projectRepository->update($data, $id);
+        $project = $this->projectRepository->update($data, $id);
+        if (!$project) {
+            return response()->json([
+                'error' => 'Project not found or could not be updated.'
+            ], 404);
+        }
+        return response()->json([
+            'id' => $project->id,
+            'name' => $project->name,
+            'description' => $project->description,
+            'project_type_id' => $project->project_type_id,
+            'project_type' => $project->type ? $project->type->name : null,
+        ]);
     }
 
     /**

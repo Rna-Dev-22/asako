@@ -8,10 +8,9 @@ import cashingService from "services/cashingService";
 import { Card } from "react-bootstrap";
 import { formatMGA } from "utils/NumberFormatter";
 import DeleteProjectById from "components/projects/projectbyId/DeleteProject";
-import ModifyProjectById from "components/projects/projectbyId/UpdateProject";
 import AddProjectId from "components/projects/projectbyId/AddProjectId";
 import CatalogueForm from "components/projects/Catalogue";
-
+import ModifyProjectModal from "components/admin/ModifyProjectModal";
 const ParametreRemuneration = () => {
   const { projectId } = useParams();
   const [projectName, setProjectName] = useState("");
@@ -83,6 +82,11 @@ const ParametreRemuneration = () => {
     }
     setSaving(false);
   };
+  
+  const updateProject = (updatedProject) => {
+    setthisproject(prev => ({ ...prev, ...updatedProject }));
+    setFilteredProject({ ...thisproject, ...updatedProject });
+  };
 
   return (
     <div className="row">
@@ -125,12 +129,15 @@ const ParametreRemuneration = () => {
                   <span>Nom :</span>{" "}
                   <span className="text-purple-valeur">{filteredProject.name}</span>
                 </h4>
-                <ModifyProjectById data={thisproject}/>
+                    <ModifyProjectModal 
+                      data={thisproject} 
+                      update={updateProject}
+                    />
               </div>
             </Card.Header>
             <Card.Body>
               <h6>
-                Type de projet : <span className="text-purple-valeur">{filteredProject.project_type}</span>
+                Type de projet : <span className="text-purple-valeur">{filteredProject.project_type || 'N/A'}</span>
               </h6>
               <h6><span>Description :</span></h6>
               <div dangerouslySetInnerHTML={{ __html: filteredProject.description }} />
@@ -196,6 +203,7 @@ const ParametreRemuneration = () => {
             </>
           )}
         </div>
+        <CatalogueForm />
         <div className="bg-white rounded shadow-sm p-4 mt-3">
           <div className="h4 mb-3">Gestion de projet</div>
           <div className="row">
@@ -203,7 +211,6 @@ const ParametreRemuneration = () => {
             <DeleteProjectById data={thisproject} />
           </div>
         </div>
-        <CatalogueForm />
       </div>
     </div>
   );
