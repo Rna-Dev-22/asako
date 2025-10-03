@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RemunerationPointsController;
 use App\Http\Controllers\ResetPasswordController;
 use App\Models\Project;
+use App\Http\Controllers\ShopClientController;
 
 /*
 |--------------------------------------------------------------------------
@@ -39,6 +40,10 @@ use App\Models\Project;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
+
+Route::middleware('auth:api')->prefix('v1/projects/{project}')->group(function () {
+    Route::apiResource('shop-clients', ShopClientController::class);
+});
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
