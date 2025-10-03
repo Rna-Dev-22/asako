@@ -227,12 +227,18 @@ class ProjectService
      * updateMember Met à jour un membre du projet
      */
     public function updateMember(array $member, int $projectId, int $memberId) : void {
-        DB::transaction(function() use ($member, $projectId, $memberId) {
-            $this->userService->updateMember($member, $memberId);
-            $this->projectUserProfilService->changeProfil($memberId, $projectId, $member['profil_id']);
-            $this->projectUserRoleService->updateProjectUserRoles($member['roles'], $memberId, $projectId);
-        });
-    }
+    DB::transaction(function() use ($member, $projectId, $memberId) {
+        $this->userService->updateMember($member, $memberId);
+
+        $this->projectUserProfilService->changeProfil($memberId, $projectId, $member['profil_id']);
+        $this->projectUserRoleService->updateProjectUserRoles($member['roles'], $memberId, $projectId);
+
+        if (isset($member['status'])) {
+            $this->projectUserRoleService->updateStatus($memberId, $projectId, $member['status']);
+        }
+    });
+}
+
 
     /**
      * Crée un nouveau projet

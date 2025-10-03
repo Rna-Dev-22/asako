@@ -4,6 +4,7 @@ import projectService from "services/projectService";
 import notifyService from "services/notifyService";
 import { Modal, Form, Button, Spinner } from "react-bootstrap";
 import "../../assets/styles/components/_catalogueParametre.scss"
+import utilService from "services/utilService";
 
 const CatalogueForm = () => {
     const { projectId } = useParams();
@@ -31,34 +32,46 @@ const CatalogueForm = () => {
     }, [projectId]);
 
     const handleInputChange = (e) => {
-        setCatalogueName(e.target.value);
+        const value = e.target.value;
+        if (!utilService.isWithoutSpecialChar(value)) {
+            setErrorname("Les valeurs valides sont uniquement des chiffres et des lettres, pas de caractère spécial ni d'espace.");
+            return; 
+        }
+        setCatalogueName(value);
+        setErrorname("");
     };
 
-    const handleValidate = async () => {
+    const handleValidate = async (isEdit) => {
         if (!catalogueName.trim()) {
             setErrorname("Le nom du catalogue est obligatoire");
+            notifyService.error("le nom du catalogue est aobligatoire");
             return;
         }
         setErrorname("");
         try {
-            setCatalogueName("");
             setLoading(true);
             const updatedName = await projectService.updateCatalogueName(projectId, catalogueName);
             await projectService.updateCatalogueBool(projectId, true);
             setCatalogueName(updatedName.catalogue_name);
             setShowPopup(false);
             setIsCatalogueActive(true);
-            notifyService.success("page ajoutée avec succès");
+            if (isEdit) {
+                notifyService.success("Nom de catalogue modifié avec succès");
+            } else {
+                notifyService.success("Page ajoutée avec succès");
+            }
         } catch (error) {
             console.error("Erreur lors de la mise à jour du catalogue:", error);
             setErrorname("Ce nom existe déjà, veuillez en choisir un autre.");
         }
-        finally{setLoading(false);}
+        finally { setLoading(false); }
     };
+
 
     const handleCatalogueToggle = () => {
         const newState = !isCatalogueActive;
         if (newState) {
+            setErrorname("");
             setShowPopup(true);
         } else {
             setShowConfirm(true);
@@ -70,7 +83,6 @@ const CatalogueForm = () => {
             setLoading(true);
             await projectService.updateCatalogueBool(projectId, false);
             setIsCatalogueActive(false);
-            setCatalogueName("");
             setShowConfirm(false);
             notifyService.success("Catalogue désactivé avec succès");
         } catch (error) {
@@ -86,7 +98,6 @@ const CatalogueForm = () => {
 
     const handleClose = () => {
         setShowPopup(false);
-        setIsCatalogueActive(!isCatalogueActive);
     };
 
     return (
@@ -100,12 +111,33 @@ const CatalogueForm = () => {
                         commande
                     </p>
                     {isCatalogueActive && !showPopup ? (
-                        <p className="mb-0 mt-3">
-                            Lien de votre catalogue :{" "}
-                            <Link to={`/catalogue/${catalogueName}`} target="_blank">
-                                {domainOrigin} /catalogue/{catalogueName}
-                            </Link>
-                        </p>
+                        <div className="mb-0 mt-2">
+                            <p>
+                                Lien de votre catalogue :{" "}
+                                <Link to={`/catalogue/${catalogueName}`} target="_blank">
+                                    {domainOrigin}/catalogue/{catalogueName}
+                                </Link>
+                            </p>
+                            <div className="h4 mb-1">Modification du nom de catalogue</div>
+                            <p className="form-error">{errorname}</p>
+                            <div className="bg-white rounded d-flex ">
+                                <input
+                                    type="text"
+                                    placeholder="Nouveau nom de votre catalogue"
+                                    value={catalogueName}
+                                    onChange={handleInputChange}
+                                    isInvalid={!!errorname}
+                                    className="form-control w-100"
+                                    required
+                                />
+                                <Button
+                                    className="asako-btn asako-btn-primary"
+                                    onClick={() => handleValidate(false)}
+                                >
+                                    {loading ? (<><Spinner animation="border" size="sm" /> Modification...</>) : "Modifier"}
+                                </Button>
+                            </div>
+                        </div>
                     ) : (<p></p>)}
                 </div>
                 <label className="switch">
@@ -117,7 +149,7 @@ const CatalogueForm = () => {
                     <span className="slider round"></span>
                 </label>
                 <Modal show={showPopup} onHide={() => setShowPopup(false)} centered dialogClassName="asako__modal">
-                    <Form onSubmit={(e) => { e.preventDefault(); handleValidate(); }}>
+                    <Form onSubmit={(e) => { e.preventDefault(); handleValidate(false); }}>
                         <Modal.Header >
                             <Modal.Title>Créer votre identifiant unique pour le catalogue</Modal.Title>
                             <i className="bi bi-x-lg" onClick={handleClose}></i>
