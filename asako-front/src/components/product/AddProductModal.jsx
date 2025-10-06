@@ -10,7 +10,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
         description: "",
         prix_achat: "",
         prix_vente: "",
-        tva: "",
+        tva: "20.00",
         type_produit: "",
         nombre: ""
     });
