@@ -1,5 +1,6 @@
 import React, { useMemo, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import RenvoyerMail from "./RenvoyerMail.jsx";
 import { Badge, Card, Col, Row, Spinner, Dropdown } from "react-bootstrap";
 import ModifyMemberModal from "./ModifyMemberModal.jsx";
 import ModifyFormateurModal from "./ModifyFormateurModal.jsx";
@@ -245,6 +246,9 @@ const MemberCard = ({
           </div>
 
           <div className="d-flex align-items-center gap-2">
+            <div title="Informer l’utilisateur par email qu’il a été inscrit dans le projet">
+              <RenvoyerMail member={member} loadData={loadData} />
+            </div>
             <ModifyModalComponent
               member={member}
               loadData={loadData}
