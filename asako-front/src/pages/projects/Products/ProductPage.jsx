@@ -147,6 +147,11 @@ export default function ProductPage() {
         fetchFiltered();
     };
 
+    const closeProjectModal = () => {
+        setModal(false);
+        fetchFiltered();
+    };
+
     return (
         <Container className="mt-4">
             <div className="d-flex justify-content-between align-items-center mb-3">
@@ -271,7 +276,7 @@ export default function ProductPage() {
 
             <ProductModal
                 show={showModal}
-                onHide={() => setModal(false)}
+                onHide={closeProjectModal}
                 projectId={projectId}
                 NameProject={projectName}
             />

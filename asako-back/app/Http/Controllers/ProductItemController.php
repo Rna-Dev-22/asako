@@ -3,18 +3,20 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\ProductItem;
+use App\Repositories\ProductItemRepository;
 
 class ProductItemController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+    protected $repo;
+
+    public function __construct(ProductItemRepository $repo)
+    {
+        $this->repo = $repo;
+    }
+
     public function index()
     {
-        return ProductItem::all();
+        return $this->repo->getAll();
     }
 
     public function store(Request $request)
@@ -29,20 +31,16 @@ class ProductItemController extends Controller
             'nombre' => 'integer|min:0',
         ]);
 
-        $productItem = ProductItem::create($validated);
-
-        return response()->json($productItem, 201);
+        return response()->json($this->repo->create($validated), 201);
     }
 
     public function show($id)
     {
-        return ProductItem::findOrFail($id);
+        return $this->repo->findById($id);
     }
 
     public function update(Request $request, $id)
     {
-        $product = ProductItem::findOrFail($id);
-
         $validated = $request->validate([
             'designation' => 'required|string|max:255',
             'description' => 'nullable|string',
@@ -53,45 +51,28 @@ class ProductItemController extends Controller
             'nombre' => 'integer|min:0',
         ]);
 
-        $product->update($validated);
-
-        return response()->json($product, 200);
+        return response()->json($this->repo->update($id, $validated), 200);
     }
 
     public function destroy($id)
     {
-        $productItem = ProductItem::findOrFail($id);
-        $productItem->update(['delete_at' => now()]);
-
+        $this->repo->softDelete($id);
         return response()->json(['message' => 'Product item supprimé (soft delete)']);
     }
 
     public function getActiveItems()
     {
-        return ProductItem::whereNull('delete_at')->get();
+        return $this->repo->getActive();
     }
 
     public function getItemsByProject($projectId)
     {
-        return ProductItem::whereHas('product', function($query) use ($projectId) {
-            $query->where('project_id', $projectId)->whereNull('delete_at');
-        })->whereNull('delete_at')->get();
+        return $this->repo->getByProject($projectId);
     }
 
     public function searchByProject(Request $request, $projectId)
     {
         $q = $request->input('q');
-
-        return ProductItem::whereHas('product', function($query) use ($projectId) {
-            $query->where('project_id', $projectId)
-                ->whereNull('delete_at');
-        })
-        ->where(function($query) use ($q) {
-            $query->where('designation', 'LIKE', "%$q%")
-                ->orWhere('description', 'LIKE', "%$q%");
-        })
-        ->whereNull('delete_at')
-        ->get();
+        return $this->repo->searchByProject($projectId, $q);
     }
-
 }
