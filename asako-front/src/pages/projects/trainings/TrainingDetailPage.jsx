@@ -535,7 +535,7 @@ const BulkAttachStudentsModal = ({ show, onClose, trainingId, projectId, onDone 
                 onChange={(e) => { setSearchEmail(e.currentTarget.value); handleModalSetPage(INITIAL_PAGE); }}
               />
             </div>
-            <div className="col-md-9">
+            <div className="col-md-8">
               <label htmlFor="searchFacebook" className="form-label">Facebook</label>
               <input
                 id="searchFacebook"
@@ -546,16 +546,16 @@ const BulkAttachStudentsModal = ({ show, onClose, trainingId, projectId, onDone 
                 onChange={(e) => { setSearchFacebook(e.currentTarget.value); handleModalSetPage(INITIAL_PAGE); }}
               />
             </div>
-            <div className="col-md-3 align-items-end">
-              <button
-                type="button"
-                className="btn btn-secondary w-100 d-flex align-items-center justify-content-center gap-2"
-                onClick={() => { setSearchName(''); setSearchEmail(''); setSearchFacebook(''); handleModalSetPage(INITIAL_PAGE); }}
-                disabled={!searchName && !searchEmail && !searchFacebook}
-              >
-                Effacer les filtres
-              </button>
-            </div>
+              <div className="col-md-4 d-flex align-items-end">
+                <button
+                  type="button"
+                  className="btn btn-secondary w-100 d-flex align-items-center justify-content-center gap-2"
+                  onClick={() => { setSearchName(''); setSearchEmail(''); setSearchFacebook(''); handleModalSetPage(INITIAL_PAGE); }}
+                  disabled={!searchName && !searchFacebook}
+                >
+                  Effacer les filtres
+                </button>
+              </div>
           </div>
         </form>
 
