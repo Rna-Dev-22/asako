@@ -16,7 +16,7 @@ class Product extends Model
         'name', 'project_id', 'delete_at'
     ];
 
-    public function productItems()
+    public function productItem()
     {
         return $this->hasMany(ProductItem::class, 'type_produit');
     }

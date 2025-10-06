@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Models\ProductItem;
+
+class ProductItemRepository
+{
+    public function getAll()
+    {
+        return ProductItem::all();
+    }
+
+    public function create(array $data)
+    {
+        return ProductItem::create($data);
+    }
+
+    public function findById($id)
+    {
+        return ProductItem::findOrFail($id);
+    }
+
+    public function update($id, array $data)
+    {
+        $item = ProductItem::findOrFail($id);
+        $item->update($data);
+        return $item;
+    }
+
+    public function softDelete($id)
+    {
+        $item = ProductItem::findOrFail($id);
+        $item->update(['delete_at' => now()]);
+        return $item;
+    }
+
+    public function getActive()
+    {
+        return ProductItem::whereNull('delete_at')->get();
+    }
+
+    public function getByProject($projectId)
+    {
+        return ProductItem::whereHas('product', function($query) use ($projectId) {
+            $query->where('project_id', $projectId)
+                    ->whereNull('delete_at');
+        })->whereNull('delete_at')->get();
+    }
+
+    public function searchByProject($projectId, $q)
+    {
+        return ProductItem::whereHas('product', function($query) use ($projectId) {
+            $query->where('project_id', $projectId)
+                    ->whereNull('delete_at');
+        })
+        ->where(function($query) use ($q) {
+            $query->where('designation', 'LIKE', "%$q%")
+                    ->orWhere('description', 'LIKE', "%$q%");
+        })
+        ->whereNull('delete_at')
+        ->get();
+    }
+}

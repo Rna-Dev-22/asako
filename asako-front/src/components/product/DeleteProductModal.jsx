@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Modal, Button, Spinner } from "react-bootstrap";
 import productService from "services/productService";
 import "../../assets/styles/components/_productmodal.scss";
+import notifyService from "services/notifyService";
 
 export default function DeleteProductModal({ show, onHide, product, onSuccess }) {
     const [loading, setLoading] = useState(false);
@@ -10,10 +11,11 @@ export default function DeleteProductModal({ show, onHide, product, onSuccess })
         setLoading(true);
         try {
             await productService.deleteProductItems(product.id);
+            notifyService.success("produit supprimé avec succès");
             onSuccess();
         } catch (err) {
             console.error(err);
-            alert("Erreur lors de la suppression");
+            notifyService.error("erreur lors de la supprission")
         }
     };
 

@@ -326,7 +326,6 @@ Route::group(['prefix' => 'v1/products'
     Route::get('/', [ProductCustomController::class, 'index']);
     Route::get('/{id}', [ProductCustomController::class, 'show']);
     Route::get('/project/{project_id}', [ProductCustomController::class, 'getProductsByProject']);
-    Route::get('/search', [ProductCustomController::class, 'search']);
     Route::get('/search/{projectId}', [ProductCustomController::class, 'searchByProject']);
 });
 
