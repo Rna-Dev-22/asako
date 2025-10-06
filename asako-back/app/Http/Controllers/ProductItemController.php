@@ -50,7 +50,7 @@ class ProductItemController extends Controller
             'prix_achat' => 'required|numeric',
             'prix_vente' => 'required|numeric',
             'tva' => 'numeric|min:0',
-            'type_produit' => 'nullable|string',
+            'type_produit' => 'nullable|integer',
             'nombre' => 'integer|min:0',
         ]);
 
@@ -79,13 +79,20 @@ class ProductItemController extends Controller
         })->whereNull('delete_at')->get();
     }
 
-    public function search(Request $request)
+    public function searchByProject(Request $request, $projectId)
     {
         $q = $request->input('q');
-        return ProductItem::where(function($query) use ($q) {
+
+        return ProductItem::whereHas('product', function($query) use ($projectId) {
+            $query->where('project_id', $projectId)
+                ->whereNull('delete_at');
+        })
+        ->where(function($query) use ($q) {
             $query->where('designation', 'LIKE', "%$q%")
                 ->orWhere('description', 'LIKE', "%$q%");
-        })->whereNull('delete_at')->get();
+        })
+        ->whereNull('delete_at')
+        ->get();
     }
 
 }
