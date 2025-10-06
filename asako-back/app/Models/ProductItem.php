@@ -17,7 +17,7 @@ class ProductItem extends Model
         'prix_achat',
         'prix_vente',
         'tva',
-        'type_produit', // FK vers products.id
+        'type_produit',
         'nombre',
         'delete_at'
     ];
