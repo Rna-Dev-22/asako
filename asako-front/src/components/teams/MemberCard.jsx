@@ -1,7 +1,7 @@
 import React, { useMemo, useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams,useHistory } from "react-router-dom";
 import RenvoyerMail from "./RenvoyerMail.jsx";
-import { Badge, Card, Col, Row, Spinner, Dropdown } from "react-bootstrap";
+import { Badge, Card, Col, Row, Spinner, Dropdown, Image } from "react-bootstrap";
 import ModifyMemberModal from "./ModifyMemberModal.jsx";
 import ModifyFormateurModal from "./ModifyFormateurModal.jsx";
 import RemoveMemberModal from "./RemoveMemberModal.jsx";
@@ -21,6 +21,7 @@ const MemberCard = ({
 }) => {
   const { userInfo } = useProfil();
   const { projectId } = useParams();
+  const history = useHistory();
 
   const isMe =
     String(member?.id ?? "") ===
@@ -166,19 +167,48 @@ const MemberCard = ({
         <div>
           <Row className="member-information mb-3">
             <Col md={3}>
-              <div className="member-image">
-                <i className="bi bi-person" />
+              <div className="member-image"
+                style={{cursor: member?.id ? 'pointer' : 'default'}}
+                onClick={() => {
+                    if (member?.id) {
+                      history.push(`/projects/${projectId}/members/${member.id}`);
+                    } else {
+                      console.warn("Member ID undefined, impossible de naviguer");
+                    }
+                    }}
+              >
+                  {member.avatar ? (
+                    <Image
+                      src={member.avatar}
+                      roundedCircle
+                      className="member-avatar-img"
+                      alt="Avatar"
+                    />
+                  ) : (
+                    <div className="member-avatar-fallback">
+                      {member.first_name ? member.first_name.charAt(0).toUpperCase() : "M"}
+                    </div>
+                  )}
               </div>
             </Col>
             <Col md={9}>
-              <div className="member-name-phone">
-                <h4>
-                  {`${member?.first_name ?? ""} ${
-                    member?.last_name ?? ""
-                  }`.trim()}
-                </h4>
-                <p className="phone">{member?.profil ?? "-"}</p>
-                {renderSalaire()}
+              <div className="member-name-phone"
+                style={{cursor: member?.id ? 'pointer' : 'default'}}
+                onClick={() => {
+                    if (member?.id) {
+                      history.push(`/projects/${projectId}/members/${member.id}`);
+                    } else {
+                      console.warn("Member ID undefined, impossible de naviguer");
+                    }
+                    }}
+              >
+                  <h4>
+                    <span style={{ display: "block" }}>{member?.first_name ?? ""}</span>
+                    <span style={{ display: "block" }}>{member?.last_name ?? ""}</span>
+                  </h4>
+
+                  <p className="phone">{member?.profil ?? "-"}</p>
+                  {renderSalaire()}
               </div>
             </Col>
           </Row>
@@ -240,24 +270,28 @@ const MemberCard = ({
       </Card.Body>
 
       {canModify && (
-        <Card.Footer className="footer d-flex justify-content-between align-items-center flex-wrap">
+        <Card.Footer className="footer footer-gap">
           <div className="d-flex align-items-center gap-2">
             {renderTrainerTrainingsMenu()}
           </div>
 
-          <div className="d-flex align-items-center gap-2">
+          <div className=" footer-buttons">
             <div title="Informer l’utilisateur par email qu’il a été inscrit dans le projet">
               <RenvoyerMail member={member} loadData={loadData} />
             </div>
-            <ModifyModalComponent
-              member={member}
-              loadData={loadData}
-              updateMembersList={updateMembersList}
-              optionData={optionData}
-              salaire={member?.salaire ?? null}
-              remunerationTypeId={remunerationTypeId}
-            />
-            <RemoveModalComponent member={member} loadData={loadData} />
+            <div title="Modifier les informations du membre">
+              <ModifyModalComponent
+                member={member}
+                loadData={loadData}
+                updateMembersList={updateMembersList}
+                optionData={optionData}
+                salaire={member?.salaire ?? null}
+                remunerationTypeId={remunerationTypeId}
+              />
+            </div>
+            <div title="Retirer ce membre du projet">
+              <RemoveModalComponent member={member} loadData={loadData} />
+            </div>
           </div>
         </Card.Footer>
       )}
