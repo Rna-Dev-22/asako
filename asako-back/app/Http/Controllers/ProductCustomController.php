@@ -29,7 +29,6 @@ class ProductCustomController extends Controller
         return response()->json($product, 200);
     }
 
-
     public function store(Request $request)
     {
         $validated = $request->validate([
