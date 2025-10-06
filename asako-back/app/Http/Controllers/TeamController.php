@@ -1,6 +1,8 @@
 <?php
-
 namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\User;
 
 use App\Http\Requests\FilterMemberRequest;
 use App\Http\Requests\MemberRequest;
@@ -12,6 +14,22 @@ class TeamController extends ConnectedController
 {
     
     protected $memberService;
+
+    /**
+     * Recherche de membres par nom, prénom ou téléphone
+     */
+    public function search(Request $request)
+    {
+        $query = $request->input('q');
+        if (!$query) {
+            return response()->json([], 200);
+        }
+        $users = User::where('first_name', 'like', "%$query%")
+            ->orWhere('last_name', 'like', "%$query%")
+            ->orWhere('contact', 'like', "%$query%")
+            ->get();
+        return response()->json($users);
+    }
 
     public function __construct(MemberService $memberService) {
         parent::__construct();

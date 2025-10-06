@@ -5,6 +5,7 @@ import { Col, Row } from "react-bootstrap";
 import NewMemberModal from "components/teams/NewMemberModal.jsx";
 import NewFormateurModal from "components/teams/NewFormateurModal.jsx";
 import teamService from "services/teamService";
+import { searchUsers } from "services/userSearchService";
 import utilService from "services/utilService";
 import profilService from "services/profilService";
 import projectService from "services/projectService";
