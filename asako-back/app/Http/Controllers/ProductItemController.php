@@ -34,7 +34,6 @@ class ProductItemController extends Controller
         return response()->json($productItem, 201);
     }
 
-
     public function show($id)
     {
         return ProductItem::findOrFail($id);
