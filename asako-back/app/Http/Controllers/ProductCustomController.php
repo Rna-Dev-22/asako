@@ -76,6 +76,17 @@ class ProductCustomController extends Controller
         return response()->json($products, 200);
     }
 
+    public function searchByProject(Request $request, $projectId)
+    {
+        $q = $request->input('q');
+        $products = Product::where('name', 'LIKE', "%$q%")
+            ->where('project_id', $projectId)
+            ->whereNull('delete_at')
+            ->get();
+
+        return response()->json($products, 200);
+    }
+
     public function getProductsByProject($projectId)
     {
         $products = Product::with('productItems')

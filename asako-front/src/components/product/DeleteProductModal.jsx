@@ -9,13 +9,11 @@ export default function DeleteProductModal({ show, onHide, product, onSuccess })
     const handleDelete = async () => {
         setLoading(true);
         try {
-            await productService.deleteCustom(product.id);
+            await productService.deleteProductItems(product.id);
             onSuccess();
         } catch (err) {
             console.error(err);
             alert("Erreur lors de la suppression");
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -29,7 +27,7 @@ export default function DeleteProductModal({ show, onHide, product, onSuccess })
                 ></i>
             </Modal.Header>
             <Modal.Body>
-                Êtes-vous sûr de vouloir supprimer le produit <strong>"{product?.name}"</strong> ?
+                Êtes-vous sûr de vouloir supprimer le produit <strong>"{product.designation}"</strong> ?
             </Modal.Body>
             <Modal.Footer>
                 <Button variant="secondary" onClick={onHide} disabled={loading}>Annuler</Button>
