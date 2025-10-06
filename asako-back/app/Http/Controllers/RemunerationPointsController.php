@@ -1,6 +1,8 @@
 <?php
+
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\RemunerationPointsController;
 use Illuminate\Http\Request;
 use App\Services\RemunerationPointsService;
 
