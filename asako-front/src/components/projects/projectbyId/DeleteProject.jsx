@@ -38,7 +38,7 @@ const DeleteProjectById = ({ data }) => {
                     type="submit"
                     disabled={loading}
                 >
-                    Supprimer le projet {data.name}
+                    <strong>Supprimer le projet {data.name}</strong>
                 </button>
             </div>
 
