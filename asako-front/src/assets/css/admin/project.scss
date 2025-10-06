@@ -15,12 +15,14 @@
     font-size: 0.9rem;       
 }
 
-.asako-btn-param{
-    height: 45px; 
-    border-radius: 12px;       
-    padding: 4px 12px;        
-    font-size: 14px;           
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.asako-btn-param {
+  height: 45px;
+  border: 1px solid red; 
+  border-radius: 8px;
+  padding: 4px 12px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
+
