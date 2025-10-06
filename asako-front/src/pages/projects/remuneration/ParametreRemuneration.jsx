@@ -11,6 +11,9 @@ import DeleteProjectById from "components/projects/projectbyId/DeleteProject";
 import AddProjectId from "components/projects/projectbyId/AddProjectId";
 import CatalogueForm from "components/projects/Catalogue";
 import ModifyProjectModal from "components/admin/ModifyProjectModal";
+import ProjectLoader from "components/admin/ProjectLoader";
+
+
 const ParametreRemuneration = () => {
   const { projectId } = useParams();
   const [projectName, setProjectName] = useState("");
@@ -122,6 +125,9 @@ const ParametreRemuneration = () => {
           </div>
         </div>
         <div className="bg-white rounded shadow-sm p-4 mb-3">
+          {loading ? (
+            <ProjectLoader />
+          ):(
           <Card className="project">
             <Card.Header>
               <div className="d-flex justify-content-between align-items-center">
@@ -143,6 +149,7 @@ const ParametreRemuneration = () => {
               <div dangerouslySetInnerHTML={{ __html: filteredProject.description }} />
             </Card.Body>
           </Card>
+          )}
         </div>
         <div className="bg-white rounded shadow-sm p-4">
           <div className="h4 mb-3">Type de rémunération</div>
