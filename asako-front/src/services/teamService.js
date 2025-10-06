@@ -47,9 +47,16 @@ const teamService = {
     return response.data;
   },
 
-  getMemberByProjectId: async (projectId) => {
+  getMembersByProjectId: async (projectId) => {
     const response = await getAxiosInstance().get(
       `/v1/projects/${projectId}/members`
+    );
+    return response.data;
+  },
+
+  getMemberById: async (projectId, memberId) => {
+    const response = await getAxiosInstance().get(
+      `/v1/projects/${projectId}/members/${memberId}`
     );
     return response.data;
   },

@@ -123,7 +123,7 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
 
         if (!userId) {
             try {
-                const members = await teamService.getMemberByProjectId(projectId);
+                const members = await teamService.getMembersByProjectId(projectId);
                 const list = Array.isArray(members) ? members : members?.data || [];
                 const found = list.find((m) => (m.mail || m.email) === mail);
                 userId = pickNum(found?.user_id ?? found?.id);

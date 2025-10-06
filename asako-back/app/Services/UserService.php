@@ -134,6 +134,17 @@ class UserService
         return $this->userRepository->findByProject($projectId);
     }
 
+    public function getMemberByIdAndProject(int $userId, int $projectId) : ?User 
+    {
+        $user = $this->userRepository->findById($userId);
+        if(!$user){
+            return null;
+        }
+
+        $belongsToProject = $this->userRepository->isUserInProject($userId, $projectId);
+        return $belongsToProject ? $user : null;
+    }
+    
     public function getFilteredAndPaginatedMembersByProject(
         int $projectId,
         array $filters,
@@ -153,8 +164,8 @@ class UserService
         return $this->userRepository->findFilteredAndPaginatedByProject($projectId, $filters, $perPage);
     }
 
-    public function updateMember(array $data, int $userId) : void {
-        $this->userRepository->update($data, $userId);
+    public function updateMember(array $data, int $userId, int $projectId) : void {
+        $this->userRepository->update($data, $userId, $projectId);
     }
 
     public function softSyncTrainerTrainings(int $projectId, int $userId, array $trainingIds): void

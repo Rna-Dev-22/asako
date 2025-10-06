@@ -1,4 +1,4 @@
-.btn-rafraichir{
+.btn-rafraichir {
   background: var(--primary-color);
   border: none;
   color: var(--font-color-light);
@@ -13,11 +13,10 @@
     background-color: (var(--primary-color-disabled));
   }
 }
-.Billetage-modal-header{
-    background: var(--primary-color);
-
-    color: var(--font-color-light);
-    height: 3.5 rem;
+.Billetage-modal-header {
+  background: var(--primary-color);
+  color: var(--font-color-light);
+  height: 3.5 rem;
 }
 .form-control-quantite {
   height: 1.5rem;         // hauteur du champ
@@ -28,17 +27,12 @@
   justify-content: flex-end; // centrer horizontalement si possible
   text-align: end;     // centrer le texte
 }
-.champ-total{
-    color: var(--primary-color-darkerHeight);
-    text-align: right;
-    padding-right: 1.5rem;
-}
-.valeur-champ{
+.champ-total {
+  color: var(--primary-color-darkerHeight);
   text-align: right;
   padding-right: 1.5rem;
-  display: flex;
-  justify-content: flex-end;
-  align-items: flex-end;
+}
+.valeur-champ {
+  text-align: center;
   height: 2.06rem;
 }
-

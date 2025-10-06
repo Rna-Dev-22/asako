@@ -12,13 +12,12 @@
         cursor: pointer;
     }
     .body {
-        max-height: 0; 
-        opacity: 1; 
+        max-height: 0;
+        opacity: 1;
         transition: max-height 1s ease-out, opacity 0.2s, padding 1s;
-
     }
     .body.show {
-        max-height: 500px; 
+        max-height: 500px;
         opacity: 1;
     }
     .body.hide {
@@ -27,7 +26,6 @@
         padding: 0;
     }
 }
-
 
 .cash-register-flow__card {
     height: 500px;
@@ -47,7 +45,8 @@
             tr {
                 width: inherit;
             }
-            td, th {
+
+            td,th {
                 overflow: hidden;
             }
             td {
@@ -80,6 +79,10 @@
             .type {
                 width: 80px;
                 text-align: center;
+                .type_badge {
+                    padding: 5px 10px;
+                    text-wrap: wrap;
+                }
             }
             .product {
                 width: 250px;
@@ -120,12 +123,12 @@
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    
+
     h1 {
         margin: 0; // Pour enlever la marge par défaut si nécessaire
     }
 }
-.btn-billetage{
+.btn-billetage {
     background: var(--primary-color);
     border: none;
     color: var(--font-color-light);
@@ -138,9 +141,9 @@
         border: 1px solid var(--primary-color);
         color: var(--primary-color);
         transition: all 0.5s ease-in-out;
-  }
-  &:disabled {
-    opacity: 0.7;
-    background-color: (var(--primary-color-disabled));
-  }
+    }
+    &:disabled {
+        opacity: 0.7;
+        background-color: (var(--primary-color-disabled));
+    }
 }

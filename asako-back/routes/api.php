@@ -26,11 +26,18 @@ use App\Http\Controllers\RemunerationTypeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RemunerationPointsController;
+use App\Http\Controllers\ProductItemController;
+use App\Http\Controllers\ProductCustomController;
 use App\Models\Project;
+use App\Http\Controllers\ShopClientController;
 
 use App\Http\Controllers\TeamController;
 
 
+
+Route::middleware('auth:api')->prefix('v1/projects/{project}')->group(function () {
+    Route::apiResource('shop-clients', ShopClientController::class);
+});
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
@@ -73,9 +80,15 @@ Route::group([
     Route::post('/', [ProjectController::class, 'createProject']);
     Route::put('/{id}', [ProjectController::class, 'updateProject']);
     Route::delete('/{id}', [ProjectController::class, 'deleteProject']);
+    Route::get('/{id}/cataloguebool', [ProjectController::class, 'getCataloguebool']);
+    Route::get('/{id}/cataloguename', [ProjectController::class, 'getNomCatalogue']);
+    Route::patch('/{id}/cataloguebool', [ProjectController::class, 'updateCataloguebool']);
+    Route::patch('/{id}/cataloguename', [ProjectController::class, 'updateCataloguename']);
+    Route::get('/catalogue/check/{name}', [ProjectController::class, 'checkCatalogueName']);
     Route::post('/{projectId}/members', [ProjectController::class, 'addMember']);
     Route::post('/{projectId}/members/{memberId}/resend-email', [ProjectController::class, 'resendEmail']);
     Route::get('/{projectId}/members', [ProjectController::class, 'getMembers']);
+    Route::get('/{projectId}/members/{memberId}' , [ProjectController::class, 'getMemberById']);
     Route::put('/{projectId}/members/{memberId}', [ProjectController::class, 'updateMember']);
     Route::delete('/{projectId}/members/{memberId}', [ProjectController::class, 'removeMember']);
     Route::get('/{projectId}/cash-registers-flow', [CashRegisterController::class, 'getCashRegisterFlowByProject']);
@@ -120,8 +133,6 @@ Route::prefix('v1/projects/{projectId}/members/{userId}')->group(function () {
 });
 
 
-
-
 Route::group([
     'prefix' => 'v1/products'
 ], function ($router) {
@@ -163,9 +174,10 @@ Route::group([
     Route::get('/', [CashMovementController::class, 'getCashMovement']);
     Route::get('/options', [CashMovementController::class, 'getAllCashMovementOptionByProject']);
     Route::get('/filtered', [CashMovementController::class, 'getFilteredCashMovementByProject']);
+    Route::get('/products', [CashMovementController::class, 'getAllProductsByProject']);
+    Route::delete('/{cashMovementId}', [CashMovementController::class, 'deleteCashMovement']);
     Route::get('/{cashMovementId}', [CashMovementController::class, 'getCashMovementById']);
     Route::put('/{cashMovementId}', [CashMovementController::class, 'updateCashMovement']);
-    Route::delete('/{cashMovementId}', [CashMovementController::class, 'deleteCashMovement']);
 });
 
 Route::group([
@@ -299,4 +311,25 @@ Route::group([
     Route::get('/{id}', [StudentController::class, 'show']);
     Route::put('/{id}', [StudentController::class, 'update']);
     Route::delete('/{id}', [StudentController::class, 'destroy']);
+});
+
+Route::group([
+    'prefix' => 'v1/productItems'
+], function () {
+    Route::get('/', [ProductItemController::class, 'index']);  
+    Route::post('/', [ProductItemController::class, 'store']);  
+    Route::get('/{id}', [ProductItemController::class, 'show']); 
+    Route::put('/{id}', [ProductItemController::class, 'update']);
+    Route::delete('/{id}', [ProductItemController::class, 'destroy']); 
+});
+
+Route::group([
+    'prefix' => 'v1/custom/products'
+], function () {
+    Route::post('/', [ProductCustomController::class, 'store']);
+    Route::put('/{id}', [ProductCustomController::class, 'update']);
+    Route::delete('/{id}', [ProductCustomController::class, 'destroy']);
+    Route::get('/', [ProductCustomController::class, 'index']);
+    Route::get('/{id}', [ProductCustomController::class, 'show']);
+    Route::get('/getproduct/{project_id}',[ProductCustomController::class,'getProductsByProject']);
 });

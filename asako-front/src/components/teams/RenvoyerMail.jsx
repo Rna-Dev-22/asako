@@ -42,7 +42,7 @@ const RenvoyerMail = ({ member, loadData }) => {
       <Modal show={show} centered dialogClassName="asako__modal resend-email__modal">
         <Modal.Header className="header">
           <Modal.Title>
-            <h4>Renvoyer l'email</h4>
+            <h4>Envoyer l'email d'inscription</h4>
           </Modal.Title>
           <i className="bi bi-x-lg" onClick={handleClose}></i>
         </Modal.Header>
@@ -50,7 +50,7 @@ const RenvoyerMail = ({ member, loadData }) => {
           <p>Êtes-vous sûr de vouloir renvoyer l'email à <strong>{member.first_name} {member.last_name}</strong> ?</p>
         </Modal.Body>
         <Modal.Footer>
-          <button className="asako-btn asako-btn-warning" onClick={handleResend} disabled={loading}>
+          <button className="asako-btn asako-btn-primary" onClick={handleResend} disabled={loading}>
             Renvoyer {loading && <Spinner size="sm" />}
           </button>
         </Modal.Footer>

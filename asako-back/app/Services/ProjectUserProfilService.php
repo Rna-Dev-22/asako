@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Repositories\ProjectUserProfilRepository;
-use App\Models\ProjectUserProfil;
+use Illuminate\Support\Facades\DB;
 
 class ProjectUserProfilService
 {
@@ -60,5 +60,17 @@ class ProjectUserProfilService
      */
     public function removeProfil($userId, $projectId) : void {
         $this->projectUserProfilRepository->delete($userId, $projectId);
+    }
+
+        /**
+     * Récupère l'ID du profil d'un utilisateur dans un projet
+     */
+    public function getProfilId(int $userId, int $projectId): ?int
+    {
+        return DB::table('project_user_profils')
+            ->where('user_id', $userId)
+            ->where('project_id', $projectId)
+            ->whereNull('deleted_at')
+            ->value('profil_id'); // retourne directement l'id ou null
     }
 }
