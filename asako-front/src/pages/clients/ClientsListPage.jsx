@@ -78,7 +78,8 @@ const loadData = useCallback(() => {
         return (
           (client.nom && client.nom.toLowerCase().includes(s)) ||
           (client.id && String(client.id).includes(s)) ||
-          (client.telephone && client.telephone.toLowerCase().includes(s))
+          (client.telephone && client.telephone.toLowerCase().includes(s))||
+          (client.email && client.email.toLowerCase().includes(s))
         );
       })
     : [];
@@ -106,7 +107,7 @@ const handleClearSearch = () => {
                 <input
                   type="text"
                   className="form-control"
-                  placeholder="Recherche nom,téléphone..."
+                  placeholder="Recherche par nom, email, téléphone..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />

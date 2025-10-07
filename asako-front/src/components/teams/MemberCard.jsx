@@ -6,6 +6,8 @@ import RemoveMemberModal from "./RemoveMemberModal.jsx";
 import RenvoyerMail from "./RenvoyerMail.jsx";
 import RemoveFormateurModal from "./RemoveFormateurModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
+import teamService from "services/teamService";
+import { Link } from "react-router-dom"; // <-- ajoute ceci tout en haut
 
 const MemberCard = ({
   member = {},
@@ -63,6 +65,10 @@ const MemberCard = ({
   return (
     <Card className="member-card mb-4">
       <Card.Body className="body">
+        <Link
+        to={`/projects/${projectId}/members/${member.id}`}
+        style={{ textDecoration: "none", color: "inherit" }}
+      >
         <div>
           <Row className="member-information mb-3">
             <Col md={3}>
@@ -131,6 +137,7 @@ const MemberCard = ({
             </div>
           </div>
         </div>
+        </Link>
       </Card.Body>
 
       {canModify && (
