@@ -23,9 +23,4 @@ class RoleRepository
     public function findAll() : Collection {
         return $this->model->all();
     }
-
-    public function getRoleNameById(array $ids): array
-    {
-        return Role::whereIn('id', $ids)->pluck('name')->toArray();
-    }
 }

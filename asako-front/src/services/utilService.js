@@ -32,10 +32,6 @@ const utilService = {
     downloadFile: async (filePath) => {
         const response = await getAxiosInstance().get(`v1/files/download`, {responseType: 'blob',params: {filepath: filePath}});
         return response.data;
-    },
-
-    isWithoutSpecialChar : (value) => {
-        return /^[A-Za-z0-9]*$/.test(value);
     }
 }
 

@@ -14,12 +14,11 @@ const cashingService = {
      * @returns une liste des mouvements de caisse du projet
      */
     getCashMovementFilteredByProject: async (projectId, filter, page = 1) => {
-        const params = {
+        const params = { 
             cash_registers: filter.cash_registers,
             cash_movement_types: filter.cash_movements_types,
             start_date: filter.start_date,
             end_date: filter.end_date,
-            product:filter.product,
             page: page,
         };
         const response = await getAxiosInstance().get(`v1/projects/${projectId}/cash-movements/filtered`, {
@@ -125,12 +124,6 @@ const cashingService = {
         await getAxiosInstance().delete(`v1/projects/${projectId}/cash-movements/${cashMovementId}`);
     },
 
-    getAllDesignation: async (projectId) => {
-        const response = await getAxiosInstance().get(
-            `v1/projects/${projectId}/cash-movements/products`
-        );
-        return response.data;
-    },
 
 }
 export default cashingService;

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import OptionModal from "./OptionModal";
-import { useTask } from "contexts/TaskContext.jsx";
+import { useTask } from "contexts/TaskContext";
 import taskService from "services/taskService";
 import { useParams } from "react-router-dom";
 import { Form } from "react-bootstrap";

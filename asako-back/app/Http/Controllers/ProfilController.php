@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Services\ProfilService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use App\Http\Controllers\ConnectedController;
 
 class ProfilController extends ConnectedController
 {
@@ -26,13 +25,4 @@ class ProfilController extends ConnectedController
             return $this->responseWithErrorAndDefaultMessage($e);
         }
     }
-
-    public function updateProfil(Request $request, int $id) : JsonResponse {
-        
-        $data = $request->all();
-        $profilid = (int) $id;
-        $this->profilService->updateProfil($profilid, $data);
-        return response()->json(["Profil mis à jour avec succès"], 200);        
-    }
-    
 }

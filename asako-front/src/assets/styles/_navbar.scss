@@ -513,22 +513,3 @@
     }
   }
 } 
-/* Supprime le fond noir au survol */
-.project-toggle:hover {
-  background-color: transparent !important;
-  color:var(--font-color);
-}
-
-/* Supprime le fond noir lors du clic/activation */
-.project-toggle:active,
-.project-toggle:focus,
-.project-toggle.active,
-.show > .project-toggle.dropdown-toggle {
-  background-color: transparent !important;
-  box-shadow: none !important;
-}
-
-/*Supprime l'effet de transition */
-.project-toggle {
-  transition: none !important;
-}

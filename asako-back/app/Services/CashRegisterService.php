@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\CashRegister;
-use App\Models\VCashRegistersFlowLib;
 use App\Repositories\CashRegisterRepository;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -26,10 +25,6 @@ class CashRegisterService
      */
     public function getCashRegisterFlowByProject(int $projectId, array $filter, int $per_page) : LengthAwarePaginator {
         return $this->cashRegisterRepository->findFlowByProject($projectId, $filter, $per_page);
-    }
-
-    public function getProjectTotalFlowById(int $projectId) : ?VCashRegistersFlowLib {
-        return $this->cashRegisterRepository->getProjectTotalFlowById($projectId);
     }
         
     /**

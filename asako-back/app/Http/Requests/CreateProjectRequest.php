@@ -26,8 +26,7 @@ class CreateProjectRequest extends FormRequest
         return [
             'name' => 'required',
             'description' => 'required',
-            'project_type_id' => 'required',
-            'remuneration_type_id' => 'required','integer','exists:remuneration_types,id',
+            'project_type_id' => 'required'
         ];
     }
 

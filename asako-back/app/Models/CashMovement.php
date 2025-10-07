@@ -11,7 +11,7 @@ class CashMovement extends Model
 
     public $timestamps = false;
 
-    public const CASH_MOVEMENT_PAGINATION = 75;
+    public const CASH_MOVEMENT_PAGINATION = 10;
 
     public $fillable = [
         'member_id', 

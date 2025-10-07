@@ -50,16 +50,6 @@ class MemberRepository
     public function findByProjectId(int $projectId) : Collection {
         return $this->vMemberWithRole->where(['project_id' => $projectId])->get();
     }
-        /**
-     * findById Récupère un membre par son ID
-     *
-     * @param int $memberId
-     * @return Member|null
-     */
-    public function findById(int $memberId): ?Member
-    {
-        return $this->model->find($memberId);
-    }
 
     /**
      * findByProjectId Recherche les membres du projet
@@ -98,6 +88,8 @@ class MemberRepository
         }
         return $query->paginate($perPage);
     }
+
+    
 
     /**
      * Enregistre un nouveau member dans le projet.

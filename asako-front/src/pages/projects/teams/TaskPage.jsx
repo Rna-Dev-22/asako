@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
+import "../../../assets/css/projects/teams/task-page.scss";
 import TaskColumn from "components/projects/teams/tasks/TaskColumn";
 import { Form } from "react-bootstrap";
 import taskService from "services/taskService";
 import { useParams } from "react-router-dom";
-import { useTask } from "contexts/TaskContext.jsx";
+import { useTask } from "contexts/TaskContext";
 import TaskColumnLoader from "components/projects/teams/tasks/TaskColumnLoader";
-import "../../../assets/css/projects/teams/task-page.scss";
 
 const TaskPage = () => {
     const { projectId } = useParams();

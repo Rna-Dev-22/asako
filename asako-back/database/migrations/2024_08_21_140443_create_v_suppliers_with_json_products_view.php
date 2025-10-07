@@ -16,7 +16,7 @@ class CreateVSuppliersWithJsonProductsView extends Migration
     {
         DB::statement("
             CREATE VIEW v_suppliers_with_json_products AS
-            SELECT s.id, s.name, s.contact, s.opening_time, s.location, s.project_id, s.deleted_at, 
+            SELECT s.*, 
                 CASE 
                 WHEN count(p.id) = 0 THEN JSON_ARRAY()
                 ELSE 
@@ -33,7 +33,7 @@ class CreateVSuppliersWithJsonProductsView extends Migration
             FROM v_supplier_products_active sp 
             RIGHT JOIN suppliers s ON sp.supplier_id=s.id
             LEFT JOIN products p ON sp.product_id=p.id
-            GROUP BY s.id, s.name, s.contact, s.opening_time, s.location, s.project_id, s.deleted_at ;
+            GROUP BY s.id;
         ");
     }
 

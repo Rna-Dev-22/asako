@@ -17,19 +17,8 @@ use App\Http\Controllers\ProjectTypeController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\TaskController;
-use App\Http\Controllers\TrainingController;
-use App\Http\Controllers\RemunerationController;
-use App\Http\Controllers\StudentController;
-use App\Http\Controllers\RemunerationFixeController;
-use App\Http\Controllers\SalaireFixeController;
-use App\Http\Controllers\RemunerationTypeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\RemunerationPointsController;
-use App\Http\Controllers\ProductItemController;
-use App\Http\Controllers\ProductCustomController;
-use App\Models\Project;
-use App\Http\Controllers\ShopClientController;
 
 /*
 |--------------------------------------------------------------------------
@@ -42,23 +31,10 @@ use App\Http\Controllers\ShopClientController;
 |
 */
 
-Route::middleware('auth:api')->prefix('v1/projects/{project}')->group(function () {
-    Route::apiResource('shop-clients', ShopClientController::class);
-});
-
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-Route::group([
-    'prefix' => 'v1/remunerations'
-], function ($router) {
-    Route::post('/pay', [RemunerationController::class, 'pay']);
-    Route::post('/unpay', [RemunerationController::class, 'unpay']);
-    Route::get('/is-paid', [RemunerationController::class, 'isPaid']);
-    Route::get('/all', [RemunerationController::class, 'getAllPaid']);
-    Route::delete('/clean-zero', [RemunerationController::class, 'cleanZeroPoint']);
-});
 
 Route::group([
     'prefix' => 'v1/auth'
@@ -78,62 +54,17 @@ Route::group([
     Route::get('/{projectId}/task-count', [TaskController::class, 'getNbColumn']);
     Route::get('/', [ProjectController::class, 'getClientConnectedProject']);
     Route::get('/types', [ProjectTypeController::class, 'getAllProjectType']);
-    Route::get('/{projectId}', [ProjectController::class, 'getProject']);
     Route::post('/', [ProjectController::class, 'createProject']);
     Route::put('/{id}', [ProjectController::class, 'updateProject']);
     Route::delete('/{id}', [ProjectController::class, 'deleteProject']);
-    Route::get('/{id}/cataloguebool', [ProjectController::class, 'getCataloguebool']);
-    Route::get('/{id}/cataloguename', [ProjectController::class, 'getNomCatalogue']);
-    Route::patch('/{id}/cataloguebool', [ProjectController::class, 'updateCataloguebool']);
-    Route::patch('/{id}/cataloguename', [ProjectController::class, 'updateCataloguename']);
-    Route::get('/catalogue/check/{name}', [ProjectController::class, 'checkCatalogueName']);
     Route::post('/{projectId}/members', [ProjectController::class, 'addMember']);
-    Route::post('/{projectId}/members/{memberId}/resend-email', [ProjectController::class, 'resendEmail']);
     Route::get('/{projectId}/members', [ProjectController::class, 'getMembers']);
-    Route::get('/{projectId}/members/{memberId}' , [ProjectController::class, 'getMemberById']);
     Route::put('/{projectId}/members/{memberId}', [ProjectController::class, 'updateMember']);
     Route::delete('/{projectId}/members/{memberId}', [ProjectController::class, 'removeMember']);
     Route::get('/{projectId}/cash-registers-flow', [CashRegisterController::class, 'getCashRegisterFlowByProject']);
-    Route::get('/{projectId}/flow', [CashRegisterController::class, 'getProjectTotalFlowById']);
+    Route::get('/{projectId}/flow', [ProjectController::class, 'getProjectFlowById']);
     Route::get('/{projectId}/profil', [AuthController::class, 'getProfil']);
-    Route::get('/{projectId}/members/{userId}/remuneration-fixe', [ProjectController::class, 'getRemunerationFixe']);    
-    Route::get('/{projectId}/remuneration-type', [ProjectController::class, 'getRemunerationType']);
-    Route::put('/{projectId}/remuneration-type', [ProjectController::class, 'updateRemunerationType']);
-    Route::put('/{projectId}/members/{userId}/remuneration-fixe', [RemunerationController::class, 'updateSalaireFixe']);
-    Route::get('/{projectId}/remunerations-fixes', [RemunerationFixeController::class, 'getByProject']);   
-    Route::post('/{projectId}/remunerations-fixes', [RemunerationFixeController::class, 'store']);    
-    Route::get('/{projectId}/remunerations-fixes-paginated', [RemunerationFixeController::class, 'getFilteredByProjectPaginated']);
-    Route::get('/{projectId}/user-roles/{userId}', [ProjectController::class, 'getUserRolesInProject']);
-    Route::get('{projectId}/members-filtered', [ProjectController::class, 'getFilteredAndPaginatedMembers']);
-    Route::get('/{projectId}/trainers/{userId}/trainings', [TrainingController::class, 'getTrainerTrainingsByUser']);
-    Route::post('/{projectId}/trainers/{userId}/trainings/sync', [TrainingController::class, 'syncTrainerTrainings']);
-
 });
-
-Route::prefix('v1/projects/{project}')->group(function () {
-    Route::prefix('remunerations')->group(function () {        
-        Route::get('users/{user}/points/history', [RemunerationPointsController::class, 'history']);        
-        Route::get('users/{user}/points', [RemunerationPointsController::class, 'monthlyDetails']);
-    });
-});
-
-
-Route::group([
-    'prefix' => 'v1/remuneration-fixe'
-], function () {
-    Route::put('/{id}/status', [RemunerationFixeController::class, 'updateStatus']);
-    Route::put('/{id}/amounts', [RemunerationFixeController::class, 'updateAmounts']);
-    Route::put('/{id}/cash-movement', [RemunerationFixeController::class, 'updateCashMovementLink']);
-});
-
-
-
-Route::prefix('v1/projects/{projectId}/members/{userId}')->group(function () {
-    Route::get('salaire-fixe',  [SalaireFixeController::class, 'show']);
-    Route::put('salaire-fixe',  [SalaireFixeController::class, 'update']);
-    Route::get('salaire-fixe/history',  [SalaireFixeController::class, 'history']);  
-});
-
 
 Route::group([
     'prefix' => 'v1/products'
@@ -176,10 +107,9 @@ Route::group([
     Route::get('/', [CashMovementController::class, 'getCashMovement']);
     Route::get('/options', [CashMovementController::class, 'getAllCashMovementOptionByProject']);
     Route::get('/filtered', [CashMovementController::class, 'getFilteredCashMovementByProject']);
-    Route::get('/products', [CashMovementController::class, 'getAllProductsByProject']);
-    Route::delete('/{cashMovementId}', [CashMovementController::class, 'deleteCashMovement']);
     Route::get('/{cashMovementId}', [CashMovementController::class, 'getCashMovementById']);
     Route::put('/{cashMovementId}', [CashMovementController::class, 'updateCashMovement']);
+    Route::delete('/{cashMovementId}', [CashMovementController::class, 'deleteCashMovement']);
 });
 
 Route::group([
@@ -212,8 +142,6 @@ Route::group([
     Route::post('/', [TaskController::class, 'addColumnToProject']);
     Route::put('/{columnId}/move', [TaskController::class, 'moveColumn']);
 });
-Route::get('v1/projects/{projectId}/remunerations', [TaskController::class, 'getProjectRemunerationsPaginated']);
-Route::get('v1/projects/{projectId}/remunerations/filters-options', [TaskController::class, 'getRemunerationFilterOptions']);
 
 Route::group([
     'prefix' => 'v1/projects/{projectId}/task-columns/{columnId}/task-cards'
@@ -233,55 +161,22 @@ Route::group([
     Route::get('/{cardId}/all-members', [TaskController::class, 'getMemberInAndNotInCard']);
     Route::post('/{cardId}/members', [TaskController::class, 'addMemberToCard']);
     Route::delete('/{cardId}/members/{userId}', [TaskController::class, 'removeMemberFromCard']);
-    Route::get('/{cardId}/responsible-members/points', [TaskController::class, 'getPointsByResponsible']);
     Route::get('/{taskCardId}', [TaskController::class, 'getTaskCardById']);
     Route::get('/{cardId}/attachments', [TaskController::class, 'getAttachmentsByCard']);
     Route::post('/{taskCardId}/attachments', [TaskController::class, 'addAttachment']);
     Route::delete('/{taskCardId}/attachments/{attachementId}', [TaskController::class, 'removeAttachment']);
-    Route::post('/{cardId}/responsible-members', [TaskController::class, 'addResponsible']);
-    Route::get('/{cardId}/responsible-members', [TaskController::class, 'getResponsibleMembers']);
-    Route::get('/{taskCardId}/responsible-members-paginated', [TaskController::class, 'getResponsibleMembersPaginated']);
-    Route::get('/{cardId}/responsible-members/search', [TaskController::class, 'searchResponsibleMembers']);    
-    Route::put('/{cardId}/responsible-members/{userId}/{point}', [TaskController::class, 'updateResponsiblePoint']);
-    Route::delete('/{cardId}/responsible-members/{userId}', [TaskController::class, 'deleteResponsible']);
-    
 });
-Route::get('v1/remuneration-types', [RemunerationTypeController::class, 'index']);
+
 Route::get('v1/projects/{projectId}/tasks', [TaskController::class, 'getTasks']);
 
-Route::group([
-    'prefix' => 'v1/profils'
-], function () {
-    Route::put('/{profilId}', [ProfilController::class, 'updateProfil']);
-    Route::get('/', [ProfilController::class, 'getAllProfil']);
-    
-});
-
-Route::group([
-    'prefix' => 'v1/trainings'
-], function ($router) {
-    Route::get('/types', [TrainingController::class, 'getTrainingTypes']);
-    Route::post('/types', [TrainingController::class, 'storeTrainingType']);
-    Route::put('/types/{id}', [TrainingController::class, 'updateTrainingType']);
-    Route::delete('/types/{id}', [TrainingController::class, 'deleteTrainingType']);
-    Route::get('/', [TrainingController::class, 'index']);
-    Route::post('/', [TrainingController::class, 'store']);
-    Route::get('/filtered', [TrainingController::class, 'getFilteredTrainings']);
-    Route::get('/{id}/with-students', [TrainingController::class, 'showWithStudents']);
-    Route::post('/{id}/students/bulk-attach', [TrainingController::class, 'bulkAttachStudents']);
-    Route::get('/{id}/with-trainers', [TrainingController::class, 'showWithTrainers']);
-    Route::post('/{id}/trainers/bulk-attach', [TrainingController::class, 'bulkAttachTrainers']);
-    Route::post('/{id}/trainers/sync', [TrainingController::class, 'softSyncTrainers']);
-    Route::get('/{id}', [TrainingController::class, 'show']);
-    Route::put('/{id}', [TrainingController::class, 'update']);
-    Route::delete('/{id}', [TrainingController::class, 'destroy']);
-});
-
+Route::get('/v1/profils', [ProfilController::class, 'getAllProfil']);
 
 Route::get('v1/files', [FileController::class, 'getFilesUrl']);
 Route::get('v1/files/download', [FileController::class, 'downloadFiles']);
 Route::post('v1/contact', [ContactController::class, 'sendQuestion']);
 Route::get('v1/notifications', [NotificationController::class, 'getUserNotification']);
+Route::get('v1/projects/{projectId}/members-filtered', [ProjectController::class, 'getFilteredAndPaginatedMembers']);
+
 Route::get('v1/offers', [OfferController::class, 'getAllOffers']);
 Route::post('v1/offers/{offerId}', [OfferController::class, 'orderAnOffer']);
 
@@ -303,35 +198,4 @@ Route::group([
     Route::get('profits-graphe', [DashboardController::class, 'getProfitDashboardByYear']);
     Route::get('nb-orders', [DashboardController::class, 'getNbOrderInProject']);
     Route::get('nb-members', [DashboardController::class, 'getNbMemberInProject']);
-});
-
-Route::group([
-    'prefix' => 'v1/projects/{projectId}/students'
-], function () {
-    Route::get('/', [StudentController::class, 'index']);
-    Route::post('/', [StudentController::class, 'store']);
-    Route::get('/{id}', [StudentController::class, 'show']);
-    Route::put('/{id}', [StudentController::class, 'update']);
-    Route::delete('/{id}', [StudentController::class, 'destroy']);
-});
-
-Route::group([
-    'prefix' => 'v1/productItems'
-], function () {
-    Route::get('/', [ProductItemController::class, 'index']);  
-    Route::post('/', [ProductItemController::class, 'store']);  
-    Route::get('/{id}', [ProductItemController::class, 'show']); 
-    Route::put('/{id}', [ProductItemController::class, 'update']);
-    Route::delete('/{id}', [ProductItemController::class, 'destroy']); 
-});
-
-Route::group([
-    'prefix' => 'v1/custom/products'
-], function () {
-    Route::post('/', [ProductCustomController::class, 'store']);
-    Route::put('/{id}', [ProductCustomController::class, 'update']);
-    Route::delete('/{id}', [ProductCustomController::class, 'destroy']);
-    Route::get('/', [ProductCustomController::class, 'index']);
-    Route::get('/{id}', [ProductCustomController::class, 'show']);
-    Route::get('/getproduct/{project_id}',[ProductCustomController::class,'getProductsByProject']);
 });

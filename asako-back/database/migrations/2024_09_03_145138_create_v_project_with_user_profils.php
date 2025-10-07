@@ -16,7 +16,7 @@ class CreateVProjectWithUserProfils extends Migration
     {
         DB::statement("
             CREATE OR REPLACE VIEW v_projects_with_user_profils AS
-            SELECT p.id, p.name, p.description, p.client_id, pup.profil_id, pur.user_id, pt.name project_type, pr.name profil
+            SELECT p.*, pup.profil_id, pur.user_id, pt.name project_type, pr.name profil
             FROM v_active_projects p
             JOIN v_active_project_user_roles pur
                 ON pur.project_id = p.id
@@ -26,7 +26,7 @@ class CreateVProjectWithUserProfils extends Migration
                 ON p.project_type_id = pt.id
             JOIN profils pr
                 ON pup.profil_id = pr.id
-            GROUP BY p.id, p.name, p.description, p.client_id, pup.profil_id, pur.user_id, pt.name, pr.name 
+            GROUP BY p.id, p.name, p.description, p.client_id, pup.profil_id, pur.user_id 
         ");
 
     }
