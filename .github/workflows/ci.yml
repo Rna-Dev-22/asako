@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      ENV_DIR_TARGET: ${{ github.ref == 'refs/heads/release' && '.env.prod' || '.env.example' }}
+      ENV_DIR_TARGET: ${{ (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'release') || github.ref == 'refs/heads/release' && '.env.prod' || '.env.example' }}
 
     steps:
       # 1. Récupère le code du dépôt
