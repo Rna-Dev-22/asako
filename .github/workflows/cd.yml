@@ -12,7 +12,7 @@ jobs:
 
     env:
       DEPLOY_TARGET: ${{ github.ref == 'refs/heads/release' && 'domains/asako.rna-dev.mg/public_html/asako/' || 'domains/preprod-asako.rna-dev.mg/public_html/asako/' }}
-
+      ENV_DIR_TARGET: ${{ github.ref == 'refs/heads/release' && '.env.prod' || '.env.example' }}
     steps:
       # --- 1. Récupération du code ---
       - name: Checkout repository
@@ -73,7 +73,7 @@ jobs:
           script: |
             cd ${{ env.DEPLOY_TARGET }}/asako-back/
             composer install --no-dev --optimize-autoloader
-            cp -n .env.example .env
+            cp -n ${{ env.ENV_DIR_TARGET }} .env
             php artisan key:generate
             php artisan migrate --force
             php artisan config:cache
