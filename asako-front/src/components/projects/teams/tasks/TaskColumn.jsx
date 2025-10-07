@@ -6,9 +6,8 @@ import taskService from "services/taskService";
 import { useParams } from "react-router-dom";
 import ColumnOptionModal from "./ColumnOptionModal";
 import TaskColumnMoveModal from "./TaskColumnMoveModal";
-import FormText from "components/FormText.jsx";
+import FormText from "components/FormText";
 import notifyService from "services/notifyService";
-import "assets/css/projects/teams/task-page.scss";
 
 const TaskColumn = ({checkCard, updateCard, addNewCard, updateColumnTitle, removeCard, column, moveCard, columnIndex, moveColumn, removed}) => {
     const { projectId } = useParams();
@@ -119,7 +118,7 @@ const TaskColumn = ({checkCard, updateCard, addNewCard, updateColumnTitle, remov
                         </div>
                     </Form>
                     :    
-                    <h5 className="task-column-title" onClick={() => setShowInputName(true)}>{column.title}</h5>
+                    <h3 onClick={() => setShowInputName(true)}>{column.title}</h3>
                     }
                     <div className="column-setup" onClick={() => setShowOption("column-option")}>
                         <i className="bi bi-three-dots"></i>
@@ -162,7 +161,7 @@ const TaskColumn = ({checkCard, updateCard, addNewCard, updateColumnTitle, remov
                         <span className="icon">
                             <i className="bi bi-plus-lg"></i>
                         </span>
-                        <span  className="add-card-boutton"> Ajouter une carte</span>
+                        <span> Ajouter une carte</span>
                     </div>
                     }
                 </div>

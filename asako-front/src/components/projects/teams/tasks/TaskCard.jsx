@@ -6,7 +6,6 @@ import moment from "moment";
 import taskService from "services/taskService";
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
 import CardMoveOption from "./CardMoveOption";
-import "assets/css/projects/teams/task-page.scss";
 
 const InfoCardModal = lazy(() => import("./InfoCardModal"));
 

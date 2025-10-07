@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Repositories\ProjectUserProfilRepository;
-use Illuminate\Support\Facades\DB;
 
 class ProjectUserProfilService
 {
@@ -21,19 +20,13 @@ class ProjectUserProfilService
      * @param  mixed $profilId l'ID du profil
      * @return void
      */
-    public function attributeProfil(int $userId, int $projectId, int $profilId) : void
-    {
-        try {
-            $data=[
-                'user_id' => $userId,
-                'project_id' => $projectId,
-                'profil_id' => $profilId,
-                'deleted_at' => null
-            ];
-            $this->projectUserProfilRepository->create($data);
-        } catch (\Exception $e) {
-            throw $e;
-        }
+    public function attributeProfil(int $userId,int $projectId,int $profilId) : void {
+        $data=[
+            'user_id' => $userId,
+            'project_id' => $projectId,
+            'profil_id' => $profilId
+        ];
+        $this->projectUserProfilRepository->create($data);
     }
     
     /**
@@ -60,17 +53,5 @@ class ProjectUserProfilService
      */
     public function removeProfil($userId, $projectId) : void {
         $this->projectUserProfilRepository->delete($userId, $projectId);
-    }
-
-        /**
-     * Récupère l'ID du profil d'un utilisateur dans un projet
-     */
-    public function getProfilId(int $userId, int $projectId): ?int
-    {
-        return DB::table('project_user_profils')
-            ->where('user_id', $userId)
-            ->where('project_id', $projectId)
-            ->whereNull('deleted_at')
-            ->value('profil_id'); // retourne directement l'id ou null
     }
 }

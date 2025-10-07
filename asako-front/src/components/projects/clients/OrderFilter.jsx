@@ -32,7 +32,7 @@ const OrderFilter = ({filtered}) => {
     const loadOptions = async () => {
         try {
             const [members, orderStatus, products] = await Promise.all([
-                teamService.getMembersByProjectId(projectId),
+                teamService.getMemberByProjectId(projectId),
                 orderService.getOrderStatus(projectId),
                 productService.getAllProduct(projectId)
             ]);
@@ -198,7 +198,7 @@ const OrderFilter = ({filtered}) => {
                                 </Form.Select>
                             </Form.Group>
                         </Col>
-                        <Col md={2} className="d-flex align-items-end">
+                        <Col md={2} style={{display: 'flex'}}>
                             <Button variant="secondary" onClick={handleDeleteFilters}>Effacer les filtres</Button>
                         </Col>
                     </Row>

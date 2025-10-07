@@ -12,12 +12,13 @@
         cursor: pointer;
     }
     .body {
-        max-height: 0;
-        opacity: 1;
+        max-height: 0; 
+        opacity: 1; 
         transition: max-height 1s ease-out, opacity 0.2s, padding 1s;
+
     }
     .body.show {
-        max-height: 500px;
+        max-height: 500px; 
         opacity: 1;
     }
     .body.hide {
@@ -26,6 +27,7 @@
         padding: 0;
     }
 }
+
 
 .cash-register-flow__card {
     height: 500px;
@@ -40,14 +42,17 @@
 
 .cash-movement__card {
     .body {
+        height: 850px;
         .cash-movement__table {
+            position: relative;
             table-layout: fixed;
+            max-width: inherit;
             tr {
                 width: inherit;
             }
-
-            td,th {
+            td, th {
                 overflow: hidden;
+                text-overflow: ellipsis;
             }
             td {
                 padding: 10px 15px 2px 15px;
@@ -66,49 +71,37 @@
             }
             .movement_date {
                 width: 8%;
-                text-align: center;
+                text-align: end;
             }
             .responsable {
-                width: 125px;
-                text-wrap: wrap;
+                width: 8%;
             }
             .cash_register {
-                width: 100px;
-                text-align: center;
+                width: 10%;
             }
             .type {
-                width: 80px;
-                text-align: center;
-                .type_badge {
-                    padding: 5px 10px;
-                    text-wrap: wrap;
-                }
+                width: 7%;
             }
             .product {
-                width: 250px;
-                text-wrap: wrap;
-            }
-            .product-wide {
-                width: 27%;
+                width: 20%;
             }
             .supplier {
-                width: 110px;
-                text-wrap: wrap;
+                width: 8%;
             }
             .quantity {
-                width: 70px;
+                width: 4%;
                 text-align: end;
             }
             .unit_price {
-                width: 100px;
+                width: 8%;
                 text-align: end;
             }
             .total_inflow {
-                width: 115px;
+                width: 10%;
                 text-align: end;
             }
             .total_outflow {
-                width: 115px;
+                width: 10%;
                 text-align: end;
             }
             .action {
@@ -116,34 +109,5 @@
                 padding: 12px 15px !important;
             }
         }
-    }
-}
-.page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-
-    h1 {
-        margin: 0; // Pour enlever la marge par défaut si nécessaire
-    }
-}
-.btn-billetage {
-    background: var(--primary-color);
-    border: none;
-    color: var(--font-color-light);
-    height: 1,5rem;
-    border-radius: 5px;
-    padding: 0.3rem 1.25rem;
-    font-size: 1rem;
-    &:not(:disabled):hover {
-        background: white;
-        border: 1px solid var(--primary-color);
-        color: var(--primary-color);
-        transition: all 0.5s ease-in-out;
-    }
-    &:disabled {
-        opacity: 0.7;
-        background-color: (var(--primary-color-disabled));
     }
 }

@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\MemberRole;
 use App\Models\ProjectUserRole;
 use App\Repositories\ProjectUserRoleRepository;
-use Illuminate\Support\Facades\DB;
 
 class ProjectUserRoleService
 {
@@ -22,12 +21,8 @@ class ProjectUserRoleService
      * @param  int $memberId
      * @return void
      */
-    public function updateProjectUserRoles(array $roles, int $memberId, int $projectId) : void{
-        try {
-            $this->projectUserRoleRepository->updateProjectUserRoles($roles, $memberId, $projectId);
-        } catch (\Exception $e) {
-            throw $e;
-        }
+    public function updateProjectUserRoles(array $roles, int $memberId, int $projectId) : void {
+        $this->projectUserRoleRepository->updateProjectUserRoles($roles, $memberId, $projectId);
     }
     
     /**
@@ -44,27 +39,5 @@ class ProjectUserRoleService
         $this->projectUserRoleRepository->deleteUserFromProject($memberId, $projectId);
     }
 
-        /**
-     * Récupère tous les roles d'un membre dans un projet
-     *
-     * @param int $memberId
-     * @param int $projectId
-     * @return array<int>
-     */
-    public function getProjectUserRoles(int $memberId, int $projectId): array
-    {
-        return DB::table('project_user_roles')
-            ->where('user_id', $memberId)
-            ->where('project_id', $projectId)
-            ->pluck('role_id')
-            ->map(fn ($id) => (int) $id)
-            ->toArray();
-    }
-    public function updateStatus(int $userId, int $projectId, int $status): void
-    {
-    ProjectUserRole::forUserProject($userId, $projectId)
-            ->update(['status' => $status]);
-    }
-
-
+    
 }

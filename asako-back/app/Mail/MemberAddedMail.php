@@ -5,6 +5,7 @@ namespace App\Mail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
+use Tymon\JWTAuth\Claims\Subject;
 
 class MemberAddedMail extends Mailable
 {
@@ -15,24 +16,18 @@ class MemberAddedMail extends Mailable
     public $project;
     public $token;
     public $frontendurl;
-    public $roles;
-    public $contact;
-    public $profilName;
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct($sender, $member, $project, $token, $roles, $contact, $profilName)
+    public function __construct($sender, $member, $project, $token)
     {
         $this->sender = $sender;
         $this->project = $project;
         $this->member = $member;
         $this->token = $token;
         $this->frontendurl = env('APP_FRONTEND_URL');
-        $this->roles = $roles;
-        $this->contact = $contact;
-        $this->profilName = $profilName;
     }
 
     /**
@@ -43,16 +38,14 @@ class MemberAddedMail extends Mailable
     public function build()
     {
         return $this
-            ->view('mails.member-added')
-            ->subject("Ajout dans le projet " . $this->project->name)
-            ->with([
-                'member' => $this->member,
-                'project' => $this->project,
-                'token' => $this->token,
-                'base_url' => $this->frontendurl,
-                'roles' => $this->roles,
-                'contact' => $this->contact,
-                'profilName' => $this->profilName,
-            ]);
+        ->view('mails.member-added')
+        ->subject("Ajout dans le projet " . $this->project->name)
+        ->with([
+            'sender' => $this->sender,
+            'member' => $this->member,
+            'project' => $this->project,
+            'token' => $this->token,
+            'base_url' => $this->frontendurl
+        ]);
     }
 }

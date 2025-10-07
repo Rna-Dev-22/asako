@@ -30,15 +30,6 @@ class CashRegisterController extends ConnectedController
         }
     }
 
-    public function getProjectTotalFlowById(Request $request, int $projectId) : JsonResponse {
-        try {
-            return response()->json($this->cashRegisterService->getProjectTotalFlowById($projectId));
-        } 
-        catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage(), 500]);
-        }
-    }
-
     public function getAllCashRegisterByProject(int $projectId) : JsonResponse {
         try {
             return response()->json($this->cashRegisterService->getAllByProject($projectId));

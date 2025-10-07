@@ -30,7 +30,7 @@ class CreateVOffersFullInfoView extends Migration
             FROM offers o
             JOIN offer_details d
             ON o.id = d.offer_id
-            GROUP BY o.id, o.title;
+            GROUP BY o.id;
         ");
     }
 

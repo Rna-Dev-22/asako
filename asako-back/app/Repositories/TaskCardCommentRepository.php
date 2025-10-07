@@ -19,9 +19,7 @@ class TaskCardCommentRepository
     }
 
     public function findByCardId(int $cardId) : Collection {
-        return $this->modelLib
-        ->where('task_card_id', $cardId)
-        ->where('deleted_at', null)
+        return $this->modelLib->where('task_card_id', $cardId)
         ->orderBy('send_at', 'desc')
         ->get();
     }
