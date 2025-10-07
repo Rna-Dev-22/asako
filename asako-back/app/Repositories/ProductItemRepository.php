@@ -4,7 +4,7 @@ namespace App\Repositories;
 
 use App\Models\ProductItem;
 
-class ProductItemRepository
+class productItemRepository
 {
     public function getAll()
     {
