@@ -9,7 +9,7 @@ class ProductItemController extends Controller
 {
     protected $repo;
 
-    public function __construct(ProductItemRepository $repo)
+    public function __construct(productItemRepository $repo)
     {
         $this->repo = $repo;
     }
