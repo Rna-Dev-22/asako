@@ -15,8 +15,8 @@ const Navbar = ({ changeSize, fullWidth }) => {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const projectTypeIcons = {
-    1: 'bi bi-mortarboard',  // projetType_BOUTIQUE
-    2: 'bi bi-bag',        // projetType_FORMATION
+    1: 'bi bi-mortarboard-fill',  // projetType_FORMATION
+    2: 'bi bi-bag-fill',        // projetType_BOUTIQUE
   };
 
   const loadProjects = () => {
@@ -131,10 +131,10 @@ const Navbar = ({ changeSize, fullWidth }) => {
                       <i 
                         className= {`bi bi-circle-fill me-1 ${currentProject?.id === project.id ? 'current-project-color' : (project.color || 'default-color')}`} 
                       />
-                      <span className="project-item-name">{project.name}</span>
                       <i
                         className={`icon ${projectTypeIcons[project.project_type_id] || 'bi bi-question-circle'} ${currentProject?.id === project.id ? 'current-project-color' : 'default-color'}`} 
                       />
+                      <span className="project-item-name">{project.name}</span>          
                     </Dropdown.Item>
                   ))}
                 </Dropdown.Menu>
