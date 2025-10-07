@@ -60,7 +60,7 @@ jobs:
           key: ${{ secrets.SSH_KEY }}
           port: 22
           source: "./asako-back/*"
-          target: "${{ env.DEPLOY_TARGET }}
+          target: ${{ env.DEPLOY_TARGET }}
           overwrite: true
 
       # --- 6. Tâches Laravel distantes ---
