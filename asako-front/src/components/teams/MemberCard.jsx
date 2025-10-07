@@ -167,7 +167,7 @@ const MemberCard = ({
       <Card.Body className="body">
         <Link
         to={`/projects/${projectId}/members/${member.id}`}
-        style={{ textDecoration: "none", color: "inherit" }}
+        className="member-card-link"
       >
         <div>
           <Row className="member-information mb-3">
