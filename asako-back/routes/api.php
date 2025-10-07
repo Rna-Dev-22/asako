@@ -240,7 +240,7 @@ Route::group([
     Route::get('/{taskCardId}', [TaskController::class, 'getTaskCardById']);
     Route::get('/{cardId}/attachments', [TaskController::class, 'getAttachmentsByCard']);
     Route::post('/{taskCardId}/attachments', [TaskController::class, 'addAttachment']);
-    Route::delete('/{taskCardId}/attachments/{attachementId}', [TaskController::class, 'removeAttachment']);
+    Route::delete('/{cardId}/attachments/{attachmentId}', [TaskController::class, 'removeAttachment']);
     Route::post('/{cardId}/responsible-members', [TaskController::class, 'addResponsible']);
     Route::get('/{cardId}/responsible-members', [TaskController::class, 'getResponsibleMembers']);
     Route::get('/{taskCardId}/responsible-members-paginated', [TaskController::class, 'getResponsibleMembersPaginated']);
