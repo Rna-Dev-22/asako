@@ -6,7 +6,8 @@
         }
     }
     .clients-search-box {
-        max-width: 350px;
+        width: 30%; 
+        max-width: 500px; 
         margin: 20px 0;
     }
 
@@ -14,11 +15,15 @@
         position: relative;
         display: flex; 
         align-items: center; 
+        width: 100%; 
+
 
         .form-control {
+            width: 100%;
             padding-left: 35px; 
             padding-right: 35px;
             border-radius: 20px; 
+            height: 38px; 
             border-color: var(--border-color); 
             transition: all 0.2s ease-in-out;
         }
