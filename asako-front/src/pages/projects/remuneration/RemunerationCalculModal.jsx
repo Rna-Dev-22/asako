@@ -6,6 +6,7 @@ import { useParams } from "react-router-dom/cjs/react-router-dom.min";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import { renderMoisAnnee } from 'helpers';
 import "../../../assets/css/projects/cashing/remunerationCalculModal.scss";
+import { formatMGA } from "utils/NumberFormatter";
 
 const RemunerationCalculModal = ({ show, onClose, selectedMonth, selectedYear }) => {
   const { projectId } = useParams();
@@ -98,7 +99,7 @@ const RemunerationCalculModal = ({ show, onClose, selectedMonth, selectedYear })
               </div>
               <div className="mb-3">
                 <div className="remu-label">Bénéfice total de ce mois (Ar):</div>
-                <div className="benefice">{beneficeTotal.toLocaleString()}</div>
+                <div className="benefice">{formatMGA(beneficeTotal)}</div>
               </div>
               {!isPerte && (
                 <>
@@ -133,7 +134,7 @@ const RemunerationCalculModal = ({ show, onClose, selectedMonth, selectedYear })
               </Form.Group>
               <div className="remu-label">Montant réparti ({pourcentage}%) (Ar) :</div>
               <div className="montant">
-                {montantPourcentage.toLocaleString()}
+                {formatMGA(montantPourcentage)}
               </div>
               <div>
                 <div className="remu-label">Total points du mois :</div>
@@ -209,7 +210,7 @@ const RemunerationCalculModal = ({ show, onClose, selectedMonth, selectedYear })
                           <td className="fw-500">{emp.first_name} {emp.last_name}</td>
                           <td className="text-center">{emp.total_points}</td>
                           <td className="salaire text-center">
-                            {calculerRemuneration(emp.total_points).toLocaleString()}
+                            {formatMGA(calculerRemuneration(emp.total_points))}
                           </td>
                         </tr>
                       ))}
