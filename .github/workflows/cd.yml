@@ -1,0 +1,81 @@
+name: CD - Deploy React + Laravel (Mutualisé SSH)
+
+on:
+  push:
+    branches:
+      - preprod
+      - release
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    env:
+      DEPLOY_TARGET: ${{ github.ref == 'refs/heads/release' && 'domains/asako.rna-dev.mg/public_html/asako/' || 'domains/preprod-asako.rna-dev.mg/public_html/asako/' }}
+
+    steps:
+      # --- 1. Récupération du code ---
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # --- 2. Build du frontend React ---
+      - name: Setup Node
+        uses: actions/setup-node@v3
+        with:
+          node-version: 16
+      - name: Install React dependencies
+        working-directory: ./asako-front
+        run: npm install --legacy-peer-deps
+      - name: Build React
+        working-directory: ./asako-front
+        env:
+          REACT_APP_API_URL: ${{ secrets.REACT_APP_API_URL }}
+        run: CI=false npm run build
+
+      # --- 3. Déploiement du frontend ---
+      - name: Deploy React build via SSH
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: 22
+          source: "./asako-front/build/"
+          target: ${{ env.DEPLOY_TARGET }}
+          overwrite: true
+
+      # --- 4. Clean up ---
+      - name: Cleanup unwanted dirs before deploy
+        run: |
+          rm -rf ./asako-back/vendor
+          rm -rf ./asako-back/node_modules
+          rm -rf ./asako-back/.git
+
+      # --- 5. Déploiement du backend Laravel ---
+      - name: Deploy Laravel code via SSH
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: 22
+          source: "./asako-back/*"
+          target: ${{ env.DEPLOY_TARGET }}
+          overwrite: true
+
+      # --- 6. Tâches Laravel distantes ---
+      - name: Run Laravel commands over SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}           # clé privée au lieu du mot de passe
+          script: |
+            cd ${{ env.DEPLOY_TARGET }}/asako-back/
+            composer install --no-dev --optimize-autoloader
+            cp -n .env.example .env
+            php artisan key:generate
+            php artisan migrate --force
+            php artisan config:cache
+            php artisan route:cache
+            php artisan view:cache
