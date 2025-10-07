@@ -1,4 +1,4 @@
-import { useProfil } from "contexts/ProfilContext";
+import { useProfil } from "contexts/ProfilContext.jsx";
 import React, { useState } from "react"
 import moment from 'moment';
 import 'moment/locale/fr';
@@ -17,12 +17,12 @@ const TaskCommentWrapper = ({ commentIndex, comment, card, reload, remove }) => 
 
     const handleDelete = () => {
         taskService.deleteComment(projectId, card.task_column_id, card.id, comment.id)
-        .then(() => {
-            remove(commentIndex);
-            setFormComment("");
-            setShowInput(false);
-        })
-        .catch(error => console.error(error));
+            .then(() => {
+                remove(commentIndex);
+                setFormComment("");
+                setShowInput(false);
+            })
+            .catch(error => console.error(error));
     }
 
     const handleModify = (event) => {
@@ -76,7 +76,7 @@ const TaskCommentWrapper = ({ commentIndex, comment, card, reload, remove }) => 
                 </div>
                 {canDoAction() && 
                     <div className="action">
-                    <span onClick={() => setShowInput(true)}>Modifier</span> . <span onClick={handleDelete}>Supprimer</span>
+                        <span onClick={() => setShowInput(true)}>Modifier</span> . <span onClick={handleDelete}>Supprimer</span>
                     </div>
                 }
                 </>

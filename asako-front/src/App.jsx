@@ -1,0 +1,36 @@
+import React from 'react';
+import { Route, Switch, Redirect } from 'react-router-dom';
+import { ToastContainer } from 'react-toastify';
+import Home from './pages/client/home/Home.jsx';
+import Login from './pages/client/home/Login.jsx';
+import Sign from './pages/client/home/Sign.jsx';
+import ProjectRoute from './routes/ProjectRoute.jsx';
+import DefinePassword from 'pages/client/home/DefinePassword.jsx';
+import { ProfilProvider } from 'contexts/ProfilContext.jsx';
+import ProjectPage from 'pages/admin/ProjectPage.jsx';
+import "bootstrap-icons/font/bootstrap-icons.css";
+import './App.scss';
+import "./index.scss";
+import 'react-toastify/dist/ReactToastify.css';
+import MemberDetailsPage from 'components/teams/MemberDetailsPage.jsx'; 
+import Catalogue from 'pages/admin/CatalogueClient .jsx';
+
+export default function App() {
+  return (
+    <> 
+      <ProfilProvider>
+        <ToastContainer limit={3}/>
+        <Switch>
+            <Route path="/home" component={ Home } />
+            <Route path="/members/define-password/:token" component={ DefinePassword } />
+            <Route path="/login" component={ Login } />
+            <Route path="/sign" component={ Sign } />
+            <Route exact path="/projects/choose" component={ProjectPage} />
+            <Route path="/catalogue/:name" component={Catalogue} />
+            <Route path="/projects/:projectId" component={ProjectRoute} />
+            <Redirect to="/home"/>  
+        </Switch>
+      </ProfilProvider>
+    </>
+  );
+}

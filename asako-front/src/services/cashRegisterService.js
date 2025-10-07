@@ -34,7 +34,10 @@ const cashRegisterService = {
      */
     updateCashRegister: async (data, projectId, cashRegisterId) => {
         await getAxiosInstance().put(`v1/projects/${projectId}/cash-registers/${cashRegisterId}`, data);
-    }
+    },
+    getAllByProject: (projectId) => {
+        return getAxiosInstance().get(`/v1/projects/${projectId}/cash-registers`);
+    },
 
 }
 

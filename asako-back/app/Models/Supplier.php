@@ -10,7 +10,7 @@ class Supplier extends Model
     use HasFactory;
 
     public $timestamps = false;
-    public const SUPPLIER_PAGINATION = 6;
+    public const SUPPLIER_PAGINATION = 16;
 
     protected $fillable = [
         'name', 'location', 'contact', 'opening_time', 'project_id'

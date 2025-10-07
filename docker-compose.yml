@@ -1,5 +1,6 @@
 services:
   asako-backend:
+    container_name: asako-backend
     build:
       context: ./asako-back
     ports:
@@ -7,9 +8,10 @@ services:
     volumes:
       - ./asako-back:/var/www/html
     depends_on:
-      - db
+      - mariadb
 
   asako-frontend:
+    container_name: asako-frontend
     build:
       context: ./asako-front
     ports:
@@ -23,17 +25,19 @@ services:
     depends_on:
       - asako-backend
 
-  db:
-    image: mysql:8
-    ports:
-      - "2225:3306"
+  mariadb:
+    image: mariadb:10.11.9
+    container_name: mariadb_container
+    restart: always
     environment:
       MYSQL_ROOT_PASSWORD: asako
       MYSQL_DATABASE: asako
       MYSQL_USER: asako
       MYSQL_PASSWORD: asako
+    ports:
+      - "2226:3306"
     volumes:
-      - db_data:/var/lib/mysql
+      - mariadb_data:/var/lib/mysql
 
 volumes:
-  db_data:
+  mariadb_data:

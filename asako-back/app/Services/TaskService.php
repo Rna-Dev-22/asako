@@ -7,16 +7,20 @@ use App\Models\TaskCardAttachment;
 use App\Models\TaskCardComment;
 use App\Models\TaskCardMember;
 use App\Models\TaskColumn;
+use App\Models\TaskCardResponsibleMember;
 use App\Models\VTaskCardCommentLib;
 use App\Models\VTaskCardCommentsLib;
 use App\Models\VTaskCardFullInfo;
 use App\Models\VTaskCardsLib;
 use App\Models\VTaskColumnsGlobalInfo;
 use App\Models\VTaskColumnWithNbCard;
-use Carbon\Carbon;
+use App\Repositories\TaskCardResponsibleRepository;
+use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
+use App\Repositories\TaskRepository; 
+
 
 class TaskService {
     protected $taskCardService;
@@ -26,6 +30,8 @@ class TaskService {
     protected $taskCardMemberService;
     protected $taskCardAttachmentService;
     protected $notificationService;
+    protected $taskCardResponsibleRepository;
+    protected $taskRepository;
 
     public function __construct(
         TaskCardService $taskCardService, 
@@ -34,7 +40,9 @@ class TaskService {
         UserService $userService, 
         TaskCardMemberService $taskCardMemberService,
         NotificationService $notificationService,
-        TaskCardAttachmentService $taskCardAttachmentService)
+        TaskCardAttachmentService $taskCardAttachmentService,
+        TaskCardResponsibleRepository $taskCardResponsibleRepository,
+        TaskRepository $taskRepository)
     {
         $this->taskCardService = $taskCardService;
         $this->taskColumnService = $taskColumnService;
@@ -43,6 +51,8 @@ class TaskService {
         $this->taskCardMemberService = $taskCardMemberService;
         $this->taskCardAttachmentService = $taskCardAttachmentService;
         $this->notificationService = $notificationService;
+        $this->taskCardResponsibleRepository = $taskCardResponsibleRepository;
+        $this->taskRepository = $taskRepository;
     }
 
     public function deleteCard(int $cardId, $columnId) : void {
@@ -81,8 +91,7 @@ class TaskService {
         return $this->taskCardAttachmentService->getAttachmentsByCard($cardId);
     }
 
-    public function addAttachment($attachment, int $userId,  int $projectId, int $columnId, int $cardId) : void {
-
+    public function addAttachment($attachment, int $userId,  int $projectId, int $columnId, int $cardId) : void {     
         $path = 'tasks/' . $projectId . '/' . $columnId . '/' . $cardId;
         DB::transaction(function () use ($path, $attachment, $cardId, $userId, $projectId) {
             $filePath = $attachment['attachment']->store($path, 's3', 'public');
@@ -97,7 +106,6 @@ class TaskService {
             $notification = $this->notificationService->getNewAttachmentNotif($cardId);
             $this->notificationService->notifyMembers($projectId, $cardId, $notification);
         });
-        
     }
 
     public function changeColumnPosition(int $columnId, int $projectId, int $position) : void {
@@ -108,10 +116,18 @@ class TaskService {
         return $this->taskColumnService->getColumnNumberInProject($projectId);
     }    
     
-
-    public function moveCard(int $cardId, int $columnId, int $position) : void {
+    /**
+     * Déplace une carte et met à jour la colonne des responsables associés
+     *
+     * @param int $cardId
+     * @param int $columnId
+     * @param int $position
+     * @return void
+     */
+    public function moveCard(int $cardId, int $columnId, int $position) : void
+    {
         $this->taskCardService->moveCard($cardId, $columnId, $position);
-    } 
+    }
 
     public function getTaskColumnById($columnId) : VTaskColumnWithNbCard {
         return $this->taskColumnService->getById($columnId);
@@ -261,4 +277,95 @@ class TaskService {
         $data['position'] = $this->taskColumnService->getById($columnId)->nb_card + 1;
         return $this->taskCardService->AddNewTaskCard($data);
     }
+    
+    public function addResponsible(array $data): TaskCardResponsibleMember
+    {
+        $responsible = $this->taskCardResponsibleRepository->createOrRestore($data);
+        return $responsible;
+    }
+    public function getResponsibleMembers(int $projectId, int $columnId, int $cardId): array
+    {
+        $responsibles = $this->taskCardResponsibleRepository
+            ->findByCardDetails($projectId, $columnId, $cardId);
+
+        return $responsibles
+            ->map(function (TaskCardResponsibleMember $item) {
+                return [
+                    'user_id'        => $item->user_id,
+                    'first_name'     => $item->user->first_name,
+                    'last_name'      => $item->user->last_name,
+                    'point'          => (int) $item->point,
+                    'column_title'   => $item->taskColumn->title,
+                    'task_column_id' => $item->task_column_id,
+                    'created_at'     => $item->created_at
+                                        ? Carbon::parse($item->created_at)->toDateTimeString()
+                                        : null,
+                ];
+            })
+            ->toArray();
+    }
+    
+
+   public function updateResponsiblePoint(float $point, ?string $createdAt, int $projectId, int $columnId, int $cardId, int $userId): bool
+    {
+        $createdAtCarbon = null;
+        if ($createdAt) {
+            try {
+                $createdAtCarbon = \Illuminate\Support\Carbon::parse($createdAt);
+            } catch (\Exception $e) {
+                throw new \InvalidArgumentException("Format de date invalide pour 'created_at'");
+            }
+        }
+
+        $updated = $this->taskCardResponsibleRepository->updatePoint(
+            $cardId,
+            $userId,
+            $columnId,
+            $point,
+            $createdAtCarbon
+        );
+
+        DB::commit();
+        return $updated;
+    }
+    public function deleteResponsible(int $cardId, int $userId, int $taskColumnId): bool
+    {
+        return $this->taskCardResponsibleRepository->deleteResponsible($cardId, $userId, $taskColumnId);
+    }
+
+    public function searchResponsibleMembers($projectId, $columnId, $cardId, $search, $column)
+    {
+        return $this->taskCardResponsibleRepository->searchResponsibleMembers($projectId, $columnId, $cardId, $search, $column);
+    }
+
+    public function getPointsByResponsible($cardId)
+    {
+        return $this->taskCardResponsibleRepository->getPointsByResponsible($cardId);
+    }
+
+    public function getResponsibleMembersPaginated($projectId, $taskColumnId, $taskCardId, $search = '', $perPage = 5)
+    {
+        return $this->taskCardResponsibleRepository->findByCardPaginated(
+            $projectId, $taskColumnId, $taskCardId, $search, $perPage
+        );
+    }    
+      
+    public function getProjectRemunerationsPaginated(
+    $projectId,
+    $perPage = 5,
+    $page = 1,
+    $filters = [],
+    $year = null,
+    $month = null
+) {
+    return $this->taskCardResponsibleRepository->getRemunerationsByProjectPaginated(
+        $projectId, $perPage, $page, $filters, $year, $month
+    );
+}
+
+    public function getRemunerationFilterOptions($projectId)
+    {
+        return $this->taskCardResponsibleRepository->getRemunerationFilterOptions($projectId);
+    }
+    
 }

@@ -23,9 +23,20 @@ class CashMovementRepository
         return $this->vCashMovementLib->find($cashMovementId);
     }
 
+    public function findAllProductsByProject(int $projectId) {
+        return $this->vCashMovementLib
+            ->where('project_id', $projectId)
+            ->select('product')
+            ->distinct()
+            ->orderBy('product')
+            ->pluck('product'); 
+    }
+
     public function findFilteredByProject(array $filters, int $projectId) : LengthAwarePaginator {
         $query = $this->vCashMovementLib->where('project_id', $projectId);
-        if (isset($filters['member_id'])) { $query->where('member_id', $filters['member_id']); }
+        if (isset($filters['member_id'])) {
+            $query->where('member_id', $filters['member_id']);
+        }
         if (isset($filters['movement_date'])) {
             $query->whereDate('movement_date', $filters['movement_date']);
         }
@@ -38,21 +49,30 @@ class CashMovementRepository
                 $query->where('movement_date', '<=', $filters['end_date']);
             }
         }
+        if (isset($filters['product']) && !empty($filters['product'])) {
+            $query->where('product', 'like', '%' . $filters['product'] . '%');
+        }
+    
+    $normalizeToArray = function($val) {
+        if ($val === null) return [];
+        return is_array($val) ? $val : [$val];
+    };
+
         if (isset($filters['members'])) {
-            $query->whereIn('member_id', $filters['members']);
+            $query->whereIn('member_id', $normalizeToArray($filters['members']));
         }
 
         if (isset($filters['cash_movement_types'])) {
-            $query->whereIn('cash_movement_type_id', $filters['cash_movement_types']);
+            $query->whereIn('cash_movement_type_id', $normalizeToArray($filters['cash_movement_types']));
         }
         if (isset($filters['cash_registers'])) {
-            $query->whereIn('cash_register_id', $filters['cash_registers']);
+            $query->whereIn('cash_register_id', $normalizeToArray($filters['cash_registers']));
         }
         if (isset($filters['product'])) {
             $query->where('product', 'like', '%' . $filters['product'] . '%');
         }
         if (isset($filters['supplier_id'])) {
-            $query->whereIn('supplier_id', $filters['supplier_id']);
+            $query->whereIn('supplier_id', $normalizeToArray($filters['supplier_id']));
         }
         if (isset($filters['quantity'])) {
             $query->where('quantity', $filters['quantity']);
@@ -78,8 +98,7 @@ class CashMovementRepository
         if (isset($filters['project_id'])) {
             $query->where('project_id', $filters['project_id']);
         }
-        $query->orderBy('movement_date', 'desc');
-        $query->orderBy('id','desc');
+        $query->orderBy('movement_date', 'desc')->orderBy('id','desc');
         return $query->paginate(CashMovement::CASH_MOVEMENT_PAGINATION);
     }
         

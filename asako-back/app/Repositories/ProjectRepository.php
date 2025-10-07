@@ -6,9 +6,11 @@ use App\Models\Project;
 use App\Models\VActiveProjectLibAll;
 use App\Models\VProjectsFlow;
 use App\Models\VProjectsWithUserProfil;
+use App\Models\ViewActiveProjectsWithUser;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
+use App\Models\RemunerationFixe;
+use App\Models\ProjectUserRole;
 
 class ProjectRepository
 {
@@ -16,21 +18,32 @@ class ProjectRepository
     protected $vActiveProjectLibAll;
     protected $vProjectFlow;
     protected $vProjectsWithUserProfil;
+    protected $viewActiveProjectsWithUser;
 
-    public function __construct(Project $model, VActiveProjectLibAll $vActiveProjectLibAll, VProjectsFlow $vProjectFlow, VProjectsWithUserProfil $vProjectsWithUserProfil)
+    public function __construct(Project $model, VActiveProjectLibAll $vActiveProjectLibAll, VProjectsFlow $vProjectFlow, VProjectsWithUserProfil $vProjectsWithUserProfil, ViewActiveProjectsWithUser $viewActiveProjectsWithUser)
     {
         $this->model = $model;
         $this->vActiveProjectLibAll = $vActiveProjectLibAll;
         $this->vProjectFlow = $vProjectFlow;
         $this->vProjectsWithUserProfil = $vProjectsWithUserProfil;
+        $this->viewActiveProjectsWithUser = $viewActiveProjectsWithUser;
     }
 
-    public function findUserProfilInProject(int $projectId, int $userId) : VProjectsWithUserProfil{
+    public function findUserProfilInProject(int $projectId, int $userId): ?VProjectsWithUserProfil {
         return $this->vProjectsWithUserProfil->where([
-            'id' => $projectId,
-            'user_id' => $userId
-        ])
-        ->first();
+                'id' => $projectId,
+                'user_id' => $userId
+            ])
+            ->first();
+    }
+    public function findUserRoleIdsInProject(int $projectId, int $userId): array
+    {
+        return ProjectUserRole::query()
+            ->active()
+            ->forUserProject($userId, $projectId)
+            ->pluck('role_id')
+            ->map(fn ($id) => (int) $id)
+            ->toArray();
     }
     
     public function findFlowById($projectId) : VProjectsFlow {
@@ -58,13 +71,13 @@ class ProjectRepository
     }
 
     /**
-     * Recherche les projects libellé d'un client
+     * Recherche les projects libellé d'un utilisateur
      *
-     * @param int $clientId l'identifiant du client
-     * @returns une collection des projets appartenant au client
+     * @param int $userId l'identifiant de l'utilisateur
+     * @return Collection
      */
-    public function findLabelledByClient($clientId) : Collection {
-        return $this->vProjectsWithUserProfil->where(['user_id' => $clientId])->get();
+    public function findLabelledByClient(int $userId): Collection{
+        return $this->viewActiveProjectsWithUser->where('user_id', $userId)->get();
     }
 
     /**
@@ -83,10 +96,13 @@ class ProjectRepository
      * @param Array $data les nouvelles informations du projet
      * @return void
      */
-    public function update($data, $id) : void {
+    public function update($data, $id) : Project
+    {
         $project = $this->model->findOrFail($id);
         $project->update($data);
+        return $project; 
     }
+
 
     /**
      * Supprime le projet 
@@ -97,5 +113,19 @@ class ProjectRepository
         $project = $this->model->findOrFail($id);
         $project->update(['deleted_at' => Carbon::now()]);
     }
+    
+    public function findProjectModelById($projectId): Project
+    {
+        return $this->model->findOrFail($projectId);
+    }
+
+    public function findRemunerationFixeByUserAndProject($projectId, $userId): ?RemunerationFixe
+    {
+        return RemunerationFixe::where('project_id', $projectId)
+            ->where('user_id', $userId)
+            ->orderByDesc('id')
+            ->first();
+    }
+
 
 }

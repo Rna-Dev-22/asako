@@ -209,9 +209,8 @@ code {
 }
 
 .pagination {
-  position: absolute;
-  bottom: 15px;
-  right: 15px;
+  display: flex;
+  justify-content: flex-end;
   .visually-hidden {
     position: absolute;
     width: 1px;
@@ -222,21 +221,18 @@ code {
     clip: rect(0, 0, 0, 0);
     border: 0;
   }
-}
-
-.pagination .page-item.active .page-link {
-  background-color: var(--primary-color) !important; /* Couleur de l'élément actif */
-  border-color: var(--primary-color) !important;
-  color: white;
-}
-
-.pagination .page-link {
-  color: var(--primary-color); /* Couleur des liens de pagination */
-}
-
-.pagination .page-link:hover {
-  background-color: var(--primary-color-darker) !important; /* Couleur au survol */
-  color: white;
+  .page-item.active .page-link {
+    background-color: var(--primary-color) !important; /* Couleur de l'élément actif */
+    border-color: var(--primary-color) !important;
+    color: white;
+  }
+  .page-link {
+    color: var(--primary-color); /* Couleur des liens de pagination */
+  }
+  .page-link:hover {
+    background-color: var(--primary-color-darker) !important; /* Couleur au survol */
+    color: white;
+  }
 }
 
 .purple-color {
@@ -252,3 +248,9 @@ code {
       opacity: 1;
   }
 }
+
+.clickable-name {
+  cursor: pointer;
+  color: var(--primary-color);
+}
+.clickable-name:hover { opacity: .85; }

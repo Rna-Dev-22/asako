@@ -9,10 +9,13 @@ use App\Http\Requests\MoveColumnRequest;
 use App\Http\Requests\TaskCardPeriodeRequest;
 use App\Http\Requests\TaskCardRequest;
 use App\Http\Requests\TaskColumnRequest;
+use App\Http\Requests\TaskResponsibleRequest;
 use App\Services\TaskService;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class TaskController extends ConnectedController
 {
@@ -212,16 +215,30 @@ class TaskController extends ConnectedController
             return $this->responseWithErrorAndDefaultMessage($e);
         }
     }
-        
-    /**
-     * addComment Ajoute un nouveau commentaire dans les cartes
-     *
-     * @param  mixed $request
-     * @param  mixed $projectId
-     * @param  mixed $columnId
-     * @param  mixed $cardId
-     * @return JsonResponse
-     */
+
+    public function addResponsible(TaskResponsibleRequest $request): JsonResponse
+    {
+        $data = $request->validated();
+        try {
+            $responsible = $this->taskService->addResponsible(
+                $data               
+            );
+            return response()->json($responsible);
+        } catch (\Exception $e) {
+            return $this->responseWithErrorAndDefaultMessage($e);
+        }
+    }
+
+    public function getResponsibleMembers(int $projectId, int $columnId, int $cardId): JsonResponse
+    {
+        try {
+            $members = $this->taskService->getResponsibleMembers($projectId, $columnId, $cardId);
+            return response()->json($members);
+        } catch (\Exception $e) {
+            return $this->responseWithErrorAndDefaultMessage($e);
+        }
+    }
+
     public function addComment(CommentToCardRequest $request, int $projectId, int $columnId, int $cardId) : JsonResponse {
         $comment = $request->validated();
         try {
@@ -233,32 +250,15 @@ class TaskController extends ConnectedController
         }
     }
 
-    /**
-     * getTaskCardById Récupère toutes les informations d'une carte par son id
-     *
-     * @param  mixed $projectId
-     * @param  mixed $columnId
-     * @param  mixed $cardId
-     * @return JsonResponse
-     */
     public function getTaskCardById(int $projectId, int $columnId, int $cardId) : JsonResponse {
         try {
             $taskCard = $this->taskService->getTaskCardById($cardId);
             return response()->json($taskCard);
         } catch (Exception $e) {
-            return response()->json($e);
+            return $this->responseWithErrorAndDefaultMessage($e);
         }
     }
     
-    /**
-     * updateCardPeriode Met à jour la période d'execution de la carte
-     *
-     * @param  mixed $request
-     * @param  mixed $projectId
-     * @param  mixed $columnId
-     * @param  mixed $cardId
-     * @return JsonResponse
-     */
     public function updateCardPeriode(TaskCardPeriodeRequest $request, int $projectId, int $columnId, int $cardId) : JsonResponse {
         try {
             $data = $request->validated();
@@ -269,14 +269,6 @@ class TaskController extends ConnectedController
         }
     }
         
-    /**
-     * updateCardDescription Met à jour la description d'une carte dans une colonne
-     *
-     * @param  mixed $request
-     * @param  mixed $projectId
-     * @param  mixed $taskCardId
-     * @return JsonResponse
-     */
     public function updateCardDescription(Request $request, int $projectId, int $columnId, int $taskCardId) : JsonResponse {
         try {
             $description = $request->input('description');
@@ -287,11 +279,10 @@ class TaskController extends ConnectedController
         }
     }
 
-
     /**
      * getTasks Récupère toutes les colonnes et cartes dans un projet
      *
-     * @param  mixed $projectId
+     * @param int $projectId
      * @return JsonResponse
      */
     public function getTasks(int $projectId) : JsonResponse {
@@ -302,14 +293,7 @@ class TaskController extends ConnectedController
             return $this->responseWithErrorAndDefaultMessage($e);
         }
     }
-    
-    /**
-     * addColumnToProject 
-     *
-     * @param  mixed $request
-     * @param  mixed $projectId
-     * @return JsonResponse
-     */
+
     public function addColumnToProject(TaskColumnRequest $request, int $projectId) : JsonResponse {
         try {
             $taskColumn = $request->validated();
@@ -330,5 +314,142 @@ class TaskController extends ConnectedController
         }
     }
 
-    
+   public function deleteResponsible(int $projectId, $columnId, int $cardId, $userId): JsonResponse
+    {
+        $userId = (int) $userId;
+        $columnId = (int) $columnId;
+        try {
+            $success = $this->taskService->deleteResponsible($cardId, $userId, $columnId);
+            if ($success) {
+                return response()->json(['message' => 'Responsable supprimé avec succès'], 200);
+            }
+            return response()->json(['message' => 'Responsable non trouvé'], 404);
+        } catch (Exception $e) {
+            return $this->responseWithErrorAndDefaultMessage($e );
+        }
+    }
+
+    public function updateResponsiblePoint(Request $request, int $projectId, int $columnId, int $cardId, int $userId, string $point): JsonResponse
+    {
+        $validated = $request->validate([
+            'point' => 'required|numeric|min:1',
+            'created_at' => 'nullable|date_format:Y-m-d\TH:i'
+        ]);
+
+        try {
+            $updated = $this->taskService->updateResponsiblePoint(
+                (float) $validated['point'],
+                $validated['created_at'] ?? null,
+                $projectId,
+                $columnId,
+                $cardId,
+                $userId
+            );
+
+            return $updated
+                ? response()->json(['message' => 'Point et date mis à jour avec succès'])
+                : response()->json(['message' => 'Membre ou carte introuvable'], 404);
+        } catch (\Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
+        }
+    }
+    /**
+     * Recherche des responsables par nom et colonne.
+     */
+    public function searchResponsibleMembers(Request $request, int $projectId, int $columnId, int $cardId): JsonResponse
+    {
+        try {
+            $search = $request->input('search', '');
+            $column = $request->input('column', '');
+            $members = $this->taskService->searchResponsibleMembers($projectId, $columnId, $cardId, $search, $column);
+            return response()->json($members);
+        } catch (\Exception $e) {
+            return $this->responseWithErrorAndDefaultMessage($e);
+        }
+    }
+
+    /**
+     * Récupère les points par responsable pour une carte donnée.
+     */
+    public function getPointsByResponsible(int $projectId, int $columnId, int $cardId): JsonResponse
+    {
+        try {
+            $points = $this->taskService->getPointsByResponsible($cardId);
+            return response()->json($points);
+        } catch (\Exception $e) {
+            return $this->responseWithErrorAndDefaultMessage($e);
+        }
+    }
+
+    /**
+     * Liste paginée des responsables assignés à une carte.
+     */
+    public function getResponsibleMembersPaginated(Request $request, int $projectId, int $taskColumnId, int $taskCardId): JsonResponse
+    {
+        try {
+            $perPage = (int) $request->get('per_page', 5);
+            $search = $request->get('search', '');
+
+            $result = $this->taskService->getResponsibleMembersPaginated(
+                $projectId, $taskColumnId, $taskCardId, $search, $perPage
+            );
+
+            $data = $result->getCollection()->map(function ($item) {
+                return [
+                    'id'            => $item->id,
+                    'first_name'    => $item->user->first_name,
+                    'last_name'     => $item->user->last_name,
+                    'column_title'  => $item->taskColumn->title,
+                    'created_at'    => $item->created_at,
+                    'point'         => $item->point,
+                    'user_id'       => $item->user_id,
+                    'task_column_id'=> $item->task_column_id,
+                ];
+            })->values();
+
+            return response()->json([
+                'data'         => $data,
+                'current_page' => $result->currentPage(),
+                'last_page'    => $result->lastPage(),
+                'per_page'     => $result->perPage(),
+                'total'        => $result->total(),
+            ]);
+        } catch (\Exception $e) {
+            return $this->responseWithErrorAndDefaultMessage($e);
+        }
+    }
+
+    public function getProjectRemunerationsPaginated(Request $request, int $projectId): JsonResponse
+    {
+        try {
+            $page = $request->get('page', 1);
+            $perPage = $request->get('per_page', 5);
+            $year = $request->get('year');
+            $month = $request->get('month');
+            $filters = [
+                'name' => trim($request->get('name', '')),
+                'profil' => $request->get('profil', ''),
+                'role' => $request->get('role', ''),
+            ];
+
+            $remunerations = $this->taskService->getProjectRemunerationsPaginated(
+                $projectId, $perPage, $page, $filters, $year, $month
+            );
+
+            return response()->json($remunerations);
+        } catch (\Exception $e) {
+            return $this->responseWithErrorAndDefaultMessage($e);
+        }
+    }
+
+    public function getRemunerationFilterOptions(int $projectId): JsonResponse
+    {
+        try {
+            $options = $this->taskService->getRemunerationFilterOptions($projectId);
+            return response()->json($options);
+        } catch (\Exception $e) {
+            return $this->responseWithErrorAndDefaultMessage($e);
+        }
+    }
+        
 }

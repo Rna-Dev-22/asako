@@ -1,0 +1,191 @@
+import React, { useEffect, useState, useMemo } from "react";
+import { Col, Form, Modal, Row, Spinner } from "react-bootstrap";
+import FormText from "components/FormText.jsx";
+import clientsService from "services/clientsService";
+import { useParams } from "react-router-dom";
+import notifyService from "services/notifyService";
+
+const ModifyClientModal = ({ client, loadData }) => {
+  const { projectId } = useParams();
+
+  // State UI
+  const [show, setShow] = useState(false);
+  const [loadSubmit, setLoadSubmit] = useState(false);
+  const [errors, setErrors] = useState({});
+
+  // FormData
+  const [formData, setFormData] = useState({
+    nom: "",
+    email: "",
+    telephone: "",
+    adresse: "",
+  });
+
+  // Pré-remplissage initial lors de l’ouverture
+  const handleShow = () => {
+    setShow(true);
+    setErrors({});
+    setFormData({
+      nom: client?.nom ?? "",
+      email: client?.email ?? "",
+      telephone: client?.telephone ?? "",
+      adresse: client?.adresse ?? "",
+    });
+  };
+
+  const handleClose = () => setShow(false);
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const showError = (field) =>
+    errors[field] && errors[field].length > 0 ? errors[field][0] : null;
+
+  const isClientModified = useMemo(() => {
+    if (!client) return false;
+    return (
+      formData.nom !== (client.nom ?? "") ||
+      formData.email !== (client.email ?? "") ||
+      formData.telephone !== (client.telephone ?? "") ||
+      formData.adresse !== (client.adresse ?? "")
+    );
+  }, [formData, client]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoadSubmit(true);
+    setErrors({});
+
+    if (!isClientModified) {
+      notifyService.info("Aucune modification détectée.");
+      setLoadSubmit(false);
+      return;
+    }
+
+    try {
+      await clientsService.updateClient(formData, client.id, projectId);
+
+      notifyService.success(
+        <div>
+          <strong>{formData.nom}</strong> a été modifié avec succès.
+        </div>
+      );
+
+      handleClose();
+      if (typeof loadData === "function") loadData();
+    } catch (error) {
+      setErrors(error?.response?.data?.errors || {});
+      notifyService.error(
+        <div>
+          <strong>Erreur lors de la modification du client.</strong>
+          <br />
+          Veuillez vérifier les champs.
+        </div>
+      );
+    } finally {
+      setLoadSubmit(false);
+    }
+  };
+
+  return (
+    <>
+      <button className="asako-btn-icon asako-btn-primary" onClick={handleShow}>
+        <i className="bi bi-pencil-fill"></i>
+      </button>
+
+      <Modal
+        show={show}
+        onHide={handleClose}
+        centered
+        dialogClassName="asako__modal modify-client__modal"
+        size="lg"
+      >
+        <Modal.Header className="header">
+          <Modal.Title>
+            <h4>Modifier un client</h4>
+          </Modal.Title>
+          <i className="bi bi-x-lg" onClick={handleClose}></i>
+        </Modal.Header>
+
+        <Modal.Body className="form">
+          <Form id="modify-client-form" onSubmit={handleSubmit}>
+            {/* Ligne 1 : Nom */}
+            <Row className="gy-4">
+              <Col md={12}>
+                <FormText
+                  name="nom"
+                  label="Nom"
+                  classIcon="bi bi-person-fill"
+                  placeholder="Nom"
+                  value={formData.nom}
+                  handleChange={handleInputChange}
+                  error={showError("nom")}
+                  autoFocus
+                  required
+                />
+              </Col>
+            </Row>
+
+            {/* Ligne 2 : Email / Téléphone */}
+            <Row className="gy-4 mt-3">
+              <Col md={6}>
+                <FormText
+                  name="email"
+                  label="Email"
+                  classIcon="bi bi-envelope-fill"
+                  placeholder="Adresse électronique"
+                  value={formData.email}
+                  handleChange={handleInputChange}
+                  error={showError("email")}
+                />
+              </Col>
+              <Col md={6}>
+                <FormText
+                  name="telephone"
+                  label="Téléphone"
+                  classIcon="bi bi-phone-fill"
+                  placeholder="Téléphone"
+                  value={formData.telephone}
+                  handleChange={handleInputChange}
+                  error={showError("telephone")}
+                />
+              </Col>
+            </Row>
+
+            {/* Ligne 3 : Adresse */}
+            <Row className="gy-4 mt-3">
+              <Col md={12}>
+                <FormText
+                  name="adresse"
+                  label="Adresse"
+                  classIcon="bi bi-geo-alt-fill"
+                  placeholder="Adresse"
+                  value={formData.adresse}
+                  handleChange={handleInputChange}
+                  error={showError("adresse")}
+                />
+              </Col>
+            </Row>
+          </Form>
+        </Modal.Body>
+
+        <Modal.Footer>
+          <div className="w-100 d-flex justify-content-center">
+            <button
+              type="submit"
+              form="modify-client-form"
+              className="btn btn-primary w-50 d-flex justify-content-center align-items-center"
+              disabled={loadSubmit}
+            >
+              Enregistrer {loadSubmit && <Spinner size="sm" className="ms-2" />}
+            </button>
+          </div>
+        </Modal.Footer>
+      </Modal>
+    </>
+  );
+};
+
+export default ModifyClientModal;

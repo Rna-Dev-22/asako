@@ -123,10 +123,120 @@ const taskService = {
         const response = await getAxiosInstance().post(`v1/projects/${projectId}/task-columns/${columnId}/task-cards`, data);
         return response.data;
     },
+    addResponsible: async (data, projectId, columnId, cardId) => {
+
+    const response = await getAxiosInstance().post(
+        `v1/projects/${projectId}/task-columns/${columnId}/task-cards/${cardId}/responsible-members`,
+        data
+    );
+    return response.data;
+    },
+  
+    getResponsibleMembers: async (projectId, columnId, cardId) => {
+        const response = await getAxiosInstance().get(
+            `v1/projects/${projectId}/task-columns/${columnId}/task-cards/${cardId}/responsible-members`
+        );
+        return response.data;
+    },
+    deleteResponsible: async (projectId, columnId, cardId, userId) => {
+        return (await getAxiosInstance().delete(
+            `v1/projects/${projectId}/task-columns/${columnId}/task-cards/${cardId}/responsible-members/${userId}`
+        )).data;
+    },
+
+
+   updateResponsiblePoint: async (projectId, columnId, cardId, userId, point, createdAt = null) => {
+        const payload = {
+            point,
+        };
+
+        if (createdAt) {
+            payload.created_at = createdAt;
+        }
+
+    return (await getAxiosInstance().put(
+        `v1/projects/${projectId}/task-columns/${columnId}/task-cards/${cardId}/responsible-members/${userId}/${point}`,
+        payload
+    )).data;
+    },
+
 
     getTasks: async(projectId) => {
         const response = await getAxiosInstance().get(`v1/projects/${projectId}/tasks`)
         return response.data;
-    }
+    },
+    searchResponsibleMembers: async (projectId, columnId, cardId, search = '', column = '') => {
+    const params = {};
+        if (search) params.search = search;
+        if (column) params.column = column;
+        const response = await getAxiosInstance().get(
+            `v1/projects/${projectId}/task-columns/${columnId}/task-cards/${cardId}/responsible-members/search`,
+            { params }
+        );
+        return response.data;
+    },
+    getPointsByResponsible: async (projectId, columnId, cardId) => {
+    const response = await getAxiosInstance().get(
+        `v1/projects/${projectId}/task-columns/${columnId}/task-cards/${cardId}/responsible-members/points`
+    );
+    return response.data;
+    },
+    
+    getResponsibleMembersPaginated: async (projectId, taskColumnId, cardId, { search = '', page = 1, perPage = 5 }) => {
+    const params = { search, page, per_page: perPage };
+    const { data } = await getAxiosInstance().get(
+      `/v1/projects/${projectId}/task-columns/${taskColumnId}/task-cards/${cardId}/responsible-members-paginated`,
+      { params }
+    );
+    return data;
+    },
+
+    getPaginated: async (projectId, page = 1, perPage = 5, filters = {}, year = null, month = null) => {     
+        const params = { page, per_page: perPage };
+        if (filters.name) params.name = filters.name;
+        if (filters.role) params.role = filters.role;
+        if (filters.profil) params.profil = filters.profil;
+
+    // Ajout de l'année et du mois dans la requête si fournis
+    if (year) params.year = year;
+    if (month) params.month = month;
+
+        const { data } = await getAxiosInstance().get(
+            `v1/projects/${projectId}/remunerations`,
+            { params }
+        );
+        return data;
+    },
+
+    getRemunerationFilterOptions: async (projectId) => {
+    const { data } = await getAxiosInstance().get(
+        `v1/projects/${projectId}/remunerations/filters-options`
+    );
+    return data;
+    },
+
+    getUserPointsHistory: async (projectId, userId, year) => {
+    const params = {};
+    if (year) params.year = year;
+
+    const { data } = await getAxiosInstance().get(
+      `v1/projects/${projectId}/remunerations/users/${userId}/points/history`,
+      { params }
+    );
+    return data;
+  },
+
+  getUserPointsDetails: async (projectId, userId, year, month) => {
+    const params = {};
+    if (year) params.year = year;
+    if (month) params.month = month;
+
+    const { data } = await getAxiosInstance().get(
+      `v1/projects/${projectId}/remunerations/users/${userId}/points`,
+      { params }
+    );
+    return data;
+  },
+
 }
 export default taskService;

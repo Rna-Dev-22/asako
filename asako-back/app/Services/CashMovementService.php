@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\CashMovement;
 use App\Models\CashMovementType;
 use App\Models\VCashMovementsLib;
+use App\Models\Project;
 use App\Repositories\CashMovementRepository;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -16,6 +17,7 @@ class CashMovementService
     protected $supplierService;
     protected $userService;
     protected $cashRegisterService;
+    private const CURRENCY_DECIMALS = 2;
 
     public function __construct(
         CashMovementRepository $cashMovementRepository, 
@@ -31,6 +33,10 @@ class CashMovementService
         $this->cashRegisterService = $cashRegisterService;
     }
     
+    public function getAllProductsByProject($projectId) {
+    return $this->cashMovementRepository->findAllProductsByProject($projectId);
+}
+
     /**
      * getCashMovementByCashRegisterId Récupère les mouvements dans une caisse
      *
@@ -81,28 +87,47 @@ class CashMovementService
      */
     public function addCashMovement(array $data, int $projectId) : CashMovement {
         $data['project_id'] = $projectId;
+        $data['quantity']      = (int)($data['quantity'] ?? 1);
+        $data['unit_price']    = (float)($data['unit_price'] ?? 0);
+        $data['movement_date'] = $data['movement_date'] ?? now()->toDateString();
+        $data['product']       = $data['product'] ?? null;
+
         $cashMovementType = $this->cashMovementTypeService->getCashMovementTypeById($data['cash_movement_type_id']);
-        $cash = $data['quantity'] * $data['unit_price'];
+
+        if (strtolower($cashMovementType->name) === 'formation') {
+            $data['supplier_id'] = null;
+        }
+
+        $cash = round($data['quantity'] * $data['unit_price'], self::CURRENCY_DECIMALS);
+        unset($data['total_inflow'], $data['total_outflow']);
+
         if ($cashMovementType->movement < CashMovementType::CASH_MOVEMENT_TYPE_DEFINITION) {
-            $data['total_inflow'] = 0;
+            $data['total_inflow']  = 0;
             $data['total_outflow'] = $cash;
         } else {
-            $data['total_inflow'] = $cash;
+            $data['total_inflow']  = $cash;
             $data['total_outflow'] = 0;
         }
-        return $this->cashMovementRepository->create($data);
-    }
-    
-    /**
-     * udpateCashMovement Met à jour un mouvement de caisse
-     *
-     * @param  mixed $data
-     * @param  mixed $cashMovementId
-     * @return void
-     */
+
+    $movement = $this->cashMovementRepository->create($data);
+
+    return $movement; // => $movement->id sera disponible au controller
+}
     public function updateCashMovement(array $data, int $cashMovementId) : void {
+
+        $data['quantity']      = (int)($data['quantity'] ?? 1);
+        $data['unit_price']    = (float)($data['unit_price'] ?? 0);
+        $data['movement_date'] = $data['movement_date'] ?? now()->toDateString();
+        $data['product']       = $data['product'] ?? null;
+
+        $projectId = $data['project_id'] ?? null;
+        $project   = $projectId ? Project::find($projectId) : null;
         $cashMovementType = $this->cashMovementTypeService->getCashMovementTypeById($data['cash_movement_type_id']);
-        $cash = $data['quantity'] * $data['unit_price'];
+        if ($project && $project->project_type_id == Project::TYPE_FORMATION) {
+            $data['supplier_id'] = null;
+        }
+        $cash = round($data['quantity'] * $data['unit_price'], self::CURRENCY_DECIMALS);
+        unset($data['total_inflow'], $data['total_outflow']);
         if ($cashMovementType->movement < CashMovementType::CASH_MOVEMENT_TYPE_DEFINITION) {
             $data['total_inflow'] = 0;
             $data['total_outflow'] = $cash;
