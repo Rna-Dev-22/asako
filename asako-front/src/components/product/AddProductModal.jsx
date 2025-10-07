@@ -102,7 +102,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                     <div className="row">
                         <div className="col-md-6">
                             <Form.Group className="mb-2">
-                                <Form.Label>Nom</Form.Label>
+                                <Form.Label>Type de produit</Form.Label>
                                 <Form.Control
                                     list="product-options"
                                     name="name"
