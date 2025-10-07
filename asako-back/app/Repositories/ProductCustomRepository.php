@@ -6,7 +6,7 @@ use App\Models\Product;
 use App\Models\ProductItem;
 use Carbon\Carbon;
 
-class ProductCustomRepository
+class productCustomRepository
 {
     public function getAll()
     {

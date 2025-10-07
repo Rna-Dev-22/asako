@@ -9,7 +9,7 @@ class ProductCustomController extends Controller
 {
     protected $repository;
 
-    public function __construct(ProductCustomRepository $repository)
+    public function __construct(productCustomRepository $repository)
     {
         $this->repository = $repository;
     }
