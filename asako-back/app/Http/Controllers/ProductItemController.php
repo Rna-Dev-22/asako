@@ -3,18 +3,20 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\ProductItem;
+use App\Repositories\ProductItemRepository;
 
 class ProductItemController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+    protected $repo;
+
+    public function __construct(productItemRepository $repo)
+    {
+        $this->repo = $repo;
+    }
+
     public function index()
     {
-        return ProductItem::all();
+        return $this->repo->getAll();
     }
 
     public function store(Request $request)
@@ -25,44 +27,52 @@ class ProductItemController extends Controller
             'prix_achat' => 'required|numeric',
             'prix_vente' => 'required|numeric',
             'tva' => 'numeric|min:0',
-            'type_produit' => 'nullable|string',
+            'type_produit' => 'required|integer|exists:products,id',
             'nombre' => 'integer|min:0',
         ]);
 
-        $product = ProductItem::create($validated);
-
-        return response()->json($product, 201);
+        return response()->json($this->repo->create($validated), 201);
     }
 
     public function show($id)
     {
-        return ProductItem::findOrFail($id);
+        return $this->repo->findById($id);
     }
 
     public function update(Request $request, $id)
     {
-        $product = ProductItem::findOrFail($id);
-
         $validated = $request->validate([
             'designation' => 'required|string|max:255',
             'description' => 'nullable|string',
             'prix_achat' => 'required|numeric',
             'prix_vente' => 'required|numeric',
             'tva' => 'numeric|min:0',
-            'type_produit' => 'nullable|string',
+            'type_produit' => 'nullable|integer',
             'nombre' => 'integer|min:0',
         ]);
 
-        $product->update($validated);
-
-        return response()->json($product, 200);
+        return response()->json($this->repo->update($id, $validated), 200);
     }
 
     public function destroy($id)
     {
-        $product = ProductItem::findOrFail($id);
-        $product->delete();
+        $this->repo->softDelete($id);
+        return response()->json(['message' => 'Product item supprimé (soft delete)']);
+    }
 
-        return response()->json(['message' => 'Produit supprimé avec succès']);
+    public function getActiveItems()
+    {
+        return $this->repo->getActive();
+    }
+
+    public function getItemsByProject($projectId)
+    {
+        return $this->repo->getByProject($projectId);
+    }
+
+    public function searchByProject(Request $request, $projectId)
+    {
+        $q = $request->input('q');
+        return $this->repo->searchByProject($projectId, $q);
     }
 }
