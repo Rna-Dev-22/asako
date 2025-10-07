@@ -1,0 +1,32 @@
+.navbar--full{
+  margin-left: 270px;
+}
+.navbar-menu-wrapper-full{
+  width: 100%;
+}
+.spinner-fast{
+  animation-duration: 0.5s !important;
+}
+.charged-text{
+  color: #666;
+  margin-left: 10px;
+}
+.bi-circle-fill{
+  font-size: 0.6rem;
+}
+.bi-kanban{
+ color: var(--primary-color);
+}
+.icon {
+  margin-left: 10px;
+  transition: color 0.3s ease;
+}
+.current-project-color {
+  color: #28a745;
+}
+.default-color {
+  color: var(--primary-color);
+}
+.project-item-name{
+  margin-left: 5px;
+}
