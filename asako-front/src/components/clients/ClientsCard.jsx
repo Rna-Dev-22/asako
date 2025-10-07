@@ -14,12 +14,16 @@ const ClientsCard = ({ client = {}, loadData }) => {
   const canModify = Boolean(isAdmin || isManager || isCaissier);
   
   const navigateToClientDetails = () => {
-    if (client?.id) {
-      history.push(`/projects/${projectId}/clients/${client.id}`);
-    } else {
-      console.warn("Client ID undefined, impossible de naviguer");
-    }
-  };
+  if (client?.id) {
+    history.push({
+      pathname: `/projects/${projectId}/clients/${client.id}`,
+      state: { client } 
+    });
+  } else {
+    console.warn("Client ID undefined, impossible de naviguer");
+  }
+};
+
 
   const isClickable = client?.id ? 'is-clickable' : '';
 
