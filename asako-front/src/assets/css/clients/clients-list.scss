@@ -323,3 +323,64 @@
   color: var(--text-dark);
   margin: 0 auto 1rem auto; 
 }
+
+.card-header-visible {
+    background-color: #f8f9fa !important; 
+    color: #343a40 !important;           
+    font-weight: 600 !important;
+    border-bottom: 2px solid #e9ecef !important; 
+}
+
+.table thead th {
+    background-color: #e9ecef !important; 
+    color: #495057 !important;           
+    border-bottom: 2px solid #dee2e6 !important;
+}
+
+.chart-pie-container {
+    max-width: 400px;
+    margin: 20px auto;
+}
+
+.client-details-container {
+    // Rend les titres d'onglets plus visibles
+    .nav-tabs {
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); 
+        
+        .nav-link {
+            font-weight: 600; 
+            font-size: 1rem;  
+            color: #495057;   
+            padding: 10px 15px; 
+            
+            // Style de l'onglet ACTIF
+            &.active {
+                color: var(--primary-color, #4709c2); 
+                border-color: var(--primary-color, #4709c2) !important;
+                background-color: #ffffff;
+            }
+            
+            // Style de l'onglet INACTIF au survol
+            &:hover:not(.active) {
+                color: #000000; 
+                border-color: #dee2e6 #dee2e6 #dee2e6;
+            }
+        }
+    }
+    
+}
+.client-page-title {
+    font-size: 1.8rem; 
+    font-weight: 300; 
+    color: #6c757d; 
+    display: flex;
+    align-items: baseline;
+
+    .client-name-title {
+        font-size: 2.2rem; 
+        font-weight: 600; 
+        color: var(--primary-color, #4709c2); 
+        margin-left: 10px; 
+        line-height: 1; 
+    }
+}
