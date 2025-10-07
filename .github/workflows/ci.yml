@@ -10,9 +10,6 @@ jobs:
   ci:
     runs-on: ubuntu-latest
 
-    env:
-      ENV_DIR_TARGET: ${{ github.ref == 'refs/heads/release' && '.env.prod' || '.env.example' }}
-
     steps:
       # 1. Récupère le code du dépôt
       - name: Checkout code
@@ -39,26 +36,45 @@ jobs:
       - name: Install Laravel dependencies
         run: docker exec asako-backend composer install --no-interaction --prefer-dist --no-progress
 
-      # 6. Copie le .env et configure la DB pour le container Laravel
+      # 6. Set ENV_DIR_TARGET
+      - name: Set ENV_DIR_TARGET
+        id: env_file
+        run: |
+          if [[ "${GITHUB_EVENT_NAME}" == "pull_request" && "${GITHUB_HEAD_REF}" != "" ]]; then
+            if [[ "${GITHUB_BASE_REF}" == "release" ]]; then
+              echo "ENV_FILE=.env.prod" >> $GITHUB_ENV
+            else
+              echo "ENV_FILE=.env.example" >> $GITHUB_ENV
+            fi
+          else
+            if [[ "${GITHUB_REF}" == "refs/heads/release" ]]; then
+              echo "ENV_FILE=.env.prod" >> $GITHUB_ENV
+            else
+              echo "ENV_FILE=.env.example" >> $GITHUB_ENV
+            fi
+          fi
+
+      # 7. Copie le .env et configure la DB pour le container Laravel
       - name: Configure Laravel environment
         run: |
-          docker exec asako-backend cp ${{ env.ENV_DIR_TARGET }} .env
+          echo "Using ENV file: $ENV_FILE"
+          docker exec asako-backend cp $ENV_FILE .env
           docker exec asako-backend php artisan key:generate
           docker exec asako-backend php artisan migrate --force
 
-      # 7. Lance les tests Laravel
+      # 8. Lance les tests Laravel
       - name: Run Laravel tests
         run: docker exec asako-backend php artisan test
 
-      # 8. Installe les dépendances React dans le container frontend
+      # 9. Installe les dépendances React dans le container frontend
       - name: Install React dependencies
         run: docker exec asako-frontend npm install --legacy-peer-deps
 
-      # 9. Build du React
+      # 10. Build du React
       - name: Build React
         run: docker exec asako-frontend npm run build
 
-      # 10. Stop containers après les tests
+      # 11. Stop containers après les tests
       - name: Stop containers
         if: always()
         run: docker compose down
