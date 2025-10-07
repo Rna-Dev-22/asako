@@ -280,3 +280,64 @@
   color: var(--text-dark);
   margin: 0 auto 1rem auto; 
 }
+
+.salary {
+  font-weight: bold;
+  color: var(--primary-color);
+  margin-bottom: 0;
+}
+
+.status {
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.status.actif {
+  color: green;
+}
+
+.status.inactif {
+  color: red;
+}
+
+.trainings-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.training-pill {
+  background-color: #f0f4ff;
+  color: #1a73e8;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.members-list-container {
+  .page-header {
+    h1 span {
+      color: var(--primary-color);
+    }
+
+    .search-container {
+      max-width: 350px;
+      margin: 20px 0;
+    }
+
+    .status-filter-container {
+      max-width: 200px;
+      margin: 10px 0;
+    }
+  }
+}
+.member-card .member-card-link {
+  text-decoration: none !important;
+  color: inherit !important;
+  display: block;
+}
+
+
