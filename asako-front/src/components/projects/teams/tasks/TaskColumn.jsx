@@ -162,6 +162,7 @@ const TaskColumn = ({checkCard, updateCard, addNewCard, updateColumnTitle, remov
                         <span className="icon">
                             <i className="bi bi-plus-lg"></i>
                         </span>
+                        {/* on faire la modification ici */}
                         <span  className="add-card-boutton"> Ajouter une carte</span>
                     </div>
                     }
