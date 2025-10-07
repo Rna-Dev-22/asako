@@ -43,7 +43,7 @@ const RemoveMemberModal = ({ member, loadData }) => {
             className="asako-btn-icon asako-btn-danger"
             onClick={handleShow}
             >
-            <span className="asako-btn-label">Supprimer </span><i className="bi bi-trash-fill"></i>
+                <i className="bi bi-trash-fill"></i>
             </button>
 
             <Modal show={show} centered dialogClassName="asako__modal delete-member__modal">
