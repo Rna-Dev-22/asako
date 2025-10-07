@@ -10,6 +10,9 @@ jobs:
   ci:
     runs-on: ubuntu-latest
 
+    env:
+      ENV_DIR_TARGET: ${{ github.ref == 'refs/heads/release' && '.env.prod' || '.env.example' }}
+
     steps:
       # 1. Récupère le code du dépôt
       - name: Checkout code
@@ -39,7 +42,7 @@ jobs:
       # 6. Copie le .env et configure la DB pour le container Laravel
       - name: Configure Laravel environment
         run: |
-          docker exec asako-backend cp .env.example .env
+          docker exec asako-backend cp ${{ env.ENV_DIR_TARGET }} .env
           docker exec asako-backend php artisan key:generate
           docker exec asako-backend php artisan migrate --force
 
