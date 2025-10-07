@@ -242,7 +242,7 @@ const ModifyMemberModal = ({
         className="asako-btn-icon asako-btn-primary"
         onClick={handleShow}
       >
-        <i className="bi bi-pencil-fill"></i>
+      <span className="asako-btn-label">Modifier </span> <i className="bi bi-pencil-fill"></i>
       </button>
 
       <Modal
