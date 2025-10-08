@@ -135,10 +135,17 @@ const InfoCardModal = ({
   // Pièces Jointes
   const loadAttachments = () => {
     taskService.getAttachmentsByCard(projectId, card.task_column_id, card.id)
-      .then(result => setCardCompleteInfo(prev => ({ ...prev, attachments: result })))
+      .then(result => {
+        const filteredAttachments = result.filter(a => a.deleted_at === null);
+        setCardCompleteInfo(prev => {
+          const updated = { ...prev, attachments: filteredAttachments };
+          update && update({ ...card, ...updated, nb_attachment: filteredAttachments.length }, cardIndex);
+          return updated;
+        });
+      })
       .catch(console.error);
   };
-
+  
   // Commentaires
   const loadComments = () => {
     taskService.getCommentsByCard(projectId, card.task_column_id, card.id)
@@ -264,7 +271,7 @@ const InfoCardModal = ({
             className="close-button"
             onClick={() => {
               close(); 
-              window.location.reload(); 
+              update && update({ ...card, ...cardCompleteInfo }, cardIndex);  
             }}
           >
             <i className="bi bi-x-lg" />
