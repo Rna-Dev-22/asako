@@ -260,7 +260,15 @@ const InfoCardModal = ({
     <>
       <Modal show={showInfo} centered size="xl" dialogClassName="task-card__modal">
         <Modal.Body className="body">
-          <div className="close-button" onClick={close}><i className="bi bi-x-lg"/></div>
+          <div
+            className="close-button"
+            onClick={() => {
+              close(); 
+              window.location.reload(); 
+            }}
+          >
+            <i className="bi bi-x-lg" />
+          </div>
           <Row>
             {/* === SECTION GAUCHE : détails de la carte === */}
             <Col md={5} className="info-card__details">
