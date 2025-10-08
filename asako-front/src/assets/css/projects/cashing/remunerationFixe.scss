@@ -8,6 +8,13 @@
     align-items: center;
     justify-content: center;
 }
+.remuneration-title{
+  font-size: 30px;
+  font-weight: 600;
+}
+.badge-label{
+  font-size: 18px;
+}
 .remuneration-filters {
   display: flex;
   flex-wrap: wrap;
@@ -38,7 +45,7 @@
 }
 
 
-.titreTableau{
+.table-title{
   padding-bottom: 30px !important;
 }
 
