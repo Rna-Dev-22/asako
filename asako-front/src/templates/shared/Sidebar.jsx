@@ -225,12 +225,7 @@ const Sidebar = ({setSidebarWidth}) => {
                 <span className="menu-title">Rémunération</span>
               </Link>
             </li>
-            <li className={isPathActive(`/projects/${projectId}/parametre`) ? 'nav-item active' : 'nav-item'}>
-              <Link className="nav-link" to={`/projects/${projectId}/parametre`}>
-                <i className="bi bi-gear-fill menu-icon"></i>
-                <span className="menu-title">Paramètre</span>
-              </Link>
-            </li>
+            
           </>
         )}
 
@@ -258,6 +253,12 @@ const Sidebar = ({setSidebarWidth}) => {
               <Link className="nav-link" to={`/projects/${projectId}/products`}>
                 <i className="bi bi-box menu-icon"></i>
                 <span className="menu-title">Produits</span>
+              </Link>
+            </li>
+            <li className={isPathActive(`/projects/${projectId}/parametre`) ? 'nav-item active' : 'nav-item'}>
+              <Link className="nav-link" to={`/projects/${projectId}/parametre`}>
+                <i className="bi bi-gear-fill menu-icon"></i>
+                <span className="menu-title">Paramètre</span>
               </Link>
             </li>
           </>
