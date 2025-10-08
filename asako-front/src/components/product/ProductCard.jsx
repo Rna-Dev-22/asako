@@ -4,14 +4,10 @@ import productService from "services/productService";
 import { useState } from "react";
 import { useEffect } from "react";
 import "../../assets/styles/components/_productCard.scss"
-import utilService from "services/utilService";
+import { formatMGA } from "utils/NumberFormatter";
 
 export default function ProductCard({ product, onEdit, onDelete }) {
     const [nomTypeProduit, setNomTypeProduit] = useState("");
-    const maxLengthDesc = 96;
-    const fullText = product.description || "—";
-    const truncated = utilService.truncateText(fullText, maxLengthDesc);
-    const [displayText, setDisplayText] = useState(truncated);
 
     useEffect(() => {
         const fetchNom = async () => {
@@ -43,35 +39,64 @@ export default function ProductCard({ product, onEdit, onDelete }) {
             <Card.Body className="d-flex flex-column">
                 {product ? (
                     <>
-                        <Card.Subtitle className="mb-2 text-muted">
-                            {product.designation}
-                        </Card.Subtitle>
-                        <Card.Text
-                            className="product-description"
-                            onMouseEnter={() => {
-                                if (truncated !== fullText) {
-                                    setDisplayText(fullText); // seulement si c’est tronqué
-                                }
-                            }}
-                            onMouseLeave={() => setDisplayText(truncated)}
+                        <div
+                            className="product-text-section"
                         >
-                            {displayText}
-                        </Card.Text>
+                            <Card.Subtitle className="mb-2 text-muted product-designation">
+                                <strong
+                                    dangerouslySetInnerHTML={{ __html: product.designation }}
+                                />
+                            </Card.Subtitle>
+                            <Card.Text
+                                className="product-description"
+                                dangerouslySetInnerHTML={{ __html: product.description }}
+                            />
+                        </div>
                         <ul className="list-unstyled small mb-3">
-                            <li>Prix achat: {product.prix_achat}</li>
-                            <li>Prix vente: {product.prix_vente}</li>
-                            <li>TVA: {product.tva}%</li>
-                            <li>Nombre: {product.nombre}</li>
+                            <li>Prix achat:
+                                <strong>
+                                    {formatMGA(product.prix_achat)} Ar
+                                </strong>
+                            </li>
+                            <li>Prix vente:
+                                <strong>
+                                    {formatMGA(product.prix_vente)} Ar
+                                </strong>
+                            </li>
+                            <li>TVA:
+                                <strong>
+                                    {product.tva}%
+                                </strong>
+                            </li>
+                            <li>Nombre:
+                                <strong>
+                                    {formatMGA(product.nombre)}
+                                </strong>
+                            </li>
+                        </ul>
+                        <ul className="list-unstyled small mb-3">
+                            <li>
+                                prix total:
+                                <strong>
+                                    {formatMGA((((product.tva) * product.prix_vente + 100 * product.prix_vente) / 100))} Ar
+                                </strong>
+                            </li>
+                            <li>
+                                bénéfice:
+                                <strong>
+                                    {formatMGA(product.prix_vente - product.prix_achat)} Ar
+                                </strong>
+                            </li>
                         </ul>
                     </>
                 ) : (
                     <div className="text-muted mb-3">Aucun produit trouvé.</div>
                 )}
                 <div className="mt-auto d-flex justify-content-end gap-2">
-                    <Button size="sm" className="asako-btn-primary-reverse" variant="outline-primary" onClick={onEdit}>
+                    <Button size="sm" className="asako-btn asako-btn-primary-reverse" variant="outline-primary" onClick={onEdit}>
                         <i className="bi bi-pencil-fill"></i>
                     </Button>
-                    <Button size="sm" className="asako-btn asako-btn-danger w-80" variant="outline-primary" onClick={onDelete}>
+                    <Button size="sm" className="asako-btn asako-btn-danger" variant="outline-primary" onClick={onDelete}>
                         <i className="bi bi-trash-fill"></i>
                     </Button>
                 </div>
