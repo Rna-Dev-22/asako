@@ -25,7 +25,9 @@
   min-width: 120px;
   max-width: 160px;
   width: 115px;
-  white-space: nowrap;
+  white-space: pre-line !important;
+  word-break: break-word;
+
 }
 
 .col-email,
@@ -33,7 +35,7 @@
   min-width: 140px;
   max-width: 200px;
   word-break: break-word;
-  white-space: pre-line;
+  white-space: pre-line !important;
 }
 
 .col-remark,
@@ -173,4 +175,8 @@
   white-space: pre-wrap;
   word-break: keep-all;
   overflow-wrap: normal;
+}
+
+.btn-erase-filters , .btn-save-student{
+  height: 3.3em;
 }
