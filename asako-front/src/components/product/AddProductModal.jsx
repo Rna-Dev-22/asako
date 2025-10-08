@@ -40,7 +40,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
     const handleApplyTvaChange = (e) => {
         const checked = e.target.checked;
         setApplyTva(checked);
-        setForm({ ...form, tva: checked ? "20.00" : "0.00" }); // active => 20, sinon 0
+        setForm({ ...form, tva: checked ? "20.00" : "0.00" });
     };
 
     const handleChangenom = (e) => {
