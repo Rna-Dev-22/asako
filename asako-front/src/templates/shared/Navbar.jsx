@@ -118,7 +118,7 @@ const Navbar = ({ changeSize, fullWidth }) => {
 
                 <Dropdown.Menu className="project-dropdown-menu">
                   <Dropdown.Header className="dropdown-header">
-                    <i className="bi bi-kanban me-2">     </i>
+                    <i className="bi bi-kanban mr-2">     </i>
                     Vos projets ({projects.length})
                   </Dropdown.Header>
 
@@ -127,14 +127,11 @@ const Navbar = ({ changeSize, fullWidth }) => {
                       key={project.id}
                       onClick={() => handleProjectChange(project)}
                       className={`d-flex align-items-center ${currentProject?.id === project.id ? 'active-project' : ''}`}
-                    >
-                      <i 
-                        className= {`bi bi-circle-fill me-1 ${currentProject?.id === project.id ? 'current-project-color' : (project.color || 'default-color')}`} 
-                      />
+                    >         
                       <i
-                        className={`icon ${projectTypeIcons[project.project_type_id] || 'bi bi-question-circle'} ${currentProject?.id === project.id ? 'current-project-color' : 'default-color'}`} 
+                        className={`icon mr-2 ${projectTypeIcons[project.project_type_id] || 'bi bi-question-circle'} ${currentProject?.id === project.id ? 'current-project-color' : 'default-color'}`} 
                       />
-                      <span className="project-item-name">{project.name}</span>          
+                      <span className="project-item-name">{project.name}</span> 
                     </Dropdown.Item>
                   ))}
                 </Dropdown.Menu>

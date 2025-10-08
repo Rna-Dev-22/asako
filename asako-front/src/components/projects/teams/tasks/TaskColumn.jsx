@@ -141,7 +141,7 @@ const TaskColumn = ({checkCard, updateCard, addNewCard, updateColumnTitle, remov
                         />))}
                     {showInput && (
                     <div className="add-card-input">
-                        <Form onSubmit={handleSubmit} onBlur={handleCloseInput}>
+                        <Form onSubmit={handleSubmit}>
                             <Form.Control
                                 ref={inputRef}
                                 id="add-card-form"
