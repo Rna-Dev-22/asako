@@ -4,6 +4,8 @@ import productService from "services/productService";
 import "../../assets/styles/components/_productmodal.scss";
 import { useRef } from "react";
 import notifyService from "services/notifyService";
+import ReactQuill from "react-quill";
+import "react-quill/dist/quill.snow.css";
 
 export default function EditProductModal({ show, onHide, product, onSuccess, projectId }) {
     const item = product;
@@ -100,6 +102,24 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
         }
     };
 
+
+    const quillModule = {
+        toolbar: [
+            [{ header: [1, 2, false] }],
+            ["bold", "italic", "underline", "strike", "blockquote"],
+            [{ list: "ordered" }, { list: "bullet" }],
+            ["link"],
+            ["clean"]
+        ]
+    };
+
+    const quillFormat = [
+        "header",
+        "bold", "italic", "underline", "strike", "blockquote",
+        "list", "bullet",
+        "link"
+    ];
+
     return (
         <Modal show={show} onHide={onHide}>
             <Form onSubmit={handleSubmit}>
@@ -113,7 +133,7 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                 <Modal.Body>
                     {error && <div className="alert alert-danger">{error}</div>}
                     <div className="row">
-                        <div className="col-md-6">
+                        <div className="col-md-6 scrollable-quill-section">
                             <Form.Group className="mb-2">
                                 <Form.Label>Type de produit</Form.Label>
                                 <Form.Control
@@ -122,6 +142,7 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                                     value={nomTypeProduit}
                                     onChange={handleChangenom}
                                     required
+                                    placeholder="Type de produit"
                                 />
                                 <datalist id="product-options">
                                     {products.map((p) => (
@@ -131,21 +152,31 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                             </Form.Group>
                             <Form.Group className="mb-2">
                                 <Form.Label>Désignation</Form.Label>
-                                <Form.Control name="designation" value={form.designation} onChange={handleChange} required />
+                                <ReactQuill
+                                    theme="snow"
+                                    className="bg-white"
+                                    value={form.designation}
+                                    onChange={(value) => setForm({ ...form, designation: value })}
+                                    modules={quillModule}
+                                    formats={quillFormat}
+                                    placeholder="Modifier la désignation..."
+                                />
+                                <Form.Control isInvalid={!!error} style={{ display: "none" }} />
+                                <Form.Control.Feedback type="invalid">{error}</Form.Control.Feedback>
                             </Form.Group>
                             <Form.Group className="mb-2">
                                 <Form.Label>Description</Form.Label>
-                                <Form.Control
-                                    as="textarea"
-                                    ref={textareaRef}
-                                    name="description"
+                                <ReactQuill
+                                    className="bg-white"
+                                    theme="snow"
                                     value={form.description}
-                                    onChange={(e) => {
-                                        handleChange(e);
-                                        e.target.style.height = "auto";
-                                        e.target.style.height = e.target.scrollHeight + "px";
-                                    }}
+                                    onChange={(value) => setForm({ ...form, description: value })}
+                                    modules={quillModule}
+                                    formats={quillFormat}
+                                    placeholder="Modifier la description..."
                                 />
+                                <Form.Control isInvalid={!!error} style={{ display: "none" }} />
+                                <Form.Control.Feedback type="invalid">{error}</Form.Control.Feedback>
                             </Form.Group>
                         </div>
                         <div className="col-md-6 d-flex flex-column align-items-center justify-content-center">
@@ -162,22 +193,22 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                     </div>
                     <div className="row">
                         <div className="col mb-2">
-                            <Form.Label>Prix achat</Form.Label>
-                            <Form.Control name="prix_achat" value={form.prix_achat} type="number" min={0} step="any" onChange={handleChange} required />
+                            <Form.Label>Prix d'achat</Form.Label>
+                            <Form.Control placeholder="Prix d'achat" name="prix_achat" max={99999999} value={form.prix_achat} type="number" min={0} step="any" onChange={handleChange} required />
                         </div>
                         <div className="col mb-2">
-                            <Form.Label>Prix vente</Form.Label>
-                            <Form.Control name="prix_vente" type="number" min={0} step="any" value={form.prix_vente} onChange={handleChange} required />
+                            <Form.Label>Prix de vente</Form.Label>
+                            <Form.Control placeholder="Prix de vente" name="prix_vente" type="number" max={99999999} min={0} step="any" value={form.prix_vente} onChange={handleChange} required />
                         </div>
                     </div>
                     <div className="row">
                         <div className="col mb-2">
                             <Form.Label>TVA (%)</Form.Label>
-                            <Form.Control name="tva" value={form.tva} type="number" min={0} max={100} step="any" onChange={handleChange} required />
+                            <Form.Control name="tva" placeholder="TVA" value={form.tva} type="number" min={0} max={100} step="any" onChange={handleChange} required />
                         </div>
                         <div className="col mb-2">
                             <Form.Label>Nombre</Form.Label>
-                            <Form.Control name="nombre" type="number" min={0} value={form.nombre} onChange={handleChange} required />
+                            <Form.Control name="nombre" placeholder="Nombre" type="number" max={99999999} min={0} value={form.nombre} onChange={handleChange} required />
                         </div>
                     </div>
                 </Modal.Body>
