@@ -23,7 +23,7 @@ export default function PriceAlertModal({ show, onConfirm, onCancel }) {
                 <Button variant="secondary" className="px-4" onClick={onCancel}>
                     Annuler
                 </Button>
-                <Button variant="primary" className="px-4" onClick={onConfirm}>
+                <Button variant="primary" className="asako-btn asako-btn-primary" onClick={onConfirm}>
                     Continuer
                 </Button>
             </Modal.Footer>
