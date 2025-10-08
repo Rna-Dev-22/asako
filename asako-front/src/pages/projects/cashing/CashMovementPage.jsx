@@ -282,7 +282,7 @@ const CashMovement = () => {
             <Card className="cash-movement__card">
                 <Card.Body className="body">
                     <Card.Title>
-                        <h1>Mouvement de Caisse</h1>
+                        <h4>Mouvement de Caisse</h4>
                     </Card.Title>
                     <ul>
                         <li><strong>Qte: </strong>Quantité</li>
