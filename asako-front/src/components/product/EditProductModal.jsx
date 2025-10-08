@@ -6,8 +6,10 @@ import { useRef } from "react";
 import notifyService from "services/notifyService";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
+import PriceAlertModal from "./PriceAlertModal";
 
 export default function EditProductModal({ show, onHide, product, onSuccess, projectId }) {
+    const [showAlert, setShowAlert] = useState(false);
     const item = product;
     const [products, setProducts] = useState([]);
     const [form, setForm] = useState({
@@ -74,6 +76,17 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (parseFloat(form.prix_achat) > parseFloat(form.prix_vente)) {
+            setShowAlert(true);
+            return;
+        } else {
+            await handleConfirmSubmit(e);
+        }
+    };
+
+
+    const handleConfirmSubmit = async (e) => {
+        e.preventDefault();
         setLoading(true);
         try {
             const payload = { ...form };
@@ -121,104 +134,112 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
     ];
 
     return (
-        <Modal show={show} onHide={onHide} size="lg">
-            <Form onSubmit={handleSubmit}>
-                <Modal.Header className="text-white">
-                    <Modal.Title >Modifier le produit</Modal.Title>
-                    <i
-                        className="bi bi-x-lg fs-4 ms-auto close-button-custom"
-                        onClick={onHide}
-                    ></i>
-                </Modal.Header>
-                <Modal.Body>
-                    {error && <div className="alert alert-danger">{error}</div>}
-                    <div className="row">
-                        <div className="col-md-6 scrollable-quill-section">
-                            <Form.Group className="mb-2">
-                                <Form.Label>Type de produit</Form.Label>
-                                <Form.Control
-                                    list="product-options"
-                                    name="name"
-                                    value={nomTypeProduit}
-                                    onChange={handleChangenom}
-                                    required
-                                    placeholder="Type de produit"
-                                />
-                                <datalist id="product-options">
-                                    {products.map((p) => (
-                                        <option key={p.id} value={p.name} />
-                                    ))}
-                                </datalist>
-                            </Form.Group>
-                            <Form.Group className="mb-2">
-                                <Form.Label>Désignation</Form.Label>
-                                <ReactQuill
-                                    theme="snow"
-                                    className="bg-white"
-                                    value={form.designation}
-                                    onChange={(value) => setForm({ ...form, designation: value })}
-                                    modules={quillModule}
-                                    formats={quillFormat}
-                                    placeholder="Modifier la désignation..."
-                                />
-                                <Form.Control isInvalid={!!error} style={{ display: "none" }} />
-                                <Form.Control.Feedback type="invalid">{error}</Form.Control.Feedback>
-                            </Form.Group>
-                            <Form.Group className="mb-2">
-                                <Form.Label>Description</Form.Label>
-                                <ReactQuill
-                                    className="bg-white"
-                                    theme="snow"
-                                    value={form.description}
-                                    onChange={(value) => setForm({ ...form, description: value })}
-                                    modules={quillModule}
-                                    formats={quillFormat}
-                                    placeholder="Modifier la description..."
-                                />
-                                <Form.Control isInvalid={!!error} style={{ display: "none" }} />
-                                <Form.Control.Feedback type="invalid">{error}</Form.Control.Feedback>
-                            </Form.Group>
-                        </div>
-                        <div className="col-md-6 d-flex flex-column align-items-center justify-content-center">
-                            <div className="upload-box text-center p-3 border border-dashed rounded">
-                                <img
-                                    src="/black.jpg"
-                                    alt="Produit"
-                                    className="img-fluid mb-2"
-                                />
-                                <i className="bi bi-camera fs-3 mb-2"></i>
-                                <div>Cliquez ou glissez ici pour modifier</div>
+        <>
+            <Modal show={show} onHide={onHide} size="lg">
+                <Form onSubmit={handleSubmit}>
+                    <Modal.Header className="text-white">
+                        <Modal.Title >Modifier le produit</Modal.Title>
+                        <i
+                            className="bi bi-x-lg fs-4 ms-auto close-button-custom"
+                            onClick={onHide}
+                        ></i>
+                    </Modal.Header>
+                    <Modal.Body>
+                        {error && <div className="alert alert-danger">{error}</div>}
+                        <div className="row">
+                            <div className="col-md-6 scrollable-quill-section">
+                                <Form.Group className="mb-2">
+                                    <Form.Label>Type de produit</Form.Label>
+                                    <Form.Control
+                                        list="product-options"
+                                        name="name"
+                                        value={nomTypeProduit}
+                                        onChange={handleChangenom}
+                                        required
+                                        placeholder="Type de produit"
+                                    />
+                                    <datalist id="product-options">
+                                        {products.map((p) => (
+                                            <option key={p.id} value={p.name} />
+                                        ))}
+                                    </datalist>
+                                </Form.Group>
+                                <Form.Group className="mb-2">
+                                    <Form.Label>Désignation</Form.Label>
+                                    <ReactQuill
+                                        theme="snow"
+                                        className="bg-white"
+                                        value={form.designation}
+                                        onChange={(value) => setForm({ ...form, designation: value })}
+                                        modules={quillModule}
+                                        formats={quillFormat}
+                                        placeholder="Modifier la désignation..."
+                                    />
+                                    <Form.Control isInvalid={!!error} style={{ display: "none" }} />
+                                    <Form.Control.Feedback type="invalid">{error}</Form.Control.Feedback>
+                                </Form.Group>
+                                <Form.Group className="mb-2">
+                                    <Form.Label>Description</Form.Label>
+                                    <ReactQuill
+                                        className="bg-white"
+                                        theme="snow"
+                                        value={form.description}
+                                        onChange={(value) => setForm({ ...form, description: value })}
+                                        modules={quillModule}
+                                        formats={quillFormat}
+                                        placeholder="Modifier la description..."
+                                    />
+                                    <Form.Control isInvalid={!!error} style={{ display: "none" }} />
+                                    <Form.Control.Feedback type="invalid">{error}</Form.Control.Feedback>
+                                </Form.Group>
+                            </div>
+                            <div className="col-md-6 d-flex flex-column align-items-center justify-content-center">
+                                <div className="upload-box text-center p-3 border border-dashed rounded">
+                                    <img
+                                        src="/black.jpg"
+                                        alt="Produit"
+                                        className="img-fluid mb-2"
+                                    />
+                                    <i className="bi bi-camera fs-3 mb-2"></i>
+                                    <div>Cliquez ou glissez ici pour modifier</div>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div className="row">
-                        <div className="col mb-2">
-                            <Form.Label>Prix d'achat</Form.Label>
-                            <Form.Control placeholder="Prix d'achat" name="prix_achat" max={99999999} value={form.prix_achat} type="number" min={0} step="any" onChange={handleChange} required />
+                        <div className="row">
+                            <div className="col mb-2">
+                                <Form.Label>Prix d'achat</Form.Label>
+                                <Form.Control placeholder="Prix d'achat" name="prix_achat" max={99999999} value={form.prix_achat} type="number" min={0} step="any" onChange={handleChange} required />
+                            </div>
+                            <div className="col mb-2">
+                                <Form.Label>Prix de vente</Form.Label>
+                                <Form.Control placeholder="Prix de vente" name="prix_vente" type="number" max={99999999} min={0} step="any" value={form.prix_vente} onChange={handleChange} required />
+                            </div>
                         </div>
-                        <div className="col mb-2">
-                            <Form.Label>Prix de vente</Form.Label>
-                            <Form.Control placeholder="Prix de vente" name="prix_vente" type="number" max={99999999} min={0} step="any" value={form.prix_vente} onChange={handleChange} required />
+                        <div className="row">
+                            <div className="col mb-2">
+                                <Form.Label>TVA (%)</Form.Label>
+                                <Form.Control name="tva" placeholder="TVA" value={form.tva} type="number" min={0} max={100} step="any" onChange={handleChange} required />
+                            </div>
+                            <div className="col mb-2">
+                                <Form.Label>Nombre du produit en stock</Form.Label>
+                                <Form.Control name="nombre" placeholder="Nombre du produit en stock" type="number" max={99999999} min={0} value={form.nombre} onChange={handleChange} required />
+                            </div>
                         </div>
-                    </div>
-                    <div className="row">
-                        <div className="col mb-2">
-                            <Form.Label>TVA (%)</Form.Label>
-                            <Form.Control name="tva" placeholder="TVA" value={form.tva} type="number" min={0} max={100} step="any" onChange={handleChange} required />
-                        </div>
-                        <div className="col mb-2">
-                            <Form.Label>Nombre du produit en stock</Form.Label>
-                            <Form.Control name="nombre" placeholder="Nombre du produit en stock" type="number" max={99999999} min={0} value={form.nombre} onChange={handleChange} required />
-                        </div>
-                    </div>
-                </Modal.Body>
-                <Modal.Footer>
-                    <Button variant="secondary" onClick={onHide} disabled={loading}>Annuler</Button>
-                    <Button className="asako-btn asako-btn-primary" type="submit" disabled={loading}>
-                        {loading ? (<><Spinner animation="border" size="sm" /> En cours...</>) : "Enregistrer"}
-                    </Button>
-                </Modal.Footer>
-            </Form>
-        </Modal>
+                    </Modal.Body>
+                    <Modal.Footer>
+                        <Button variant="secondary" onClick={onHide} disabled={loading}>Annuler</Button>
+                        <Button className="asako-btn asako-btn-primary" type="submit" disabled={loading}>
+                            {loading ? (<><Spinner animation="border" size="sm" /> En cours...</>) : "Enregistrer"}
+                        </Button>
+                    </Modal.Footer>
+                </Form>
+            </Modal>
+
+            <PriceAlertModal
+                show={showAlert}
+                onConfirm={handleConfirmSubmit}
+                onCancel={() => setShowAlert(false)}
+            />
+        </>
     );
 }
