@@ -22,7 +22,7 @@ const OrderForm = ({submit, oldData}) => {
     const [onLoad, setLoad] = useState(false);
 
     useEffect(() => {
-        teamService.getMemberByProjectId(projectId)
+        teamService.getMembersByProjectId(projectId)
         .then(result => {
             setOptions({
                 ...options,

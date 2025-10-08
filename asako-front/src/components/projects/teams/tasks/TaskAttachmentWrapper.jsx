@@ -13,19 +13,26 @@ const TaskAttachmentWrapper = ({attachment, card, reload, update, cardIndex}) =>
 
     useEffect(() => {
         utilService.getFile(attachment.attachment)
-        .then(result => {
-            setUrl(result);
-        })
+        .then(result => {setUrl(result);})
         .catch(error => console.error(error));
     }, [attachment.attachment]);
 
     const handleRemoveAttachment = () => {
+        if (onRemove) return;
         setOnRemove(true);
+
         taskService.removeAttachment(attachment.id, projectId, card.task_column_id, card.id)
         .then(() => {
             reload();
-            const tempCard = {...card, nb_attachment: card.nb_attachment - 1};
-            update(tempCard, cardIndex);
+            const newAttachments = card.attachments.map(a =>
+                a.id === attachment.id ? { ...a, deleted_at: new Date().toISOString() } : a
+            );
+            const tempCard = {
+                ...card,
+                attachments: newAttachments,
+                nb_attachment: newAttachments.filter(a => !a.deleted_at).length
+            };
+            update(cardIndex, tempCard);
         })
         .catch(error => console.error(error))
         .finally(() => setOnRemove(false));
@@ -48,6 +55,8 @@ const TaskAttachmentWrapper = ({attachment, card, reload, update, cardIndex}) =>
         .catch(error => console.error(error))
         .finally(() => setOnDownload(false));
     }
+
+    if (attachment.deleted_at) return null;
 
     return (
         <div className="attachment">

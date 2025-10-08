@@ -54,8 +54,27 @@
         }
         .forgotPassword{
             margin-top: 15px;
+
             a {
                 color: var(--primary-color);
+            }
+
+            .btn-link {
+                color: var(--primary-color);
+                font-weight: 500;
+                padding: 0;
+                text-decoration: none;
+
+                &:hover {
+                    text-decoration: underline;
+                    filter: brightness(0.9);
+                }
+
+                &:focus {
+                    outline: none;
+                    box-shadow: none;
+                }
+
             }
         }
         .nousContacter {

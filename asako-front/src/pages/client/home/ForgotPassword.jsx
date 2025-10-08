@@ -1,49 +1,77 @@
-// src/pages/ForgotPassword.js
-
-import React, { useEffect, useState } from "react";
-import { Form, Spinner  } from "react-bootstrap";
-import "../../../assets/css/client/auth/forgot-password.css"; 
+import React, { useState } from "react";
+import { Form, Spinner } from "react-bootstrap";
+import { useHistory } from "react-router-dom";
 import clientService from "services/clientService";
+import "../../../assets/css/client/auth/forgot-password.scss"; 
 
 const ForgotPassword = () => {
-    const [mail, setMail] = useState("tiavina@gmail.com");
-    const [password, setPassword] = useState("malalaniaina");
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("");
+  const history = useHistory();
 
-    const handleSubmit = async (event) => {
-        event.preventDefault();
-        try {
-            const response = await clientService.forgot-password(mail, password);
-      
-            if (response) {
-            } 
-          } catch (error) {
-          }
-    }
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setLoading(true);
+    setMessage("");
+    try {
+      await clientService.forgotPassword(email);
+      setMessage("Un code de confirmation a été envoyé à votre email.");
+      setMessageType("success");
+      setTimeout(() => {
+        history.push(`/VerifyCode?email=${encodeURIComponent(email)}`);
+      }, 3000);
+    } catch (error) {
     
-    return (
-    <div className="forgot-password__container">
-        <div className="forgot-password__image">
-            <img src="" alt="forgot-password background"/>
-        </div>
-        <div className="forgot-password__form--container">
-            <h1>Asa-ko</h1>
-            <h2 className="text-center mb-4">Se Connecter</h2>
-            <Form onSubmit={handleSubmit}>
-                <Form.Group controlId="formBasicEmail" className="forgot-password__form--input">
-                <Form.Control
-                    type="email"
-                    placeholder="Email"
-                    value={mail}
-                    name="mail"
-                    onChange={(e) => setMail(e.target.value)}
-                    />
-                </Form.Group>
-                <button className="forgot-password__submit" type="submit">
-                    Envoyer
-                </button>
-                <a href="sign">Se Connecter</a>
-            </Form>
-        </div> 
+      const errorMessage = error.response?.data?.message || "Email introuvable ou erreur serveur.";
+      setMessage(errorMessage);
+      setMessageType("error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="auth-wrapper">
+      <div className="auth-card glass-effect">
+      <div className="auth-icon">
+        <i className="bi bi-envelope-check"></i>
+      </div>
+        <h2>Mot de passe oublié ?</h2>
+        <p className="auth-subtitle">
+          Pas de souci. Entrez votre email et nous vous enverrons un code.
+        </p>
+
+        <Form onSubmit={handleSubmit} className="auth-form">
+          <Form.Group controlId="formBasicEmail" className="form-group">
+            <Form.Label>Adresse email</Form.Label>
+            <Form.Control
+              type="email"
+              placeholder="votre.email@exemple.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoFocus
+              className="auth-input"
+            />
+          </Form.Group>
+          
+          {message && (
+            <div className={`auth-message ${messageType}`}>
+              {message}
+            </div>
+          )}
+
+          <button className="auth-button" type="submit" disabled={loading}>
+            {loading ? <Spinner animation="border" size="sm" /> : "Envoyer le code"}
+          </button>
+          
+          <div className="auth-link">
+            <a href="/login">← Retour à la connexion</a>
+          </div>
+        </Form>
+      </div>
     </div>
   );
 };

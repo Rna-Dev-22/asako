@@ -1,5 +1,6 @@
 services:
   asako-backend:
+    container_name: asako-backend
     build:
       context: ./asako-back
     ports:
@@ -10,6 +11,7 @@ services:
       - mariadb
 
   asako-frontend:
+    container_name: asako-frontend
     build:
       context: ./asako-front
     ports:

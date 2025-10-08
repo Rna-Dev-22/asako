@@ -12,6 +12,10 @@ import "bootstrap-icons/font/bootstrap-icons.css";
 import './App.scss';
 import "./index.scss";
 import 'react-toastify/dist/ReactToastify.css';
+import Catalogue from 'pages/admin/CatalogueClient .jsx';
+import ForgotPassword from 'pages/client/home/ForgotPassword.jsx';
+import VerifyCode from 'pages/client/home/VerifyCode.jsx';
+import ResetPassword from 'pages/client/home/ResetPassword.jsx';
 
 export default function App() {
   return (
@@ -24,7 +28,11 @@ export default function App() {
             <Route path="/login" component={ Login } />
             <Route path="/sign" component={ Sign } />
             <Route exact path="/projects/choose" component={ProjectPage} />
+            <Route path="/catalogue/:name" component={Catalogue} />
             <Route path="/projects/:projectId" component={ProjectRoute} />
+            <Route path="/forgot-password" component={ForgotPassword} />
+            <Route path="/VerifyCode" component={VerifyCode} />
+            <Route path="/reset-password" component={ResetPassword} />
             <Redirect to="/home"/>  
         </Switch>
       </ProfilProvider>

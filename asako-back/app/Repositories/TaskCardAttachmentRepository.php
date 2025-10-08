@@ -20,10 +20,11 @@ class TaskCardAttachmentRepository
         $this->modelLib = $modelLib;
     }
 
-    public function delete(int $attachementId) : void {
-        $attachment = $this->model->find($attachementId);
-        $attachment->update(['deleted_at' => Carbon::now()]);
+    public function delete(int $attachmentId) : void {
+        $attachment = $this->model->findOrFail($attachmentId);
+        $attachment->delete();
     }
+
 
     public function findByPath(string $path) : TaskCardAttachment {
         return $this->model->where('attachment', $path)->first();

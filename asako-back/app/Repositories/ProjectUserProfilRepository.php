@@ -5,8 +5,7 @@ namespace App\Repositories;
 use App\Models\ProjectUserProfil;
 use Carbon\Carbon;
 use Exception;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 
 class ProjectUserProfilRepository
 {
@@ -72,5 +71,14 @@ class ProjectUserProfilRepository
                 'user_id' => $userId
             ])
             ->exists();
+    }
+
+    public function getProfilId(int $userId, int $projectId): ?int
+    {
+        return DB::table('project_user_profils')
+            ->where('user_id', $userId)
+            ->where('project_id', $projectId)
+            ->whereNull('deleted_at')
+            ->value('profil_id'); // retourne directement l'id ou null
     }
 }

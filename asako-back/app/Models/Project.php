@@ -14,9 +14,11 @@ class Project extends Model
     use HasFactory;
 
     public $timestamps = false;
-
     protected $fillable = [
-        'client_id', 'name', 'project_type_id', 'description','remuneration_type_id', 'deleted_at'
+        'client_id', 'name', 'project_type_id', 'description',
+        'an_bolean_catalogue',
+        'catalogue_name',      
+        'remuneration_type_id', 'deleted_at'
     ];
 
     protected $casts = [

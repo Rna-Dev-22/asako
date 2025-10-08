@@ -6,19 +6,31 @@ import projectService from 'services/projectService';
 import ModifyProfileModal from 'components/admin/ModifyProfileModal.jsx';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import 'assets/css/navbar.scss'
 
 const Navbar = ({ changeSize, fullWidth }) => {
   const { userInfo, refreshUserInfo, setProfil, setProjectId } = useProfil();
   const [showProfileModal, setShowProfileModal] = useState(false);
-
   const [currentProject, setCurrentProject] = useState(null);
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const projectTypeIcons = {
+    1: 'bi bi-mortarboard-fill',  // projetType_FORMATION
+    2: 'bi bi-bag-fill',        // projetType_BOUTIQUE
+  };
 
   const loadProjects = () => {
   projectService.getClientConnectedProject()
-    .then(result => {
+    .then(async result => {
       setProjects(result.projects);
+      // On récupère l'ID du projetType pour chaque projet
+      const projectsWithType = await Promise.all(
+        result.projects.map(async (p) => {
+          const typeId = await projectService.getProjectType(p.id);
+          return { ...p, project_type_id: typeId };
+        })
+      );
+      setProjects(projectsWithType);
 
       // Obtenir l'ID du projet depuis l'URL
       const match = window.location.pathname.match(/\/projects\/(\d+)/);
@@ -30,7 +42,6 @@ const Navbar = ({ changeSize, fullWidth }) => {
           setCurrentProject(selected);
         }
       }
-
       //On ne sélectionne plus automatiquement le 1er projet
     })
     .catch(error => console.error(error))
@@ -73,12 +84,10 @@ const Navbar = ({ changeSize, fullWidth }) => {
   return (
     <>
       <nav
-        className="navbar col-lg-12 col-12 p-lg-0 fixed-top d-flex flex-row"
-        style={fullWidth ? { marginLeft: '-270px' } : {}}
+        className={`navbar col-lg-12 col-12 p-lg-0 fixed-top d-flex flex-row ${fullWidth ? 'navbar--full' : ''}`}
       >
         <div
-          className="navbar-menu-wrapper d-flex align-items-center justify-content-between"
-          style={fullWidth ? { width: '100%' } : {}}
+          className={`navbar-menu-wrapper d-flex align-items-center justify-content-between ${fullWidth ? 'nav-bar-menu-wrapper-full' : ''}`}
         >
           <div className="d-flex align-items-center">
             {!fullWidth && (
@@ -94,14 +103,14 @@ const Navbar = ({ changeSize, fullWidth }) => {
             {/* Liste déroulante des projets */}
            {loading ? (
                 <div className="d-flex align-items-center me-3">
-                  <Spinner style={{animationDuration: '0.5s' }} animation="border" size="sm" className="me-2" />
-                  <span style={{ color: '#666',marginLeft:'10px' }} className="text-muted">Chargement du projet...</span>
+                  <Spinner animation="border" size="sm" className="me-2 spinner-fast" />
+                  <span className="text-muted charged-text">Chargement du projet...</span>
                 </div>
               ) :
               projects.length > 0 ? (
               <Dropdown className="project-selector">
                 <Dropdown.Toggle variant="outline-dark" id="project-dropdown" className="d-flex align-items-center project-toggle border-0">
-                  <i className="bi bi-kanban me-2" style={{ color: 'var(--primary-color)' }}></i>
+                  <i className="bi bi-kanban me-2"></i>
                   <span className="project-name">
                     {currentProject ? currentProject.name : "Sélectionnez un projet"}
                   </span>
@@ -109,7 +118,7 @@ const Navbar = ({ changeSize, fullWidth }) => {
 
                 <Dropdown.Menu className="project-dropdown-menu">
                   <Dropdown.Header className="dropdown-header">
-                    <i className="bi bi-kanban me-2">     </i>
+                    <i className="bi bi-kanban mr-2">     </i>
                     Vos projets ({projects.length})
                   </Dropdown.Header>
 
@@ -118,15 +127,11 @@ const Navbar = ({ changeSize, fullWidth }) => {
                       key={project.id}
                       onClick={() => handleProjectChange(project)}
                       className={`d-flex align-items-center ${currentProject?.id === project.id ? 'active-project' : ''}`}
-                    >
-                      <i 
-                        className="bi bi-circle-fill me-1" 
-                        style={{
-                          color: currentProject?.id === project.id ? '#28a745' : (project.color || 'var(--primary-color)'),
-                          fontSize: '0.6rem'
-                        }}
+                    >         
+                      <i
+                        className={`icon mr-2 ${projectTypeIcons[project.project_type_id] || 'bi bi-question-circle'} ${currentProject?.id === project.id ? 'current-project-color' : 'default-color'}`} 
                       />
-                      <span style={{marginLeft:'5px'}} className="project-item-name">{project.name}</span>
+                      <span className="project-item-name">{project.name}</span> 
                     </Dropdown.Item>
                   ))}
                 </Dropdown.Menu>

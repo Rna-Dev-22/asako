@@ -7,6 +7,12 @@ import dashboardService from "services/dashboardService";
 import cashingService from "services/cashingService";
 import { Card } from "react-bootstrap";
 import { formatMGA } from "utils/NumberFormatter";
+import DeleteProjectById from "components/projects/projectbyId/DeleteProject";
+import AddProjectId from "components/projects/projectbyId/AddProjectId";
+import CatalogueForm from "components/projects/Catalogue";
+import ModifyProjectModal from "components/admin/ModifyProjectModal";
+import ProjectLoader from "components/admin/ProjectLoader";
+
 
 const ParametreRemuneration = () => {
   const { projectId } = useParams();
@@ -17,11 +23,12 @@ const ParametreRemuneration = () => {
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
   const [filteredProject, setFilteredProject] = useState({});
+  const [thisproject, setthisproject] = useState({});
   const [projectInformation, setProjectInformation] = useState({
     membersnumber: 0,
     ordersnumber: 0,
     totalcaissing: 0
-  })
+  });
 
   useEffect(() => {
     if (projectId) {
@@ -51,6 +58,7 @@ const ParametreRemuneration = () => {
           });
           const filtered = result.projects.find(p => p.id === Number(projectId)) || {};
           setFilteredProject(filtered);
+          setthisproject(filtered);
         })
         .catch(() => {
           setError("Erreur lors de la récupération du projet ou du type de rémunération.");
@@ -62,7 +70,6 @@ const ParametreRemuneration = () => {
     }
   }, [projectId]);
 
-  // Handler pour changer le type de rémunération
   const handleChange = async (typeId) => {
     if (Number(remunerationTypeId) === Number(typeId)) return;
     setSaving(true);
@@ -78,6 +85,12 @@ const ParametreRemuneration = () => {
     }
     setSaving(false);
   };
+  
+  const updateProject = (updatedProject) => {
+    setthisproject(prev => ({ ...prev, ...updatedProject }));
+    setFilteredProject({ ...thisproject, ...updatedProject });
+  };
+
   return (
     <div className="row">
       <div className="col-12">
@@ -112,24 +125,32 @@ const ParametreRemuneration = () => {
           </div>
         </div>
         <div className="bg-white rounded shadow-sm p-4 mb-3">
+          {loading ? (
+            <ProjectLoader />
+          ):(
           <Card className="project">
             <Card.Header>
-              <h4>
-                <span >Nom :</span> <span className="text-purple-valeur">{filteredProject.name}</span> 
-              </h4>
+              <div className="d-flex justify-content-between align-items-center">
+                <h4 className="mb-0">
+                  <span>Nom :</span>{" "}
+                  <span className="text-purple-valeur">{filteredProject.name}</span>
+                </h4>
+                    <ModifyProjectModal 
+                      data={thisproject} 
+                      update={updateProject}
+                    />
+              </div>
             </Card.Header>
             <Card.Body>
               <h6>
-                Type de projet : <span className="text-purple-valeur">{filteredProject.project_type}</span>
+                Type de projet : <span className="text-purple-valeur">{filteredProject.project_type || 'N/A'}</span>
               </h6>
-              <h6>
-                <span >Description :</span>
-              </h6>
+              <h6><span>Description :</span></h6>
               <div dangerouslySetInnerHTML={{ __html: filteredProject.description }} />
             </Card.Body>
           </Card>
+          )}
         </div>
-
         <div className="bg-white rounded shadow-sm p-4">
           <div className="h4 mb-3">Type de rémunération</div>
           <hr className="my-2" />
@@ -189,10 +210,17 @@ const ParametreRemuneration = () => {
             </>
           )}
         </div>
+        <CatalogueForm />
+        <div className="bg-white rounded shadow-sm p-4 mt-3">
+          <div className="h4 mb-3">Gestion de projet</div>
+          <div className="row">
+            <AddProjectId />
+            <DeleteProjectById data={thisproject} />
+          </div>
+        </div>
       </div>
     </div>
   );
-
 };
 
 export default ParametreRemuneration;
