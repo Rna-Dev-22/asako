@@ -4,7 +4,7 @@
 
 .upload-box {
   width: 100%;
-  min-height: 200px;
+  min-height: 300px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -19,7 +19,9 @@
   }
 
   img {
-    object-fit: cover;
+    width: 20%;         
+    max-height: 20rem;   
+    object-fit: cover;  
     border-radius: 8px;
   }
 }
@@ -29,4 +31,22 @@
 }
 .colonne-actions {
     width: 20%;
+}
+
+.scrollable-quill-section {
+  max-height: 22rem; 
+  overflow-y: auto; 
+  padding-right: 0.5rem;
+
+  scrollbar-width: thin;
+  scrollbar-color:var(--font-color-light);
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--font-color-light);
+    border-radius: 1rem;
+  }
 }

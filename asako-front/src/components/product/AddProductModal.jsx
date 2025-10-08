@@ -3,6 +3,9 @@ import { Modal, Button, Form, Spinner } from "react-bootstrap";
 import productService from "services/productService";
 import "../../assets/styles/components/_productmodal.scss";
 import notifyService from "services/notifyService";
+import ReactQuill from "react-quill";
+import "react-quill/dist/quill.snow.css";
+
 
 export default function AddProductModal({ show, onHide, projectId, onSuccess }) {
     const [form, setForm] = useState({
@@ -10,7 +13,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
         description: "",
         prix_achat: "",
         prix_vente: "",
-        tva: "20.00",
+        tva: "0.00",
         type_produit: "",
         nombre: ""
     });
@@ -18,7 +21,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
-    const textareaRef = useRef(null);
+    const [applyTva, setApplyTva] = useState(false);
 
     useEffect(() => {
         const fetchProducts = async () => {
@@ -32,15 +35,13 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
         fetchProducts();
     }, [projectId]);
 
-    useEffect(() => {
-        const textarea = textareaRef.current;
-        if (textarea) {
-            textarea.style.height = "auto";
-            textarea.style.height = textarea.scrollHeight + "px";
-        }
-    }, [form.description]);
-
     const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+    const handleApplyTvaChange = (e) => {
+        const checked = e.target.checked;
+        setApplyTva(checked);
+        setForm({ ...form, tva: checked ? "20.00" : "0.00" });
+    };
 
     const handleChangenom = (e) => {
         const value = e.target.value;
@@ -50,7 +51,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
         if (selected) {
             setForm({ ...form, type_produit: selected.id });
         } else {
-            setForm({ ...form, type_produit: "" }); 
+            setForm({ ...form, type_produit: "" });
         }
     };
 
@@ -72,7 +73,8 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                 nombre: form.nombre === "" ? null : parseInt(form.nombre, 10)
             };
             const res = await productService.createProductitem(payload);
-            notifyService.success("produit ajouter avec succes")
+            notifyService.success("produit ajouter avec succes");
+            setLoading(false);
             onSuccess(res);
             setForm({
                 designation: "",
@@ -90,8 +92,25 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
         }
     };
 
+    const quillModule = {
+        toolbar: [
+            [{ header: [1, 2, false] }],
+            ["bold", "italic", "underline", "strike", "blockquote"],
+            [{ list: "ordered" }, { list: "bullet" }],
+            ["link"],
+            ["clean"]
+        ]
+    };
+
+    const quillFormat = [
+        "header",
+        "bold", "italic", "underline", "strike", "blockquote",
+        "list", "bullet",
+        "link"
+    ];
+
     return (
-        <Modal show={show} onHide={onHide}>
+        <Modal show={show} onHide={onHide} size="lg">
             <Form onSubmit={handleSubmit}>
                 <Modal.Header className="text-white">
                     <Modal.Title>Ajouter un produit</Modal.Title>
@@ -100,7 +119,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                 <Modal.Body>
                     {error && <div className="alert alert-danger">{error}</div>}
                     <div className="row">
-                        <div className="col-md-6">
+                        <div className="col-md-6 scrollable-quill-section">
                             <Form.Group className="mb-2">
                                 <Form.Label>Type de produit</Form.Label>
                                 <Form.Control
@@ -109,6 +128,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                                     value={nomTypeProduit}
                                     onChange={handleChangenom}
                                     required
+                                    placeholder="Type de produit"
                                 />
                                 <datalist id="product-options">
                                     {products.map((p) => (
@@ -116,23 +136,33 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                                     ))}
                                 </datalist>
                             </Form.Group>
-                            <Form.Group className="mb-2">
+                            <Form.Group className="mb-2 ">
                                 <Form.Label>Désignation</Form.Label>
-                                <Form.Control name="designation" value={form.designation} onChange={handleChange} required />
+                                <ReactQuill
+                                    theme="snow"
+                                    className="bg-white "
+                                    value={form.designation}
+                                    onChange={(value) => setForm({ ...form, designation: value })}
+                                    modules={quillModule}
+                                    formats={quillFormat}
+                                    placeholder="Écrivez la désignation ici..."
+                                />
+                                <Form.Control isInvalid={!!error} style={{ display: "none" }} />
+                                <Form.Control.Feedback type="invalid">{error}</Form.Control.Feedback>
                             </Form.Group>
                             <Form.Group className="mb-2">
                                 <Form.Label>Description</Form.Label>
-                                <Form.Control
-                                    as="textarea"
-                                    ref={textareaRef}
-                                    name="description"
+                                <ReactQuill
+                                    className="bg-white"
+                                    theme="snow"
                                     value={form.description}
-                                    onChange={(e) => {
-                                        handleChange(e);
-                                        e.target.style.height = "auto";
-                                        e.target.style.height = e.target.scrollHeight + "px";
-                                    }}
+                                    onChange={(value) => setForm({ ...form, description: value })}
+                                    modules={quillModule}
+                                    formats={quillFormat}
+                                    placeholder="Écrivez la description ici..."
                                 />
+                                <Form.Control isInvalid={!!error} style={{ display: "none" }} />
+                                <Form.Control.Feedback type="invalid">{error}</Form.Control.Feedback>
                             </Form.Group>
                         </div>
                         <div className="col-md-6 d-flex flex-column align-items-center justify-content-center">
@@ -149,22 +179,34 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                     </div>
                     <div className="row">
                         <div className="col mb-2">
-                            <Form.Label>Prix achat</Form.Label>
-                            <Form.Control name="prix_achat" type="number" min={0} step="any" value={form.prix_achat} onChange={handleChange} required />
+                            <Form.Label>Prix d'achat</Form.Label>
+                            <Form.Control placeholder="Prix d'achat" max={99999999} name="prix_achat" type="number" min={0} step="any" value={form.prix_achat} onChange={handleChange} required />
                         </div>
                         <div className="col mb-2">
-                            <Form.Label>Prix vente</Form.Label>
-                            <Form.Control name="prix_vente" type="number" min={0} step="any" value={form.prix_vente} onChange={handleChange} required />
+                            <Form.Label>Prix de vente</Form.Label>
+                            <Form.Control name="prix_vente" placeholder="Prix de vente" max={99999999} type="number" min={0} step="any" value={form.prix_vente} onChange={handleChange} required />
+                        </div>
+                    </div>
+                    <div className="row">
+                        <div className="col mb-2 d-flex align-items-center">
+                            <Form.Check
+                                type="checkbox"
+                                id="apply-tva"
+                                label="Appliquer TVA"
+                                checked={applyTva}
+                                onChange={handleApplyTvaChange}
+                                className="me-2"
+                            />
                         </div>
                     </div>
                     <div className="row">
                         <div className="col mb-2">
                             <Form.Label>TVA (%)</Form.Label>
-                            <Form.Control name="tva" type="number" min={0} max={100} step="any" value={form.tva} onChange={handleChange} required />
+                            <Form.Control name="tva" placeholder="TVA" disabled={!applyTva} type="number" min={0} max={100} step="any" value={form.tva} onChange={handleChange} required />
                         </div>
                         <div className="col mb-2">
                             <Form.Label>Nombre</Form.Label>
-                            <Form.Control name="nombre" type="number" min={0} value={form.nombre} onChange={handleChange} required />
+                            <Form.Control name="nombre" placeholder="nombre" type="number" min={0} max={99999999} value={form.nombre} onChange={handleChange} required />
                         </div>
                     </div>
                 </Modal.Body>
