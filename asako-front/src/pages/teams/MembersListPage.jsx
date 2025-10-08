@@ -48,7 +48,6 @@ const MembersListPage = () => {
     };
   }, [projectId, isAdmin, isManager, isCaissier]);
 
-  // Récupération du type de rémunération du projet
   useEffect(() => {
     let on = true;
     setRemType(null);
@@ -72,7 +71,17 @@ const MembersListPage = () => {
     };
   }, [projectId]);
 
-  // Chargement des membres
+  const [members, setMembers] = useState([]);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all"); // <-- nouveau état
+  const [onAddLoad, setOnAddLoad] = useState(false);
+  const [onLoad, setOnLoad] = useState(true);
+
+  const [optionData, setOptionData] = useState({
+    roles: [],
+    profils: [],
+  });
+
   const loadData = useCallback(() => {
     setOnLoad(true);
     teamService
@@ -95,7 +104,6 @@ const MembersListPage = () => {
     loadData();
   }, [loadData]);
 
-  // Chargement des rôles et profils
   useEffect(() => {
     Promise.all([teamService.getAllRole(), profilService.getAllProfil()])
       .then(([roles, profils]) => {
@@ -107,7 +115,6 @@ const MembersListPage = () => {
       .catch((error) => console.error(error));
   }, [projectId]);
 
-  // Filtrage des membres
   const filteredMembers = members
     .filter((member) => {
       if (search.trim().length === 0) return true;
@@ -128,103 +135,99 @@ const MembersListPage = () => {
     });
 
   return (
-    <>
-      <div className="members-list-container">
-        <div className="row page-title-header">
-          <div className="col-12">
-            <div className="page-header">
-              <h1>
-                Listes des{" "}
-                <span>{isTrainersRoute ? "formateurs" : "responsables"}</span>
-              </h1>
+    <div className="members-list-container">
+      <div className="row page-title-header">
+        <div className="col-12">
+          <div className="page-header">
+            <h1>
+              Listes des{" "}
+              <span>{isTrainersRoute ? "formateurs" : "responsables"}</span>
+            </h1>
 
-              {/* Barre de recherche */}
-              <div className="search-container">
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Recherche nom, prénom, numéro..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </div>
-
-              {/* Filtre status */}
-              <div className="status-filter-container">
-                <select
-                  className="form-control"
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                >
-                  <option value="all">Tous</option>
-                  <option value="active">Actif</option>
-                  <option value="inactive">Inactif</option>
-                </select>
-              </div>
-
-              {/* Bouton / Modal d'ajout */}
-              {canAdd &&
-                (isTrainersRoute ? (
-                  <NewFormateurModal
-                    projectId={projectId}
-                    loadData={loadData}
-                    optionData={optionData}
-                    onLoad={setOnAddLoad}
-                  />
-                ) : (
-                  <NewMemberModal
-                    projectId={projectId}
-                    loadData={loadData}
-                    optionData={optionData}
-                    onLoad={setOnAddLoad}
-                    isTrainersRoute={isTrainersRoute}
-                  />
-                ))}
+            {/* Barre de recherche */}
+            <div className="search-container">
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Recherche nom, prénom, numéro..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
             </div>
+
+            {/* Filtre status */}
+            <div className="status-filter-container">
+              <select
+                className="form-control"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+              >
+                <option value="all">Tous</option>
+                <option value="active">Actif</option>
+                <option value="inactive">Inactif</option>
+              </select>
+            </div>
+
+            {canAdd &&
+              (isTrainersRoute ? (
+                <NewFormateurModal
+                  projectId={projectId}
+                  loadData={loadData}
+                  optionData={optionData}
+                  onLoad={setOnAddLoad}
+                />
+              ) : (
+                <NewMemberModal
+                  projectId={projectId}
+                  loadData={loadData}
+                  optionData={optionData}
+                  onLoad={setOnAddLoad}
+                  isTrainersRoute={isTrainersRoute}
+                />
+              ))}
           </div>
         </div>
-
-        {/* Liste des membres */}
-        <Row>
-          {onLoad ? (
-            Array(8)
-              .fill(null)
-              .map((_, index) => (
-                <Col md={3} key={index}>
-                  <MemberLoader />
-                </Col>
-              ))
-          ) : filteredMembers.length === 0 ? (
-            <div className="empty-message">
-              {isTrainersRoute
-                ? "Aucun formateur disponible"
-                : "Aucun membre disponible"}
-            </div>
-          ) : (
-            <>
-              {filteredMembers.map((member, index) => (
-                <Col md={3} key={`${member.id ?? "no-id"}-${index}`}>
-                  <MemberCard
-                    member={member}
-                    optionData={optionData}
-                    isTrainersRoute={isTrainersRoute}
-                    remunerationTypeId={remType}
-                    canSeeAllSalaries={canSeeAllSalaries}
-                    canModify={canSeeAllSalaries}
-                    loadData={loadData}
-                  />
-                </Col>
-              ))}
-              {onAddLoad && (
-                <Col md={3}>
-                  <MemberLoader />
-                </Col>
-              )}
-            </>
-          )}
-        </Row>
       </div>
-    </>
+
+      <Row>
+        {onLoad ? (
+          Array(8)
+            .fill(null)
+            .map((_, index) => (
+              <Col md={3} key={index}>
+                <MemberLoader />
+              </Col>
+            ))
+        ) : filteredMembers.length === 0 ? (
+          <div className="empty-message">
+            {isTrainersRoute
+              ? "Aucun formateur disponible"
+              : "Aucun membre disponible"}
+          </div>
+        ) : (
+          <>
+            {filteredMembers.map((member, index) => (
+              <Col md={3} key={`${member.id ?? "no-id"}-${index}`}>
+                <MemberCard
+                  member={member}
+                  optionData={optionData}
+                  isTrainersRoute={isTrainersRoute}
+                  remunerationTypeId={remType}
+                  canSeeAllSalaries={canSeeAllSalaries}
+                  canModify={canSeeAllSalaries}
+                  loadData={loadData}
+                />
+              </Col>
+            ))}
+            {onAddLoad && (
+              <Col md={3}>
+                <MemberLoader />
+              </Col>
+            )}
+          </>
+        )}
+      </Row>
+    </div>
   );
 };
 
