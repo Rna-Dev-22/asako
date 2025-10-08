@@ -135,10 +135,17 @@ const InfoCardModal = ({
   // Pièces Jointes
   const loadAttachments = () => {
     taskService.getAttachmentsByCard(projectId, card.task_column_id, card.id)
-      .then(result => setCardCompleteInfo(prev => ({ ...prev, attachments: result })))
+      .then(result => {
+        const filteredAttachments = result.filter(a => a.deleted_at === null);
+        setCardCompleteInfo(prev => {
+          const updated = { ...prev, attachments: filteredAttachments };
+          update && update({ ...card, ...updated, nb_attachment: filteredAttachments.length }, cardIndex);
+          return updated;
+        });
+      })
       .catch(console.error);
   };
-
+  
   // Commentaires
   const loadComments = () => {
     taskService.getCommentsByCard(projectId, card.task_column_id, card.id)
@@ -260,7 +267,15 @@ const InfoCardModal = ({
     <>
       <Modal show={showInfo} centered size="xl" dialogClassName="task-card__modal">
         <Modal.Body className="body">
-          <div className="close-button" onClick={close}><i className="bi bi-x-lg"/></div>
+          <div
+            className="close-button"
+            onClick={() => {
+              close(); 
+              update && update({ ...card, ...cardCompleteInfo }, cardIndex);  
+            }}
+          >
+            <i className="bi bi-x-lg" />
+          </div>
           <Row>
             {/* === SECTION GAUCHE : détails de la carte === */}
             <Col md={5} className="info-card__details">
