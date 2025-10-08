@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useLocation } from "react-router-dom";
 import { 
-  Container, 
   Row, 
   Col, 
   Card, 
@@ -129,28 +128,28 @@ const ClientDetailsPage = () => {
 
   if (loading) {
     return (
-      <Container className="my-5 text-center">
+      <div className="client-details-container loading-state text-center">
         <div className="spinner-border text-primary" role="status">
           <span className="visually-hidden">Chargement...</span>
         </div>
         <p className="mt-2">Chargement des détails du client...</p>
-      </Container>
+      </div>
     );
   }
 
   if (!client) {
     return (
-      <Container className="my-5">
+      <div className="client-details-container error-state">
         <h2 className="text-danger">Erreur: Client non trouvé (ID: {clientId})</h2>
-      </Container>
+      </div>
     );
   }
 
   return (
-    <Container className="client-details-container my-4">
+    <div className="client-details-container"> 
       <h2 className="client-page-title mb-4">
         Fiche Client : <span className="client-name-title">{client.nom}</span>
-      </h2>
+      </h2>    
       {/* 1. Informations Personnelles */}
       <Card className="mb-4">
         <Card.Header className="h5 card-header-visible">Informations Personnelles</Card.Header>
@@ -185,7 +184,7 @@ const ClientDetailsPage = () => {
           </Card>
         </Tab>
       </Tabs>
-    </Container>
+    </div>
   );
 };
 
