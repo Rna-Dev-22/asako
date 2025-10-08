@@ -8,6 +8,23 @@ import "react-quill/dist/quill.snow.css";
 
 
 export default function AddProductModal({ show, onHide, projectId, onSuccess }) {
+    const handleClose = () => {
+        setForm({
+            designation: "",
+            description: "",
+            prix_achat: "",
+            prix_vente: "",
+            tva: "0.00",
+            type_produit: "",
+            nombre: ""
+        });
+        setNomTypeProduit("");
+        setApplyTva(false);
+        setError("");
+        onHide();
+    };
+
+
     const [form, setForm] = useState({
         designation: "",
         description: "",
@@ -73,6 +90,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                 nombre: form.nombre === "" ? null : parseInt(form.nombre, 10)
             };
             const res = await productService.createProductitem(payload);
+            handleClose();
             notifyService.success("produit ajouter avec succes");
             setLoading(false);
             onSuccess(res);
@@ -110,7 +128,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
     ];
 
     return (
-        <Modal show={show} onHide={onHide} size="lg">
+        <Modal show={show} onHide={handleClose} size="lg">
             <Form onSubmit={handleSubmit}>
                 <Modal.Header className="text-white">
                     <Modal.Title>Ajouter un produit</Modal.Title>
@@ -195,7 +213,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                                 label="Appliquer TVA"
                                 checked={applyTva}
                                 onChange={handleApplyTvaChange}
-                                className="me-2"
+                                className="checkbox-align"
                             />
                         </div>
                     </div>
@@ -205,8 +223,8 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                             <Form.Control name="tva" placeholder="TVA" disabled={!applyTva} type="number" min={0} max={100} step="any" value={form.tva} onChange={handleChange} required />
                         </div>
                         <div className="col mb-2">
-                            <Form.Label>Nombre</Form.Label>
-                            <Form.Control name="nombre" placeholder="nombre" type="number" min={0} max={99999999} value={form.nombre} onChange={handleChange} required />
+                            <Form.Label>Nombre du produit en stock</Form.Label>
+                            <Form.Control name="nombre" placeholder="Nombre du produit en stock" type="number" min={0} max={99999999} value={form.nombre} onChange={handleChange} required />
                         </div>
                     </div>
                 </Modal.Body>

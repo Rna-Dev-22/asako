@@ -35,14 +35,13 @@ export default function ProductCard({ product, onEdit, onDelete }) {
                 />
                 <span className="product-name">{nomTypeProduit}</span>
             </div>
-
             <Card.Body className="d-flex flex-column">
                 {product ? (
                     <>
                         <div
                             className="product-text-section"
                         >
-                            <Card.Subtitle className="mb-2 text-muted product-designation">
+                            <Card.Subtitle className="product-designation">
                                 <strong
                                     dangerouslySetInnerHTML={{ __html: product.designation }}
                                 />
@@ -53,22 +52,22 @@ export default function ProductCard({ product, onEdit, onDelete }) {
                             />
                         </div>
                         <ul className="list-unstyled small mb-3">
-                            <li>Prix achat:
+                            <li>Prix achat:{" "}
                                 <strong>
                                     {formatMGA(product.prix_achat)} Ar
                                 </strong>
                             </li>
-                            <li>Prix vente:
+                            <li>Prix vente:{" "}
                                 <strong>
                                     {formatMGA(product.prix_vente)} Ar
                                 </strong>
                             </li>
-                            <li>TVA:
+                            <li>TVA:{" "}
                                 <strong>
                                     {product.tva}%
                                 </strong>
                             </li>
-                            <li>Nombre:
+                            <li>Nombre:{" "}
                                 <strong>
                                     {formatMGA(product.nombre)}
                                 </strong>
@@ -76,13 +75,13 @@ export default function ProductCard({ product, onEdit, onDelete }) {
                         </ul>
                         <ul className="list-unstyled small mb-3">
                             <li>
-                                prix total:
+                                Prix total:{" "}
                                 <strong>
                                     {formatMGA((((product.tva) * product.prix_vente + 100 * product.prix_vente) / 100))} Ar
                                 </strong>
                             </li>
                             <li>
-                                bénéfice:
+                                Bénéfice:{" "}
                                 <strong>
                                     {formatMGA(product.prix_vente - product.prix_achat)} Ar
                                 </strong>
@@ -93,10 +92,10 @@ export default function ProductCard({ product, onEdit, onDelete }) {
                     <div className="text-muted mb-3">Aucun produit trouvé.</div>
                 )}
                 <div className="mt-auto d-flex justify-content-end gap-2">
-                    <Button size="sm" className="asako-btn asako-btn-primary-reverse" variant="outline-primary" onClick={onEdit}>
+                    <Button size="xs" className="asako-btn asako-btn-primary-reverse" variant="outline-primary" onClick={onEdit}>
                         <i className="bi bi-pencil-fill"></i>
                     </Button>
-                    <Button size="sm" className="asako-btn asako-btn-danger" variant="outline-primary" onClick={onDelete}>
+                    <Button size="xs" className="asako-btn asako-btn-danger" variant="outline-primary" onClick={onDelete}>
                         <i className="bi bi-trash-fill"></i>
                     </Button>
                 </div>
