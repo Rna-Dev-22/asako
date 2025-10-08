@@ -121,7 +121,7 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
     ];
 
     return (
-        <Modal show={show} onHide={onHide}>
+        <Modal show={show} onHide={onHide} size="lg">
             <Form onSubmit={handleSubmit}>
                 <Modal.Header className="text-white">
                     <Modal.Title >Modifier le produit</Modal.Title>

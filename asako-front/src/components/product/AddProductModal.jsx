@@ -110,7 +110,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
     ];
 
     return (
-        <Modal show={show} onHide={onHide}>
+        <Modal show={show} onHide={onHide} size="lg">
             <Form onSubmit={handleSubmit}>
                 <Modal.Header className="text-white">
                     <Modal.Title>Ajouter un produit</Modal.Title>
