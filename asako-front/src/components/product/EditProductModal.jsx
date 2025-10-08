@@ -207,8 +207,8 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                             <Form.Control name="tva" placeholder="TVA" value={form.tva} type="number" min={0} max={100} step="any" onChange={handleChange} required />
                         </div>
                         <div className="col mb-2">
-                            <Form.Label>Nombre</Form.Label>
-                            <Form.Control name="nombre" placeholder="Nombre" type="number" max={99999999} min={0} value={form.nombre} onChange={handleChange} required />
+                            <Form.Label>Nombre du produit en stock</Form.Label>
+                            <Form.Control name="nombre" placeholder="Nombre du produit en stock" type="number" max={99999999} min={0} value={form.nombre} onChange={handleChange} required />
                         </div>
                     </div>
                 </Modal.Body>
