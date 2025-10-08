@@ -11,6 +11,7 @@ import cashingService from "services/cashingService";
 import MemberDetailsModal from "./memberDetailsModal";
 import dashboardService from "services/dashboardService";
 import "../../../assets/css/projects/cashing/remunerationFixe.scss";
+import { formatMGA } from "utils/NumberFormatter";
 
 const ConfirmModal = ({
   show,
@@ -637,7 +638,7 @@ const RemunerationFixe = () => {
               <div className="d-flex align-items-center mb-4" style={{ gap: "12px" }}>
                 <h4 className="mb-0">CaisseTotal</h4>
                 <span className="badge bg-primary text-light fs-15 fw-semibold p-3 ">
-                  {cashLoading ? <Spinner animation="border" size="sm" /> : `${formatAr(cashTotal)} Ar`}
+                  {cashLoading ? <Spinner animation="border" size="sm" /> : `${formatMGA(cashTotal)} Ar`}
                 </span>
               </div>
 
@@ -739,7 +740,7 @@ const RemunerationFixe = () => {
                               ? m.roles.map((r) => r?.name).filter(Boolean).join(", ")
                               : "-"}
                           </td>
-                          <td>{formatAr(totalDisplay)}</td>
+                          <td>{formatMGA(totalDisplay)}</td>
                           <td className="text-center status-column">
                             {isSaving ? (
                               <div className="d-flex justify-content-center">
