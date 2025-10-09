@@ -541,14 +541,14 @@ const RemunerationFixe = () => {
     <div className="row">
       <div className="col-12">
         <div className="mb-3 d-flex justify-content-between align-items-center">
-          <div className="remuneration-title">
+          <h3>
             <span>{projectName}</span> a opté la rémunération <span className="bold">fixe</span>
-          </div>
+          </h3>
         </div>
 
         <div className="card shadow rounded-4 border-0 mb-4">
           <div className="card-body p-4">
-            <h4 className="mb-1 pl-1"> Filtres</h4>
+            <h4 className="mb-1 pl-1"><strong>Filtres</strong></h4>
 
             <div className="card p-0 cardFilter">
               <div className="card-body p-2 mt-2">
@@ -633,11 +633,13 @@ const RemunerationFixe = () => {
             {/* Période (utilisée aussi pour l'upsert auto) */}
             <div className="d-flex flex-wrap justify-content-between align-items-end mb-3">
               <h4 className="table-title mb-3 mb-sm-0 d-flex align-items-center gap-3">
-                Tableau des rémunérations
+                <strong>Tableau des rémunérations</strong>
               </h4>
               <div className="d-flex align-items-center mb-4" style={{ gap: "12px" }}>
-                <h4 className="mb-0">Caisse Total =</h4>
-                <span className="badge bg-primary badge-label text-light fw-semibold p-3 ">
+                <h4 className="mb-0">
+                  <strong>Caisse Total </strong>
+                </h4>
+                <span className="badge bg-primary text-light fw-semibold p-3 ">
                   {cashLoading ? <Spinner animation="border" size="sm" /> : `${formatMGA(cashTotal)} Ar`}
                 </span>
               </div>
