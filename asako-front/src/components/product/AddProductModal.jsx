@@ -77,6 +77,10 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!form.designation || form.designation.trim() === "" || form.designation === "<p><br></p>") {
+            setError("La désignation est obligatoire");
+            return;
+        }
         if (parseFloat(form.prix_achat) > parseFloat(form.prix_vente)) {
             setShowAlert(true);
             return;
@@ -122,6 +126,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
         } catch (err) {
             console.error(err);
             setError(err?.response?.data?.message || "Erreur lors de la création");
+            setLoading(false);
         }
     };
 
@@ -155,7 +160,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                         <div className="row">
                             <div className="col-md-6 scrollable-quill-section">
                                 <Form.Group className="mb-2">
-                                    <Form.Label>Type de produit <FormRequired/> </Form.Label>
+                                    <Form.Label>Type de produit <FormRequired /> </Form.Label>
                                     <Form.Control
                                         list="product-options"
                                         name="name"
@@ -171,7 +176,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                                     </datalist>
                                 </Form.Group>
                                 <Form.Group className="mb-2 ">
-                                    <Form.Label>Désignation <FormRequired/> </Form.Label>
+                                    <Form.Label>Désignation <FormRequired /> </Form.Label>
                                     <ReactQuill
                                         theme="snow"
                                         className="bg-white "
@@ -181,9 +186,9 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                                         formats={quillFormat}
                                         placeholder="Écrivez la désignation ici..."
                                     />
-                                    <Form.Control isInvalid={!!error} style={{ display: "none" }} />
-                                    <Form.Control.Feedback type="invalid">{error}</Form.Control.Feedback>
                                 </Form.Group>
+                                <Form.Control isInvalid={!!error} style={{ display: "none" }} />
+                                <Form.Control.Feedback type="invalid">{error}</Form.Control.Feedback>
                                 <Form.Group className="mb-2">
                                     <Form.Label>Description</Form.Label>
                                     <ReactQuill
@@ -195,8 +200,6 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                                         formats={quillFormat}
                                         placeholder="Écrivez la description ici..."
                                     />
-                                    <Form.Control isInvalid={!!error} style={{ display: "none" }} />
-                                    <Form.Control.Feedback type="invalid">{error}</Form.Control.Feedback>
                                 </Form.Group>
                             </div>
                             <div className="col-md-6 d-flex flex-column align-items-center justify-content-center">
@@ -213,11 +216,11 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                         </div>
                         <div className="row">
                             <div className="col mb-2">
-                                <Form.Label>Prix d'achat <FormRequired/></Form.Label>
+                                <Form.Label>Prix d'achat <FormRequired /></Form.Label>
                                 <Form.Control placeholder="Prix d'achat" max={99999999} name="prix_achat" type="number" min={0} step="any" value={form.prix_achat} onChange={handleChange} required />
                             </div>
                             <div className="col mb-2">
-                                <Form.Label>Prix de vente <FormRequired/></Form.Label>
+                                <Form.Label>Prix de vente <FormRequired /></Form.Label>
                                 <Form.Control name="prix_vente" placeholder="Prix de vente" max={99999999} type="number" min={0} step="any" value={form.prix_vente} onChange={handleChange} required />
                             </div>
                         </div>
@@ -239,7 +242,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                                 <Form.Control name="tva" placeholder="TVA" disabled={!applyTva} type="number" min={0} max={100} step="any" value={form.tva} onChange={handleChange} required />
                             </div>
                             <div className="col mb-2">
-                                <Form.Label>Nombre du produit en stock <FormRequired/></Form.Label>
+                                <Form.Label>Nombre du produit en stock <FormRequired /></Form.Label>
                                 <Form.Control name="nombre" placeholder="Nombre du produit en stock" type="number" min={0} max={99999999} value={form.nombre} onChange={handleChange} required />
                             </div>
                         </div>
