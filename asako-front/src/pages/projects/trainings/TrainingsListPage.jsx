@@ -45,16 +45,6 @@ const TrainingsListPage = ({
           </button>
         </Card.Header>
         <Card.Body>
-          <ul>
-            <li><strong>Nom=</strong> Nom de la formation</li>
-            <li><strong>Description=</strong> A propos de la formation</li>
-            <li><strong>Séance=</strong> Durée d’une séance</li>
-            <li><strong>Durée=</strong> Durée totale de la formation</li>
-            <li><strong>Rentrée=</strong> Date de rentrée</li>
-            <li><strong>Prix=</strong> Prix de la formation en ariary</li>
-            <li><strong>Type=</strong> Lieu de la formation</li>
-            <li><strong>Avantages=</strong> Bénéfices attendus</li>
-          </ul>
           <Table bordered striped className="training-list__table">
             <thead>
               <tr>
