@@ -144,10 +144,10 @@ class UserRepository
         
         $q->select([
             'v.*',
-            DB::raw('COALESCE(sf.salaire, 0) as salaire'),
-            DB::raw('COALESCE(pur.status, 1) as status'),
-            DB::raw('rf.id as remuneration_fixe_id'),
-            DB::raw('rf.cash_movement_id'),
+            DB::raw('CAST(COALESCE(sf.salaire, 0) AS UNSIGNED) as salaire')
+            DB::raw('CAST(COALESCE(pur.status, 1) AS UNSIGNED) as status')
+            DB::raw('CAST(rf.id AS UNSIGNED) as remuneration_fixe_id'),
+            DB::raw('CAST(rf.cash_movement_id AS UNSIGNED) as cash_movement_id'),
         ]);
 
         $q->orderBy('v.first_name', 'asc')->orderBy('v.last_name', 'asc');
