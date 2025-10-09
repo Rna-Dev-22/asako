@@ -194,7 +194,7 @@ const CashMovement = () => {
 
             <Card className="mb-4 cash-movement-filter__card">
                 <Card.Header>
-                    <h4 onClick={toggleFilter}><strong>Filtre</strong></h4>
+                    <h4 className="semi-bold" onClick={toggleFilter}>Filtre</h4>
                 </Card.Header>
                 <Card.Body className={`body ${showFilter ? 'show' : 'hide'}`}>
                     <Form onSubmit={handleFilter}>
@@ -282,7 +282,7 @@ const CashMovement = () => {
             <Card className="cash-movement__card">
                 <Card.Body className="body">
                     <Card.Title>
-                        <h4><strong>Mouvement de Caisse</strong></h4>
+                        <h4 className="semi-bold">Mouvement de Caisse</h4>
                     </Card.Title>
                     <ul>
                         <li><strong>Qte: </strong>Quantité</li>
