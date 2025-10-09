@@ -2,20 +2,6 @@
   cursor: pointer; 
 }
 
-.icone-alert{
-  font-size: 5rem;
-}
-
-.btn-danger {
-  background-color: var(--danger-color);
-  border-color: var(--danger-color);
-
-  &:hover {
-    background-color: (var(--danger-color), );
-    border-color: (var(--danger-color), );
-  }
-}
-
 .upload-box {
   width: 100%;
   min-height: 300px;
