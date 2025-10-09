@@ -270,15 +270,15 @@ const RemunerationTable = () => {
     <>
       <div className="mb-3">
         {projectName && (
-          <h4 >
+          <h3 >
              {projectName} a opté la rémunération <span className=" bold">Variable</span>
-          </h4>
+          </h3>
         )}
       </div>
 
       {/* Filtres */}
       <div className="card mb-4 p-3 shadow-sm border-0">
-        <h3 className="mb-4">Filtres</h3>
+        <h4 className="mb-4"><strong>Filtres</strong></h4>
         <div className="row g-3">
           {/* Recherche par nom */}
           <div className="col-md-3">
@@ -358,11 +358,13 @@ const RemunerationTable = () => {
             <div className="card-body p-4">
               <div className="row align-items-center mb-4">
                 <div className="col-md-4 text-start">
-                  <h3 className="fw-bold mb-0 titre-table-remuneration">
+                  <h4 className="fw-bold mb-4 titre-table-remuneration">
+                    <strong>
                     {(filters.name || filters.role || filters.profil)
                       ? `Résultat de la recherche `
                       : "Tableau des rémunérations"}
-                  </h3>
+                    </strong>
+                  </h4>
                 </div>
 
                 <div className="col-md-8 ">
