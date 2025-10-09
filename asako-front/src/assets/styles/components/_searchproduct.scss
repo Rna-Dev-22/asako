@@ -1,0 +1,53 @@
+.products-search-box {
+    width: 50%;
+
+    .products-search-wrapper {
+        position: relative;
+
+        .form-control {
+            padding-left: 1rem;
+            padding-right: 2.2rem;
+            border-radius: 20px;
+            height: 40px;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .search-icon {
+            position: absolute;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+
+            .clear-icon {
+                font-size: 1.2rem;
+
+                &:hover {
+                    color: #333;
+                }
+            }
+
+        }
+
+        .clear-search-btn {
+            position: absolute;
+            top: 50%;
+            right: 10px;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+
+            .clear-icon {
+                font-size: 1.2rem;
+
+                &:hover {
+                    color: #333;
+                }
+            }
+        }
+    }
+}
