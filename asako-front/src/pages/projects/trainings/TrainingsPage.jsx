@@ -306,7 +306,6 @@ const TrainingsPage = () => {
             >
               <div className="row">
                 <div className="col-md-3 mb-2">
-                  <label htmlFor="nom">Nom ou Description</label>
                   <input
                     type="text"
                     placeholder="Rechercher par nom ou par description"
@@ -317,7 +316,6 @@ const TrainingsPage = () => {
                   />
                 </div>
                 <div className="col-md-3 mb-2">
-                  <label htmlFor="start_date">Date après le</label>
                   <input
                     type="date"
                     className="form-control"
@@ -327,7 +325,6 @@ const TrainingsPage = () => {
                   />
                 </div>
                 <div className="col-md-3 mb-2">
-                  <label htmlFor="end_date">Date avant le</label>
                   <input
                     type="date"
                     className="form-control"
@@ -338,7 +335,6 @@ const TrainingsPage = () => {
                 </div>
                 <div className="col-md-3">
                   <Form.Group className="mb-3">
-                    <Form.Label>Type</Form.Label>
                     <FormSelect
                       name="training_type_id"
                       placeholder="Sélectionner un type"
@@ -355,7 +351,6 @@ const TrainingsPage = () => {
                   </Form.Group>
                 </div>
                 <div className="col-md-3 mb-2">
-                  <label htmlFor="prix_min">Prix min</label>
                   <input
                     type="number"
                     placeholder="Prix minimum"
@@ -366,7 +361,6 @@ const TrainingsPage = () => {
                   />
                 </div>
                 <div className="col-md-3 mb-2">
-                  <label htmlFor="prix_max">Prix max</label>
                   <input
                     type="number"
                     placeholder="Prix maximum"
@@ -378,13 +372,6 @@ const TrainingsPage = () => {
                 </div>
                 <div className="col-md-4 mb-2"></div>
                 <div className="col-md-2 mb-2 d-flex align-items-end ms-auto">
-                  <button
-                    type="button"
-                    className="btn btn-secondary w-100 py-2"
-                    onClick={resetFilters}
-                  >
-                    Effacer les filtres
-                  </button>
                 </div>
               </div>
             </form>
