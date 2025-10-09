@@ -144,8 +144,8 @@ class UserRepository
         
         $q->select([
             'v.*',
-            DB::raw('CAST(COALESCE(sf.salaire, 0) AS UNSIGNED) as salaire')
-            DB::raw('CAST(COALESCE(pur.status, 1) AS UNSIGNED) as status')
+            DB::raw('CAST(COALESCE(sf.salaire, 0) AS UNSIGNED) as salaire'),
+            DB::raw('CAST(COALESCE(pur.status, 1) AS UNSIGNED) as status'),
             DB::raw('CAST(rf.id AS UNSIGNED) as remuneration_fixe_id'),
             DB::raw('CAST(rf.cash_movement_id AS UNSIGNED) as cash_movement_id'),
         ]);
