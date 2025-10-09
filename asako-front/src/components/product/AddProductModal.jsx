@@ -6,6 +6,7 @@ import notifyService from "services/notifyService";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import PriceAlertModal from "./PriceAlertModal";
+import FormRequired from "components/FormRequired";
 
 
 export default function AddProductModal({ show, onHide, projectId, onSuccess }) {
@@ -154,7 +155,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                         <div className="row">
                             <div className="col-md-6 scrollable-quill-section">
                                 <Form.Group className="mb-2">
-                                    <Form.Label>Type de produit</Form.Label>
+                                    <Form.Label>Type de produit <FormRequired/> </Form.Label>
                                     <Form.Control
                                         list="product-options"
                                         name="name"
@@ -170,7 +171,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                                     </datalist>
                                 </Form.Group>
                                 <Form.Group className="mb-2 ">
-                                    <Form.Label>Désignation</Form.Label>
+                                    <Form.Label>Désignation <FormRequired/> </Form.Label>
                                     <ReactQuill
                                         theme="snow"
                                         className="bg-white "
@@ -212,11 +213,11 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                         </div>
                         <div className="row">
                             <div className="col mb-2">
-                                <Form.Label>Prix d'achat</Form.Label>
+                                <Form.Label>Prix d'achat <FormRequired/></Form.Label>
                                 <Form.Control placeholder="Prix d'achat" max={99999999} name="prix_achat" type="number" min={0} step="any" value={form.prix_achat} onChange={handleChange} required />
                             </div>
                             <div className="col mb-2">
-                                <Form.Label>Prix de vente</Form.Label>
+                                <Form.Label>Prix de vente <FormRequired/></Form.Label>
                                 <Form.Control name="prix_vente" placeholder="Prix de vente" max={99999999} type="number" min={0} step="any" value={form.prix_vente} onChange={handleChange} required />
                             </div>
                         </div>
@@ -238,7 +239,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                                 <Form.Control name="tva" placeholder="TVA" disabled={!applyTva} type="number" min={0} max={100} step="any" value={form.tva} onChange={handleChange} required />
                             </div>
                             <div className="col mb-2">
-                                <Form.Label>Nombre du produit en stock</Form.Label>
+                                <Form.Label>Nombre du produit en stock <FormRequired/></Form.Label>
                                 <Form.Control name="nombre" placeholder="Nombre du produit en stock" type="number" min={0} max={99999999} value={form.nombre} onChange={handleChange} required />
                             </div>
                         </div>

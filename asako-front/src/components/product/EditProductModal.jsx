@@ -7,6 +7,7 @@ import notifyService from "services/notifyService";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import PriceAlertModal from "./PriceAlertModal";
+import FormRequired from "components/FormRequired";
 
 export default function EditProductModal({ show, onHide, product, onSuccess, projectId }) {
     const [showAlert, setShowAlert] = useState(false);
@@ -149,7 +150,7 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                         <div className="row">
                             <div className="col-md-6 scrollable-quill-section">
                                 <Form.Group className="mb-2">
-                                    <Form.Label>Type de produit</Form.Label>
+                                    <Form.Label>Type de produit <FormRequired/></Form.Label>
                                     <Form.Control
                                         list="product-options"
                                         name="name"
@@ -165,7 +166,7 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                                     </datalist>
                                 </Form.Group>
                                 <Form.Group className="mb-2">
-                                    <Form.Label>Désignation</Form.Label>
+                                    <Form.Label>Désignation <FormRequired/> </Form.Label>
                                     <ReactQuill
                                         theme="snow"
                                         className="bg-white"
@@ -207,21 +208,21 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                         </div>
                         <div className="row">
                             <div className="col mb-2">
-                                <Form.Label>Prix d'achat</Form.Label>
+                                <Form.Label>Prix d'achat <FormRequired/></Form.Label>
                                 <Form.Control placeholder="Prix d'achat" name="prix_achat" max={99999999} value={form.prix_achat} type="number" min={0} step="any" onChange={handleChange} required />
                             </div>
                             <div className="col mb-2">
-                                <Form.Label>Prix de vente</Form.Label>
+                                <Form.Label>Prix de vente <FormRequired/></Form.Label>
                                 <Form.Control placeholder="Prix de vente" name="prix_vente" type="number" max={99999999} min={0} step="any" value={form.prix_vente} onChange={handleChange} required />
                             </div>
                         </div>
                         <div className="row">
                             <div className="col mb-2">
-                                <Form.Label>TVA (%)</Form.Label>
+                                <Form.Label>TVA (%) <FormRequired/></Form.Label>
                                 <Form.Control name="tva" placeholder="TVA" value={form.tva} type="number" min={0} max={100} step="any" onChange={handleChange} required />
                             </div>
                             <div className="col mb-2">
-                                <Form.Label>Nombre du produit en stock</Form.Label>
+                                <Form.Label>Nombre du produit en stock <FormRequired/></Form.Label>
                                 <Form.Control name="nombre" placeholder="Nombre du produit en stock" type="number" max={99999999} min={0} value={form.nombre} onChange={handleChange} required />
                             </div>
                         </div>
