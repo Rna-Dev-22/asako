@@ -152,7 +152,8 @@ const MemberCard = ({
       </Dropdown>
     );
   };
-  const isActif = member?.status === 'actif' || member?.status === 1;
+
+  const isActif = ["actif", "1", 1].includes(member?.status);
 
   return (
     <Card className="member-card mb-4">
