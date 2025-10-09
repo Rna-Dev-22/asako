@@ -288,26 +288,14 @@ const TrainingsPage = () => {
         <div className="card mb-4">
           <div className="card-header d-flex justify-content-between align-items-center">
   <strong>Filtrer les formations</strong>
-  <div className="d-flex gap-2 align-items-center">
-    <input
-      type="text"
-      className="form-control form-control-sm"
-      placeholder="Rechercher..."
-      onChange={(e) =>
-        setFilters((prev) => ({ ...prev, nom: e.target.value }))
-      }
-      value={filters.nom}
-    />
-    <button
-      type="button"
-      className="btn btn-secondary py-2"
-      onClick={resetFilters}
-    >
-      Effacer les filtres
-    </button>
-  </div>
+  <button
+    type="button"
+    className="btn btn-secondary py-2"
+    onClick={resetFilters}
+  >
+    Effacer les filtres
+  </button>
 </div>
-
 
           <div className="card-body">
             <form
