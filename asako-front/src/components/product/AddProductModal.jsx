@@ -228,7 +228,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                                     label="Appliquer TVA"
                                     checked={applyTva}
                                     onChange={handleApplyTvaChange}
-                                    className="me-2"
+                                    className="checkbox-align"
                                 />
                             </div>
                         </div>
