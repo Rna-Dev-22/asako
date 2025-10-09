@@ -50,7 +50,6 @@ const loadData = useCallback(() => {
   clientsService
     .getClientsByProjectId(projectId)
     .then((result) => {
-      console.log("Résultat API clients:", result); // debug
       if (Array.isArray(result)) {
         setClients(result);
       } else if (result?.data && Array.isArray(result.data)) {
