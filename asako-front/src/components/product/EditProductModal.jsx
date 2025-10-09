@@ -181,8 +181,6 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                                         placeholder="Modifier la désignation..."
                                         required
                                     />
-                                    <Form.Control isInvalid={!!error} style={{ display: "none" }} />
-                                    <Form.Control.Feedback type="invalid">{error}</Form.Control.Feedback>
                                 </Form.Group>
                                 <Form.Group className="mb-2">
                                     <Form.Label>Description</Form.Label>

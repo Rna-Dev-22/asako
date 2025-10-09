@@ -187,8 +187,6 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                                         placeholder="Écrivez la désignation ici..."
                                     />
                                 </Form.Group>
-                                <Form.Control isInvalid={!!error} style={{ display: "none" }} />
-                                <Form.Control.Feedback type="invalid">{error}</Form.Control.Feedback>
                                 <Form.Group className="mb-2">
                                     <Form.Label>Description</Form.Label>
                                     <ReactQuill
