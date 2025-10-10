@@ -77,6 +77,10 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!form.designation || form.designation.trim() === "" || form.designation === "<p><br></p>") {
+            setError("La désignation est obligatoire");
+            return;
+        }
         if (parseFloat(form.prix_achat) > parseFloat(form.prix_vente)) {
             setShowAlert(true);
             return;
@@ -175,9 +179,8 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                                         modules={quillModule}
                                         formats={quillFormat}
                                         placeholder="Modifier la désignation..."
+                                        required
                                     />
-                                    <Form.Control isInvalid={!!error} style={{ display: "none" }} />
-                                    <Form.Control.Feedback type="invalid">{error}</Form.Control.Feedback>
                                 </Form.Group>
                                 <Form.Group className="mb-2">
                                     <Form.Label>Description</Form.Label>
@@ -190,8 +193,6 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                                         formats={quillFormat}
                                         placeholder="Modifier la description..."
                                     />
-                                    <Form.Control isInvalid={!!error} style={{ display: "none" }} />
-                                    <Form.Control.Feedback type="invalid">{error}</Form.Control.Feedback>
                                 </Form.Group>
                             </div>
                             <div className="col-md-6 d-flex flex-column align-items-center justify-content-center">
