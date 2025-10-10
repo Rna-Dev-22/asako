@@ -21,22 +21,6 @@ const CashMovementParameterPage = () => {
                     <i className="bi bi-arrow-left"></i>
                     Mouvement de caisse
                 </Button>
-
-                <Button className="mb-4"
-                    as={Link}
-                    to="/#"
-                >
-                    <i className="bi bi-gear"></i>
-                    Paramètre de caisse
-                </Button>
-                
-                <Button className="mb-4"
-                    as={Link}
-                    to="/#"
-                >
-                    <i className="bi bi-cash-stack"></i>
-                    Billetage
-                </Button>
             </Link>
             <Row className="cash-movement-parameter">
                 <Col md={6}>
