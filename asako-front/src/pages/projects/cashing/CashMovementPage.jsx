@@ -165,6 +165,10 @@ const CashMovement = () => {
         }
     }, []);
 
+    const redirectToCashParameters = () => {
+        history.push(`/projects/${projectId}/cash-movements/parameters`);
+    };
+
     const hideSupplierColumn = projectType === FORMATION;
     const isFormationProject = projectType === FORMATION;
 
@@ -177,7 +181,7 @@ const CashMovement = () => {
                         <div className="d-flex gap-2">
                             <button
                                 className="btn-billetage"
-                                onClick={() => history.push(`/projects/${projectId}/cash-movements/parameters`)}
+                                onClick={redirectToCashParameters}
                             >
                                 Paramètre de caisse
                             </button>
