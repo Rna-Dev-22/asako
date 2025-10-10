@@ -185,6 +185,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                                         modules={quillModule}
                                         formats={quillFormat}
                                         placeholder="Écrivez la désignation ici..."
+                                        required
                                     />
                                 </Form.Group>
                                 <Form.Group className="mb-2">

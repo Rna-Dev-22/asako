@@ -61,4 +61,17 @@ class productItemRepository
         ->whereNull('delete_at')
         ->get();
     }
+
+    public function getValidItemsByProjectAndProducts($projectId, array $productIds)
+    {
+        return ProductItem::whereHas('product', function($query) use ($projectId, $productIds) {
+                $query->where('project_id', $projectId)
+                    ->whereIn('id', $productIds)
+                    ->whereNull('delete_at');
+            })
+            ->whereNull('delete_at')
+            ->distinct()
+            ->get();
+    }
+
 }
