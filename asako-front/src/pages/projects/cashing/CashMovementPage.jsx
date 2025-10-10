@@ -181,7 +181,7 @@ const CashMovement = () => {
                         <div className="d-flex gap-2">
                             <button
                                 className="btn-billetage"
-                                onClick={redirectToCashParameters}
+                                onClick={() => history.push(`/projects/${projectId}/cash-movements/parameters`)}
                             >
                                 Paramètre de caisse
                             </button>
