@@ -10,7 +10,7 @@ import {
     Container, Row, Col, Button, Form, InputGroup
 } from "react-bootstrap";
 import ProductLoader from "components/product/ProductLoader";
-import "../../../assets/styles/components/_searchproduct.scss";
+import "../../assets/styles/components/_searchproduct.scss"
 
 export default function CatalogueView({ idProjet, catalogueName, projectName }) {
 
@@ -85,22 +85,9 @@ export default function CatalogueView({ idProjet, catalogueName, projectName }) 
     };
 
     return (
-        <Container className="mt-4">
+        <div className="mx-3 my-3">
             {/* Recherche + bouton filtre avancé */}
             <div className="d-flex justify-content-between align-items-center mb-3">
-                <InputGroup className="w-50">
-                    <InputGroup.Text>
-                        {loading ? <FontAwesomeIcon icon={faSpinner} spin /> : <FontAwesomeIcon icon={faSearch} />}
-                    </InputGroup.Text>
-                    <Form.Control
-                        placeholder="Rechercher..."
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                    />
-                    <Button variant="outline-secondary" onClick={() => setQuery("")}>
-                        <FontAwesomeIcon icon={faTimes} />
-                    </Button>
-                </InputGroup>
                 <div className="products-search-box">
                         <div className="products-search-wrapper">
                             <input
@@ -178,6 +165,6 @@ export default function CatalogueView({ idProjet, catalogueName, projectName }) 
                 onApply={(filters) => setFilters(filters)}
                 productTypes={["Tee-shirt", "Sweat", "Casquette"]}
             />
-        </Container>
+        </div>
     );
 }

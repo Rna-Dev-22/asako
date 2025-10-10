@@ -75,4 +75,19 @@ class ProductItemController extends Controller
         $q = $request->input('q');
         return $this->repo->searchByProject($projectId, $q);
     }
+
+    public function getValidItemsByProjectAndProducts(Request $request, $projectId)
+    {
+        $ids = $request->query('ids'); 
+
+        if (!$ids) {
+            return response()->json(['error' => 'Aucun ID de produit fourni.'], 400);
+        }
+        $productIds = array_map('intval', explode(',', $ids));
+
+        $items = $this->repo->getValidItemsByProjectAndProducts($projectId, $productIds);
+
+        return response()->json($items);
+    }
+
 }
