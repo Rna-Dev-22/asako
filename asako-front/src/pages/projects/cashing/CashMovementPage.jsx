@@ -165,6 +165,10 @@ const CashMovement = () => {
         }
     }, []);
 
+    const redirectToCashParameters = () => {
+        history.push(`/projects/${projectId}/cash-movements/parameters`);
+    };
+
     const hideSupplierColumn = projectType === FORMATION;
     const isFormationProject = projectType === FORMATION;
 
@@ -174,13 +178,23 @@ const CashMovement = () => {
                 <div className="col-12">
                     <div className="page-header d-flex justify-content-between align-items-center">
                         <h1>Caisses</h1>
-                        <button
-                            className="btn-billetage"
-                            onClick={() => setShowBilletageModal(true)}
-                        >
-                            Billetage
-                        </button>
+                        <div className="d-flex gap-2">
+                            <button
+                                className="btn-billetage"
+                                onClick={redirectToCashParameters}
+                            >
+                                Paramètre de caisse
+                            </button>
+                            <button
+                                className="btn-billetage"
+                                onClick={() => setShowBilletageModal(true)}
+                            >
+                                Billetage
+                            </button>
+                        </div>
+
                     </div>
+
                 </div>
             </div>
             <Row>
