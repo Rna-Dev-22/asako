@@ -3,6 +3,8 @@ import React, { useState, useEffect } from 'react';
 import { Dropdown, Spinner } from 'react-bootstrap';
 import clientService from 'services/clientService';
 import projectService from 'services/projectService';
+import FacebookService from 'services/FacebookService.js';
+import FacebookPageModal from 'components/FacebookPageModal.jsx';
 import ModifyProfileModal from 'components/admin/ModifyProfileModal.jsx';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -11,6 +13,8 @@ import 'assets/css/navbar.scss'
 const Navbar = ({ changeSize, fullWidth }) => {
   const { userInfo, refreshUserInfo, setProfil, setProjectId } = useProfil();
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [showFacebookModal, setShowFacebookModal] = useState(false);
+  const [pageInfo, setPageInfo] = useState(null);
   const [currentProject, setCurrentProject] = useState(null);
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -67,6 +71,16 @@ const Navbar = ({ changeSize, fullWidth }) => {
     if (updated) {
       refreshUserInfo();
     }
+  };
+
+  const handleFacebookInfo = async () => {
+  try {
+    const data = await FacebookService.getPageInformation();
+    setPageInfo(data);
+    setShowFacebookModal(true);
+  } catch (error) {
+    alert("Erreur lors de la récupération des infos Facebook.");
+  }
   };
 
   const handleProjectChange = (project) => {
@@ -157,6 +171,14 @@ const Navbar = ({ changeSize, fullWidth }) => {
                   <Dropdown.Divider />
                   <Dropdown.Item
                     className="preview-item d-flex align-items-center border-0"
+                    onClick={handleFacebookInfo}
+                  >
+                    <i className="bi bi-facebook menu-icon"></i>
+                    <span className="menu-title">Infos Page Facebook</span>
+                  </Dropdown.Item>
+                  <Dropdown.Divider />
+                  <Dropdown.Item
+                    className="preview-item d-flex align-items-center border-0"
                     onClick={() => clientService.logout()}
                   >
                     <i className="bi bi-box-arrow-right me-1"></i> Déconnexion
@@ -173,6 +195,12 @@ const Navbar = ({ changeSize, fullWidth }) => {
         onHide={handleModalClose}
         user={userInfo}
       />
+      <FacebookPageModal
+        show={showFacebookModal}
+        onHide={() => setShowFacebookModal(false)}
+        pageInfo={pageInfo}
+      />
+
     </>
   );
 };
