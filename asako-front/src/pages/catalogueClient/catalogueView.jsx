@@ -100,6 +100,32 @@ export default function CatalogueView({ idProjet, catalogueName, projectName }) 
                         <FontAwesomeIcon icon={faTimes} />
                     </Button>
                 </InputGroup>
+                <div className="products-search-box">
+                        <div className="products-search-wrapper">
+                            <input
+                                type="text"
+                                className="form-control"
+                                placeholder="Rechercher par désignation ou description..."
+                                value={query}
+                                onChange={(e) => {
+                                    setQuery(e.target.value);
+                                    setPage(1);
+                                }}
+                            />
+
+                            {query.length === 0 && (
+                                <i className="bi bi-search search-icon" />
+                            )}
+
+                            {query.length > 0 && (
+                                <button
+                                    className="clear-search-btn"
+                                >
+                                    <i className="bi bi-x clear-icon" />
+                                </button>
+                            )}
+                        </div>
+                    </div>
 
                 <Button variant="outline-primary" onClick={() => setShowAdvanced(true)}>
                     <FontAwesomeIcon icon={faFilter} /> Filtre avancé
