@@ -198,7 +198,7 @@ const OrderFilter = ({filtered}) => {
                                 </Form.Select>
                             </Form.Group>
                         </Col>
-                        <Col md={2} style={{display: 'flex'}}>
+                        <Col md={2} className="d-flex align-items-end">
                             <Button variant="secondary" onClick={handleDeleteFilters}>Effacer les filtres</Button>
                         </Col>
                     </Row>

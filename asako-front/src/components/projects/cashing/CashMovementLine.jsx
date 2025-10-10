@@ -38,7 +38,7 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
     useEffect(() => {
         isAdmin(projectId)
             .then(result => setAdmin(result))
-            .catch(error => console.log(error));
+            .catch(error => console.error(error));
     }, [projectId, isAdmin]);
 
     useEffect(() => {
@@ -225,7 +225,7 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
                     <td className="movement_date">{formatDate(cashMovement.movement_date)}</td>
                     <td className="responsable">{cashMovement.member_first_name}</td>
                     <td className="cash_register">{cashMovement.cash_register_name || "Non renseigné"}</td>
-                    <td className="type"><Badge pill bg={cashingService.isInflow(cashMovement) ? 'success' : 'danger'} style={{ padding: '5px 10px', textWrap: 'wrap' }}>{cashMovement.cash_movement_type_name || "Non renseigné"}</Badge></td>
+                    <td className="type"><Badge className="type_badge" pill bg={cashingService.isInflow(cashMovement) ? 'success' : 'danger'}>{cashMovement.cash_movement_type_name || "Non renseigné"}</Badge></td>
                     <td className={`product ${hideSupplierColumn ? 'product-wide' : ''}`}>
                         {cashMovement.product || "Non renseigné"}
                     </td>
