@@ -1,0 +1,43 @@
+.skeleton-card {
+    border: none;
+    background: #fff;
+
+    .skeleton-image,
+    .skeleton-text {
+        position: relative;
+        overflow: hidden;
+        background: #e0e0e0;
+        border-radius: 8px;
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -150px;
+            height: 100%;
+            width: 150px;
+            background: linear-gradient(90deg,
+                    transparent,
+                    rgba(255, 255, 255, 0.6),
+                    transparent);
+            animation: shimmer 1.5s infinite;
+        }
+    }
+
+    .skeleton-image {
+        width: 100%;
+        height: 550px;
+    }
+
+    .skeleton-text {
+        height: 16px;
+        width: 80%;
+        margin: 0 auto 8px;
+    }
+}
+
+@keyframes shimmer {
+    100% {
+        transform: translateX(100%);
+    }
+}
