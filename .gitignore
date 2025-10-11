@@ -2,4 +2,3 @@ vendor/
 asako-back/vendor/
 asako-back/storage/
 deploy/*
-certs/*
