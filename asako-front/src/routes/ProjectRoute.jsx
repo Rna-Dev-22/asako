@@ -55,6 +55,7 @@ const ProjectRoute = () => {
         <Route exact path={`${path}/products`} component={ProductPage} />              
         <TaskProvider>
           <Route exact path={`${path}/teams/tasks`} component={TaskPage} />
+          <Route exact path={`${path}/tasks`} component={TaskPage} />
         </TaskProvider>
       </Switch>
     </ProjectLayout>

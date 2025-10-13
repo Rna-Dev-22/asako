@@ -31,6 +31,7 @@ use App\Http\Controllers\ProductItemController;
 use App\Http\Controllers\ProductCustomController;
 use App\Models\Project;
 use App\Http\Controllers\ShopClientController;
+use App\Http\Controllers\TaskCardOrderController;
 
 /*
 |--------------------------------------------------------------------------
@@ -45,6 +46,10 @@ use App\Http\Controllers\ShopClientController;
 
 Route::middleware('auth:api')->prefix('v1/projects/{project}')->group(function () {
     Route::apiResource('shop-clients', ShopClientController::class);
+    // Commandes liées aux cartes
+    Route::get('task-card-orders', [TaskCardOrderController::class, 'index']);
+    Route::post('task-card-orders', [TaskCardOrderController::class, 'store']);
+    Route::delete('task-card-orders/{taskCardId}', [TaskCardOrderController::class, 'destroy']); 
 });
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
