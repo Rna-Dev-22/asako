@@ -5,6 +5,7 @@ import TaskMemberModal from "./TaskMemberModal";
 import TaskDateModal from "./TaskDateModal";
 import TaskMoveModal from "./TaskMoveModal";
 import taskService from "services/taskService";
+import orderService from "services/orderService";
 import { useParams } from "react-router-dom";
 import TaskCommentWrapper from "./TaskCommentWrapper";
 import AddTaskComment from "./AddTaskComment";
@@ -21,16 +22,21 @@ import "assets/css/projects/teams/infoCardModal.scss";
 import 'react-quill/dist/quill.snow.css';
 
 const InfoCardModal = ({
-  card, showInfo, close, update, cardIndex, moveCard, columnIndex, remove
+  card, showInfo, close, update, cardIndex, moveCard, columnIndex, remove, fromOrderList = false
 }) => {
   const { projectId } = useParams();
   const { isAdmin, userInfo } = useProfil();
+
+  const taskColumnId = Number(card?.task_column_id);
+  const taskCardId = Number(card?.id);
+  
   const [cardCompleteInfo, setCardCompleteInfo] = useState({
     name: "",
     column_title: "",
     description: "",
     comments: [],
-    attachments: []
+    attachments: [],
+    isLinkedToOrder: false,
   });
   const [showNameInput, setShowNameInput] = useState(false);
   const [showDescriptionInput, setShowDescriptionInput] = useState(false);
@@ -39,6 +45,8 @@ const InfoCardModal = ({
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showCommentInput, setShowCommentInput] = useState(false);
   const [memberNotInCard, setMemberNotInCard] = useState([]);
+  const [linkToOrderMenu, setLinkToOrderMenu] = useState(false);
+  const [isChecked, setIsChecked] = useState(false);
 
   // Etat responsables (section droite)
   const [admin, setAdmin] = useState(false);
@@ -67,12 +75,15 @@ const InfoCardModal = ({
 
   // Récupération responsable (paginated)
   const loadResponsibleMembers = (newPage = page, newSearch = searchValue) => {
+    // Utilisation des IDs castés
+    if (!projectId || taskColumnId <= 0 || taskCardId <= 0) return; 
+
     setLoadingResponsibles(true);
     taskService
       .getResponsibleMembersPaginated(
         projectId,
-        card.task_column_id,
-        card.id,
+        taskColumnId,
+        taskCardId,
         { search: newSearch, page: newPage, perPage }
       )
       .then(res => {
@@ -90,18 +101,27 @@ const InfoCardModal = ({
 
   // Récupération du total des points par responsable
   const loadResponsiblesTotal = () => {
+    // Utilisation des IDs castés
+    if (!projectId || taskColumnId <= 0 || taskCardId <= 0) return; 
+
     taskService
-      .getPointsByResponsible(projectId, card.task_column_id, card.id)
+      .getPointsByResponsible(projectId, taskColumnId, taskCardId)
       .then(setResponsiblesTotal)
       .catch(console.error);  
   };
-  // chargement complet de la carte gache
+  
+  // chargement complet de la carte
   useEffect(() => {
     if (!showInfo) return;
-    taskService.getCardById(projectId, card.task_column_id, card.id)
+    if (!projectId || taskColumnId <= 0 || taskCardId <= 0) {
+        return; 
+    }
+
+    taskService.getCardById(projectId, taskColumnId, taskCardId)
       .then(result => {
         setCardCompleteInfo(result);
         setFormData({ description: result.description, name: result.name });
+        setLinkToOrderMenu(result.is_linked_to_order || false); 
       })
       .catch(console.error);
 
@@ -112,7 +132,7 @@ const InfoCardModal = ({
     setPage(1);
     setSearchValue('');
     loadResponsiblesTotal();
-  }, [showInfo, projectId, card.task_column_id, card.id]);
+  }, [showInfo, projectId, taskColumnId, taskCardId]);
 
   // Pagination et recherche responsables
   useEffect(() => {
@@ -127,19 +147,18 @@ const InfoCardModal = ({
   }, [isAdmin, projectId]);
 
   const loadMembersNotInCard = () => {
-    taskService.getMemberInAndNotInCardByName("", projectId, card.task_column_id, card.id)
+    taskService.getMemberInAndNotInCardByName("", projectId, taskColumnId, taskCardId)
       .then(result => setMemberNotInCard(result.user_not_in_card))
       .catch(console.error);
   };
 
   // Pièces Jointes
   const loadAttachments = () => {
-    taskService.getAttachmentsByCard(projectId, card.task_column_id, card.id)
+    taskService.getAttachmentsByCard(projectId, taskColumnId, taskCardId)
       .then(result => {
         const filteredAttachments = result.filter(a => a.deleted_at === null);
         setCardCompleteInfo(prev => {
           const updated = { ...prev, attachments: filteredAttachments };
-          update && update({ ...card, ...updated, nb_attachment: filteredAttachments.length }, cardIndex);
           return updated;
         });
       })
@@ -148,14 +167,14 @@ const InfoCardModal = ({
   
   // Commentaires
   const loadComments = () => {
-    taskService.getCommentsByCard(projectId, card.task_column_id, card.id)
+    taskService.getCommentsByCard(projectId, taskColumnId, taskCardId)
       .then(result => setCardCompleteInfo(prev => ({ ...prev, comments: result })))
       .catch(console.error);
   };
   const handleToggleOption = field => setShowOption(prev => (prev === field ? "" : field));
   const handleAddComment = comment => {
     setCardCompleteInfo(prev => ({ ...prev, comments: [comment, ...prev.comments] }));
-    update({ ...card, nb_comment: card.nb_comment + 1 }, cardIndex);
+    update({ ...card, nb_comment: card.nb_comment + 1 }, cardIndex); 
   };
   const handleRemoveComment = index => {
     setCardCompleteInfo(prev => {
@@ -165,10 +184,54 @@ const InfoCardModal = ({
     });
     update({ ...card, nb_comment: card.nb_comment - 1 }, cardIndex);
   };
+  
+//  liaison au menu commande
+const handleLinkToOrderChange = async (checked) => {
+        setLinkToOrderMenu(checked);
+
+        const payload = {
+            task_card_id: taskCardId,
+            client_name: "Non renseigné",
+            contact_number: "Non renseigné",
+            delivery_date: "Non renseigné",
+            delivery_location: "Non renseigné",
+            product_type: "Non renseigné",
+            price: 0.00,
+            is_paid: 0,
+            task_column_id: taskColumnId,
+            task_column_name: cardCompleteInfo.column_title,
+        };
+
+        if (checked) {
+            try {
+                await orderService.createTaskCardOrder(projectId, payload);
+                setCardCompleteInfo(prev => ({ ...prev, isLinkedToOrder: true }));
+                notifyService.success("Commande créée automatiquement.");
+            } catch (error) {
+                console.error(error);
+                setLinkToOrderMenu(false);
+                notifyService.error("Erreur lors de la création de la commande.");
+            }
+        } else {
+            try {
+                await orderService.deleteTaskCardOrder(projectId, taskCardId);
+                setCardCompleteInfo(prev => ({ ...prev, isLinkedToOrder: false }));
+                notifyService.success("Commande supprimée.");
+                if (fromOrderList) {
+                    close();
+                }
+
+            } catch (error) {
+                console.error(error);
+                setLinkToOrderMenu(true);
+                notifyService.error("Erreur lors de la suppression de la commande.");
+            }
+        }
+    };
 
   const handleSubmitUpdateDescription = e => {
     e.preventDefault();
-    taskService.updateCardDescription(formData.description, projectId, card.task_column_id, card.id)
+    taskService.updateCardDescription(formData.description, projectId, taskColumnId, taskCardId)
       .then(() => {
         setCardCompleteInfo(prev => ({ ...prev, description: formData.description }));
         update({ ...card, description: formData.description }, cardIndex);
@@ -178,7 +241,7 @@ const InfoCardModal = ({
 
   const handleSubmitUpdateName = e => {
     e.preventDefault();
-    taskService.updateCardName(formData.name, projectId, card.task_column_id, card.id)
+    taskService.updateCardName(formData.name, projectId, taskColumnId, taskCardId)
       .then(() => {
         setShowNameInput(false);
         setCardCompleteInfo(prev => ({ ...prev, name: formData.name }));
@@ -198,7 +261,7 @@ const InfoCardModal = ({
 
   const handleEditPointSubmit = async e => {
     e.preventDefault();
-    if (!projectId || !editingResponsible?.task_column_id || !card?.id || !editingResponsible?.user_id || newPoint == null) {
+    if (!projectId || !editingResponsible?.task_column_id || !taskCardId || !editingResponsible?.user_id || newPoint == null) {
       notifyService.error('Erreur : Paramètres manquants ou invalides');
       return;
     }
@@ -207,7 +270,7 @@ const InfoCardModal = ({
       await taskService.updateResponsiblePoint(
         projectId,
         editingResponsible.task_column_id,
-        card.id,
+        taskCardId,
         editingResponsible.user_id,
         newPoint,
         newDate
@@ -235,7 +298,7 @@ const InfoCardModal = ({
     try {
       const deletedMember = responsibleMembers.find(member => member.user_id === userId);
       if (!deletedMember) throw new Error("Membre non trouvé");
-      await taskService.deleteResponsible(projectId, taskColumnId, card.id, userId);
+      await taskService.deleteResponsible(projectId, taskColumnId, taskCardId, userId);
       loadResponsibleMembers(page, searchValue);
       loadResponsiblesTotal();
       notifyService.success(
@@ -271,7 +334,12 @@ const InfoCardModal = ({
             className="close-button"
             onClick={() => {
               close(); 
-              update && update({ ...card, ...cardCompleteInfo }, cardIndex);  
+              update && update({ 
+                  ...card, 
+                  ...cardCompleteInfo, 
+                  nb_comment: cardCompleteInfo.comments.length, 
+                  nb_attachment: cardCompleteInfo.attachments.length 
+              }, cardIndex);  
             }}
           >
             <i className="bi bi-x-lg" />
@@ -294,6 +362,13 @@ const InfoCardModal = ({
                       {cardCompleteInfo.name}
                     </h3>
                     <p>Dans la liste <u>{cardCompleteInfo.column_title}</u> </p>
+                      <Form.Check 
+                        type="checkbox"
+                        label="Relier au menu commande"
+                        checked={linkToOrderMenu}
+                        onChange={e => handleLinkToOrderChange(e.target.checked)}
+                        className="mt-3 mb-4" 
+                      />
                   </div>
                 )}
               </div>
@@ -518,8 +593,8 @@ const InfoCardModal = ({
       <TaskResponsibleModal
         show={showResponsibleModal}
         onClose={() => setShowResponsibleModal(false)}
-        taskCardId={card.id}
-        taskColumnId={card.task_column_id}
+        taskCardId={taskCardId}
+        taskColumnId={taskColumnId}
         loadData={handleResponsibleAdded}
         members={memberNotInCard}
         columnName={cardCompleteInfo.column_title}

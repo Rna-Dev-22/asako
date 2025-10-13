@@ -7,22 +7,65 @@
 
     .card-body {
         padding-bottom: 100px;
-        td.description{
-            ul, p {
+        td.description-cell {
+            .product-list-ul, p {
                 margin-bottom: 0;
             }
         }
 
-        td.is-paid {
-            .badge {
+        td.is-paid-cell {
+            .paid-status-badge {
                 cursor: pointer;
-                z-index: 100;
+                z-index: 100; 
             }
+        }
+
+        .no-data-message {
+            text-align: center;
+        }
+
+        .order-row {
+            cursor: pointer; 
         }
     }
 
 
     .badge {
         padding: 5px 15px;
+    }
+}
+
+// Styles spécifiques au Nouveau Tableau (TaskCardOrders)
+.task-order-list-card {
+    .task-order-table {
+        .contact-number-cell {
+            font-size: 0.85rem; 
+        }
+
+        .task-link-badge, .paid-status-badge {
+            cursor: pointer; 
+        }
+    }
+}
+
+.task-order-table .badge {
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+
+// Styles spécifiques à l'Ancienne Table (Legacy)
+.legacy-order-card {
+
+    .legacy-order-table {
+        .status-badge {
+            background-color: var(--primary-color); 
+            color: white;
+        }
+
+        .product-list-ul {
+            margin-bottom: 0; 
+        }
     }
 }
