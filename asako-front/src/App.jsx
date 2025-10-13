@@ -33,6 +33,7 @@ export default function App() {
             <Route path="/forgot-password" component={ForgotPassword} />
             <Route path="/VerifyCode" component={VerifyCode} />
             <Route path="/reset-password" component={ResetPassword} />
+            <Route path="/DefinePassword" component={DefinePassword} />
             <Redirect to="/home"/>  
         </Switch>
       </ProfilProvider>

@@ -2,9 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\PasswordReset;
 use App\Repositories\PasswordResetRepository;
-use Carbon\Carbon;
 
 class PasswordResetService
 {
@@ -32,5 +30,4 @@ class PasswordResetService
         $this->passwordResetRepository->create($data);
         return $token;
     }
-
 }
