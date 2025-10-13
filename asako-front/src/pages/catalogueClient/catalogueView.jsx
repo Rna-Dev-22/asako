@@ -1,7 +1,5 @@
-
 import React, { useEffect, useState } from "react";
 import productService from "services/productService";
-import projectService from "services/projectService";
 import ProductCard from "components/product/ProductCard";
 import AdvancedFilterModal from "pages/catalogueClient/AdvancedFilterModal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -21,14 +19,16 @@ export default function CatalogueView({ idProjet, catalogueName, projectName }) 
     const [selectedTypes, setSelectedTypes] = useState([]);
     const [filters, setFilters] = useState(null);
 
-    const [page, setPage] = useState(1);
-    const [pageSize, setPageSize] = useState(10);
+    const [productTypes, setProductTypes] = useState([]);
 
     const [showAdvanced, setShowAdvanced] = useState(false);
 
+    const [queryTypeProduct, setQueryTypeProduct] = useState("");
+    let searchTimeout;
+
     useEffect(() => {
         fetchProducts();
-        fetchProjectName();
+        fetchProductTypes();
     }, [idProjet]);
 
     const fetchProducts = async () => {
@@ -43,15 +43,16 @@ export default function CatalogueView({ idProjet, catalogueName, projectName }) 
         }
     };
 
-    const fetchProjectName = async () => {
+    const fetchProductTypes = async () => {
         try {
-            const projectData = await projectService.getProjectById(idProjet);
+            const data = await productService.getProductValideByProject(idProjet);
+            console.log(data);
+            setProductTypes(data);
         } catch (err) {
-            console.error("Erreur fetchProjectName:", err);
+            console.error("Erreur fetchProductTypes:", err);
         }
     };
 
-    // 🔎 Application des filtres (texte, type, prix)
     const filtered = products.filter((prod) => {
         const textMatch =
             !query ||
@@ -59,7 +60,7 @@ export default function CatalogueView({ idProjet, catalogueName, projectName }) 
             prod.description?.toLowerCase().includes(query.toLowerCase());
 
         const typeMatch =
-            selectedTypes.length === 0 || selectedTypes.includes(prod.type);
+            selectedTypes.length === 0 || selectedTypes.includes(prod.type_id);
 
         const advancedMatch = filters
             ? (!filters.search ||
@@ -74,68 +75,120 @@ export default function CatalogueView({ idProjet, catalogueName, projectName }) 
     });
 
     const totalCount = filtered.length;
-    const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
-    const startIndex = (page - 1) * pageSize;
-    const currentItems = filtered.slice(startIndex, startIndex + pageSize);
 
-    const handleCheckboxChange = (type) => {
+    const handleCheckboxChange = (id) => {
         setSelectedTypes((prev) =>
-            prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]
+            prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id]
         );
+    };
+
+    const clearSearch = () => {
+        setQuery("");
+        fetchProducts();
+    };
+
+    const handleSearch = (value) => {
+        setQueryTypeProduct(value);
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(async () => {
+            if (value.trim() === "") {
+                fetchProductTypes();
+                return;
+            }
+            try {
+                const data = await productService.getProductsFilterByprojectId(idProjet, value);
+                setProductTypes(data);
+            } catch (err) {
+                console.error("Erreur lors de la recherche :", err);
+            }
+        }, 500);
+    };
+
+    const clearSearchTypeProduct = () => {
+        setQuery("");
+        fetchProductTypes();
     };
 
     return (
         <div className="mx-3 my-3">
-            {/* Recherche + bouton filtre avancé */}
             <div className="d-flex justify-content-between align-items-center mb-3">
                 <div className="products-search-box">
+                    <div className="products-search-wrapper">
+                        <input
+                            type="text"
+                            className="form-control"
+                            placeholder="Rechercher par désignation ou description..."
+                            value={query}
+                            onChange={(e) => {
+                                setQuery(e.target.value);
+                            }}
+                        />
+
+                        {query.length === 0 && (
+                            <i className="bi bi-search search-icon" />
+                        )}
+
+                        {query.length > 0 && (
+                            <button
+                                className="clear-search-btn"
+                            >
+                                <i className="bi bi-x clear-icon" onClick={clearSearch} />
+                            </button>
+                        )}
+                    </div>
+                </div>
+                <Button  className="asako-btn asako-btn-primary d-flex align-items-center gap-2" onClick={() => setShowAdvanced(true)}>
+                    <FontAwesomeIcon icon={faFilter} /> 
+                    <span>Filtre avancé</span>
+                </Button>
+            </div>
+
+            <div className="bg-white pt-3 mb-3 border border-2 rounded">
+                <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mx-3">
+                    <strong>Types de produit :</strong>
+                    <div className="products-search-box">
                         <div className="products-search-wrapper">
                             <input
                                 type="text"
                                 className="form-control"
-                                placeholder="Rechercher par désignation ou description..."
-                                value={query}
-                                onChange={(e) => {
-                                    setQuery(e.target.value);
-                                    setPage(1);
-                                }}
+                                placeholder="Rechercher un type de produit ..."
+                                value={queryTypeProduct}
+                                onChange={(e) => handleSearch(e.target.value)}
                             />
 
-                            {query.length === 0 && (
+                            {queryTypeProduct.length === 0 && (
                                 <i className="bi bi-search search-icon" />
                             )}
 
-                            {query.length > 0 && (
+                            {queryTypeProduct.length > 0 && (
                                 <button
                                     className="clear-search-btn"
                                 >
-                                    <i className="bi bi-x clear-icon" />
+                                    <i className="bi bi-x clear-icon" onClick={clearSearchTypeProduct} />
                                 </button>
                             )}
                         </div>
                     </div>
-
-                <Button variant="outline-primary" onClick={() => setShowAdvanced(true)}>
-                    <FontAwesomeIcon icon={faFilter} /> Filtre avancé
-                </Button>
+                </div>
+                <div className="overflow-auto mx-3 mb-3 align-items-center">
+                        <div className="row row-cols-4 g-4 flex-nowrap">
+                            {productTypes.map((type) => (
+                                <div key={type.id} className="col">
+                                    <Form.Check
+                                        type="checkbox"
+                                        id={`type-${type.id}`}
+                                        label={type.name}
+                                        checked={selectedTypes.includes(type.id)}
+                                        onChange={() => handleCheckboxChange(type.id)}
+                                        className="custom-type-checkbox"
+                                    />
+                                </div>
+                            ))}
+                        
+                    </div>
+                </div>
             </div>
 
-            {/* Liste des types (checkbox) */}
-            <div className="mb-3">
-                <strong>Types :</strong>
-                {["Tee-shirt", "Sweat", "Casquette"].map((type) => (
-                    <Form.Check
-                        inline
-                        key={type}
-                        label={type}
-                        type="checkbox"
-                        checked={selectedTypes.includes(type)}
-                        onChange={() => handleCheckboxChange(type)}
-                    />
-                ))}
-            </div>
-
-            {/* Résultats */}
             {loading ? (
                 <Row>
                     <Col md={3}><ProductLoader /></Col>
@@ -148,7 +201,7 @@ export default function CatalogueView({ idProjet, catalogueName, projectName }) 
                         <div className="alert alert-info">Aucun produit trouvé.</div>
                     ) : (
                         <Row xs={1} md={2} lg={3} className="g-3">
-                            {currentItems.map((prod) => (
+                            {filtered.map((prod) => (
                                 <Col key={prod.id}>
                                     <ProductCard product={prod} />
                                 </Col>
@@ -157,13 +210,11 @@ export default function CatalogueView({ idProjet, catalogueName, projectName }) 
                     )}
                 </>
             )}
-
-            {/* Modal filtre avancé */}
             <AdvancedFilterModal
                 show={showAdvanced}
                 onHide={() => setShowAdvanced(false)}
                 onApply={(filters) => setFilters(filters)}
-                productTypes={["Tee-shirt", "Sweat", "Casquette"]}
+                idProjet={idProjet}
             />
         </div>
     );

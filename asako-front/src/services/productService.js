@@ -11,7 +11,7 @@ const productService = {
         const response = await getAxiosInstance().get('v1/products');
         return response.data
     },
-    
+
     /**
      * Récupère tous les produits
      * 
@@ -28,7 +28,7 @@ const productService = {
     },
 
 
-    getProductById:  async (project_id) =>{
+    getProductById: async (project_id) => {
         const response = await getAxiosInstance().get(`v1/products/${project_id}`);
         return response.data;
     },
@@ -38,7 +38,7 @@ const productService = {
         return response.data;
     },
 
-    updateProducts : async (id, data) => {
+    updateProducts: async (id, data) => {
         const response = await getAxiosInstance().put(`v1/products/${id}`, data);
         return response.data;
     },
@@ -49,18 +49,18 @@ const productService = {
     },
 
     getProductsFilterByprojectId: async (project_id, q) => {
-    const response = await getAxiosInstance().get(`v1/products/search/${project_id}`, {
-        params: { q },
-    });
-    return response.data;
+        const response = await getAxiosInstance().get(`v1/products/search/${project_id}`, {
+            params: { q },
+        });
+        return response.data;
     },
-    
+
     getAllCustom: async () => {
         const response = await getAxiosInstance().get('v1/custom/products');
         return response.data;
     },
 
-    getProductitembyidproject: async (project_id) =>{
+    getProductitembyidproject: async (project_id) => {
         const response = await getAxiosInstance().get(`v1/product-items/project/${project_id}`);
         return response.data;
     },
@@ -74,7 +74,7 @@ const productService = {
         const response = await getAxiosInstance().get(`v1/product-items/search/${project_id}`, {
             params: { q },
         });
-    return response.data;
+        return response.data;
     },
 
 
@@ -93,7 +93,7 @@ const productService = {
         return response.data;
     },
 
-    updateProductItems : async (id, data) => {
+    updateProductItems: async (id, data) => {
         const response = await getAxiosInstance().put(`v1/product-items/${id}`, data);
         return response.data;
     },
