@@ -181,8 +181,7 @@ class TaskService {
             throw new InvalidArgumentException('Format de date non valide.', 0, $e);
         }
     }
-
-    
+ 
     /**
      * addNewCommentToCard Ajoute un nouveau commentaire dans une carte.
      *
@@ -303,6 +302,7 @@ class TaskService {
         $responsible = $this->taskCardResponsibleRepository->createOrRestore($data);
         return $responsible;
     }
+
     public function getResponsibleMembers(int $projectId, int $columnId, int $cardId): array
     {
         $responsibles = $this->taskCardResponsibleRepository
