@@ -181,8 +181,7 @@ class TaskService {
             throw new InvalidArgumentException('Format de date non valide.', 0, $e);
         }
     }
-
-    
+ 
     /**
      * addNewCommentToCard Ajoute un nouveau commentaire dans une carte.
      *
@@ -287,6 +286,7 @@ class TaskService {
         $responsible = $this->taskCardResponsibleRepository->createOrRestore($data);
         return $responsible;
     }
+
     public function getResponsibleMembers(int $projectId, int $columnId, int $cardId): array
     {
         $responsibles = $this->taskCardResponsibleRepository
@@ -361,15 +361,15 @@ class TaskService {
     $filters = [],
     $year = null,
     $month = null
-) {
-    return $this->taskCardResponsibleRepository->getRemunerationsByProjectPaginated(
-        $projectId, $perPage, $page, $filters, $year, $month
-    );
-}
-
-    public function getRemunerationFilterOptions($projectId)
-    {
-        return $this->taskCardResponsibleRepository->getRemunerationFilterOptions($projectId);
+    ) {
+        return $this->taskCardResponsibleRepository->getRemunerationsByProjectPaginated(
+            $projectId, $perPage, $page, $filters, $year, $month
+        );
     }
-    
+
+        public function getRemunerationFilterOptions($projectId)
+        {
+            return $this->taskCardResponsibleRepository->getRemunerationFilterOptions($projectId);
+        }
+        
 }
