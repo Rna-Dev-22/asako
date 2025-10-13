@@ -191,16 +191,8 @@ const CashMovement = () => {
                             >
                                 Billetage
                             </button>
-
                         </div>
-
-
-
-
-
-
                     </div>
-
                 </div>
             </div>
             <Row>
