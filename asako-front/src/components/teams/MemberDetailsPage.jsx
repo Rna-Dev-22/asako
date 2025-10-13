@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import teamService from "services/teamService";
-import { Spinner, Alert, Card, Tabs, Tab, Badge, Image } from "react-bootstrap";
+import { Spinner, Alert, Card, Tabs, Tab, Badge, Image} from "react-bootstrap";
 import "../../assets/css/teams/members-list.scss";
+import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 
 const MemberProfilePage = () => {
   const { projectId, memberId } = useParams();
   const [member, setMember] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const history= useHistory();
 
   useEffect(() => {
     const fetchMember = async () => {
@@ -55,7 +57,16 @@ const MemberProfilePage = () => {
   }
 
   return (
-    <div className="container mt-5">
+    <div className="container-fluid">
+      <div className="d-flex justify-content-end mb-3">
+        <button 
+            type="submit" 
+            className="asako-btn-primary asako-btn"
+            onClick={() => history.push(`/projects/${projectId}/teams/members`)}
+        >
+            <i className="bi bi-arrow-left"></i> Tous les membres
+        </button>
+      </div>
       <Card className="shadow-lg border-0 rounded-4">
         <Card.Header className="bg-primary text-white text-center p-4">
           {member.avatar ? (
