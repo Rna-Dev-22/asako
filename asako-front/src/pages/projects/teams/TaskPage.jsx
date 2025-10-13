@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import TaskColumn from "components/projects/teams/tasks/TaskColumn";
 import { Form } from "react-bootstrap";
 import taskService from "services/taskService";
@@ -16,7 +16,7 @@ const TaskPage = () => {
     const [showInput, setShowInput] = useState(false);
     const [titleForm, setTitleForm] = useState("");
     const [onInitLoad, setonInitLoad] = useState(true);
-    const [selectedCardId, setSelectedCardId] = useState(null);
+    const [cardToOpen, setCardToOpen] = useState(null);
     const [showInfoModal, setShowInfoModal] = useState(false);
 
     const handleToggleInputList = () => setShowInput(!showInput);
@@ -34,6 +34,17 @@ const TaskPage = () => {
             .catch(error => console.error(error));
     };
 
+    const findCardInTasks = useCallback((id, tasksData) => {
+        const cardIdNumber = Number(id);
+        for (const column of tasksData) {
+            const card = column.cards.find(c => c.id === cardIdNumber);
+            if (card) {
+                return { ...card, task_column_id: column.id }; 
+            }
+        }
+        return null;
+    }, []); 
+
     // Chargement des tâches et colonnes
     useEffect(() => {
         taskService.getTasks(projectId)
@@ -50,17 +61,28 @@ const TaskPage = () => {
 
     // Détection du hash pour ouvrir InfoCardModal
     useEffect(() => {
-        if (location.hash.startsWith("#card-")) {
-            const cardId = location.hash.replace("#card-", "");
-            setSelectedCardId(cardId);
-            setShowInfoModal(true);
-            window.history.replaceState(null, "", location.pathname);
-        }
-    }, [location]);
+        const hash = location.hash;
+    
+        if (hash.startsWith("#card-")) {
+            const cardId = hash.replace("#card-", "");
+        if (tasks.length > 0) { 
+            const foundCard = findCardInTasks(cardId, tasks);
 
-    const handleCloseModal = () => {
+            if (foundCard) {
+                setCardToOpen(foundCard); 
+                setShowInfoModal(true);
+                window.history.replaceState(null, "", location.pathname); 
+            } else if (!onInitLoad) {
+                 window.history.replaceState(null, "", location.pathname);
+            }
+        }
+    }
+    }, [location.hash, tasks.length, findCardInTasks, onInitLoad]);
+
+     const handleCloseModal = () => {
         setShowInfoModal(false);
-        setSelectedCardId(null);
+        setCardToOpen(null); 
+        window.history.replaceState(null, "", location.pathname); 
     };
 
     // Gestion des colonnes et cartes
@@ -208,13 +230,13 @@ const TaskPage = () => {
                 }
             </div>
 
-            {/*  InfoCardModal */}
-            {selectedCardId && (
+            {/* InfoCardModal */}
+            {cardToOpen && showInfoModal && ( 
                 <InfoCardModal
-                    card={{ id: selectedCardId }}
+                    card={cardToOpen} 
                     showInfo={showInfoModal}
                     close={handleCloseModal}
-                    update={() => { }}
+                    update={() => {}}
                     fromOrderList={true} 
                 />
             )}

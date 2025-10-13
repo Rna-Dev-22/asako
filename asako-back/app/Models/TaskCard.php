@@ -11,7 +11,7 @@ class TaskCard extends Model
     use HasFactory;
 
     public $fillable = [
-        'name', 'task_column_id', 'description', 'start_date', 'due_datetime', 'position', 'done', 'deleted_at', 'is_linked_to_order' // <--- LIGNE AJOUTÉE/MODIFIÉE
+        'name', 'task_column_id', 'description', 'start_date', 'due_datetime', 'position', 'done', 'deleted_at', 'is_linked_to_order'
     ];
 
     public $casts = [
