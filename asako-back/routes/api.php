@@ -29,7 +29,6 @@ use App\Http\Controllers\RemunerationPointsController;
 use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\ProductItemController;
 use App\Http\Controllers\ProductCustomController;
-use App\Models\Project;
 use App\Http\Controllers\ShopClientController;
 
 /*
@@ -67,9 +66,10 @@ Route::group([
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/refresh', [AuthController::class, 'refresh']);
-    Route::get('/me', [AuthController::class, 'me']);
+    Route::get('/me', [AuthController::class, 'me']);   
 });
 
+Route::post('/DefinePassword', [ResetPasswordController::class, 'NewPassword']);
 Route::post('/forgot-password', [ResetPasswordController::class, 'forgotPassword'])->withoutMiddleware(['auth:sanctum', 'guest']);
 Route::post('/reset-password', [ResetPasswordController::class, 'resetPassword'])->withoutMiddleware(['auth:sanctum', 'guest']);
 Route::post('/verify-reset-code', [ResetPasswordController::class, 'verifyResetCode']);
