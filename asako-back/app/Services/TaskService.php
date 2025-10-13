@@ -218,10 +218,14 @@ class TaskService {
      * @param  mixed $taskCardId
      * @return VTaskCardFullInfo
      */
-    public function getTaskCardById(int $taskCardId) : VTaskCardsLib {
-        $card = $this->taskCardService->getCardById($taskCardId);
+    public function getTaskCardById(int $taskCardId) : TaskCard 
+    { 
+        $card = TaskCard::with('taskColumn') 
+        ->findOrFail($taskCardId);
+        
         $card->comments = $this->taskCardCommentService->getCommentsByCard($taskCardId);
         $card->attachments = $this->taskCardAttachmentService->getAttachmentsByCard($taskCardId);
+    
         return $card;
     }
     

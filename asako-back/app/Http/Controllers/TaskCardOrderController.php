@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\TaskCard; 
+use App\Models\TaskCardOrder;
+use App\Http\Requests\TaskCardOrderRequest;
+use App\Http\Resources\TaskCardOrderResource;
+use Illuminate\Http\JsonResponse;
+
+class TaskCardOrderController extends Controller
+{
+    /**
+     * Liste toutes les commandes liées à un projet donné.
+     */
+    public function index($projectId): JsonResponse
+    {
+        $orders = TaskCardOrder::whereHas('taskColumn', function ($query) use ($projectId) {
+            $query->where('project_id', $projectId);
+        })->with('taskColumn')->get();
+
+        return response()->json(TaskCardOrderResource::collection($orders));
+    }
+
+    /**
+     * Crée une nouvelle commande liée à une carte.
+     */
+    public function store(TaskCardOrderRequest $request, $projectId): JsonResponse
+    {
+        $validated = $request->validated();
+        $taskCardId = $validated['task_card_id'];
+        
+        TaskCard::where('id', $taskCardId)->update([
+            'is_linked_to_order' => true
+        ]);
+        
+        $order = TaskCardOrder::create([
+            'task_card_id'      => $taskCardId,
+            'task_column_id'    => $validated['task_column_id'],
+            'client_name'       => 'Non renseigné',
+            'contact_number'    => 'Non renseigné',
+            'delivery_date'     => null,
+            'delivery_location' => 'Non renseigné',
+            'product_type'      => 'Non renseigné',
+            'price'             => 0,
+            'is_paid'           => false,
+        ]);
+
+        return response()->json([
+            'message' => 'Commande créée avec succès.',
+            'data'    => new TaskCardOrderResource($order),
+        ], 201);
+    }
+
+    /**
+     * Supprime définitivement une commande (DELETE réel, pas soft delete).
+     */
+    public function destroy($projectId, $taskCardId): JsonResponse
+    {
+        $order = TaskCardOrder::where('task_card_id', $taskCardId)->first();
+
+        if (!$order) {
+            return response()->json([
+                'message' => 'Aucune commande liée à cette carte.',
+            ], 404);
+        }
+
+        TaskCard::where('id', $taskCardId)->update([
+            'is_linked_to_order' => false
+        ]);
+        
+        $order->delete();
+
+        return response()->json([
+            'message' => 'Commande supprimée avec succès.',
+        ]);
+    }
+
+}

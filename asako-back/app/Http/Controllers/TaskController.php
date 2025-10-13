@@ -83,7 +83,7 @@ class TaskController extends ConnectedController
         }
     }
 
-    public function getCardComments(int $projectId, int $columnId, int $cardId) : JsonResponse {
+    public function getCardComments(int $projectId, $columnId, int $cardId) : JsonResponse {
         try {
             $data = $this->taskService->getCardComments($cardId);
             return response()->json($data);
@@ -101,7 +101,7 @@ class TaskController extends ConnectedController
         }
     }
 
-    public function getAttachmentsByCard(int $projectId, int $columnId, int $cardId) : JsonResponse {
+    public function getAttachmentsByCard(int $projectId, $columnId, int $cardId) : JsonResponse {
         try {
             $data = $this->taskService->getCardAttachments($cardId);
             return response()->json($data);
@@ -187,7 +187,7 @@ class TaskController extends ConnectedController
         }
     }
 
-    public function getMemberInAndNotInCard (Request $request, int $projectId, int $columnId, int $cardId) : JsonResponse {
+    public function getMemberInAndNotInCard (Request $request, int $projectId, $columnId, int $cardId) : JsonResponse {
         try {
             $name = $request->input('name') ?? "";
             $data = $this->taskService->getProjectUserInAndNotInCardByName($name, $cardId);
@@ -250,7 +250,7 @@ class TaskController extends ConnectedController
         }
     }
 
-    public function getTaskCardById(int $projectId, int $columnId, int $cardId) : JsonResponse {
+    public function getTaskCardById(int $projectId, $columnId, int $cardId) : JsonResponse {
         try {
             $taskCard = $this->taskService->getTaskCardById($cardId);
             return response()->json($taskCard);
@@ -371,7 +371,7 @@ class TaskController extends ConnectedController
     /**
      * Récupère les points par responsable pour une carte donnée.
      */
-    public function getPointsByResponsible(int $projectId, int $columnId, int $cardId): JsonResponse
+    public function getPointsByResponsible(int $projectId, $columnId, int $cardId): JsonResponse
     {
         try {
             $points = $this->taskService->getPointsByResponsible($cardId);
@@ -384,8 +384,9 @@ class TaskController extends ConnectedController
     /**
      * Liste paginée des responsables assignés à une carte.
      */
-    public function getResponsibleMembersPaginated(Request $request, int $projectId, int $taskColumnId, int $taskCardId): JsonResponse
+    public function getResponsibleMembersPaginated(Request $request, int $projectId, $taskColumnId, int $taskCardId): JsonResponse
     {
+        $taskColumnId = (int) $taskColumnId;
         try {
             $perPage = (int) $request->get('per_page', 5);
             $search = $request->get('search', '');
