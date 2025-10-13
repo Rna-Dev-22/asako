@@ -178,23 +178,21 @@ const CashMovement = () => {
                 <div className="col-12">
                     <div className="page-header d-flex justify-content-between align-items-center">
                         <h1>Caisses</h1>
-                        <div className="d-flex gap-2">
+                        <div className="d-flex buttons-space">
                             <button
-                                className="btn-billetage"
+                                className="btn-purple"
                                 onClick={redirectToCashParameters}
                             >
                                 Paramètre de caisse
                             </button>
                             <button
-                                className="btn-billetage"
+                                className="btn-purple"
                                 onClick={() => setShowBilletageModal(true)}
                             >
                                 Billetage
                             </button>
                         </div>
-
                     </div>
-
                 </div>
             </div>
             <Row>
