@@ -1,6 +1,7 @@
 .cash-movement-widget__card {
     .body {
         height: 150px;
+
         h5 {
             font-size: 2rem;
         }
@@ -11,15 +12,18 @@
     h4 {
         cursor: pointer;
     }
+
     .body {
         max-height: 0;
         opacity: 1;
         transition: max-height 1s ease-out, opacity 0.2s, padding 1s;
     }
+
     .body.show {
         max-height: 500px;
         opacity: 1;
     }
+
     .body.hide {
         max-height: 0;
         opacity: 0;
@@ -29,6 +33,7 @@
 
 .cash-register-flow__card {
     height: 500px;
+
     table {
         tr {
             .balance {
@@ -42,75 +47,94 @@
     .body {
         .cash-movement__table {
             table-layout: fixed;
+
             tr {
                 width: inherit;
             }
 
-            td,th {
+            td,
+            th {
                 overflow: hidden;
             }
+
             td {
                 padding: 10px 15px 2px 15px;
                 height: 50px;
             }
+
             .input-line {
                 td {
                     padding: 2px;
                 }
+
                 .action-input {
                     padding: 12px 15px;
                 }
+
                 .input {
                     height: 50px;
                 }
             }
+
             .movement_date {
                 width: 8%;
                 text-align: center;
             }
+
             .responsable {
                 width: 125px;
                 text-wrap: wrap;
             }
+
             .cash_register {
                 width: 100px;
                 text-align: center;
             }
+
             .type {
                 width: 80px;
                 text-align: center;
+
                 .type_badge {
                     padding: 5px 10px;
                     text-wrap: wrap;
                 }
             }
+
             .product {
                 width: 250px;
                 text-wrap: wrap;
             }
+
             .product-wide {
                 width: 27%;
             }
+
             .supplier {
                 width: 110px;
                 text-wrap: wrap;
             }
+
             .quantity {
                 width: 70px;
                 text-align: end;
             }
+
             .unit_price {
                 width: 100px;
                 text-align: end;
             }
+
             .total_inflow {
                 width: 115px;
                 text-align: end;
             }
+
             .total_outflow {
                 width: 115px;
                 text-align: end;
             }
+
             .action {
                 width: 5%;
                 padding: 12px 15px !important;
@@ -118,6 +142,7 @@
         }
     }
 }
+
 .page-header {
     display: flex;
     justify-content: space-between;
@@ -125,25 +150,40 @@
     width: 100%;
 
     h1 {
-        margin: 0; // Pour enlever la marge par défaut si nécessaire
+        margin: 0;
     }
 }
-.btn-billetage {
-    background: var(--primary-color);
-    border: none;
-    color: var(--font-color-light);
-    height: 1,5rem;
+
+.buttons-space {
+    gap: 1rem;
+}
+
+.btn-purple {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: white;
+    border: 1px solid var(--primary-color);
+    color: var(--primary-color);
     border-radius: 5px;
     padding: 0.3rem 1.25rem;
     font-size: 1rem;
-    &:not(:disabled):hover {
-        background: white;
+    height: 1.5rem;
+    cursor: pointer;
+    transition: all 0.5s ease-in-out;
+
+    &:hover:not(:disabled) {
+        background: var(--primary-color);
+        color: var(--font-color-light);
         border: 1px solid var(--primary-color);
-        color: var(--primary-color);
-        transition: all 0.5s ease-in-out;
     }
+
     &:disabled {
         opacity: 0.7;
-        background-color: (var(--primary-color-disabled));
+        background-color: var(--primary-color-disabled);
+        border: 1px solid var(--primary-color-disabled);
+        color: var(--font-color-light);
+        cursor: not-allowed;
     }
 }
