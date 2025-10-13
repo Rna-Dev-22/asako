@@ -26,6 +26,7 @@ use App\Http\Controllers\RemunerationTypeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RemunerationPointsController;
+use App\Http\Controllers\ResetPasswordController;
 
 /*
 |--------------------------------------------------------------------------
@@ -59,9 +60,11 @@ Route::group([
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/refresh', [AuthController::class, 'refresh']);
     Route::get('/me', [AuthController::class, 'me']);
-    Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 });
 
+Route::post('/forgot-password', [ResetPasswordController::class, 'forgotPassword'])->withoutMiddleware(['auth:sanctum', 'guest']);
+Route::post('/reset-password', [ResetPasswordController::class, 'resetPassword'])->withoutMiddleware(['auth:sanctum', 'guest']);
+Route::post('/verify-reset-code', [ResetPasswordController::class, 'verifyResetCode']);
 
 Route::group([
     'prefix' => 'v1/projects'
