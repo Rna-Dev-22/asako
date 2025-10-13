@@ -18,7 +18,7 @@
         <li>Téléphone : <strong>{{ $contact }}</strong></li>
     </ul>
     <p>Vous pouvez définir votre mot de passe ici: 
-        <a href="{{ $resetLink }}">Définir mon mot de passe</a>
+        <span><a href="{{ $resetLink }}">Définir mon mot de passe</a></span>
         <p>Ce lien est valable pendant 24 heures pour raisons de securité</p>
     </p><br>
     <p>Cordialement,</p>

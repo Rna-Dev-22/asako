@@ -173,8 +173,8 @@ class ProjectService
             $roles = $this->roleRepository->getRoleNameById($member['roles']);
             $contact = $this->contactService->getContact($member['contact']);
             $profilName = Profil::find($member['profil_id'])?->name ?? 'Poste inconnu';
-            $resetLink = url("http://localhost:3225/DefinePassword?token={$token}");
-
+            $frontendUrl = rtrim(env('FRONTEND_URL'), '/');
+            $resetLink = "{$frontendUrl}/DefinePassword?token={$token}";
 
             if ($sendEmail) {
                 Mail::to($newMember->mail)->send(
