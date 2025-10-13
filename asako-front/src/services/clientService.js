@@ -59,14 +59,30 @@ const clientService = {
                 email,
                 code,
                 password,
-                password_confirmation: passwordConfirm // obligatoire pour la validation Laravel
+                password_confirmation: passwordConfirm 
             });
             return response.data;
         } catch (error) {
             throw error;
         }
     },
-
+    NewPassword: async (token, password, passwordConfirm) => 
+    {
+        try {
+            const response = await axiosNotAuthentified.post(`/DefinePassword`, {
+                token: token,
+                password: password,
+                password_confirmation: passwordConfirm
+            });
+            return response.data;
+        } catch (error) {
+            if (error.response && error.response.data) {
+                throw error.response.data;
+            } else {
+                throw error;
+            }
+        }
+    },
 
     verifyCode: async (email, code) => {
         try {
@@ -78,6 +94,5 @@ const clientService = {
     },
 
 }   
-
 
 export default clientService;

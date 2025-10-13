@@ -8,9 +8,11 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 use App\Mail\ResetCodeMail;
+use App\Models\PasswordReset;
+use illuminate\Support\Facades\Log;
 
 class ResetPasswordController extends Controller
-{
+{   
     public function forgotPassword(Request $request)
     {
         $request->validate([
@@ -33,6 +35,32 @@ class ResetPasswordController extends Controller
         ]);
     }
 
+    public function NewPassword(Request $request)
+    {   
+        $request->validate([
+            'token' => 'required',
+            'password' => 'required|min:8|confirmed',
+        ]);
+
+        $reset = PasswordReset::where('token', $request->token)->first();
+
+        if (!$reset) {
+            return response()->json(['message' => 'Token invalide'], 422);
+        }
+
+        $user = User::find($reset->user_id);
+        if (!$user) {
+            return response()->json(['message' => 'Utilisateur introuvable'], 404);
+        }
+
+        $user->password = bcrypt($request->password);
+        $user->save();
+
+        $reset->delete();
+
+        return response()->json(['message' => 'Mot de passe réinitialisé avec succès']);
+    }
+    
     public function verifyResetCode(Request $request)
     {
         $request->validate([

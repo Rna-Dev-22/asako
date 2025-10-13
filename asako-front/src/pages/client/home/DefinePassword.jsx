@@ -2,12 +2,14 @@ import React, { useState } from "react";
 import { Form } from "react-bootstrap";
 import clientService from "services/clientService";
 import { useParams, useHistory } from "react-router-dom";
-import { formatResetPasswordForm } from "utils/FormFormatter";
+import { useLocation } from "react-router-dom";
 import "../../../assets/css/client/auth/login.scss"; 
 
 const DefinePassword = () => {
     const history = useHistory();
-    const { token } = useParams();
+    
+    const query = new URLSearchParams(useLocation().search);
+    const token = query.get("token");
     const [formData, setFormData] = useState({
         token: token,
         password: "",
@@ -24,14 +26,18 @@ const DefinePassword = () => {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
-        const formattedData = formatResetPasswordForm(formData);
-        clientService.resetPassword(formattedData)
-        .then(() => {
-            history.push(`/projects`)
-        })
-        .catch(error => console.error(error));
-    }
-    
+        try {
+            await clientService.NewPassword(
+                formData.token,
+                formData.password,
+                formData.password_confirmation
+            );
+            history.push(`/projects`);
+        } catch (error) {
+            console.error(error);
+        }
+    };
+     
     return (
     <div className="login__container">
         <div className="login__image">

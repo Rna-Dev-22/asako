@@ -173,10 +173,12 @@ class ProjectService
             $roles = $this->roleRepository->getRoleNameById($member['roles']);
             $contact = $this->contactService->getContact($member['contact']);
             $profilName = Profil::find($member['profil_id'])?->name ?? 'Poste inconnu';
+            $resetLink = url("http://localhost:3225/DefinePassword?token={$token}");
+
 
             if ($sendEmail) {
                 Mail::to($newMember->mail)->send(
-                    new MemberAddedMail($sender, $newMember, $project, $token, $roles, $contact, $profilName)
+                    new MemberAddedMail($sender, $newMember, $project, $token, $roles, $contact, $profilName, $resetLink)
                 );
             }
         });
@@ -203,9 +205,10 @@ class ProjectService
             );
             $contact = $this->contactService->getContact($member->contact_id ? [$member->contact_id] : []);
             $profilName = Profil::find($member->profil_id)?->name ?? 'Poste inconnu';
+            $resetLink = url("http://localhost:3225/DefinePassword?token={$token}");
 
             Mail::to($member->mail) 
-                ->send(new MemberAddedMail($sender, $member, $project, $token, $roles, $contact, $profilName));
+                ->send(new MemberAddedMail($sender, $member, $project, $token, $roles, $contact, $profilName,$resetLink));
             } catch (\Throwable $e) {
                 Log::error("ResendMemberEmail error: ".$e->getMessage(), [
                     'trace' => $e->getTraceAsString()
