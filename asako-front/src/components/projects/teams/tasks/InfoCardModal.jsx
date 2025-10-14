@@ -385,7 +385,19 @@ const handleLinkToOrderChange = async (checked) => {
 
               {/* Sous-modals */}
               {showOption === "member" && <TaskMemberModal close={handleToggleOption} card={card} refreshMembers={loadMembersNotInCard} />}
-              {showOption === "date" && <TaskDateModal update={update} card={card} close={handleToggleOption} />}
+              
+              {showOption === "date" && 
+                <TaskDateModal 
+                  card={cardCompleteInfo}
+                  close={handleToggleOption}
+                  onSave={(updatedCard) => {
+                    setCardCompleteInfo(prev => ({...prev, ...updatedCard}));
+                    update({...card, ...updatedCard}, cardIndex);
+                    }
+                  }
+                />
+                }
+
               {showOption === "move" && <TaskMoveModal move={moveCard} close={handleToggleOption} card={card} cardIndex={cardIndex} columnIndex={columnIndex} />}
               {showOption === "attachment" && <TaskAttachmentModal cardIndex={cardIndex} card={card} close={handleToggleOption} added={loadAttachments} update={update} />}
               {/* Pièces jointes */}
