@@ -47,10 +47,10 @@ export default function ProductModal({ show, onHide, projectId, NameProject }) {
             setLoading(true);
             if (editing) {
                 await productService.updateProducts(editing.id, formData);
-                notifyService.success("type de produit modifié avec succes");
+                notifyService.success("type de produit modifié avec succès");
             } else {
                 await productService.createProduct(formData);
-                notifyService.success("type de produit ajouté avec succes");
+                notifyService.success("type de produit ajouté avec succès");
             }
             setFormData({ name: "", project_id: projectId });
             setEditing(null);
@@ -67,7 +67,7 @@ export default function ProductModal({ show, onHide, projectId, NameProject }) {
         try {
             setLoading(true);
             await productService.deleteProducts(id);
-            notifyService.success("type de produit supprimé avec succes");
+            notifyService.success("type de produit supprimé avec succès");
             fetchProducts();
         } catch (err) {
             console.error(err);
