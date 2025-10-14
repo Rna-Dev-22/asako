@@ -61,4 +61,47 @@ class productItemRepository
         ->whereNull('delete_at')
         ->get();
     }
+
+    public function getValidItemsByProjectAndProducts($projectId, array $productIds)
+    {
+        return ProductItem::whereHas('product', function($query) use ($projectId, $productIds) {
+                $query->where('project_id', $projectId)
+                    ->whereIn('id', $productIds)
+                    ->whereNull('delete_at');
+            })
+            ->whereNull('delete_at')
+            ->distinct()
+            ->get();
+    }
+
+    public function filterValidItemsByProject($projectId, $texte = null, $prixMin = null, $prixMax = null, array $typeProduits = [])
+    {
+        $query = ProductItem::query()
+            ->whereNull('delete_at')
+            ->whereHas('product', function ($q) use ($projectId) {
+                $q->where('project_id', $projectId)
+                ->whereNull('delete_at');
+            });
+
+        if (!empty($texte)) {
+            $query->where(function ($q) use ($texte) {
+                $q->where('designation', 'LIKE', "%{$texte}%")
+                ->orWhere('description', 'LIKE', "%{$texte}%");
+            });
+        }
+
+        if (!is_null($prixMin) && !is_null($prixMax)) {
+            $query->whereBetween('prix_vente', [$prixMin, $prixMax]);
+        } elseif (!is_null($prixMin)) {
+            $query->where('prix_vente', '>=', $prixMin);
+        } elseif (!is_null($prixMax)) {
+            $query->where('prix_vente', '<=', $prixMax);
+        }
+
+        if (!empty($typeProduits)) {
+            $query->whereIn('type_produit', $typeProduits);
+        }
+
+        return $query->get();
+    }
 }

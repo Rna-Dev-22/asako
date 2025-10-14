@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import projectService from "services/projectService";
+import CatalogueLoading from "pages/catalogueClient/catalogueLoading";
+import CatalogueView from "pages/catalogueClient/catalogueView";
+import CatalogueIndisponible from "pages/catalogueClient/catalogueIndisponible";
 
 const Catalogue = () => {
     const { name } = useParams();
     const [loading, setLoading] = useState(true);
-    const [project, setProject] = useState(null); 
-    const [exists, setExists] = useState(null);   
+    const [project, setProject] = useState(null);
+    const [exists, setExists] = useState(null);
 
     useEffect(() => {
         const fetchCatalogue = async () => {
@@ -30,32 +33,28 @@ const Catalogue = () => {
 
     if (loading) {
         return (
-            <div className="container text-center mt-5">
-                <p>Chargement...</p>
-            </div>
+            <CatalogueLoading />
         );
     }
 
     if (!exists) {
         return (
-            <div className="container text-center mt-5">
-                <h1>Catalogue indisponible ❌</h1>
-                <p className="text-muted">Ce catalogue n'existe pas.</p>
-            </div>
+            <CatalogueIndisponible/>
         );
     }
-    return (
-        <div className="container text-center mt-5">
-            <h1>
-                {project.an_bolean_catalogue === 1
-                    ? "Catalogue activé ✅"
-                    : "Catalogue indisponible ❌"}
-            </h1>
-            <p>ID du projet : <strong>{project.id}</strong></p>
-            <p>Nom du catalogue : <strong>{project.catalogue_name}</strong></p>
-            <p>Nom du projet : <strong>{project.name}</strong></p>
-        </div>
-    );
+    if (project.an_bolean_catalogue === 0) {
+        return (
+            <CatalogueIndisponible/>
+        );
+    }
+    if (project.an_bolean_catalogue === 1)
+        return (
+            <CatalogueView
+                idProjet={project.id}
+                catalogueName={project.catalogue_name}
+                projectName={project.name}
+            />
+        );
 };
 
 export default Catalogue;
