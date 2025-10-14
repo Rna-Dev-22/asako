@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
 import RemoveTrainingModal from "./RemoveTrainingModal";
 import { formatFrenchDate } from "utils/DateFormatter";
+import { formatMGA } from "utils/NumberFormatter";
 
 const MAX_LINES = 3;
 const OVERFLOW_MARGIN_PX = 2;
@@ -145,7 +146,7 @@ const TrainingLine = ({
         <CellText value={formatFrenchDate(training.rentre)} cellKey="rentre" />
       </td>
       <td className="text-end text-right">
-        <CellText value={formatNumber(training.prix)} cellKey="prix" />
+        <CellText value={formatMGA(training.prix)} cellKey="prix" />
       </td>
       <td>
         <CellText value={training.training_type ? training.training_type.nom_type : ""} cellKey="type" />
