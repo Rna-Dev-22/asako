@@ -1,12 +1,12 @@
 .skeleton-card {
     border: none;
-    background: #fff;
+    background:var(--font-color-light);
 
     .skeleton-image,
     .skeleton-text {
         position: relative;
         overflow: hidden;
-        background: #e0e0e0;
+        background: var(--font-color-gray);
         border-radius: 8px;
 
         &::after {
