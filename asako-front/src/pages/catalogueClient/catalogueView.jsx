@@ -142,37 +142,7 @@ export default function CatalogueView({ idProjet }) {
 
     return (
         <div className="mx-3 my-3">
-            <div className="d-flex justify-content-between align-items-center mb-3">
-                <div className="products-search-box">
-                    <div className="products-search-wrapper">
-                        <input
-                            type="text"
-                            className="form-control"
-                            placeholder="Rechercher par désignation ou description..."
-                            value={query}
-                            onChange={(e) => {
-                                handleSearchChange(e.target.value);
-                            }}
-                        />
-
-                        {query.length === 0 && (
-                            <i className="bi bi-search search-icon" />
-                        )}
-
-                        {query.length > 0 && (
-                            <button
-                                className="clear-search-btn"
-                            >
-                                <i className="bi bi-x clear-icon" onClick={clearSearch} />
-                            </button>
-                        )}
-                    </div>
-                </div>
-                <Button className="asako-btn asako-btn-primary d-flex align-items-center gap-2" onClick={() => setShowAdvanced(true)}>
-                    <FontAwesomeIcon icon={faFilter} />
-                    <span>Filtre avancé</span>
-                </Button>
-            </div>
+            
 
             <div className="bg-white pt-3 mb-3 border border-2 rounded">
                 <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mx-3">
@@ -218,6 +188,38 @@ export default function CatalogueView({ idProjet }) {
 
                     </div>
                 </div>
+            </div>
+
+            <div className="d-flex justify-content-between align-items-center mb-3">
+                <div className="products-search-box">
+                    <div className="products-search-wrapper">
+                        <input
+                            type="text"
+                            className="form-control"
+                            placeholder="Rechercher par désignation ou description..."
+                            value={query}
+                            onChange={(e) => {
+                                handleSearchChange(e.target.value);
+                            }}
+                        />
+
+                        {query.length === 0 && (
+                            <i className="bi bi-search search-icon" />
+                        )}
+
+                        {query.length > 0 && (
+                            <button
+                                className="clear-search-btn"
+                            >
+                                <i className="bi bi-x clear-icon" onClick={clearSearch} />
+                            </button>
+                        )}
+                    </div>
+                </div>
+                <Button className="asako-btn asako-btn-primary d-flex align-items-center gap-2" onClick={() => setShowAdvanced(true)}>
+                    <FontAwesomeIcon icon={faFilter} />
+                    <span>Filtre avancé</span>
+                </Button>
             </div>
 
             {loading ? (
