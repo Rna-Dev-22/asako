@@ -170,6 +170,25 @@ const TaskPage = () => {
         setTasks(tempColumns);
     };
 
+    const handleUpdateCardFromModal = useCallback((updatedCard) => {
+        setTasks(prevTasks => 
+            prevTasks.map(column => {
+                if (Number(column.id) === Number(updatedCard.task_column_id)) {
+                    return {
+                        ...column,
+                        cards: column.cards.map(card => 
+                            Number(card.id) === Number(updatedCard.id)
+                                ? updatedCard
+                                : card
+                        )
+                    };
+                }
+                return column;
+            })
+        );
+        setCardToOpen(updatedCard);
+    }, []);
+
     // Render
     return (
         <>
@@ -236,7 +255,7 @@ const TaskPage = () => {
                     card={cardToOpen} 
                     showInfo={showInfoModal}
                     close={handleCloseModal}
-                    update={() => {}}
+                    update={handleUpdateCardFromModal}
                     fromOrderList={true} 
                 />
             )}
