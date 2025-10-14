@@ -254,3 +254,30 @@ code {
   color: var(--primary-color);
 }
 .clickable-name:hover { opacity: .85; }
+
+
+.btn-backText-Violer {
+    background: white;
+    border: 1px solid var(--primary-color);
+    color: var(--primary-color);
+    height: 1,5rem;
+    border-radius: 5px;
+    padding: 0.3rem 1.25rem;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.5s ease-in-out;
+
+    &:not(:disabled):hover {
+        background: var(--primary-color);
+        border: none;
+        color: var(--font-color-light);
+    }
+
+    &:disabled {
+        opacity: 0.7;
+        background-color: var(--primary-color-disabled);
+        border: none;
+        color: var(--font-color-light);
+        cursor: not-allowed;
+    }
+}
