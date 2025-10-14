@@ -103,6 +103,32 @@ const productService = {
         return response.data;
     },
 
+    getProductItemFilter: async (project_id, filters) => {
+        let prixMin = filters.prix_min != null && filters.prix_min !== ''
+            ? Number(filters.prix_min)
+            : 0;
+
+        let prixMax = filters.prix_max != null && filters.prix_max !== ''
+            ? Number(filters.prix_max)
+            : 100000000;
+
+        if (prixMin > prixMax) {
+            const temp = prixMin;
+            prixMin = prixMax;
+            prixMax = temp;
+        }
+
+        const response = await getAxiosInstance().get(`v1/product-items/project/${project_id}/filter`, {
+            params: {
+                texte: filters.texte || '',
+                prix_min: prixMin,
+                prix_max: prixMax,
+                type_produits: filters.type_produits?.join(',') || ''
+            }
+        });
+        return response.data;
+    },
+
 }
 
 

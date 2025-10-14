@@ -90,4 +90,23 @@ class ProductItemController extends Controller
         return response()->json($items);
     }
 
+    public function filterValidItems(Request $request, $projectId)
+    {
+        $texte = $request->input('texte'); 
+        $prixMin = $request->input('prix_min');
+        $prixMax = $request->input('prix_max');
+        $typeProduits = $request->input('type_produits'); 
+
+        if (is_string($typeProduits)) {
+            $typeProduits = array_map('intval', explode(',', $typeProduits));
+        } elseif (!is_array($typeProduits)) {
+            $typeProduits = [];
+        }
+
+        $items = $this->repo->filterValidItemsByProject($projectId, $texte, $prixMin, $prixMax, $typeProduits);
+
+        return response()->json($items);
+    }
+
+
 }

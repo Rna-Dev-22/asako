@@ -12,14 +12,12 @@ export default function AdvancedFilterModal({ show, onHide, onApply, idProjet })
 
     let searchTimeout;
 
-    // Charger les types au montage
     useEffect(() => {
         if (show) {
             fetchProductTypes();
         }
     }, [show, idProjet]);
 
-    // --- Récupération des types de produits valides ---
     const fetchProductTypes = async () => {
         try {
             const data = await productService.getProductValideByProject(idProjet);
@@ -29,7 +27,6 @@ export default function AdvancedFilterModal({ show, onHide, onApply, idProjet })
         }
     };
 
-    // --- Recherche filtrée sur les types ---
     const handleSearch = (value) => {
         setQueryTypeProduct(value);
         clearTimeout(searchTimeout);
@@ -154,7 +151,6 @@ export default function AdvancedFilterModal({ show, onHide, onApply, idProjet })
                             </div>
                         </div>
 
-
                     </Form.Group>
 
                     <div className="row">
@@ -177,7 +173,7 @@ export default function AdvancedFilterModal({ show, onHide, onApply, idProjet })
                             />
                         </div>
                     </div>
-                    
+
                 </Form>
             </Modal.Body>
             <Modal.Footer>

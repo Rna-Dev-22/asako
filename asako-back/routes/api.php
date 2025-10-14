@@ -340,5 +340,6 @@ Route::group(['prefix' => 'v1/product-items'
     Route::get('/project/{project_id}', [ProductItemController::class, 'getItemsByProject']);
     Route::get('/search/{project_id}', [ProductItemController::class, 'searchByProject']);
     Route::get('/project/{project_id}/valid-items', [ProductItemController::class, 'getValidItemsByProjectAndProducts']);
+    Route::get('/project/{project_id}/filter', [ProductItemController::class, 'filterValidItems']);
 });
 
