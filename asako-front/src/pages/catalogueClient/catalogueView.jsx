@@ -142,8 +142,6 @@ export default function CatalogueView({ idProjet }) {
 
     return (
         <div className="mx-3 my-3">
-            
-
             <div className="bg-white pt-3 mb-3 border border-2 rounded">
                 <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mx-3">
                     <strong>Types de produit :</strong>
