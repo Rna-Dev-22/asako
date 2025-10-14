@@ -9,7 +9,7 @@ import utilService from "services/utilService";
 import moment from "moment";
 
 
-const TaskDateModal = ({ card, close, update, cardIndex }) => {
+const TaskDateModal = ({ card, close, update, cardIndex, onSave}) => {
     const { projectId } = useParams();
 
     const [formData, setFormData] = useState({
@@ -112,10 +112,11 @@ const TaskDateModal = ({ card, close, update, cardIndex }) => {
 
         taskService.updateCardPeriode(data, projectId, card.task_column_id, card.id)
         .then(() => {
-            update({
+            const updatedCard= {
                 start_date: formattedData.start_date,
-                due_datetime: formattedData.due_date + ' ' + formattedData.due_time + ':00.000000'
-            });
+                due_datetime: formattedData.due_date + ' ' + formattedData.due_time + ':00.000000',
+            };
+            onSave(updatedCard);
             close();
         })
         .catch(error => setErrors(error.response.data.errors));
