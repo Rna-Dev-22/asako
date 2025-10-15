@@ -1,43 +1,113 @@
+.skeleton-container {
+    width: 100%;
+    height: auto;
+    background-color: var(--loader-gray-colo);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+    box-sizing: border-box;
+}
+
+.skeleton-main {
+    width: 100%;
+    min-height: 100vh;
+}
+
+.skeleton-header {
+    width: 100%;
+    max-width: 1200px;
+    height: 3.5rem;
+    border-radius: 0.5rem;
+    background: linear-gradient(100deg, var(--font-color-gray) 40%, var(--font-color-light) 50%, var(--font-color-gray) 60%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    margin-bottom: 1.5rem;
+}
+
+.skeleton-toolbar {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.skeleton-search {
+    flex: 1;
+    min-width: 200px;
+    height: 3rem;
+    border-radius: 0.5rem;
+    background: linear-gradient(100deg, var(--font-color-gray) 40%, var(--font-color-light) 50%, var(--font-color-gray) 60%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+.skeleton-button {
+    width: 10rem;
+    height: 3rem;
+    border-radius: 0.5rem;
+    background: linear-gradient(100deg, var(--font-color-gray) 40%, var(--font-color-light) 50%, var(--font-color-gray) 60%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+.skeleton-grid {
+    width: 100%;
+    max-width: 1200px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.skeleton-item {
+    box-sizing: border-box;
+}
+
 .skeleton-card {
-    border: none;
-    background:var(--font-color-light);
+    border-radius: 0.75rem;
+    padding: 1rem;
+    background-color: var(--font-color-gray);
+    box-shadow: 0 0.2rem 0.4rem rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
 
-    .skeleton-image,
-    .skeleton-text {
-        position: relative;
-        overflow: hidden;
-        background: var(--font-color-gray);
-        border-radius: 8px;
+.skeleton-img {
+    width: 100%;
+    height: 10rem;
+    border-radius: 0.5rem;
+    background: linear-gradient(100deg, var(--font-color-light) 40%, var(--font-color-gray) 50%, var(--font-color-light) 60%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
 
-        &::after {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: -150px;
-            height: 100%;
-            width: 150px;
-            background: linear-gradient(90deg,
-                    transparent,
-                    rgba(255, 255, 255, 0.6),
-                    transparent);
-            animation: shimmer 1.5s infinite;
-        }
+.skeleton-line {
+    height: 0.8rem;
+    border-radius: 0.25rem;
+    background: linear-gradient(100deg, var(--font-color-light) 40%, var(--font-color-gray) 50%, var(--font-color-light) 60%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+
+    &.short {
+        width: 50%;
     }
 
-    .skeleton-image {
-        width: 100%;
-        height: 550px;
-    }
-
-    .skeleton-text {
-        height: 16px;
+    &.long {
         width: 80%;
-        margin: 0 auto 8px;
     }
 }
 
 @keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+
     100% {
-        transform: translateX(100%);
+        background-position: 200% 0;
     }
 }

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Modal, Button, Form } from "react-bootstrap";
 import productService from "../../services/productService";
 
-export default function AdvancedFilterModal({ show, onHide, onApply, idProjet }) {
+export default function AdvancedFilterModal({ show, onHide, onApply, idProjet, sethasActiveFilters }) {
     const [minPrice, setMinPrice] = useState("");
     const [maxPrice, setMaxPrice] = useState("");
     const [selectedTypes, setSelectedTypes] = useState([]);
@@ -67,6 +67,7 @@ export default function AdvancedFilterModal({ show, onHide, onApply, idProjet })
             types: selectedTypes,
             search: searchText,
         });
+        sethasActiveFilters(true);
         onHide();
     };
 
