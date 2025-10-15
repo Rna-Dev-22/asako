@@ -206,7 +206,7 @@ const handleLinkToOrderChange = async (checked) => {
             try {
                 await orderService.createTaskCardOrder(projectId, payload);
                 setCardCompleteInfo(prev => ({ ...prev, isLinkedToOrder: true }));
-                notifyService.success("Commande créée automatiquement.");
+                notifyService.success("La tâche a bien été reliée au menu commande");
             } catch (error) {
                 console.error(error);
                 setLinkToOrderMenu(false);
@@ -216,7 +216,7 @@ const handleLinkToOrderChange = async (checked) => {
             try {
                 await orderService.deleteTaskCardOrder(projectId, taskCardId);
                 setCardCompleteInfo(prev => ({ ...prev, isLinkedToOrder: false }));
-                notifyService.success("Commande supprimée.");
+                notifyService.success("La tâche n’est plus liée au commande");
                 if (fromOrderList) {
                     close();
                 }

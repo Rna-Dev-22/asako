@@ -69,3 +69,61 @@
         }
     }
 }
+
+.task-order-list-card .task-link-header-text {
+    color: var(--primary-color); 
+    font-weight: 600;
+}
+
+.task-order-table .task-link-badge {
+    background-color: var(--primary-color) !important; 
+    color: white !important; 
+    font-weight: 500;
+}
+
+.task-order-table td:nth-child(6) { 
+    text-align: center; 
+}
+
+.task-order-table .task-column-badge {
+    width: 120px; 
+    white-space: nowrap; 
+    overflow: hidden;    
+    text-overflow: ellipsis; 
+    
+    display: inline-block;
+    padding: 6px 12px;
+}
+
+.task-column-filter-control {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem; 
+  margin-top: 0.5rem;
+
+  .filter-label {
+    font-weight: 600;
+    color: var(--bs-secondary); 
+    margin-bottom: 0;
+    white-space: nowrap;
+  }
+
+  .filter-select {
+    max-width: 220px;
+    border-radius: 0.5rem;
+    border-color: var(--bs-border-color);
+    background-color: var(--bs-light);
+    color: var(--bs-body-color);
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: var(--bs-white);
+      border-color: var(--bs-primary);
+    }
+
+    &:focus {
+      border-color: var(--bs-primary);
+      box-shadow: 0 0 0 0.15rem rgba(var(--bs-primary-rgb), 0.25);
+    }
+  }
+}
