@@ -35,7 +35,7 @@ const OrderPage = () => {
 
     const formatMGA = (price) => {
         const formattedPrice = new Intl.NumberFormat('fr-FR').format(price);
-        return `${formattedPrice} ( Ar )`;
+        return formattedPrice;
     };
 
 
@@ -112,7 +112,7 @@ const OrderPage = () => {
                                 <th>Type produit</th>
                                 <th>Colonne tâche</th>
                                 <th>Lien tâche</th>
-                                <th className="text-end">Prix</th>
+                                <th className="text-end">Prix (Ar)</th>
                                 <th className="text-center">Payé</th>
                             </tr>
                         </thead>
@@ -122,7 +122,7 @@ const OrderPage = () => {
                                     <td colSpan={9} className="text-center">
                                         <div className="d-flex justify-content-center align-items-center py-4">
                                             <div className="spinner-border text-primary" role="status">
-                                                <span className="visually-hidden">Chargement...</span>
+                                                <span className="visually-hidden"></span>
                                             </div>
                                         </div>
                                     </td>
@@ -152,11 +152,17 @@ const OrderPage = () => {
                                         <td>{order.delivery_location || 'N/A'}</td>
                                         <td>{order.product_type || 'N/A'}</td>
                                         <td>
+                                            <OverlayTrigger
+                                                placement="bottom"
+                                                delay={{ show: 250, hide: 100 }}
+                                                overlay={<Tooltip>{order.task_column_title || 'Non renseigné'}</Tooltip>}
+                                            >
                                             <div className="task-column-value-container">
-                                                <Badge bg="secondary" className="task-column-badge">
-                                                    {order.task_column_title || 'Non renseigné'}
-                                                </Badge>
+                                            <Badge bg="secondary" className="task-column-badge">
+                                                {order.task_column_title || 'Non renseigné'}
+                                            </Badge>
                                             </div>
+                                            </OverlayTrigger>
                                         </td>
                                         <td>
                                             <Badge
@@ -264,12 +270,11 @@ const OrderPage = () => {
                     <div className="page-header">
                         <h1>Commandes</h1>
                     </div>
-                    {/* Bouton de redirection vers la liste des tâches (Point 5) */}
                     <button 
-                        className="asako-btn asako-btn-light d-flex align-items-center gap-2"
-                        onClick={() => history.push(`/projects/${projectId}/tasks`)} // <-- Redirection vers la page des tâches
+                        className="asako-btn asako-btn-light d-flex align-items-center text-nowrap"
+                        onClick={() => history.push(`/projects/${projectId}/tasks`)} 
                     >
-                        <i className="bi bi-list-task me-2"></i> Voir les tâches
+                        <i className="bi bi-list-task btn-icon-spacer"></i> Voir les tâches 
                     </button>
                 </div>
             </div>
@@ -363,7 +368,7 @@ const OrderPage = () => {
                                                     <td className="is-paid-cell">
                                                         <Badge
                                                             onClick={(e) => {
-                                                                e.stopPropagation(); // Empêche le déclenchement du `onClick` de la ligne
+                                                                e.stopPropagation(); 
                                                                 isPaid(order)
                                                                     ? handleShowUnPaidModal(orderIndex)
                                                                     : markAsPaid(order.is_paid, orderIndex);
