@@ -4,14 +4,16 @@ $primary-color: var(--bs-primary,);
 
     .dropdown-toggle {
         width: 100%;
-        text-align: left;
+        text-align: left; 
         border: 1px solid var(--bs-border-color) !important;
         background-color: var(--bs-white,white) !important;
         min-height: 38px;
-        color: var(--bs-body-color);
+        color: var(--bs-body-color); 
         box-shadow: none !important;
-        white-space: normal; 
-        height: auto; 
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis; 
+        height: auto;
 
         &::after {
             margin-left: auto;
