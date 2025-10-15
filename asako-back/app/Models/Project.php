@@ -25,6 +25,8 @@ class Project extends Model
         'id' => 'integer',
         'project_type_id' => 'integer',
         'remuneration_type_id' => 'integer',
+        'an_bolean_catalogue' => 'integer',
+        'client_id' => 'integer',
     ];
 
     protected $hidden = [
