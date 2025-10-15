@@ -24,26 +24,50 @@ const OrderPage = () => {
 
     // Nouveau tableau TaskCardOrders
     const [taskCardOrders, setTaskCardOrders] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [taskPagination, setTaskPagination] = useState({});
+    const [taskFilters, setTaskFilters] = useState({ page: 1, per_page: 10, search: '' });
+    const [columnFilterOptions, setColumnFilterOptions] = useState([]);
+
 
     // Fonctions d'aide (pour les deux tables)
     const isPaid = (order) => order.is_paid !== 0;
 
     const formatMGA = (price) => {
-        return new Intl.NumberFormat('mg-MG', { style: 'currency', currency: 'MGA' }).format(price);
+        const formattedPrice = new Intl.NumberFormat('fr-FR').format(price);
+        return `${formattedPrice} ( Ar )`;
     };
 
-    // Gestion des TaskCardOrders (Nouveau Tableau)
+
     useEffect(() => {
-        const fetchTaskCardOrders = async () => {
+        const fetchColumns = async () => {
             try {
-                const data = await orderService.getTaskCardOrders(projectId);
-                setTaskCardOrders(data);
+                const columns = await orderService.getTaskColumns(projectId);
+                setColumnFilterOptions(columns.data || columns); 
             } catch (error) {
-                console.error("Erreur lors de la récupération des TaskCardOrders dans le composant :", error);
+                console.error("Erreur lors du chargement des colonnes :", error);
             }
         };
-        fetchTaskCardOrders();
+        fetchColumns();
     }, [projectId]);
+
+
+    useEffect(() => {
+        const fetchTaskCardOrders = async () => {
+            setIsLoading(true); 
+            try {
+                const result = await orderService.getFilteredTaskCardOrders(projectId, taskFilters);
+                setTaskCardOrders(result.data || []);
+                setTaskPagination(result); 
+            } catch (error) {
+                console.error("Erreur lors de la récupération des TaskCardOrders :", error);
+                setTaskCardOrders([]);
+            } finally {
+                setIsLoading(false); 
+            }
+        };    
+        fetchTaskCardOrders();
+    }, [projectId, taskFilters]); 
 
     const goToTaskCard = (cardId) => {
         history.push(`/projects/${projectId}/tasks#card-${cardId}`);
@@ -53,26 +77,57 @@ const OrderPage = () => {
     const renderTaskOrderList = () => {
         return (
             <Card className="order-card mb-4 task-order-list-card">
-                <Card.Header className="d-flex justify-content-between align-items-center">
-                    <h4 className="mb-0">Liste des commandes liées aux Tâches</h4>
+               <Card.Header className="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <h4 className="mb-0">
+                        Liste des commandes 
+                        <span className="task-link-header-text"> liées aux Tâches</span>
+                    </h4>
+
+                    <div className="task-column-filter-control">
+                            <label className="filter-label">Filtrer par Colonne :</label>
+                        <Form.Select
+                            size="sm"
+                            className="filter-select"
+                            value={taskFilters.task_column_ids?.[0] || ''}
+                            onChange={e => {
+                            const id = e.target.value ? [Number(e.target.value)] : [];
+                            setTaskFilters({ ...taskFilters, task_column_ids: id, page: 1 });
+                            }}
+                        >
+                            <option value="">Toutes les colonnes</option>
+                            {columnFilterOptions.map(col => (
+                            <option key={col.id} value={col.id}>{col.title}</option>
+                            ))}
+                        </Form.Select>
+                    </div>
                 </Card.Header>
                 <Card.Body>
                     <Table hover responsive className="task-order-table">
-                        <thead>
+                           <thead>
                             <tr>
                                 <th>Client</th>
                                 <th>Numéro</th>
-                                <th>Date Livraison</th>
-                                <th>Lieu Livraison</th>
-                                <th>Type Produit</th>
-                                <th>Colonne Tâche</th>
-                                <th>Lien Tâche</th>
+                                <th>Date livraison</th>
+                                <th>Lieu livraison</th>
+                                <th>Type produit</th>
+                                <th>Colonne tâche</th>
+                                <th>Lien tâche</th>
                                 <th className="text-end">Prix</th>
                                 <th className="text-center">Payé</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {taskCardOrders.length === 0 ? (
+                            {isLoading ? (
+                                <tr>
+                                    <td colSpan={9} className="text-center">
+                                        <div className="d-flex justify-content-center align-items-center py-4">
+                                            <div className="spinner-border text-primary" role="status">
+                                                <span className="visually-hidden">Chargement...</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ) : taskCardOrders.length === 0 ? (
                                 <tr>
                                     <td colSpan={9} className="text-center text-muted no-data-message">
                                         Aucune commande liée à une tâche trouvée.
@@ -97,20 +152,21 @@ const OrderPage = () => {
                                         <td>{order.delivery_location || 'N/A'}</td>
                                         <td>{order.product_type || 'N/A'}</td>
                                         <td>
-                                            <Badge bg="secondary" className="task-column-badge">
-                                                {order.task_column_title || 'N/A'}
-                                            </Badge>
+                                            <div className="task-column-value-container">
+                                                <Badge bg="secondary" className="task-column-badge">
+                                                    {order.task_column_title || 'Non renseigné'}
+                                                </Badge>
+                                            </div>
                                         </td>
                                         <td>
                                             <Badge
-                                                bg="primary"
                                                 onClick={() => goToTaskCard(order.task_card_id)}
                                                 className="task-link-badge pointer"
                                             >
-                                                Voir Tâche #{order.task_card_id}
+                                                Voir Tâche #{order.task_card_id} 
                                             </Badge>
                                         </td>
-                                        <td className="text-end fw-bold">{formatMGA(order.price || 0)}</td>
+                                        <td className="text-end fw-bold">{formatMGA(order.price || 0)}</td> 
                                         <td className="text-center">
                                             <Badge
                                                 pill
@@ -125,6 +181,13 @@ const OrderPage = () => {
                             )}
                         </tbody>
                     </Table>
+                    {taskCardOrders.length > 0 && (
+                         <AsakoPagination 
+                            pagination={taskPagination} 
+                            page={taskFilters.page} 
+                            setPage={(p) => setTaskFilters({ ...taskFilters, page: p })} 
+                        />
+                    )}
                 </Card.Body>
             </Card>
         );
@@ -197,10 +260,17 @@ const OrderPage = () => {
     return (
         <>
             <div className="row page-title-header">
-                <div className="col-12">
+                <div className="col-12 d-flex justify-content-between align-items-center">
                     <div className="page-header">
                         <h1>Commandes</h1>
                     </div>
+                    {/* Bouton de redirection vers la liste des tâches (Point 5) */}
+                    <button 
+                        className="asako-btn asako-btn-light d-flex align-items-center gap-2"
+                        onClick={() => history.push(`/projects/${projectId}/tasks`)} // <-- Redirection vers la page des tâches
+                    >
+                        <i className="bi bi-list-task me-2"></i> Voir les tâches
+                    </button>
                 </div>
             </div>
 

@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import TaskColumn from "components/projects/teams/tasks/TaskColumn";
 import { Form } from "react-bootstrap";
 import taskService from "services/taskService";
-import { useParams, useLocation } from "react-router-dom";
+import { useParams, useLocation, useHistory } from "react-router-dom";
 import { useTask } from "contexts/TaskContext.jsx";
 import TaskColumnLoader from "components/projects/teams/tasks/TaskColumnLoader";
 import InfoCardModal from "components/projects/teams/tasks/InfoCardModal";
@@ -11,6 +11,7 @@ import "../../../assets/css/projects/teams/task-page.scss";
 const TaskPage = () => {
     const { projectId } = useParams();
     const location = useLocation();
+    const history = useHistory();
     const { setColumns } = useTask();
     const [tasks, setTasks] = useState([]);
     const [showInput, setShowInput] = useState(false);
@@ -174,10 +175,16 @@ const TaskPage = () => {
     return (
         <>
             <div className="row page-title-header">
-                <div className="col-12">
+                <div className="col-12 d-flex justify-content-between align-items-center">
                     <div className="page-header">
                         <h1>Tâches</h1>
                     </div>
+                    <button 
+                        className="asako-btn asako-btn-light d-flex align-items-center gap-2"
+                        onClick={() => history.push(`/projects/${projectId}/orders`)} 
+                    >
+                        <i className="bi bi-box-seam-fill me-2"></i> Voir les commandes
+                    </button>
                 </div>
             </div>
             <div className="task-container">
