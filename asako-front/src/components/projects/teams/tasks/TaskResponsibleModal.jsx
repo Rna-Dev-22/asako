@@ -157,11 +157,11 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
   };  
 
   return (
-    <Modal show={show} onHide={onClose} centered size="sm">
+    <Modal show={show} onHide={onClose} centered>
       <Modal.Header className="modal_header fs-6 fw-bold" >
         <Modal.Title>
           <i className="bi bi-person-check me-2"></i>{'  '}
-          Assigner un Responsable
+          Assigner un ou plusieurs responsables
         </Modal.Title>
       </Modal.Header>
       <Modal.Body className="pt-3">
