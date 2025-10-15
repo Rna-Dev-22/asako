@@ -180,17 +180,17 @@ const CashMovement = () => {
                         <h1>Caisses</h1>
                         <div className="d-flex buttons-space">
                             <button
-                                className="btn-purple"
+                                className="asako-btn-primary-reverse"
                                 onClick={redirectToCashParameters}
                             >
                                 Paramètre de caisse
                             </button>
                             <button
-                                className="btn-purple"
-                                onClick={() => setShowBilletageModal(true)}
-                            >
-                                Billetage
-                            </button>
+                            className="btn-billetage"
+                            onClick={() => setShowBilletageModal(true)}
+                        >
+                            Billetage
+                        </button>
                         </div>
                     </div>
                 </div>
