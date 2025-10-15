@@ -1,3 +1,13 @@
+
+$color-text-primary: black;
+$color-text-light: white;
+$color-bg-light: white;
+$color-border-subtle: lightgray;
+$color-blue-trello: blue; 
+$color-green-trello: green; 
+$color-orange-trello: orange; 
+$color-red-trello: red;
+
 /* Styles pour les boutons horizontaux */
 .horizontal-actions {
     display: flex;
@@ -177,5 +187,72 @@
   padding: 0.3rem 0.5rem !important;
   font-size: 0.75rem !important;
   line-height: 1;
+}
+
+@mixin trello-badge($bg-color, $text-color: $color-text-light) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 5px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: none; 
+  background-color: $bg-color;
+  color: $text-color;
+  cursor: pointer;
+
+  .bi {
+    font-size: 1rem;
+  }
+  .bi-calendar-event {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 35px;
+    height: 35px;
+    font-size: 1.5rem; 
+    color: $color-text-light; 
+    margin: -0.25rem 0; 
+  }
+  span {
+    white-space: nowrap; 
+  }
+}
+
+.card-date {
+  @include trello-badge($color-bg-light, $color-text-primary);
+  border: 1px solid $color-border-subtle;
+  transition: all 0.2s ease-in-out;
+  cursor: default;
+  margin-right: 20px;
+  margin-top: 10px;
+
+  &:hover {
+    background-color: $color-border-subtle;
+    
+  }
+
+  &.is-due-normal {
+    @include trello-badge($color-blue-trello);
+  }
+
+  &.is-due-soon {
+    @include trello-badge($color-orange-trello);
+  }
+
+  &.is-overdue {
+    @include trello-badge($color-red-trello);
+  }
+
+  &.is-complete {
+    @include trello-badge($color-green-trello);
+    
+    span {
+      text-decoration: line-through;
+      opacity: 0.8;
+    }
+  }
 }
 
