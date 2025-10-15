@@ -5,6 +5,7 @@ import { Col, Form, Modal, Row, Spinner, FormCheck } from "react-bootstrap";
 import teamService from "services/teamService";
 import { useParams } from "react-router-dom";
 import FormSelect from "components/FormSelect.jsx";
+import FormToggle from "components/FormToggle.jsx";
 import projectService from "services/projectService";
 import notifyService from "services/notifyService";
 import salaireFixeApi from "services/salaireFixeService";
@@ -385,28 +386,21 @@ const ModifyMemberModal = ({
             {/* Statut / Email */}
             <Row className="gy-4 mt-2">
               <Col md={6}>
-                <FormSelect
+                <FormToggle
                   name="status"
-                  label="Statut"
-                  classIcon="bi bi-toggle-on"
-                  placeholder="Choisir le statut"
                   error={showError("status")}
-                  options={[
-                    { value: 1, label: "Actif" },
-                    { value: 0, label: "Inactif" },
-                  ]}
                   handleChange={handleInputChange}
                   value={formData.status}
                 />
-              </Col>
-              <Col md={6} className="d-flex align-items-center">
                 <FormCheck
                   type="checkbox"
                   name="send_email"
-                  label="Envoyer un email de notification"
+                  label="Informer l’utilisateur par email que son compte a été modifié"
                   checked={formData.send_email}
                   onChange={handleInputChange}
                 />
+              </Col>
+              <Col md={6} className="d-flex align-items-center">
               </Col>
             </Row>
           </Form>

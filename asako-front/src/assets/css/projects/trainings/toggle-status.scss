@@ -1,0 +1,56 @@
+.status-toggle-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.status-label {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #9ca3af;
+    transition: color 0.3s ease;
+}
+
+.toggle-button {
+    position: relative;
+    display: inline-flex;
+    height: 1rem;
+    width: 2.8rem;
+    align-items: center;
+    border-radius: 9999px;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.toggle-button.on {
+    background-color: #22c55e;
+}
+
+.toggle-button.off {
+    background-color: #ef4444;
+}
+
+.toggle-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.toggle-button:focus {
+    outline: none;
+}
+
+.toggle-circle {
+    display: inline-block;
+    height: 1.2rem;
+    width: 1.2rem;
+    border-radius: 9999px;
+    background-color: white;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+    transform: translateX(0.1450srem);
+}
+
+.toggle-button.on .toggle-circle {
+    transform: translateX(0.9rem);
+}
