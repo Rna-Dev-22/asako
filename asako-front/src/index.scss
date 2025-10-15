@@ -78,6 +78,7 @@ code {
   &:disabled {
     opacity: 0.7;
     background-color: (var(--primary-color-disabled));
+    cursor: not-allowed;
   }
 }
 
@@ -94,6 +95,7 @@ code {
   &:disabled {
     opacity: 0.7;
     background-color: white;
+    cursor: not-allowed;
   }
 }
 
