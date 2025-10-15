@@ -4,7 +4,7 @@ import FormRequired from "./FormRequired";
 import "../assets/css/projects/trainings/toggle-status.scss"
 
 const FormToggle = ({
-    name, value, error, handleChange, classIcon, label, disabled = false, required
+    name, value, error, handleChange, disabled = false
 }) => {
     const isOn = value === true || value === 'true' || value === 1 || value === '1';
 
@@ -25,11 +25,6 @@ const FormToggle = ({
     return (
         <>
             <Form.Group>
-                {!!label && 
-                <Form.Label>
-                    <i className={classIcon}></i> <span>{label}</span>{required && <FormRequired/>}
-                </Form.Label>
-                }
                 <div className="status-toggle-wrapper">
                     <i className={`${isOn ? 'bi bi-person-check-fill' : 'bi bi-person-fill-x'}`}></i>
                     <span className="status-label">
