@@ -31,7 +31,7 @@ const Catalogue = () => {
         fetchCatalogue();
     }, [name]);
 
-    if (!loading) {
+    if (loading) {
         return (
             <CatalogueLoading />
         );
