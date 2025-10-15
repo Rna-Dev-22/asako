@@ -39,12 +39,12 @@ const Catalogue = () => {
 
     if (!exists) {
         return (
-            <CatalogueIndisponible/>
+            <CatalogueIndisponible />
         );
     }
     if (project.an_bolean_catalogue === 0) {
         return (
-            <CatalogueIndisponible/>
+            <CatalogueIndisponible />
         );
     }
     if (project.an_bolean_catalogue === 1)
