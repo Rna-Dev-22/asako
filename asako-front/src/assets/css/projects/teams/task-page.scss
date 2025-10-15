@@ -980,3 +980,14 @@
     z-index: 45;
     position: static;
 }
+
+.asako-btn-light {
+  background-color: var(--light-color); 
+  color: var(--dark-color);
+  transition: background-color 0.3s ease, color 0.3s ease;
+
+  &:hover {
+    background-color: var(--white-color); 
+    color: var(--primary-color);          
+  }
+}

@@ -13,13 +13,36 @@ class TaskCardOrderController extends Controller
     /**
      * Liste toutes les commandes liées à un projet donné.
      */
-    public function index($projectId): JsonResponse
-    {
-        $orders = TaskCardOrder::whereHas('taskColumn', function ($query) use ($projectId) {
-            $query->where('project_id', $projectId);
-        })->with('taskColumn')->get();
+   public function index($projectId): JsonResponse
+   {
+        $query = TaskCardOrder::whereHas('taskColumn', function ($q) use ($projectId) {
+            $q->where('project_id', $projectId);
+        })->with('taskColumn');
 
-        return response()->json(TaskCardOrderResource::collection($orders));
+        if (request()->has('task_column_ids')) {
+            $ids = request()->input('task_column_ids');
+            if (is_string($ids)) {
+                $ids = explode(',', $ids); 
+            }
+        
+        if (!empty($ids)) {
+            $query->whereIn('task_column_id', $ids);
+        }
+        }
+
+        if ($search = request()->input('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('client_name', 'like', "%{$search}%")
+                ->orWhere('product_type', 'like', "%{$search}%")
+                ->orWhere('delivery_location', 'like', "%{$search}%");
+            });
+        }
+
+        $orders = $query->paginate(request('per_page', 10));
+
+        return TaskCardOrderResource::collection($orders)
+            ->response()
+            ->setStatusCode(200);
     }
 
     /**
