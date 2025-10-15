@@ -1,45 +1,46 @@
-.skeleton-container {
+.skeleton-main {
+    top: 0; 
+    left: 0;
     width: 100%;
-    height: auto;
+    min-height: 100vh;
     background-color: var(--loader-gray-colo);
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 2rem 1rem;
+    justify-content: center;
+    align-items: flex-start;
+    padding: clamp(0.75rem, 2vw, 2rem);
     box-sizing: border-box;
 }
 
-.skeleton-main {
+.skeleton-wrapper {
     width: 100%;
-    min-height: 100vh;
+    max-width: 1200px;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.75rem, 2.5vw, 2rem);
 }
 
 .skeleton-header {
     width: 100%;
-    max-width: 1200px;
-    height: 3.5rem;
+    height: clamp(2.4rem, 3.2vw, 3.5rem);
     border-radius: 0.5rem;
     background: linear-gradient(100deg, var(--font-color-gray) 40%, var(--font-color-light) 50%, var(--font-color-gray) 60%);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
-    margin-bottom: 1.5rem;
 }
 
 .skeleton-toolbar {
     width: 100%;
-    max-width: 1200px;
     display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    justify-content: space-between;
+    gap: clamp(0.5rem, 1.6vw, 1rem);
     align-items: center;
-    margin-bottom: 2rem;
+    justify-content: space-between;
+    flex-wrap: wrap;
 }
 
 .skeleton-search {
-    flex: 1;
-    min-width: 200px;
-    height: 3rem;
+    flex: 1 1 auto;
+    min-width: clamp(140px, 35%, 320px);
+    height: clamp(2.2rem, 2.8vw, 3rem);
     border-radius: 0.5rem;
     background: linear-gradient(100deg, var(--font-color-gray) 40%, var(--font-color-light) 50%, var(--font-color-gray) 60%);
     background-size: 200% 100%;
@@ -47,8 +48,9 @@
 }
 
 .skeleton-button {
-    width: 10rem;
-    height: 3rem;
+    flex: 0 0 auto;
+    width: clamp(8rem, 20vw, 12rem);
+    height: clamp(2.2rem, 2.8vw, 3rem);
     border-radius: 0.5rem;
     background: linear-gradient(100deg, var(--font-color-gray) 40%, var(--font-color-light) 50%, var(--font-color-gray) 60%);
     background-size: 200% 100%;
@@ -57,10 +59,10 @@
 
 .skeleton-grid {
     width: 100%;
-    max-width: 1200px;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 1rem;
+    gap: clamp(0.5rem, 1.6vw, 1rem);
+    grid-template-columns: repeat(auto-fit,
+            minmax(clamp(160px, 22vw, 280px), 1fr));
 }
 
 .skeleton-item {
@@ -68,18 +70,19 @@
 }
 
 .skeleton-card {
-    border-radius: 0.75rem;
-    padding: 1rem;
-    background-color: var(--font-color-gray);
-    box-shadow: 0 0.2rem 0.4rem rgba(0, 0, 0, 0.05);
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.6rem;
+    padding: clamp(0.75rem, 1.8vw, 1rem);
+    border-radius: 0.75rem;
+    background-color: var(--font-color-gray);
+    box-shadow: 0 0.2rem 0.4rem rgba(0, 0, 0, 0.05);
+    height: 100%;
 }
 
 .skeleton-img {
     width: 100%;
-    height: 10rem;
+    height: clamp(8rem, 20vw, 10rem);
     border-radius: 0.5rem;
     background: linear-gradient(100deg, var(--font-color-light) 40%, var(--font-color-gray) 50%, var(--font-color-light) 60%);
     background-size: 200% 100%;
@@ -87,18 +90,18 @@
 }
 
 .skeleton-line {
-    height: 0.8rem;
+    height: clamp(0.6rem, 0.8vw, 0.8rem);
     border-radius: 0.25rem;
     background: linear-gradient(100deg, var(--font-color-light) 40%, var(--font-color-gray) 50%, var(--font-color-light) 60%);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
 
     &.short {
-        width: 50%;
+        width: 45%;
     }
 
     &.long {
-        width: 80%;
+        width: 85%;
     }
 }
 
@@ -109,5 +112,23 @@
 
     100% {
         background-position: 200% 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .skeleton-grid {
+        gap: 0.5rem;
+    }
+
+    .skeleton-search {
+        min-width: 120px;
+    }
+
+    .skeleton-button {
+        width: 100%;
+    }
+
+    .skeleton-toolbar {
+        gap: 0.5rem;
     }
 }
