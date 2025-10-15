@@ -1,7 +1,7 @@
 .product-card-custom {
     max-width: 300px;
     width: 100%;
-    height: 500px; 
+    height: 400px; 
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -76,5 +76,9 @@
     .product-price {
         font-size: 0.8rem;
         color: var(--primary-color);
+    }
+
+    .product-commander{
+        gap: 10px;
     }
 }
