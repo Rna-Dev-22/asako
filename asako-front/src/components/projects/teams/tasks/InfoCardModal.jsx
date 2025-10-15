@@ -30,8 +30,8 @@ const InfoCardModal = ({
 
   const taskColumnId = Number(card?.task_column_id);
   const taskCardId = Number(card?.id);
-  const TimeStart= 11;
-  const TimeEnd = 16;
+  const timeStart= 11;
+  const timeEnd = 16;
   
   const [cardCompleteInfo, setCardCompleteInfo] = useState({
     name: "",
@@ -405,7 +405,7 @@ const handleLinkToOrderChange = async (checked) => {
                         month: 'short',
                         year: 'numeric'
                       })}
-                      {cardCompleteInfo.due_datetime.slice(TimeStart, TimeEnd) && ` à ${cardCompleteInfo.due_datetime.slice(TimeStart, TimeEnd)}`}
+                      {cardCompleteInfo.due_datetime.slice(timeStart, timeEnd) && ` à ${cardCompleteInfo.due_datetime.slice(timeStart, timeEnd)}`}
                     </span>
                   </div>
                 )}
