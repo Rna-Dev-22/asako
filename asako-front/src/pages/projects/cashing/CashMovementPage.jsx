@@ -180,7 +180,7 @@ const CashMovement = () => {
                         <h1>Caisses</h1>
                         <div className="d-flex buttons-space">
                             <button
-                                className="btn-caisse asako-btn-primary-reverse"
+                                className="asako-btn-primary-reverse"
                                 onClick={redirectToCashParameters}
                             >
                                 Paramètre de caisse
