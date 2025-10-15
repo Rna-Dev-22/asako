@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
-import { formatFrenchDate } from "utils/DateFormatter";
 import teamService from "services/teamService";
 
 const DEFAULT_LINE_HEIGHT_PX = 20;
@@ -81,6 +80,19 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
   const formationList = formationText
     ? formationText.split("\n").map(f => f.trim()).filter(Boolean)
     : [];
+    
+  const calculateAge = (birthDate) => {
+    if (!birthDate) return null;
+    const birth = new Date(birthDate);
+    const today = new Date();
+    let age = today.getFullYear() - birth.getFullYear();
+    const monthDiff = today.getMonth() - birth.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+      age--;
+    }
+    return age;
+  };
+
 
   return (
     <tr className="text-center">
@@ -91,8 +103,10 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
       <td className="td-email">
         {emailText || <span className="text-muted">Non renseigné</span>}
       </td>
-      <td className="td-birthdate">{formatFrenchDate(student.birth_date)}</td>
-      <td className="td-remark no-break-text">
+      <td className="td-birthdate">
+        {student.birth_date ? calculateAge(student.birth_date) + " ans" : "Non renseigné"}
+      </td>
+      <td className="td-remark">
         {remarkText ? (
           <>
             <div
@@ -129,7 +143,7 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
             )}
           </>
         ) : (
-          <span className="text-muted">Non renseigné</span>
+          <span className="d-flex text-muted">Non renseigné</span>
         )}
       </td>
       <td className="td-facebook">
