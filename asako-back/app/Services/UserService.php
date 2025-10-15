@@ -3,8 +3,10 @@
 namespace App\Services;
 
 use App\Mail\RegisterMail;
+use App\Mail\MemberUpdated;
 use App\Models\Client;
 use App\Models\User;
+use App\Models\Project;
 use App\Repositories\UserRepository;
 use App\Repositories\TrainingRepository;
 use Illuminate\Database\Eloquent\Collection;
@@ -164,8 +166,190 @@ class UserService
         return $this->userRepository->findFilteredAndPaginatedByProject($projectId, $filters, $perPage);
     }
 
-    public function updateMember(array $data, int $userId, int $projectId) : void {
+    /**
+     * Met à jour un membre et envoie un email si demandé
+     * 
+     * @param array $data Nouvelles données
+     * @param int $userId ID de l'utilisateur
+     * @param int $projectId ID du projet
+     * @return void
+     */
+    public function updateMember(array $data, int $userId, int $projectId): void 
+    {
+        // Récupérer l'utilisateur AVANT modification pour comparer
+        $userBefore = $this->userRepository->findById($userId);
+        
+        if (!$userBefore) {
+            throw new \Exception("Utilisateur non trouvé");
+        }
+
+        // Extraire le flag send_email
+        $sendEmail = $data['send_email'] ?? false;
+        unset($data['send_email']);
+
+        // Détecter les changements
+        $changes = $this->detectChanges($userBefore, $data, $projectId);
+
+        // Mettre à jour l'utilisateur
         $this->userRepository->update($data, $userId, $projectId);
+
+        // Envoyer l'email si demandé et s'il y a des changements
+        if ($sendEmail && !empty($changes) && $userBefore->mail) {
+            $this->sendUpdateNotification($userBefore, $changes, $projectId);
+        }
+    }
+
+    /**
+     * Détecte les changements entre les anciennes et nouvelles données
+     * 
+     * @param User $userBefore Utilisateur avant modification
+     * @param array $newData Nouvelles données
+     * @param int $projectId ID du projet
+     * @return array Liste des changements formatés pour l'email
+     */
+    protected function detectChanges(User $userBefore, array $newData, int $projectId): array
+    {
+        $changes = [];
+
+        // Prénom
+        if (isset($newData['first_name']) && $newData['first_name'] !== $userBefore->first_name) {
+            $changes[] = [
+                'label' => 'Prénom',
+                'old' => $userBefore->first_name ?? '-',
+                'new' => $newData['first_name']
+            ];
+        }
+
+        // Nom
+        if (isset($newData['last_name']) && $newData['last_name'] !== $userBefore->last_name) {
+            $changes[] = [
+                'label' => 'Nom',
+                'old' => $userBefore->last_name ?? '-',
+                'new' => $newData['last_name']
+            ];
+        }
+
+        // Email
+        if (isset($newData['mail']) && $newData['mail'] !== $userBefore->mail) {
+            $changes[] = [
+                'label' => 'Adresse électronique',
+                'old' => $userBefore->mail ?? '-',
+                'new' => $newData['mail']
+            ];
+        }
+
+        // Téléphone
+        if (isset($newData['contact']['phone'])) {
+            $oldPhone = $userBefore->contact->phone ?? null;
+            $newPhone = $newData['contact']['phone'];
+            if ($oldPhone !== $newPhone) {
+                $changes[] = [
+                    'label' => 'Téléphone',
+                    'old' => $oldPhone ?? '-',
+                    'new' => $newPhone 
+                ];
+            }
+        }
+
+        // Facebook username
+        if (isset($newData['contact']['facebook_username'])) {
+            $oldFbUser = $userBefore->contact->facebook_username ?? null;
+            $newFbUser = $newData['contact']['facebook_username'];
+            if ($oldFbUser !== $newFbUser) {
+                $changes[] = [
+                    'label' => 'Nom d\'utilisateur Facebook',
+                    'old' => $oldFbUser ?? '-',
+                    'new' => $newFbUser
+                ];
+            }
+        }
+
+        // Facebook link
+        if (isset($newData['contact']['facebook_link'])) {
+            $oldFbLink = $userBefore->contact->facebook_link ?? null;
+            $newFbLink = $newData['contact']['facebook_link'];
+            if ($oldFbLink !== $newFbLink) {
+                $changes[] = [
+                    'label' => 'Lien du compte Facebook',
+                    'old' => $oldFbLink ?? '-',
+                    'new' => $newFbLink 
+                ];
+            }
+        }
+
+        // Rôles
+        if (isset($newData['roles'])) {
+            $oldRoleIds = $userBefore->roles->pluck('id')->toArray();
+            $newRoleIds = $newData['roles'];
+            
+            sort($oldRoleIds);
+            sort($newRoleIds);
+            
+            if ($oldRoleIds !== $newRoleIds) {
+                $oldRoleNames = $userBefore->roles->pluck('name')->join(', ');
+                $newRoleNames = \App\Models\Role::whereIn('id', $newRoleIds)->pluck('name')->join(', ');
+                
+                $changes[] = [
+                    'label' => 'Poste(s)',
+                    'old' => $oldRoleNames ?: '-',
+                    'new' => $newRoleNames ?: '-'
+                ];
+            }
+        }
+
+        // Profil
+        if (isset($newData['profil_id'])) {
+            $oldProfilId = $userBefore->profil_id;
+            $newProfilId = $newData['profil_id'];
+            
+            if ($oldProfilId != $newProfilId) {
+                $oldProfilName = $oldProfilId ? \App\Models\Profil::find($oldProfilId)?->name : '-';
+                $newProfilName = $newProfilId ? \App\Models\Profil::find($newProfilId)?->name : '-';
+                
+                $changes[] = [
+                    'label' => 'Profil',
+                    'old' => $oldProfilName ?? '-',
+                    'new' => $newProfilName
+                ];
+            }
+        }
+
+        // Statut (Actif/Inactif)
+        if (isset($newData['status'])) {
+            $oldStatus = $userBefore->status ?? 1;
+            $newStatus = $newData['status'];
+            
+            if ($oldStatus != $newStatus) {
+                $changes[] = [
+                    'label' => 'Statut',
+                    'old' => $oldStatus ? 'Actif' : 'Inactif',
+                    'new' => $newStatus ? 'Actif' : 'Inactif'
+                ];
+            }
+        }
+
+        return $changes;
+    }
+
+    /**
+     * Envoie l'email de notification de modification
+     * 
+     * @param User $user Utilisateur modifié
+     * @param array $changes Liste des changements
+     * @param int $projectId ID du projet
+     * @return void
+     */
+    protected function sendUpdateNotification(User $user, array $changes, int $projectId): void
+    {
+        try {
+            $project = Project::find($projectId);
+            $projectName = $project ? $project->name : null;
+            
+            Mail::to($user->mail)->send(new MemberUpdated($user, $changes, $projectName));
+        } catch (\Exception $e) {
+            // Log l'erreur mais ne bloque pas le processus de mise à jour
+            \Log::error("Erreur lors de l'envoi de l'email de modification : " . $e->getMessage());
+        }
     }
 
     public function softSyncTrainerTrainings(int $projectId, int $userId, array $trainingIds): void
