@@ -20,6 +20,7 @@ import { useProfil } from "contexts/ProfilContext.jsx";
 import notifyService from "services/notifyService";
 import "assets/css/projects/teams/infoCardModal.scss";
 import 'react-quill/dist/quill.snow.css';
+import moment from "moment";
 
 const InfoCardModal = ({
   card, showInfo, close, update, cardIndex, moveCard, columnIndex, remove, fromOrderList = false
@@ -326,6 +327,26 @@ const handleLinkToOrderChange = async (checked) => {
     textAlign: "center"
   };
 
+  function getDueDateStatusClass(dueDatetime, isDone) {
+      const dueDate = moment(dueDatetime); 
+      const now = moment();
+      
+      if (isDone === 1) { 
+          return 'is-complete';
+      }
+ 
+      if (dueDate.isBefore(now)) {
+          return 'is-overdue';
+      }
+
+      const diffHours = dueDate.diff(now, 'hours'); 
+
+      if (diffHours <= 24) { 
+          return 'is-due-soon';
+      }
+      return 'is-due-normal'; 
+  }
+
   return (
     <>
       <Modal show={showInfo} centered size="xl" dialogClassName="task-card__modal">
@@ -347,7 +368,6 @@ const handleLinkToOrderChange = async (checked) => {
           <Row>
             {/* === SECTION GAUCHE : détails de la carte === */}
             <Col md={5} className="info-card__details">
-              <div className="item" style={{ marginRight: 20 }}>
                 {showNameInput ? (
                   <Form onSubmit={handleSubmitUpdateName}>
                     <FormText
@@ -367,11 +387,26 @@ const handleLinkToOrderChange = async (checked) => {
                         label="Relier au menu commande"
                         checked={linkToOrderMenu}
                         onChange={e => handleLinkToOrderChange(e.target.checked)}
-                        className="mt-3 mb-4" 
                       />
                   </div>
                 )}
-              </div>
+
+                {cardCompleteInfo?.due_datetime && (
+                  <div 
+                    className={`card-date ${getDueDateStatusClass(cardCompleteInfo.due_datetime, cardCompleteInfo.done)}`} 
+                  >
+                    <i className="bi bi-calendar-event"></i>
+                    <span>
+                      {new Date(cardCompleteInfo.due_datetime).toLocaleDateString('fr-FR', {
+                        weekday: 'short',
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric'
+                      })}
+                      {cardCompleteInfo.due_datetime.slice(11, 16) && ` à ${cardCompleteInfo.due_datetime.slice(11, 16)}`}
+                    </span>
+                  </div>
+                )}
 
               {/* Boutons d’action */}
               <div className="horizontal-actions">
@@ -391,7 +426,11 @@ const handleLinkToOrderChange = async (checked) => {
                   card={cardCompleteInfo}
                   close={handleToggleOption}
                   onSave={(updatedCard) => {
-                    setCardCompleteInfo(prev => ({...prev, ...updatedCard}));
+                    setCardCompleteInfo(prev => ({
+                      ...prev,
+                      ...updatedCard,
+                      due_datetime: updatedCard.due_datetime
+                      }));
                     update({...card, ...updatedCard}, cardIndex);
                     }
                   }
