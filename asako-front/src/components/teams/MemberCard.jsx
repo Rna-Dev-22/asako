@@ -17,6 +17,7 @@ const MemberCard = ({
   remunerationTypeId,  
   canSeeAllSalaries,
   canModify,
+  projectId,
 }) => {
   const { userInfo } = useProfil();
 
