@@ -40,11 +40,11 @@ const TaskPage = () => {
         for (const column of tasksData) {
             const card = column.cards.find(c => c.id === cardIdNumber);
             if (card) {
-                return { ...card, task_column_id: column.id }; 
+                return { ...card, task_column_id: column.id };
             }
         }
         return null;
-    }, []); 
+    }, []);
 
     // Chargement des tâches et colonnes
     useEffect(() => {
@@ -63,27 +63,27 @@ const TaskPage = () => {
     // Détection du hash pour ouvrir InfoCardModal
     useEffect(() => {
         const hash = location.hash;
-    
+
         if (hash.startsWith("#card-")) {
             const cardId = hash.replace("#card-", "");
-        if (tasks.length > 0) { 
-            const foundCard = findCardInTasks(cardId, tasks);
+            if (tasks.length > 0) {
+                const foundCard = findCardInTasks(cardId, tasks);
 
-            if (foundCard) {
-                setCardToOpen(foundCard); 
-                setShowInfoModal(true);
-                window.history.replaceState(null, "", location.pathname); 
-            } else if (!onInitLoad) {
-                 window.history.replaceState(null, "", location.pathname);
+                if (foundCard) {
+                    setCardToOpen(foundCard);
+                    setShowInfoModal(true);
+                    window.history.replaceState(null, "", location.pathname);
+                } else if (!onInitLoad) {
+                    window.history.replaceState(null, "", location.pathname);
+                }
             }
         }
-    }
     }, [location.hash, tasks.length, findCardInTasks, onInitLoad]);
 
-     const handleCloseModal = () => {
+    const handleCloseModal = () => {
         setShowInfoModal(false);
-        setCardToOpen(null); 
-        window.history.replaceState(null, "", location.pathname); 
+        setCardToOpen(null);
+        window.history.replaceState(null, "", location.pathname);
     };
 
     // Gestion des colonnes et cartes
@@ -172,12 +172,12 @@ const TaskPage = () => {
     };
 
     const handleUpdateCardFromModal = useCallback((updatedCard) => {
-        setTasks(prevTasks => 
+        setTasks(prevTasks =>
             prevTasks.map(column => {
                 if (Number(column.id) === Number(updatedCard.task_column_id)) {
                     return {
                         ...column,
-                        cards: column.cards.map(card => 
+                        cards: column.cards.map(card =>
                             Number(card.id) === Number(updatedCard.id)
                                 ? updatedCard
                                 : card
@@ -190,6 +190,10 @@ const TaskPage = () => {
         setCardToOpen(updatedCard);
     }, []);
 
+    const redirectToCashParameters = () => {
+        history.push(`/projects/${projectId}/teams/members`);
+    };
+
     // Render
     return (
         <>
@@ -198,12 +202,21 @@ const TaskPage = () => {
                     <div className="page-header">
                         <h1>Tâches</h1>
                     </div>
-                        <button 
+                    <div className="d-flex buttons-space">
+                        <button
+                            className="asako-btn-primary-reverse d-flex align-items-center text-nowrap"
+                            onClick={redirectToCashParameters}
+                        >
+                            Liste des membres
+                        </button>
+                        <button
                             className="asako-btn asako-btn-light d-flex align-items-center text-nowrap"
-                            onClick={() => history.push(`/projects/${projectId}/orders`)} 
+                            onClick={() => history.push(`/projects/${projectId}/orders`)}
                         >
                             <i className="bi bi-box-seam-fill btn-icon-spacer"></i> Voir les commandes
                         </button>
+                    </div>
+
                 </div>
             </div>
             <div className="task-container">
@@ -257,13 +270,13 @@ const TaskPage = () => {
             </div>
 
             {/* InfoCardModal */}
-            {cardToOpen && showInfoModal && ( 
+            {cardToOpen && showInfoModal && (
                 <InfoCardModal
-                    card={cardToOpen} 
+                    card={cardToOpen}
                     showInfo={showInfoModal}
                     close={handleCloseModal}
                     update={handleUpdateCardFromModal}
-                    fromOrderList={true} 
+                    fromOrderList={true}
                 />
             )}
         </>
