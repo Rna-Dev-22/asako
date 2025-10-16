@@ -66,11 +66,11 @@ const clientService = {
             throw error;
         }
     },
-    NewPassword: async (token, password, passwordConfirm) => 
+    NewPassword: async (uid, password, passwordConfirm) => 
     {
         try {
             const response = await axiosNotAuthentified.post(`/DefinePassword`, {
-                token: token,
+                uid: uid,
                 password: password,
                 password_confirmation: passwordConfirm
             });
