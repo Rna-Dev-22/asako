@@ -20,19 +20,15 @@ export default function CatalogueLoading() {
                                 className="form-control"
                                 placeholder="Rechercher un type de produit ..."
                             />
-
                             <i className="bi bi-search search-icon" />
-
                         </div>
                     </div>
                 </div>
                 <div className="overflow-auto mx-3 mb-3 align-items-center">
                     <div className="row row-cols-4 g-4 flex-nowrap">
-
                     </div>
                 </div>
             </div>
-
             <div className="d-flex justify-content-between align-items-center mb-3">
                 <div className="products-search-box">
                     <div className="products-search-wrapper">
@@ -52,5 +48,4 @@ export default function CatalogueLoading() {
             </Row>
         </div>
     )
-
 }
