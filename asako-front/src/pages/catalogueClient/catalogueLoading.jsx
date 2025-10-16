@@ -8,8 +8,8 @@ import "../../assets/styles/components/_searchproduct.scss"
 import "../../assets/styles/components/_catalogueView.scss";
 
 export default function CatalogueLoading() {
-return(
-            <div className="mx-3 my-3">
+    return (
+        <div className="mx-3 my-3">
             <div className="bg-white pt-3 mb-2 border border-2 rounded">
                 <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mx-3">
                     <strong>Types de produit :</strong>
@@ -21,7 +21,7 @@ return(
                                 placeholder="Rechercher un type de produit ..."
                             />
 
-                                <i className="bi bi-search search-icon" />
+                            <i className="bi bi-search search-icon" />
 
                         </div>
                     </div>
@@ -41,16 +41,16 @@ return(
                             className="form-control"
                             placeholder="Rechercher par désignation ou description..."
                         />
-                            <i className="bi bi-search search-icon" />
+                        <i className="bi bi-search search-icon" />
                     </div>
                 </div>
             </div>
-                <Row>
-                    <Col md={3}><ProductLoader /></Col>
-                    <Col md={3}><ProductLoader /></Col>
-                    <Col md={3}><ProductLoader /></Col>
-                </Row>
+            <Row>
+                <Col md={3}><ProductLoader /></Col>
+                <Col md={3}><ProductLoader /></Col>
+                <Col md={3}><ProductLoader /></Col>
+            </Row>
         </div>
-)
+    )
 
 }
