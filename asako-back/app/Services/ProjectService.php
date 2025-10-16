@@ -169,12 +169,12 @@ class ProjectService
             $this->projectUserRoleService->updateProjectUserRoles($member['roles'], $newMember->id, $projectId);
             $sender = auth()->user();
             $project = $this->projectRepository->findById($projectId);
-            $token = $this->passwordResetService->createPasswordResetToken($newMember->id);
+            $uid = $this->passwordResetService->createPasswordResetToken($newMember->id);
             $roles = $this->roleRepository->getRoleNameById($member['roles']);
             $contact = $this->contactService->getContact($member['contact']);
             $profilName = Profil::find($member['profil_id'])?->name ?? 'Poste inconnu';
             $frontendUrl = rtrim(env('APP_FRONTEND_URL'), '/');
-            $resetLink = "{$frontendUrl}/DefinePassword?token={$token}";
+            $resetLink = "{$frontendUrl}/DefinePassword?uid={$uid}";
 
             if ($sendEmail) {
                 Mail::to($newMember->mail)->send(
@@ -198,24 +198,26 @@ class ProjectService
             }
 
             $sender = auth()->user();
-            $token = $this->passwordResetService->createPasswordResetToken($member->id);
+            $uid = $this->passwordResetService->createPasswordResetToken($member->id);
 
             $roles = $this->roleRepository->getRoleNameById(
                 $member->roles()->pluck('role_id')->toArray()
             );
             $contact = $this->contactService->getContact($member->contact_id ? [$member->contact_id] : []);
             $profilName = Profil::find($member->profil_id)?->name ?? 'Poste inconnu';
-            $resetLink = url("http://localhost:3225/DefinePassword?token={$token}");
-
+            $frontendUrl = rtrim(env('APP_FRONTEND_URL'), '/');
+            $resetLink = "{$frontendUrl}/DefinePassword?uid={$uid}";
+            
             Mail::to($member->mail) 
-                ->send(new MemberAddedMail($sender, $member, $project, $token, $roles, $contact, $profilName,$resetLink));
+                ->send(new MemberAddedMail($sender, $member, $project, $uid, $roles, $contact, $profilName,$resetLink));
             } catch (\Throwable $e) {
                 Log::error("ResendMemberEmail error: ".$e->getMessage(), [
                     'trace' => $e->getTraceAsString()
                 ]);
                 throw $e; 
-            }
+        }
     }
+
 
     /**
      * removeMember Enleve un membre du projet

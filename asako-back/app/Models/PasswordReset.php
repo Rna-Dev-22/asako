@@ -12,6 +12,9 @@ class PasswordReset extends Model
     public $timestamps = false;
 
     public $fillable = [
-        'user_id', 'token', 'expires'
+        'user_id', 'token', 'expires','uid'
+    ];
+    protected $casts = [
+        'user_id'=>'integer',
     ];
 }
