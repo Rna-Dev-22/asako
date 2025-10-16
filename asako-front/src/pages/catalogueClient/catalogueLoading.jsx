@@ -1,28 +1,56 @@
 import React from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
-import "../../assets/styles/components/_calalogueLoading.scss"
+import {
+    Row, Col
+} from "react-bootstrap";
+import ProductLoader from "components/product/ProductLoader";
+import "../../assets/styles/components/_searchproduct.scss"
+import "../../assets/styles/components/_catalogueView.scss";
 
 export default function CatalogueLoading() {
-    const skeletonCards = Array.from({ length: 8 });
+return(
+            <div className="mx-3 my-3">
+            <div className="bg-white pt-3 mb-2 border border-2 rounded">
+                <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mx-3">
+                    <strong>Types de produit :</strong>
+                    <div className="products-search-box">
+                        <div className="products-search-wrapper">
+                            <input
+                                type="text"
+                                className="form-control"
+                                placeholder="Rechercher un type de produit ..."
+                            />
 
-    return (
-        <div className="skeleton-main d-flex flex-column align-items-center justify-content-center">
-            <div className="skeleton-header mb-1"></div>
-            <div className="skeleton-toolbar d-flex align-items-center justify-content-between flex-wrap w-90 mb-3">
-                <div className="skeleton-search"></div>
-                <div className="skeleton-button"></div>
-            </div>
-            <div className="skeleton-grid">
-                {skeletonCards.map((_, index) => (
-                    <div className="skeleton-item" key={index}>
-                        <div className="skeleton-card">
-                            <div className="skeleton-img mb-2"></div>
-                            <div className="skeleton-line short mb-1"></div>
-                            <div className="skeleton-line long"></div>
+                                <i className="bi bi-search search-icon" />
+
                         </div>
                     </div>
-                ))}
+                </div>
+                <div className="overflow-auto mx-3 mb-3 align-items-center">
+                    <div className="row row-cols-4 g-4 flex-nowrap">
+
+                    </div>
+                </div>
             </div>
+
+            <div className="d-flex justify-content-between align-items-center mb-3">
+                <div className="products-search-box">
+                    <div className="products-search-wrapper">
+                        <input
+                            type="text"
+                            className="form-control"
+                            placeholder="Rechercher par désignation ou description..."
+                        />
+                            <i className="bi bi-search search-icon" />
+                    </div>
+                </div>
+            </div>
+                <Row>
+                    <Col md={3}><ProductLoader /></Col>
+                    <Col md={3}><ProductLoader /></Col>
+                    <Col md={3}><ProductLoader /></Col>
+                </Row>
         </div>
-    );
+)
+
 }
