@@ -8,22 +8,22 @@ on:
 
 jobs:
   ci:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
 
     steps:
-      # 1. Récupère le code du dépôt
+      # Récupère le code du dépôt
       - name: Checkout code
         uses: actions/checkout@v3
 
-      # 2. Installe Docker Compose (déjà présent sur ubuntu-latest, mais on le force si besoin)
+      # Installe Docker Compose (déjà présent sur self-hosted, mais on le force si besoin)
       - name: Set up Docker Compose
         run: docker compose version
 
-      # 3. Monte les containers définis dans docker-compose.yml
+      # Monte les containers définis dans docker-compose.yml
       - name: Build and start containers
         run: docker compose up -d --build
 
-      # 4. Attend que MariaDB soit prêt (important sinon les migrations échouent)
+      # Attend que MariaDB soit prêt (important sinon les migrations échouent)
       - name: Wait for MariaDB
         run: |
           echo "⏳ Waiting for MariaDB..."
@@ -32,11 +32,11 @@ jobs:
           done
           echo "✅ MariaDB is ready!"
 
-      # 5. Installe les dépendances Laravel dans le container backend
+      # Installe les dépendances Laravel dans le container backend
       - name: Install Laravel dependencies
         run: docker exec asako-backend composer install --no-interaction --prefer-dist --no-progress
 
-      # 6. Set ENV_DIR_TARGET
+      # Set ENV_DIR_TARGET
       - name: Set ENV_DIR_TARGET
         id: env_file
         run: |
@@ -54,7 +54,7 @@ jobs:
             fi
           fi
 
-      # 7. Copie le .env et configure la DB pour le container Laravel
+      # Copie le .env et configure la DB pour le container Laravel
       - name: Configure Laravel environment
         run: |
           echo "Using ENV file: $ENV_FILE"
@@ -62,19 +62,19 @@ jobs:
           docker exec asako-backend php artisan key:generate
           docker exec asako-backend php artisan migrate --force
 
-      # 8. Lance les tests Laravel
+      # Lance les tests Laravel
       - name: Run Laravel tests
         run: docker exec asako-backend php artisan test
 
-      # 9. Installe les dépendances React dans le container frontend
+      # Installe les dépendances React dans le container frontend
       - name: Install React dependencies
         run: docker exec asako-frontend npm install --legacy-peer-deps
 
-      # 10. Build du React
+      # Build du React
       - name: Build React
         run: docker exec asako-frontend npm run build
 
-      # 11. Stop containers après les tests
+      # Stop containers après les tests
       - name: Stop containers
         if: always()
         run: docker compose down
