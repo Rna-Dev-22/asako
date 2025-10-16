@@ -388,7 +388,6 @@ const ModifyMemberModal = ({
               <Col md={6}>
                 <FormToggle
                   name="status"
-                  error={showError("status")}
                   handleChange={handleInputChange}
                   value={formData.status}
                 />

@@ -1,10 +1,9 @@
 import React from "react";
 import { Form } from "react-bootstrap";
-import FormRequired from "./FormRequired";
 import "../assets/css/projects/trainings/toggle-status.scss"
 
 const FormToggle = ({
-    name, value, error, handleChange, disabled = false
+    name, value, handleChange, disabled = false
 }) => {
     const isOn = value === true || value === 'true' || value === 1 || value === '1';
 
@@ -39,12 +38,6 @@ const FormToggle = ({
                         <span className="toggle-circle" />
                     </button>
                 </div>
-
-                {!!error && 
-                <div className="invalid-feedback d-block">
-                    {error}
-                </div>
-                }
             </Form.Group>
         </>
     );
