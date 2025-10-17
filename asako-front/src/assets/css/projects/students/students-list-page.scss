@@ -18,7 +18,7 @@
   min-width: 120px;
   max-width: 160px;
   width: 145px;
-  white-space: nowrap;
+  white-space: wrap !important;
 }
 
 .col-birthdate,
@@ -46,10 +46,11 @@
 .td-remark {
   min-width: 170px;
   max-width: 250px;
-  word-break: break-word;
-  white-space: pre-line;
   position: relative;
   text-align: center;
+  vertical-align: middle;
+  word-break: break-word;
+  white-space: pre-line;
 }
 
 .col-facebook,
