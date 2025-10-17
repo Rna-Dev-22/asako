@@ -16,7 +16,7 @@ class AddUidToPasswordResetsTable extends Migration
     {
         Schema::table('password_resets', function (Blueprint $table) {
             if (!Schema::hasColumn('password_resets', 'uid')) {
-                $table->string('uid')->nullable()->after('user_id');
+                $table->string('uid')->nullable()->after('email');
             }
         });
 
