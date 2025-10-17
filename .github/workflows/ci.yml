@@ -8,14 +8,20 @@ on:
 
 jobs:
   ci:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
 
     steps:
+      # 🧹 Fix permissions avant le checkout
+      - name: Pre-fix permissions for workspace
+        run: |
+          sudo chown -R $USER:$USER $GITHUB_WORKSPACE || true
+          sudo chmod -R 777 $GITHUB_WORKSPACE || true
+
       # Récupère le code du dépôt
       - name: Checkout code
         uses: actions/checkout@v3
 
-      # Installe Docker Compose (déjà présent sur ubuntu-latest, mais on le force si besoin)
+      # Installe Docker Compose (déjà présent sur self-hosted, mais on le force si besoin)
       - name: Set up Docker Compose
         run: docker compose version
 

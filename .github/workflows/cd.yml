@@ -8,17 +8,23 @@ on:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
 
     env:
       DEPLOY_TARGET: ${{ github.ref == 'refs/heads/release' && 'domains/asako.rna-dev.mg/public_html/asako/' || 'domains/preprod-asako.rna-dev.mg/public_html/asako/' }}
 
     steps:
-      # --- 1. Récupération du code ---
+      # 🧹 Fix permissions avant le checkout
+      - name: Pre-fix permissions for workspace
+        run: |
+          sudo chown -R $USER:$USER $GITHUB_WORKSPACE || true
+          sudo chmod -R 777 $GITHUB_WORKSPACE || true
+          
+      # Récupération du code ---
       - name: Checkout repository
         uses: actions/checkout@v3
 
-      # --- 2. Build du frontend React ---
+      # Build du frontend React ---
       - name: Setup Node
         uses: actions/setup-node@v3
         with:
@@ -32,7 +38,7 @@ jobs:
           REACT_APP_API_URL: ${{ secrets.REACT_APP_API_URL }}
         run: CI=false npm run build
 
-      # --- 3. Déploiement du frontend ---
+      # Déploiement du frontend ---
       - name: Deploy React build via SSH
         uses: appleboy/scp-action@master
         with:
@@ -44,14 +50,14 @@ jobs:
           target: ${{ env.DEPLOY_TARGET }}
           overwrite: true
 
-      # --- 4. Clean up ---
+      # Clean up ---
       - name: Cleanup unwanted dirs before deploy
         run: |
           rm -rf ./asako-back/vendor
           rm -rf ./asako-back/node_modules
           rm -rf ./asako-back/.git
 
-      # --- 5. Déploiement du backend Laravel ---
+      # Déploiement du backend Laravel ---
       - name: Deploy Laravel code via SSH
         uses: appleboy/scp-action@master
         with:
@@ -63,7 +69,7 @@ jobs:
           target: ${{ env.DEPLOY_TARGET }}
           overwrite: true
 
-      # --- 6. Tâches Laravel distantes ---
+      # Tâches Laravel distantes ---
       - name: Run Laravel commands over SSH
         uses: appleboy/ssh-action@v1.0.3
         with:

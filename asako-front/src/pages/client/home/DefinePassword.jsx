@@ -1,21 +1,23 @@
 import React, { useState } from "react";
-import { Form } from "react-bootstrap";
+import { Form , Alert} from "react-bootstrap";
 import clientService from "services/clientService";
 import { useParams, useHistory } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 import "../../../assets/css/client/auth/login.scss"; 
 
 const DefinePassword = () => {
-    const history = useHistory();
-    
+    const history = useHistory(); 
     const query = new URLSearchParams(useLocation().search);
-    const token = query.get("token");
+    const uid = query.get("uid");
     const [formData, setFormData] = useState({
-        token: token,
+        uid: uid,
         password: "",
         password_confirmation: ""
     });
-    
+
+    const [errorMessage, setErrorMessage] = useState("");
+    const [successMessage, setSuccessMessage] = useState(""); 
+
     const handleChange = (event) => {
         const { name, value } = event.target;
         setFormData({
@@ -26,15 +28,36 @@ const DefinePassword = () => {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
+        setErrorMessage(""); 
+        setSuccessMessage("");
+
+        if (formData.password.length < 6) {
+            setErrorMessage("Le mot de passe doit contenir au moins 6 caractères.");
+        return;
+        }
+
+        if (formData.password !== formData.password_confirmation) {
+            setErrorMessage("Le mot de passe et sa confirmation ne correspondent pas.");
+            return;
+        }
+
         try {
-            await clientService.NewPassword(
-                formData.token,
+            const response = await clientService.NewPassword(
+                formData.uid,
                 formData.password,
                 formData.password_confirmation
             );
-            history.push(`/projects`);
+
+            setSuccessMessage(response.message); 
+            setTimeout(() => {
+                history.push(`/projects`);
+            }, 2000); 
         } catch (error) {
-            console.error(error);
+            if (error.message) {
+                setErrorMessage(error.message);
+            } else {
+                setErrorMessage("Une erreur est survenue. Veuillez réessayer.");
+            }
         }
     };
      
@@ -46,8 +69,10 @@ const DefinePassword = () => {
         <div className="login__form--container">
             <div className="parent">
                 <h2 className="text-center mb-4">Nouveau Mot de Passe</h2>
-                <Form onSubmit={handleSubmit}>
+                {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
+                {successMessage && <Alert variant="success">{successMessage}</Alert>}
 
+                <Form onSubmit={handleSubmit}>
                     <Form.Group controlId="formBasicPassword" className="login__form--input">
                     <label>
                         <i className="bi bi-lock"></i>

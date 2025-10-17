@@ -13,7 +13,7 @@ class MemberAddedMail extends Mailable
     public $sender;
     public $member;
     public $project;
-    public $token;
+    public $uid;
     public $frontendurl;
     public $roles;
     public $contact;
@@ -24,12 +24,12 @@ class MemberAddedMail extends Mailable
      *
      * @return void
      */
-    public function __construct($sender, $member, $project, $token, $roles, $contact, $profilName, $resetLink)
+    public function __construct($sender, $member, $project, $uid, $roles, $contact, $profilName, $resetLink)
     {
         $this->sender = $sender;
         $this->project = $project;
         $this->member = $member;
-        $this->token = $token;
+        $this->uid = $uid;
         $this->frontendurl = env('APP_FRONTEND_URL');
         $this->roles = $roles;
         $this->contact = $contact;
@@ -50,7 +50,7 @@ class MemberAddedMail extends Mailable
             ->with([
                 'member' => $this->member,
                 'project' => $this->project,
-                'token' => $this->token,
+                'uid' => $this->uid,
                 'base_url' => $this->frontendurl,
                 'roles' => $this->roles,
                 'contact' => $this->contact,
