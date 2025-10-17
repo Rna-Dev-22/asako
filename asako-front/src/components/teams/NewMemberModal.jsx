@@ -26,7 +26,8 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
         facebook_link: "",
         facebook_username: "",
         profil_id: "",
-        salaire: ""
+        salaire: "",
+        sendEmail: false,
     };
 
     const [formData, setFormData] = useState(initialFormData);
@@ -285,7 +286,19 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                                 />
                             </Col>
                         </Row>
-
+                        
+                            {/* Ligne 5 : Envoi email */}
+                            <Form.Group controlId="sendEmail" className="mt-3">
+                                <Form.Check
+                                    type="switch"
+                                    id ="sendEmail"
+                                    label="Informer l’utilisateur par email qu’il a été inscrit dans le projet"
+                                    checked={formData.sendEmail || false}
+                                    onChange={(e) =>
+                                        setFormData({ ...formData, sendEmail: e.target.checked })
+                                    }
+                                />
+                            </Form.Group>
                         <div className="d-flex justify-content-center mt-4">
                             <button className="asako-btn asako-btn-primary w-50" disabled={loadSubmit}>
                                 Enregistrer {loadSubmit && <Spinner size="sm" />}

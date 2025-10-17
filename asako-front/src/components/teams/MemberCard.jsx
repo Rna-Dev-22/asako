@@ -3,8 +3,11 @@ import { Badge, Card, Col, Row } from "react-bootstrap";
 import ModifyMemberModal from "./ModifyMemberModal.jsx";
 import ModifyFormateurModal from "./ModifyFormateurModal.jsx";
 import RemoveMemberModal from "./RemoveMemberModal.jsx";
+import RenvoyerMail from "./RenvoyerMail.jsx";
 import RemoveFormateurModal from "./RemoveFormateurModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
+import teamService from "services/teamService";
+import { Link } from "react-router-dom"; // <-- ajoute ceci tout en haut
 
 const MemberCard = ({
   member = {},
@@ -14,12 +17,13 @@ const MemberCard = ({
   remunerationTypeId,  
   canSeeAllSalaries,
   canModify,
+  projectId,
 }) => {
   const { userInfo } = useProfil();
 
-  const isMe = String(member?.id ?? "") === String(
-    userInfo?.id ?? userInfo?.user_id ?? userInfo?.user?.id ?? ""
-  );
+  const isMe =
+    String(member?.id ?? "") ===
+    String(userInfo?.id ?? userInfo?.user_id ?? userInfo?.user?.id ?? "");
 
   const canSeeThisSalary = remunerationTypeId === 1 && (canSeeAllSalaries || isMe);
   
@@ -30,28 +34,42 @@ const MemberCard = ({
     return `${new Intl.NumberFormat("fr-FR").format(n)} Ar`;
   };
 
-  // --- Rendu salaire (aucun chargement ici : tout est déjà dans member.salaire)
   const renderSalaire = () => {
     if (!canSeeThisSalary) return null;
     const valeur = member?.salaire ?? null;
     return (
       <p
         className="salary"
-        style={{ fontWeight: "bold", color: "var(--primary-color)", marginBottom: 0 }}
+        style={{
+          fontWeight: "bold",
+          color: "var(--primary-color)",
+          marginBottom: 0,
+        }}
       >
         {formatAr(valeur) ?? "Salaire non renseigné"}
       </p>
     );
   };
 
-  const roles = useMemo(() => (Array.isArray(member?.roles) ? member.roles : []), [member?.roles]);
+  const roles = useMemo(
+    () => (Array.isArray(member?.roles) ? member.roles : []),
+    [member?.roles]
+  );
 
-  const ModifyModalComponent = isTrainersRoute ? ModifyFormateurModal : ModifyMemberModal;
-  const RemoveModalComponent = isTrainersRoute ? RemoveFormateurModal : RemoveMemberModal;
+  const ModifyModalComponent = isTrainersRoute
+    ? ModifyFormateurModal
+    : ModifyMemberModal;
+  const RemoveModalComponent = isTrainersRoute
+    ? RemoveFormateurModal
+    : RemoveMemberModal;
 
   return (
     <Card className="member-card mb-4">
       <Card.Body className="body">
+        <Link
+        to={`/projects/${projectId}/members/${member.id}`}
+        className="member-card-link"
+      >
         <div>
           <Row className="member-information mb-3">
             <Col md={3}>
@@ -61,7 +79,9 @@ const MemberCard = ({
             </Col>
             <Col md={9}>
               <div className="member-name-phone">
-                <h4>{`${member?.first_name ?? ""} ${member?.last_name ?? ""}`.trim()}</h4>
+                <h4>{`${member?.first_name ?? ""} ${
+                  member?.last_name ?? ""
+                }`.trim()}</h4>
                 <p className="phone">{member?.profil ?? "-"}</p>
                 {renderSalaire()}
               </div>
@@ -73,7 +93,12 @@ const MemberCard = ({
               <p>
                 {roles.length ? (
                   roles.map((role) => (
-                    <Badge bg="secondary" key={role?.id ?? role?.name} pill className="m-1 role-badge">
+                    <Badge
+                      bg="secondary"
+                      key={role?.id ?? role?.name}
+                      pill
+                      className="m-1 role-badge"
+                    >
                       {role?.name ?? "-"}
                     </Badge>
                   ))
@@ -82,12 +107,15 @@ const MemberCard = ({
                 )}
               </p>
               <p className="mail-container">
-                <i className="bi bi-envelope-fill" /> {member?.mail || "Non renseigné"}
+                <i className="bi bi-envelope-fill" />{member?.mail || "Non renseigné"}
               </p>
               <p>
                 {member?.contact?.facebook_username ? (
                   <>
-                    <i className="bi bi-facebook ms-2" style={{ marginRight: 5 }} />
+                    <i
+                      className="bi bi-facebook ms-2"
+                      style={{ marginRight: 5 }}
+                    />
                     <a
                       className="ms-2"
                       href={member?.contact?.facebook_link}
@@ -99,7 +127,8 @@ const MemberCard = ({
                   </>
                 ) : (
                   <>
-                    <i className="bi bi-facebook" /> {member?.contact?.facebook_username || "Non renseigné"}
+                    <i className="bi bi-facebook" />{" "}
+                    {member?.contact?.facebook_username || "Non renseigné"}
                   </>
                 )}
               </p>
@@ -109,23 +138,38 @@ const MemberCard = ({
             </div>
           </div>
         </div>
+        </Link>
       </Card.Body>
 
       {canModify && (
-        <Card.Footer className="footer">
-          <ModifyModalComponent
-            member={member}
-            loadData={loadData}
-            optionData={optionData}
-            salaire={member?.salaire ?? null}
-            remunerationTypeId={remunerationTypeId}
-          />
-          <RemoveModalComponent member={member} loadData={loadData} />
+        <Card.Footer className="footer footer-gap">
+          <div className="d-flex align-items-center gap-2">
+            {/* {renderTrainerTrainingsMenu()} */}
+          </div>
+
+          <div className="footer-buttons">
+            
+            <div title="Informer l’utilisateur par email qu’il a été inscrit dans le projet">
+              <RenvoyerMail member={member} loadData={loadData} />
+            </div>
+            <div title="Modifier les informations du membre">
+              <ModifyModalComponent
+              member={member}
+              loadData={loadData}
+              optionData={optionData}
+              salaire={member?.salaire ?? null}
+              remunerationTypeId={remunerationTypeId}
+            />
+            </div>     
+            <div title="Retirer ce membre du projet">
+                <RemoveModalComponent member={member} loadData={loadData} />
+            </div>
+            
+          </div>
         </Card.Footer>
       )}
     </Card>
   );
 };
 
-// évite les re-rendus inutiles
 export default React.memo(MemberCard);

@@ -115,29 +115,66 @@ class ProjectService
 
     /**
      * addMember Ajoute un membre au projet
+     * public function addMember(array $member, int $projectId, bool $sendEmail = true) : void
+
      */
-    public function addMember(array $member, int $projectId) : void {
-        try {
-            DB::transaction(function() use ($member, $projectId) {
-                $newMember = $this->userService->registerFromAddingMemberToProject($member, $projectId);
-                $this->projectUserProfilService->attributeProfil($newMember->id, $projectId, $member['profil_id']);
-                $profileExists = $this->projectUserProfilRepository->checkExistProjectUserProfil($projectId, $newMember->id);
-                if (!$profileExists) {
-                    throw new \Exception("Profile not persisted in database");
-                }
-                $this->projectUserRoleService->updateProjectUserRoles($member['roles'], $newMember->id, $projectId);
-                $sender = auth()->user();
-                $project = $this->projectRepository->findById($projectId);
-                $token = $this->passwordResetService->createPasswordResetToken($newMember->id);
-                $roles = $this->roleRepository->getRoleNameById($member['roles']);
-                $contact = $this->contactService->getContact($member['contact']);
-                $profilName = Profil::find($member['profil_id'])?->name ?? 'Poste inconnu';
-                Mail::to($newMember->mail)->send(new MemberAddedMail($sender, $newMember, $project, $token, $roles, $contact, $profilName));
-            });
-        } catch (\Exception $e) {
-            throw $e;
-        }
+    public function addMember(array $member, int $projectId, bool $sendEmail = true) : void {
+    try {
+        DB::transaction(function() use ($member, $projectId, $sendEmail) { 
+            $newMember = $this->userService->registerFromAddingMemberToProject($member, $projectId);
+            $this->projectUserProfilService->attributeProfil($newMember->id, $projectId, $member['profil_id']);
+            $profileExists = $this->projectUserProfilRepository->checkExistProjectUserProfil($projectId, $newMember->id);
+            if (!$profileExists) {
+                throw new \Exception("Profile not persisted in database");
+            }
+            $this->projectUserRoleService->updateProjectUserRoles($member['roles'], $newMember->id, $projectId);
+            $sender = auth()->user();
+            $project = $this->projectRepository->findById($projectId);
+            $token = $this->passwordResetService->createPasswordResetToken($newMember->id);
+            $roles = $this->roleRepository->getRoleNameById($member['roles']);
+            $contact = $this->contactService->getContact($member['contact']);
+            $profilName = Profil::find($member['profil_id'])?->name ?? 'Poste inconnu';
+
+            if ($sendEmail) {
+                Mail::to($newMember->mail)->send(
+                    new MemberAddedMail($sender, $newMember, $project, $token, $roles, $contact, $profilName)
+                );
+            }
+        });
+    } catch (\Exception $e) {
+        throw $e;
     }
+    }
+
+    public function resendMemberEmail(int $memberId, int $projectId) : void
+    {
+        try {
+            $member = User::findOrFail($memberId);
+            $project = Project::findOrFail($projectId);
+
+            if (!$project->users()->where('user_id', $memberId)->exists()) {
+                throw new \Exception("Le membre n'appartient pas à ce projet.");
+            }
+
+            $sender = auth()->user();
+            $token = $this->passwordResetService->createPasswordResetToken($member->id);
+
+            $roles = $this->roleRepository->getRoleNameById(
+                $member->roles()->pluck('role_id')->toArray()
+            );
+            $contact = $this->contactService->getContact($member->contact_id ? [$member->contact_id] : []);
+            $profilName = Profil::find($member->profil_id)?->name ?? 'Poste inconnu';
+
+            Mail::to($member->mail) 
+                ->send(new MemberAddedMail($sender, $member, $project, $token, $roles, $contact, $profilName));
+            } catch (\Throwable $e) {
+                Log::error("ResendMemberEmail error: ".$e->getMessage(), [
+                    'trace' => $e->getTraceAsString()
+                ]);
+                throw $e; 
+            }
+    }
+
     /**
      * removeMember Enleve un membre du projet
      */

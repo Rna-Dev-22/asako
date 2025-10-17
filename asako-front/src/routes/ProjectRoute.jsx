@@ -20,6 +20,7 @@ import RemunerationTable from 'pages/projects/remuneration/RemunerationTable.jsx
 import StudentsListPage from 'pages/projects/students/StudentsListPage.jsx';
 import RemunerationIndex from 'pages/projects/remuneration/RemunerationIndex.jsx';
 import ParametreRemuneration from 'pages/projects/remuneration/ParametreRemuneration.jsx';
+import ClientsListPage from 'pages/clients/ClientsListPage.jsx';
 
 const ProjectRoute = () => {
   const { path } = useRouteMatch();
@@ -43,7 +44,8 @@ const ProjectRoute = () => {
         <Route exact path={`${path}/trainings/:trainingId`} component={TrainingDetailPage} />
         <Route exact path={`${path}/remuneration`} component={RemunerationIndex} />
         <Route exact path={`${path}/students`} component={StudentsListPage} />
-        <Route exact path={`${path}/parametre`} component={ParametreRemuneration} />                
+        <Route exact path={`${path}/parametre`} component={ParametreRemuneration} /> 
+        <Route exact path={`${path}/clients`} component={ClientsListPage} />
         <TaskProvider>
           <Route exact path={`${path}/teams/tasks`} component={TaskPage} />
         </TaskProvider>

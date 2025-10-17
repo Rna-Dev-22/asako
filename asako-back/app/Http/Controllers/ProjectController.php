@@ -87,10 +87,23 @@ class ProjectController extends ConnectedController
     {
         try {
             $member = $request->validated();
-            $this->projectService->addMember($member, $projectId);
+            $sendEmail = $request->boolean('sendEmail');
+
+            $this->projectService->addMember($member, $projectId, $sendEmail);
+
             return response()->json();
         } catch (\Exception $e) {
             return response()->json([$e->getMessage()], 500);
+        }
+    }
+
+    public function resendEmail(int $projectId, int $memberId): \Illuminate\Http\JsonResponse
+    {
+        try {
+            $this->projectService->resendMemberEmail($memberId, $projectId);
+            return response()->json(['message' => 'Email renvoyé avec succès']);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -137,8 +150,8 @@ class ProjectController extends ConnectedController
     public function updateProject(UpdateProjectRequest $request, $id) : JsonResponse
     {
         try {
-            $this->projectService->updateProject($request, $id);
-            return response()->json(['Projet met à jour'], 200);
+            $project = $this->projectService->updateProject($request, $id);
+            return response()->json($project, 200);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }

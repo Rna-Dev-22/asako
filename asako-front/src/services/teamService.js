@@ -14,6 +14,14 @@ const teamService = {
     return response.data;
   },
 
+  resendMemberEmail: async (memberId, projectId) => {
+      const response = await getAxiosInstance().post(
+        `v1/projects/${projectId}/members/${memberId}/resend-email`
+      );
+      return response.data;
+  },
+
+
   updateMember: async (data, memberId, projectId) => {
     const response = await getAxiosInstance().put(
       `v1/projects/${projectId}/members/${memberId}`,
