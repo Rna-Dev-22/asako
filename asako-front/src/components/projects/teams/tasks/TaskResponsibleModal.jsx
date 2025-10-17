@@ -76,12 +76,17 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
     try {
       const result = await teamService.getMembersByProjectId(projectId);
       const assigned = await taskService.getResponsibleMembers(projectId, taskColumnId, taskCardId);
-      const assignedIds = assigned.map(r => r.user_id);
-      setOptionsMembers(result.map(member => ({
-        label: `${member.first_name} ${member.last_name}`,
-        value: member.id,
-        disabled: assignedIds.includes(member.id)
-      })));
+      const assignedInColumnIds = assigned
+      .filter(r => r.task_column_id == taskColumnId)
+      .map(r => r.user_id);
+
+      setOptionsMembers(
+        result.map(member => ({
+          label: `${member.first_name} ${member.last_name}`,
+          value: member.id,
+          disabled: assignedInColumnIds.includes(member.id)
+        }))
+      );
     } catch (err) {
       setErrors({ general: 'Erreur lors du chargement des membres' });
     } finally {

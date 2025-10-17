@@ -49,8 +49,20 @@
     white-space: normal !important;
     line-height: 1.5; 
     padding: 0.5rem 0.75rem;
+    position: relative;
   }
 
+  .dropdown-toggle::after {
+    content: "\f078";
+    font-family: "Bootstrap Icons";
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    font-size: 0.9rem;
+    color: var(--bs-body-color);
+  }
 
   .dropdown-toggle br {
     content: "";
@@ -58,12 +70,10 @@
     margin-bottom: 4px; 
   }
 
-  .dropdown-toggle {
-    span,
-    div {
-      margin-right: 6px;
-      display: inline-block;
-    }
+  .dropdown-toggle span,
+  .dropdown-toggle div {
+    margin-right: 6px;
+    display: inline-block;
   }
 }
 
