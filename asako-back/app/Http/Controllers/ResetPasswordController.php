@@ -38,16 +38,24 @@ class ResetPasswordController extends Controller
     public function NewPassword(Request $request)
     {   
         $request->validate([
-            'token' => 'required',
-            'password' => 'required|min:8|confirmed',
+            'uid' => 'required|uuid',
+            'password' => 'required|min:6|confirmed',
         ]);
 
-        $reset = PasswordReset::where('token', $request->token)->first();
+        $reset = PasswordReset::where('uid', $request->uid)->first();
 
         if (!$reset) {
-            return response()->json(['message' => 'Token invalide'], 422);
+            return response()->json([
+                'message' => 'Le lien de réinitialisation est invalide ou a déjà été utilisé.'
+            ], 404);
         }
 
+        if ($reset->expires && now()->greaterThan($reset->expires)) {
+            return response()->json([
+                'message' => 'Le lien de réinitialisation a expiré. Veuillez demander un nouveau lien.'
+            ], 410);
+        }
+        
         $user = User::find($reset->user_id);
         if (!$user) {
             return response()->json(['message' => 'Utilisateur introuvable'], 404);
@@ -55,7 +63,6 @@ class ResetPasswordController extends Controller
 
         $user->password = bcrypt($request->password);
         $user->save();
-
         $reset->delete();
 
         return response()->json(['message' => 'Mot de passe réinitialisé avec succès']);
