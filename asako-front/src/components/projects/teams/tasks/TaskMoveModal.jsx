@@ -4,6 +4,7 @@ import { useTask } from "contexts/TaskContext.jsx";
 import taskService from "services/taskService";
 import { useParams } from "react-router-dom";
 import { Form } from "react-bootstrap";
+import TaskResponsibleModal from "./TaskResponsibleModal";
 
 const TaskMoveModal = ({ card, close, move, cardIndex, columnIndex}) => {
     const moveRef = useRef(null);
@@ -16,6 +17,8 @@ const TaskMoveModal = ({ card, close, move, cardIndex, columnIndex}) => {
         column: card.task_column_id,
         position: card.position
     });
+    const [assignResponsible, setAssignResponsible] = useState(false);
+    const [showResponsibleModal, setShowResponsibleModal] = useState(false);
 
     useEffect(() => {
         taskService.getTaskColumnById(projectId, formData.column)
@@ -43,20 +46,28 @@ const TaskMoveModal = ({ card, close, move, cardIndex, columnIndex}) => {
 
     const sameColumn = (columnId) => columnId === card.task_column_id;
 
-    const handleSubmit = (event) => {
+    const handleSubmit = async (event) => {
         event.preventDefault();
-        move(columnIndex, cardIndex, formData.position, formData.column);
-        const data = {
-            column: formData.column,
-            position: formData.position
-        }
-        taskService.moveCard(data, projectId, card.task_column_id, card.id)
-        .then(() => {
-            close();
-        })
-        .catch(error => console.error(error));
-    }
+        try {
+            await  move(columnIndex, cardIndex, formData.position, formData.column);
+            const data = {
+                column: formData.column,
+                position: formData.position    
+            };
+        await taskService.moveCard(data, projectId, card.task_column_id, card.id);
 
+        if(assignResponsible){
+            close();
+            setShowResponsibleModal(true);
+        }else{
+            close();
+        }
+        
+        }catch (error){
+            console.error(error);
+        }
+    };
+    
     return (
         <>
             <OptionModal close={close} title={"Déplacer"}>
@@ -94,11 +105,40 @@ const TaskMoveModal = ({ card, close, move, cardIndex, columnIndex}) => {
                                 ))}
                             </select>
                         </div>
+                        <div className="form-group checkbox-group">
+                            <Form.Check
+                                type="checkbox"
+                                id="assign-responsible"
+                                label="Assigner un ou plusieurs responsables"
+                                checked={assignResponsible}
+                                onChange={() => {
+                                const newValue = !assignResponsible;
+                                setAssignResponsible(newValue);
+                                if (newValue) {
+                                    setShowResponsibleModal(true); 
+                                }
+                                }}
+                            />
+                        </div>
                         <button ref={moveRef} type="submit" className="asako-btn-primary asako-btn">Déplacer</button>
                     </div>
                 </Form>
+
+                <TaskResponsibleModal
+                    show={showResponsibleModal}
+                    onClose={() => {
+                        setShowResponsibleModal(false);
+                        setAssignResponsible(false);
+                    }}
+                    taskCardId={card.id}
+                    taskColumnId={formData.column}
+                    currentUser={null}      
+                    loadData={() => {}}         
+                    columnName={columns.find(c => c.id === formData.column)?.title}
+                    admin={true}              
+                />
             </OptionModal>
-        </>
+        </>      
     )
 }
 
