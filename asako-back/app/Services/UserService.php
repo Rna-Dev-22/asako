@@ -134,6 +134,17 @@ class UserService
         return $this->userRepository->findByProject($projectId);
     }
 
+    public function getMemberByIdAndProject(int $userId, int $projectId) : ?User 
+    {
+        $user = $this->userRepository->findById($userId);
+        if(!$user){
+            return null;
+        }
+
+        $belongsToProject = $this->userRepository->isUserInProject($userId, $projectId);
+        return $belongsToProject ? $user : null;
+    }
+    
     public function getFilteredAndPaginatedMembersByProject(
         int $projectId,
         array $filters,

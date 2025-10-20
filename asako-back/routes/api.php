@@ -86,6 +86,7 @@ Route::group([
     Route::post('/{projectId}/members', [ProjectController::class, 'addMember']);
     Route::post('/{projectId}/members/{memberId}/resend-email', [ProjectController::class, 'resendEmail']);
     Route::get('/{projectId}/members', [ProjectController::class, 'getMembers']);
+    Route::get('/{projectId}/members/{memberId}' , [ProjectController::class, 'getMemberById']);
     Route::put('/{projectId}/members/{memberId}', [ProjectController::class, 'updateMember']);
     Route::delete('/{projectId}/members/{memberId}', [ProjectController::class, 'removeMember']);
     Route::get('/{projectId}/cash-registers-flow', [CashRegisterController::class, 'getCashRegisterFlowByProject']);

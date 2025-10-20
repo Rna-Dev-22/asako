@@ -9,16 +9,12 @@ use App\Models\Profil;
 use App\Models\Project;
 use App\Mail\MemberAddedMail;
 use App\Models\VProjectsFlow;
-use App\Models\ProjectUserRole; 
-use App\Models\ProjectUserProfil;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Repositories\RoleRepository;
 use Illuminate\Support\Facades\Mail;
 use App\Models\VProjectsWithUserProfil;
 use App\Repositories\ProjectRepository;
-use App\Models\ViewActiveProjectsWithUser;
-use App\Http\Controllers\ContactController;
 use App\Http\Requests\CreateProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
 use Illuminate\Database\Eloquent\Collection;
@@ -79,6 +75,49 @@ class ProjectService
      */
     public function getMembers(int $projectId) : Collection {
         return $this->userService->getMembersByProject($projectId);
+    }
+
+    public function getMemberById(int $projectId, int $memberId) : ?array
+    {
+        // 1. Vérifier que le projet existe
+        $project = $this->projectRepository->findById($projectId);
+        if (!$project) {
+            return null;
+        }
+
+        // 2. Récupérer le membre
+        $member = $this->userService->getMemberByIdAndProject($memberId, $projectId);
+        if (!$member) {
+            return null;
+        }
+
+        // 3. Récupérer les rôles du membre dans le projet
+        $roles = $this->projectUserRoleService->getProjectUserRoles($memberId, $projectId);
+        $roleNames = $this->roleRepository->getRoleNameById($roles);
+
+        // 4. Récupérer le profil
+        $profilId = $this->projectUserProfilRepository->getProfilId($memberId, $projectId);
+        $profilName = \App\Models\Profil::find($profilId)?->name ?? 'Profil inconnu';
+
+
+        // 6. Composer toutes les infos comme pour l’email
+        return [
+            'id' => $member->id,
+            'first_name' => $member->first_name,
+            'last_name'  => $member->last_name,
+            'mail'       => $member->mail,
+            'contact' => $member->contact,
+            'fcm_token'  => $member->fcm_token,
+            'profil'     => [
+                'id'   => $profilId,
+                'name' => $profilName,
+            ],
+            'roles' => $roleNames,
+            'project' => [
+                'id'   => $project->id,
+                'name' => $project->name,
+            ]
+        ];
     }
 
     public function getFilteredAndPaginatedMember(

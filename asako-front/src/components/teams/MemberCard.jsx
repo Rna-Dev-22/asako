@@ -1,6 +1,6 @@
 import React, { useMemo, useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { Badge, Card, Col, Row, Spinner, Dropdown } from "react-bootstrap";
+import { useParams,useHistory,Link  } from "react-router-dom";
+import { Badge, Card, Col, Row, Spinner, Dropdown,Image } from "react-bootstrap";
 import ModifyMemberModal from "./ModifyMemberModal.jsx";
 import ModifyFormateurModal from "./ModifyFormateurModal.jsx";
 import RemoveMemberModal from "./RemoveMemberModal.jsx";
@@ -8,7 +8,7 @@ import RenvoyerMail from "./RenvoyerMail.jsx";
 import RemoveFormateurModal from "./RemoveFormateurModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import teamService from "services/teamService";
-import { Link } from "react-router-dom"; // <-- ajoute ceci tout en haut
+import "../../assets/css/teams/members-list.scss";
 
 const MemberCard = ({
   member = {},
@@ -21,7 +21,7 @@ const MemberCard = ({
 }) => {
   const { userInfo } = useProfil();
   const { projectId } = useParams();
-
+  const history = useHistory();
   const isMe =
     String(member?.id ?? "") ===
     String(userInfo?.id ?? userInfo?.user_id ?? userInfo?.user?.id ?? "");
@@ -167,15 +167,46 @@ const MemberCard = ({
         <div>
           <Row className="member-information mb-3">
             <Col md={3}>
-              <div className="member-image">
-                <i className="bi bi-person" />
+              <div className="member-image"
+                style={{cursor: member?.id ? 'pointer' : 'default'}}
+                onClick={() => {
+                    if (member?.id) {
+                      history.push(`/projects/${projectId}/members/${member.id}`);
+                    } else {
+                      console.warn("Member ID undefined, impossible de naviguer");
+                    }
+                    }}
+              >
+                  {member.avatar ? (
+                    <Image
+                      src={member.avatar}
+                      roundedCircle
+                      className="member-avatar-img"
+                      alt="Avatar"
+                    />
+                  ) : (
+                    <div className="member-avatar-fallback">
+                      {member.first_name ? member.first_name.charAt(0).toUpperCase() : "M"}
+                    </div>
+                  )}
               </div>
             </Col>
             <Col md={9}>
-              <div className="member-name-phone">
-                <h4>{`${member?.first_name ?? ""} ${
-                  member?.last_name ?? ""
-                }`.trim()}</h4>
+              <div className="member-name-phone"
+              style={{cursor: member?.id ? 'pointer' : 'default'}}
+              onClick={() => {
+                  if (member?.id) {
+                    history.push(`/projects/${projectId}/members/${member.id}`);
+                  } else {
+                    console.warn("Member ID undefined, impossible de naviguer");
+                  }
+                  }}
+              >
+                <h4>
+                  <span style={{ display: "block" }}>{member?.first_name ?? ""}</span>
+                  <span style={{ display: "block" }}>{member?.last_name ?? ""}</span>
+                </h4>
+
                 <p className="phone">{member?.profil ?? "-"}</p>
                 {renderSalaire()}
               </div>
