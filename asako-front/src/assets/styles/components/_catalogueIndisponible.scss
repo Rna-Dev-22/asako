@@ -12,3 +12,16 @@
         display: block;
     }
 }
+
+.text-bas {
+    color: var(--font-color-gray);
+}
+
+.text-haut {
+    color: var(--primary-color) !important;
+    font-size: 4rem;
+}
+
+.icone-alert {
+    font-size: 12rem;
+}
