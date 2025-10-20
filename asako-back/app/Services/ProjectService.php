@@ -178,7 +178,7 @@ class ProjectService
 
             if ($sendEmail) {
                 Mail::to($newMember->mail)->send(
-                    new MemberAddedMail($sender, $newMember, $project, $token, $roles, $contact, $profilName, $resetLink)
+                    new MemberAddedMail($sender, $newMember, $project, $uid, $roles, $contact, $profilName, $resetLink)
                 );
             }
         });
