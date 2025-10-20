@@ -7,10 +7,9 @@ import taskService from "services/taskService";
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
 import CardMoveOption from "./CardMoveOption";
 import "assets/css/projects/teams/task-page.scss";
+import { getDueDateStatus } from "utils/dateStatus";
 
 const InfoCardModal = lazy(() => import("./InfoCardModal"));
-
-
 const TaskCard = ({checkCard, taskCard, index, update, moveCard, columnIndex, removed}) => {
     const {projectId} = useParams();
     const [showInfo, setShowInfo] = useState(false);
@@ -21,6 +20,7 @@ const TaskCard = ({checkCard, taskCard, index, update, moveCard, columnIndex, re
     const toggleOption = () => setShowOption(showOption === "" ? "options" : "");
     const handleShowInfo = () => setShowInfo(true);
     const handleCloseInfo = () => setShowInfo(false);
+    const { badgeColor, label } = getDueDateStatus(taskCard.due_datetime, taskCard.done);
 
     const hasContent = () => {
         if (
@@ -44,29 +44,15 @@ const TaskCard = ({checkCard, taskCard, index, update, moveCard, columnIndex, re
             return 'late'
         }
     }
-
-    const getBgDueDate = () => {
-        switch (getStatus()) {
-            case 'done':
-                return 'success';
-            case 'soon':
-                return 'warning';
-            case 'late':
-                return 'danger';
-            default:
-                return 'not-defined';
-        }
-
-    }
     
     const handleCheck = () => {
-        if (taskCard.done === 1) {
+        if (taskCard.done == 1) {
             taskService.uncheckCard(projectId, taskCard.task_column_id, taskCard.id)
             .then(() => {
                 checkCard(index);
             })
             .catch(error => console.error(error));
-        } else if (taskCard.done === 0) {
+        } else if (taskCard.done == 0) {
             taskService.checkCard(projectId, taskCard.task_column_id, taskCard.id)
             .then(() => {
                 checkCard(index);
@@ -166,7 +152,7 @@ const TaskCard = ({checkCard, taskCard, index, update, moveCard, columnIndex, re
                 >
                     <Badge 
                     className="due_datetime-badge" 
-                    bg={getBgDueDate()} 
+                    bg={badgeColor} 
                     onClick={ () => handleCheck()}>
                         <i className="bi bi-clock"></i> {moment(taskCard.due_datetime, 'YYYY-MM-DD HH:mm:ss').local('fr').format('ll')}
                     </Badge>

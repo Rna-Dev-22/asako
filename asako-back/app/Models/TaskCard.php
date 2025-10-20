@@ -14,9 +14,11 @@ class TaskCard extends Model
         'name', 'task_column_id', 'description', 'start_date', 'due_datetime', 'position', 'done', 'deleted_at', 'is_linked_to_order'
     ];
 
-    public $casts = [
+    protected $casts = [
         'due_datetime' => 'datetime',
-        'is_linked_to_order' => 'boolean' 
+        'is_linked_to_order' => 'boolean',
+        'done' =>'integer',
+        'task-column-id' =>'integer'
     ];
 
     public $timestamps = false;
