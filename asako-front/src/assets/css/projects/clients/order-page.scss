@@ -131,3 +131,19 @@
 .btn-icon-spacer {
     margin-right: 0.6rem; 
 }
+
+.btn-align-tasks {
+    align-self: center; 
+    position: relative; 
+    top: -5px; 
+}
+.page-title-header .col-12 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center; 
+}
+.page-title-header .page-header {
+    padding-bottom: 8px; 
+    margin-top: 0;
+    margin-bottom: 0;
+}

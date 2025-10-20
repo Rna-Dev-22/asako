@@ -271,7 +271,7 @@ const OrderPage = () => {
                         <h1>Commandes</h1>
                     </div>
                     <button 
-                        className="asako-btn asako-btn-light d-flex align-items-center text-nowrap"
+                        className="asako-btn asako-btn-primary-reverse d-flex align-items-center text-nowrap btn-align-tasks"
                         onClick={() => history.push(`/projects/${projectId}/tasks`)} 
                     >
                         <i className="bi bi-list-task btn-icon-spacer"></i> Voir les tâches 

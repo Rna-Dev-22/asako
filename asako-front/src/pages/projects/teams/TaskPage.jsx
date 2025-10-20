@@ -202,21 +202,12 @@ const TaskPage = () => {
                     <div className="page-header">
                         <h1>Tâches</h1>
                     </div>
-                    <div className="d-flex buttons-space">
-                        <button
-                            className="asako-btn-primary-reverse d-flex align-items-center text-nowrap"
-                            onClick={redirectToCashParameters}
-                        >
-                            Liste des membres
-                        </button>
-                        <button
-                            className="asako-btn asako-btn-light d-flex align-items-center text-nowrap"
-                            onClick={() => history.push(`/projects/${projectId}/orders`)}
+                        <button 
+                            className="asako-btn asako-btn-primary-reverse d-flex align-items-center text-nowrap btn-align-tasks"
+                            onClick={() => history.push(`/projects/${projectId}/orders`)} 
                         >
                             <i className="bi bi-box-seam-fill btn-icon-spacer"></i> Voir les commandes
                         </button>
-                    </div>
-
                 </div>
             </div>
             <div className="task-container">
