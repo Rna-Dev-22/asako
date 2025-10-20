@@ -80,19 +80,6 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
   const formationList = formationText
     ? formationText.split("\n").map(f => f.trim()).filter(Boolean)
     : [];
-    
-  const calculateAge = (birthDate) => {
-    if (!birthDate) return null;
-    const birth = new Date(birthDate);
-    const today = new Date();
-    let age = today.getFullYear() - birth.getFullYear();
-    const monthDiff = today.getMonth() - birth.getMonth();
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
-      age--;
-    }
-    return age;
-  };
-
 
   return (
     <tr className="text-center">
@@ -104,7 +91,7 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
         {emailText || <span className="text-muted">Non renseigné</span>}
       </td>
       <td className="td-birthdate">
-        {student.birth_date ? calculateAge(student.birth_date) + " ans" : "Non renseigné"}
+        {student.birth_date ? new Date(student.birth_date).getFullYear() : "Non renseigné"}
       </td>
       <td className="td-remark">
         {remarkText ? (
@@ -143,7 +130,7 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
             )}
           </>
         ) : (
-          <span className="d-flex text-muted">Non renseigné</span>
+          <span className="d-block text-muted text-center align-middle">Non renseigné</span>
         )}
       </td>
       <td className="td-facebook">
