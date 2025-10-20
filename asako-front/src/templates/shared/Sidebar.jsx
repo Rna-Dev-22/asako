@@ -279,17 +279,7 @@ const Sidebar = ({setSidebarWidth}) => {
             </li>
           </>
         )}
-
-        <li className={isPathActive(`/projects/choose`) ? 'nav-item active' : 'nav-item'}>
-          <Link className="nav-link" to={`/projects/choose`}>
-            <i className="bi bi-kanban-fill menu-icon"></i>
-            <span className="menu-title">Mes Projets</span>
-          </Link>
-        </li>
-
-
-
-      </ul>
+        </ul>
     </nav>
   );
 };
