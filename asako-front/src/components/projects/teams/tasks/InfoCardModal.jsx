@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Col, Form, Modal, Row } from "react-bootstrap";
+import { Col, Form, Modal, Row, Badge } from "react-bootstrap";
 import ReactQuill from 'react-quill';
 import TaskMemberModal from "./TaskMemberModal";
 import TaskDateModal from "./TaskDateModal";
@@ -20,7 +20,7 @@ import { useProfil } from "contexts/ProfilContext.jsx";
 import notifyService from "services/notifyService";
 import "assets/css/projects/teams/infoCardModal.scss";
 import 'react-quill/dist/quill.snow.css';
-import moment from "moment";
+import { getDueDateStatus } from "utils/dateStatus"; 
 
 const InfoCardModal = ({
   card, showInfo, close, update, cardIndex, moveCard, columnIndex, remove, fromOrderList = false
@@ -32,7 +32,7 @@ const InfoCardModal = ({
   const taskCardId = Number(card?.id);
   const timeStart= 11;
   const timeEnd = 16;
-  
+
   const [cardCompleteInfo, setCardCompleteInfo] = useState({
     name: "",
     column_title: "",
@@ -41,6 +41,15 @@ const InfoCardModal = ({
     attachments: [],
     isLinkedToOrder: false,
   });
+
+  const { badgeColor} = 
+    React.useMemo(() => 
+      {
+        return getDueDateStatus(cardCompleteInfo.due_datetime, cardCompleteInfo.done);
+      }
+    , [cardCompleteInfo.due_datetime, cardCompleteInfo.done
+    ]);
+
   const [showNameInput, setShowNameInput] = useState(false);
   const [showDescriptionInput, setShowDescriptionInput] = useState(false);
   const [formData, setFormData] = useState({ description: "", name: "" });
@@ -49,7 +58,7 @@ const InfoCardModal = ({
   const [showCommentInput, setShowCommentInput] = useState(false);
   const [memberNotInCard, setMemberNotInCard] = useState([]);
   const [linkToOrderMenu, setLinkToOrderMenu] = useState(false);
-  const [isChecked, setIsChecked] = useState(false);
+  const [done, setDone] = useState(cardCompleteInfo.done || 0);
 
   // Etat responsables (section droite)
   const [admin, setAdmin] = useState(false);
@@ -329,25 +338,23 @@ const handleLinkToOrderChange = async (checked) => {
     textAlign: "center"
   };
 
-  function getDueDateStatusClass(dueDatetime, isDone) {
-      const dueDate = moment(dueDatetime); 
-      const now = moment();
-      
-      if (isDone === 1) { 
-          return 'is-complete';
+  const handleCheck = async () => {
+    try {
+      if (done === 1) {
+        await taskService.uncheckCard(projectId, taskColumnId, taskCardId);
+        setDone(0);
+        setCardCompleteInfo(prev => ({ ...prev, done: 0 }));
+        update({ ...card, done: 0 }, cardIndex);
+      } else {
+        await taskService.checkCard(projectId, taskColumnId, taskCardId);
+        setDone(1);
+        setCardCompleteInfo(prev => ({ ...prev, done: 1 }));
+        update({ ...card, done: 1 }, cardIndex);
       }
- 
-      if (dueDate.isBefore(now)) {
-          return 'is-overdue';
-      }
-
-      const diffHours = dueDate.diff(now, 'hours'); 
-
-      if (diffHours <= 24) { 
-          return 'is-due-soon';
-      }
-      return 'is-due-normal'; 
-  }
+    } catch (error) {
+      console.error("Erreur lors de la mise à jour du statut :", error);
+    }
+  };
 
   return (
     <>
@@ -390,25 +397,35 @@ const handleLinkToOrderChange = async (checked) => {
                         checked={linkToOrderMenu}
                         onChange={e => handleLinkToOrderChange(e.target.checked)}
                       />
+                      <Form.Check 
+                        type="checkbox"
+                        label="Marquer la carte comme terminée"
+                        checked={done === 1}
+                        onChange={handleCheck}
+                        style={{ marginTop: '5px' }}
+                      />
                   </div>
                 )}
 
-                {cardCompleteInfo?.due_datetime && (
-                  <div 
-                    className={`card-date ${getDueDateStatusClass(cardCompleteInfo.due_datetime, cardCompleteInfo.done)}`} 
-                  >
-                    <i className="bi bi-calendar-event"></i>
-                    <span>
-                      {new Date(cardCompleteInfo.due_datetime).toLocaleDateString('fr-FR', {
-                        weekday: 'short',
-                        day: '2-digit',
-                        month: 'short',
-                        year: 'numeric'
-                      })}
-                      {cardCompleteInfo.due_datetime.slice(timeStart, timeEnd) && ` à ${cardCompleteInfo.due_datetime.slice(timeStart, timeEnd)}`}
-                    </span>
-                  </div>
-                )}
+              {cardCompleteInfo?.due_datetime && (
+                <Badge 
+                  bg={badgeColor} 
+                  className="card-date "
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => handleToggleOption("date")}
+                >
+                  <i className="bi bi-calendar-event"></i>
+                  <span>
+                    {new Date(cardCompleteInfo.due_datetime).toLocaleDateString('fr-FR', {
+                      weekday: 'short',
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric'
+                    })}
+                    {cardCompleteInfo.due_datetime.slice(timeStart, timeEnd) && ` à ${cardCompleteInfo.due_datetime.slice(timeStart, timeEnd)}`}
+                  </span>
+                </Badge>
+              )}
 
               {/* Boutons d’action */}
               <div className="horizontal-actions">
