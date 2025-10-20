@@ -13,9 +13,9 @@
 
     <p>Bonjour <strong>{{ $user->first_name }}</strong>,</p>
     
-    <p>Votre compte a été modifié{{ $projectName ? ' dans le projet "' . $projectName . '"' : '' }}.</p>
+    <p>Votre compte a été modifié {{ $projectName ? ' dans le projet "' . $projectName . '"' : '' }}.</p>
     
-    <p>Voici le récapitulatif des modifications :</p>
+    <p><u>Voici le récapitulatif des modifications :</u></p>
 
     <div class="changes-list">
         @foreach($changes as $change)
@@ -24,9 +24,9 @@
                 
                 @if(isset($change['old']) && isset($change['new']))
                     <div class="change-value">
-                        <span class="old-value">{{ $change['old'] }}</span>
+                        <span style=" color: #dc3545; text-decoration: line-through;">{{ $change['old'] }}</span>
                         →
-                        <span class="new-value"><strong>{{ $change['new'] }}</strong></span>
+                        <span style="color: #28a745; font-weight: 500;"><strong>{{ $change['new'] }}</strong></span>
                     </div>
                 @else
                     <div class="change-value new-value">

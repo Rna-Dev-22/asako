@@ -6,7 +6,6 @@ use App\Mail\RegisterMail;
 use App\Mail\MemberUpdated;
 use App\Models\Client;
 use App\Models\User;
-use App\Models\Project;
 use App\Repositories\UserRepository;
 use App\Repositories\TrainingRepository;
 use Illuminate\Database\Eloquent\Collection;
@@ -15,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use App\Models\SalaireFixe;
+use App\Models\Project;
 
 class UserService
 {
@@ -103,7 +103,7 @@ class UserService
             return $user;
 
         } catch (\App\Exceptions\UserExistException $e) {
-            // Si l’utilisateur existe déjà : récupérer l’existant + upsert salaire éventuel
+            // Si l'utilisateur existe déjà : récupérer l'existant + upsert salaire éventuel
             $user = $this->userRepository->findByMail($member['mail']);
 
             if ($user && isset($member['salaire']) && $member['salaire'] !== null && $member['salaire'] !== '') {
@@ -176,19 +176,23 @@ class UserService
      */
     public function updateMember(array $data, int $userId, int $projectId): void 
     {
-        // Récupérer l'utilisateur AVANT modification pour comparer
-        $userBefore = $this->userRepository->findById($userId);
+        // Récupérer l'utilisateur AVANT modification avec ses relations
+        $userBefore = $this->userRepository->findByIdWithProjectRelations($userId, $projectId);
         
         if (!$userBefore) {
             throw new \Exception("Utilisateur non trouvé");
         }
+
+        // Récupérer le profil et le statut actuels dans ce projet
+        $currentProfilId = $this->userRepository->getCurrentProfilIdInProject($userId, $projectId);
+        $currentStatus = $this->userRepository->getCurrentStatusInProject($userId, $projectId);
 
         // Extraire le flag send_email
         $sendEmail = $data['send_email'] ?? false;
         unset($data['send_email']);
 
         // Détecter les changements
-        $changes = $this->detectChanges($userBefore, $data, $projectId);
+        $changes = $this->detectChanges($userBefore, $data, $projectId, $currentProfilId, $currentStatus);
 
         // Mettre à jour l'utilisateur
         $this->userRepository->update($data, $userId, $projectId);
@@ -205,85 +209,120 @@ class UserService
      * @param User $userBefore Utilisateur avant modification
      * @param array $newData Nouvelles données
      * @param int $projectId ID du projet
+     * @param int|null $currentProfilId Profil actuel dans le projet
+     * @param int|null $currentStatus Statut actuel dans le projet
      * @return array Liste des changements formatés pour l'email
      */
-    protected function detectChanges(User $userBefore, array $newData, int $projectId): array
+    protected function detectChanges(User $userBefore, array $newData, int $projectId, ?int $currentProfilId, ?int $currentStatus): array
     {
         $changes = [];
+        
+        // DEBUG
+        \Log::info('=== DETECT CHANGES DEBUG ===');
+        \Log::info('Current Profil ID:', ['value' => $currentProfilId]);
+        \Log::info('Current Status:', ['value' => $currentStatus]);
+        \Log::info('New Data:', $newData);
 
         // Prénom
-        if (isset($newData['first_name']) && $newData['first_name'] !== $userBefore->first_name) {
-            $changes[] = [
-                'label' => 'Prénom',
-                'old' => $userBefore->first_name ?? '-',
-                'new' => $newData['first_name']
-            ];
+        if (array_key_exists('first_name', $newData)) {
+            $oldFirstName = trim($userBefore->first_name ?? '');
+            $newFirstName = trim($newData['first_name'] ?? '');
+            
+            if ($oldFirstName !== $newFirstName) {
+                $changes[] = [
+                    'label' => 'Prénom',
+                    'old' => $oldFirstName ?: '-',
+                    'new' => $newFirstName ?: '-'
+                ];
+            }
         }
 
         // Nom
-        if (isset($newData['last_name']) && $newData['last_name'] !== $userBefore->last_name) {
-            $changes[] = [
-                'label' => 'Nom',
-                'old' => $userBefore->last_name ?? '-',
-                'new' => $newData['last_name']
-            ];
+        if (array_key_exists('last_name', $newData)) {
+            $oldLastName = trim($userBefore->last_name ?? '');
+            $newLastName = trim($newData['last_name'] ?? '');
+            
+            if ($oldLastName !== $newLastName) {
+                $changes[] = [
+                    'label' => 'Nom',
+                    'old' => $oldLastName ?: '-',
+                    'new' => $newLastName ?: '-'
+                ];
+            }
         }
 
         // Email
-        if (isset($newData['mail']) && $newData['mail'] !== $userBefore->mail) {
-            $changes[] = [
-                'label' => 'Adresse électronique',
-                'old' => $userBefore->mail ?? '-',
-                'new' => $newData['mail']
-            ];
-        }
-
-        // Téléphone
-        if (isset($newData['contact']['phone'])) {
-            $oldPhone = $userBefore->contact->phone ?? null;
-            $newPhone = $newData['contact']['phone'];
-            if ($oldPhone !== $newPhone) {
+        if (array_key_exists('mail', $newData)) {
+            $oldMail = trim($userBefore->mail ?? '');
+            $newMail = trim($newData['mail'] ?? '');
+            
+            if ($oldMail !== $newMail) {
                 $changes[] = [
-                    'label' => 'Téléphone',
-                    'old' => $oldPhone ?? '-',
-                    'new' => $newPhone 
+                    'label' => 'Adresse électronique',
+                    'old' => $oldMail ?: '-',
+                    'new' => $newMail ?: '-'
                 ];
             }
         }
 
-        // Facebook username
-        if (isset($newData['contact']['facebook_username'])) {
-            $oldFbUser = $userBefore->contact->facebook_username ?? null;
-            $newFbUser = $newData['contact']['facebook_username'];
-            if ($oldFbUser !== $newFbUser) {
-                $changes[] = [
-                    'label' => 'Nom d\'utilisateur Facebook',
-                    'old' => $oldFbUser ?? '-',
-                    'new' => $newFbUser
-                ];
+        // Contact
+        if (isset($newData['contact']) && is_array($newData['contact'])) {
+            $oldContact = is_array($userBefore->contact) 
+                ? (object)$userBefore->contact 
+                : $userBefore->contact;
+            
+            // Téléphone
+            if (array_key_exists('phone', $newData['contact'])) {
+                $oldPhone = trim($oldContact->phone ?? '');
+                $newPhone = trim($newData['contact']['phone'] ?? '');
+                
+                if ($oldPhone !== $newPhone) {
+                    $changes[] = [
+                        'label' => 'Téléphone',
+                        'old' => $oldPhone ?: '-',
+                        'new' => $newPhone ?: '-'
+                    ];
+                }
             }
-        }
-
-        // Facebook link
-        if (isset($newData['contact']['facebook_link'])) {
-            $oldFbLink = $userBefore->contact->facebook_link ?? null;
-            $newFbLink = $newData['contact']['facebook_link'];
-            if ($oldFbLink !== $newFbLink) {
-                $changes[] = [
-                    'label' => 'Lien du compte Facebook',
-                    'old' => $oldFbLink ?? '-',
-                    'new' => $newFbLink 
-                ];
+            
+            // Facebook username
+            if (array_key_exists('facebook_username', $newData['contact'])) {
+                $oldFbUser = trim($oldContact->facebook_username ?? '');
+                $newFbUser = trim($newData['contact']['facebook_username'] ?? '');
+                
+                if ($oldFbUser !== $newFbUser) {
+                    $changes[] = [
+                        'label' => 'Nom d\'utilisateur Facebook',
+                        'old' => $oldFbUser ?: '-',
+                        'new' => $newFbUser ?: '-'
+                    ];
+                }
+            }
+            
+            // Facebook link
+            if (array_key_exists('facebook_link', $newData['contact'])) {
+                $oldFbLink = trim($oldContact->facebook_link ?? '');
+                $newFbLink = trim($newData['contact']['facebook_link'] ?? '');
+                
+                if ($oldFbLink !== $newFbLink) {
+                    $changes[] = [
+                        'label' => 'Lien du compte Facebook',
+                        'old' => $oldFbLink ?: '-',
+                        'new' => $newFbLink ?: '-'
+                    ];
+                }
             }
         }
 
         // Rôles
-        if (isset($newData['roles'])) {
+        if (array_key_exists('roles', $newData)) {
             $oldRoleIds = $userBefore->roles->pluck('id')->toArray();
-            $newRoleIds = $newData['roles'];
+            $newRoleIds = is_array($newData['roles']) ? $newData['roles'] : [];
             
             sort($oldRoleIds);
             sort($newRoleIds);
+            
+            \Log::info('Roles comparaison:', ['old' => $oldRoleIds, 'new' => $newRoleIds]);
             
             if ($oldRoleIds !== $newRoleIds) {
                 $oldRoleNames = $userBefore->roles->pluck('name')->join(', ');
@@ -297,37 +336,43 @@ class UserService
             }
         }
 
-        // Profil
-        if (isset($newData['profil_id'])) {
-            $oldProfilId = $userBefore->profil_id;
-            $newProfilId = $newData['profil_id'];
+        // Profil - Utiliser le profil actuel du projet
+        if (array_key_exists('profil_id', $newData)) {
+            $oldProfilId = $currentProfilId ? (int)$currentProfilId : null;
+            $newProfilId = $newData['profil_id'] ? (int)$newData['profil_id'] : null;
             
-            if ($oldProfilId != $newProfilId) {
-                $oldProfilName = $oldProfilId ? \App\Models\Profil::find($oldProfilId)?->name : '-';
-                $newProfilName = $newProfilId ? \App\Models\Profil::find($newProfilId)?->name : '-';
+            \Log::info('Profil comparaison:', ['old' => $oldProfilId, 'new' => $newProfilId]);
+            
+            if ($oldProfilId !== $newProfilId) {
+                $oldProfilName = $oldProfilId ? (\App\Models\Profil::find($oldProfilId)?->name ?? '-') : '-';
+                $newProfilName = $newProfilId ? (\App\Models\Profil::find($newProfilId)?->name ?? '-') : '-';
                 
                 $changes[] = [
                     'label' => 'Profil',
-                    'old' => $oldProfilName ?? '-',
+                    'old' => $oldProfilName,
                     'new' => $newProfilName
                 ];
             }
         }
 
-        // Statut (Actif/Inactif)
-        if (isset($newData['status'])) {
-            $oldStatus = $userBefore->status ?? 1;
-            $newStatus = $newData['status'];
+        // Statut - Utiliser le statut actuel du projet
+        if (array_key_exists('status', $newData)) {
+            $oldStatus = $currentStatus !== null ? (int)$currentStatus : 1;
+            $newStatus = (int)$newData['status'];
             
-            if ($oldStatus != $newStatus) {
+            \Log::info('Status comparaison:', ['old' => $oldStatus, 'new' => $newStatus]);
+            
+            if ($oldStatus !== $newStatus) {
                 $changes[] = [
                     'label' => 'Statut',
-                    'old' => $oldStatus ? 'Actif' : 'Inactif',
-                    'new' => $newStatus ? 'Actif' : 'Inactif'
+                    'old' => $oldStatus === 1 ? 'Actif' : 'Inactif',
+                    'new' => $newStatus === 1 ? 'Actif' : 'Inactif'
                 ];
             }
         }
 
+        \Log::info('Changes detected:', $changes);
+        
         return $changes;
     }
 
