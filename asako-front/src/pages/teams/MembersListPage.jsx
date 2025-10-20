@@ -173,7 +173,6 @@ const MembersListPage = () => {
                     canSeeAllSalaries={canSeeAllSalaries}
                     canModify={canSeeAllSalaries}                   
                     loadData={loadData}
-                    projectId={projectId}
                   />
                 </Col>
               ))}
