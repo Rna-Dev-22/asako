@@ -29,14 +29,6 @@ jobs:
       - name: Build and start containers
         run: docker compose up -d --build
 
-      # Logs du backend
-      - name: Debug Docker containers
-        run: |
-          echo "🔍 Checking containers status..."
-          docker ps -a
-          echo "🪵 Logs for backend container:"
-          docker logs asako-backend || true
-
       # Attend que MariaDB soit prêt (important sinon les migrations échouent)
       - name: Wait for MariaDB
         run: |
@@ -50,10 +42,29 @@ jobs:
       - name: Install Laravel dependencies
         run: docker exec asako-backend composer install --no-interaction --prefer-dist --no-progress
 
+      # Set ENV_DIR_TARGET
+      - name: Set ENV_DIR_TARGET
+        id: env_file
+        run: |
+          if [[ "${GITHUB_EVENT_NAME}" == "pull_request" && "${GITHUB_HEAD_REF}" != "" ]]; then
+            if [[ "${GITHUB_BASE_REF}" == "release" ]]; then
+              echo "ENV_FILE=.env.prod" >> $GITHUB_ENV
+            else
+              echo "ENV_FILE=.env.example" >> $GITHUB_ENV
+            fi
+          else
+            if [[ "${GITHUB_REF}" == "refs/heads/release" ]]; then
+              echo "ENV_FILE=.env.prod" >> $GITHUB_ENV
+            else
+              echo "ENV_FILE=.env.example" >> $GITHUB_ENV
+            fi
+          fi
+
       # Copie le .env et configure la DB pour le container Laravel
       - name: Configure Laravel environment
         run: |
-          docker exec asako-backend cp .env.example .env
+          echo "Using ENV file: $ENV_FILE"
+          docker exec asako-backend cp $ENV_FILE .env
           docker exec asako-backend php artisan key:generate
           docker exec asako-backend php artisan migrate --force
 
