@@ -28,7 +28,6 @@ export default function App() {
             <Route path="/login" component={ Login } />
             <Route path="/sign" component={ Sign } />
             <Route exact path="/projects/choose" component={ProjectPage} />
-            <Route path="/catalogue/:name" component={Catalogue} />
             <Route path="/projects/:projectId" component={ProjectRoute} />
             <Route path="/forgot-password" component={ForgotPassword} />
             <Route path="/VerifyCode" component={VerifyCode} />
