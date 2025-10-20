@@ -208,8 +208,6 @@ const TaskPage = () => {
                         >
                             <i className="bi bi-box-seam-fill btn-icon-spacer"></i> Voir les commandes
                         </button>
-                    </div>
-
                 </div>
             </div>
             <div className="task-container">
