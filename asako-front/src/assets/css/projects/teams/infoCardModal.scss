@@ -207,15 +207,15 @@ $color-red-trello: red;
     font-size: 1rem;
   }
   .bi-calendar-event {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 35px;
-    height: 35px;
+    display: inline-block;     
+    width: auto;               
+    height: auto;               
     font-size: 1.5rem; 
     color: $color-text-light; 
-    margin: -0.25rem 0; 
+    margin-right: 0.25rem;      
+    vertical-align: middle;    
   }
+
   span {
     white-space: nowrap; 
   }
@@ -225,34 +225,25 @@ $color-red-trello: red;
   @include trello-badge($color-bg-light, $color-text-primary);
   border: 1px solid $color-border-subtle;
   transition: all 0.2s ease-in-out;
-  cursor: default;
+  cursor: pointer;
   margin-right: 20px;
   margin-top: 10px;
 
+  display: inline-flex;     
+  align-items: center;      
+  gap: 5px;  
+
   &:hover {
     background-color: $color-border-subtle;
-    
   }
 
-  &.is-due-normal {
-    @include trello-badge($color-blue-trello);
+  i {
+    display: inline-block;
+    vertical-align: middle; 
+    margin-right: 10px !important;
   }
 
-  &.is-due-soon {
-    @include trello-badge($color-orange-trello);
-  }
-
-  &.is-overdue {
-    @include trello-badge($color-red-trello);
-  }
-
-  &.is-complete {
-    @include trello-badge($color-green-trello);
-    
-    span {
-      text-decoration: line-through;
-      opacity: 0.8;
-    }
+  span {
+    display: inline;
   }
 }
-
