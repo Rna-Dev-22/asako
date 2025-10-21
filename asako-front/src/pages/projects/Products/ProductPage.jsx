@@ -59,7 +59,7 @@ export default function ProductPage() {
     useEffect(() => {
         if (!projectId) return;
         fetchProducts();
-        fetchProjectName();
+        fetchProjectName(projectId);
     }, [projectId]);
 
     const fetchProjectName = async (projectId) => {
