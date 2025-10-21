@@ -12,8 +12,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-
 class UserRepository
 {
     protected $model;
@@ -67,6 +65,12 @@ class UserRepository
         return $this->model->find($userId);
     }
 
+    public function isUserInProject(int $userId, int $projectId) : bool {
+        return $this->vUsersWithProfilInProject
+            ->where(['id' => $userId, 'project_id' => $projectId])
+            ->exists();
+    }
+    
     public function findUsersWithProfilInProjectById(int $userId, int $projectId) : VUsersWithProfilInProject {
         return $this->vUsersWithProfilInProject
             ->where(['id' => $userId, 'project_id' => $projectId])
@@ -219,5 +223,89 @@ public function findFilteredAndPaginatedByProject(
     public function update(array $data, int $userId) : void {
         $user = $this->model->findOrFail($userId);
         $user->update($data);
+    }
+
+    public function findTrainersInProject(int $projectId, ?string $name = null): Collection
+    {
+        $q = $this->model->newQuery()
+            ->whereHas('roles', function ($r) use ($projectId) {
+                $r->where('roles.id', 5)
+                ->where('project_user_roles.project_id', $projectId)
+                ->whereNull('project_user_roles.deleted_at');
+            });
+
+        if ($name) {
+            $name = trim($name);
+            $q->where(function ($w) use ($name) {
+                $w->where('first_name', 'like', "%{$name}%")
+                ->orWhere('last_name', 'like', "%{$name}%");
+            });
+        }
+
+        return $q->orderBy('first_name')->orderBy('last_name')->get();
+    }
+
+    public function findTrainersInTraining(int $trainingId): Collection
+    {
+        return $this->model->whereHas('trainingsAsTrainer', function ($q) use ($trainingId) {
+            $q->where('training.id', $trainingId);
+        })->orderBy('first_name')->orderBy('last_name')->get();
+    }
+
+    public function findTrainersInProjectNotInTraining(int $projectId, int $trainingId, ?string $name = null): Collection
+    {
+        $q = $this->model->newQuery()
+            ->whereHas('roles', function ($r) use ($projectId) {
+                $r->where('roles.id', 5)
+                ->where('project_user_roles.project_id', $projectId)
+                ->whereNull('project_user_roles.deleted_at');
+            })
+            ->whereDoesntHave('trainingsAsTrainer', function ($t) use ($trainingId) {
+                $t->where('training.id', $trainingId)
+                ->whereNull('trainer_training.deleted_at');
+            });
+
+        if ($name) {
+            $name = trim($name);
+            $q->where(function ($w) use ($name) {
+                $w->where('first_name', 'like', "%{$name}%")
+                ->orWhere('last_name', 'like', "%{$name}%");
+            });
+        }
+
+        return $q->orderBy('first_name')->orderBy('last_name')->get();
+    }
+
+    public function softSyncTrainingsForTrainer(int $userId, array $trainingIds): void
+    {
+        DB::transaction(function () use ($userId, $trainingIds) {
+            $current = TrainerTraining::where('user_id', $userId)
+                ->whereNull('deleted_at')
+                ->pluck('training_id')->all();
+
+            $toDetach = array_diff($current, $trainingIds);
+            $toAttachOrRestore = array_diff($trainingIds, $current);
+
+            if (!empty($toDetach)) {
+                TrainerTraining::where('user_id', $userId)
+                    ->whereIn('training_id', $toDetach)
+                    ->delete();
+            }
+
+            foreach ($toAttachOrRestore as $tid) {
+                $restored = TrainerTraining::withTrashed()
+                    ->where('user_id', $userId)
+                    ->where('training_id', $tid)
+                    ->whereNotNull('deleted_at')
+                    ->update(['deleted_at' => null]);
+
+                if (!$restored) {
+                    TrainerTraining::create([
+                        'user_id'     => $userId,
+                        'training_id' => $tid,
+                    ]);
+                }
+            }
+        });
     }
 }

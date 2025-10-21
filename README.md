@@ -4,7 +4,6 @@ Solution de gestion intégrée conçue pour aider les entreprises à gérer leur
 * Gestion de tâche  
 * Fournisseur  
 * Client  
-  
 ## Installation du projet  
 Projet avec docker et makefile : `make install`
   

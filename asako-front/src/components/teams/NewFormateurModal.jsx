@@ -5,6 +5,7 @@ import { formatMemberForm } from "utils/FormFormatter";
 import FormText from "components/FormText.jsx";
 import FormMultiSelect from "components/FormMultiSelect.jsx";
 import FormSelect from "components/FormSelect.jsx";
+import { toast } from "react-toastify";
 
 const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
     // State pour montrer ou non le modal
@@ -13,8 +14,10 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
     const ROLE_PERSONNEL_ADMIN = "3";
 
     // Les informations controllées du formulaire
-    const formateurRole = optionData.roles.find(role => role.label.toLowerCase() === "formateur");
-    const formateurRoleId = formateurRole?.value || null;
+    const formateurRole = optionData.roles.find(
+        (r) => r.label?.toLowerCase() === "formateur"
+    );
+    const formateurRoleId = formateurRole?.value ?? null;
 
     const [formData, setFormData] = useState({
         first_name: "",
@@ -25,47 +28,64 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
         facebook_username: "",
         facebook_link: "",
         profil_id: ROLE_PERSONNEL_ADMIN,
+        training_ids: [],
     });
 
-    // Les options sélectionnées dans les multi-selects
     const [selectedOptions, setSelectedOptions] = useState({
         roles: formateurRoleId ? [{ value: formateurRoleId, label: "Formateur" }] : [],
     });
 
-    // Les erreurs de validation du formulaire
+    const [trainingOptions, setTrainingOptions] = useState([]);
+    const [selectedTrainings, setSelectedTrainings] = useState([]);
+    const [trainingsLoading, setTrainingsLoading] = useState(false);
     const [errors, setErrors] = useState({});
 
     useEffect(() => {
         if (formateurRoleId) {
-            setFormData(prev => ({
-                ...prev,
-                roles: [formateurRoleId],
-            }));
+            setFormData((prev) => ({ ...prev, roles: [formateurRoleId] }));
             setSelectedOptions({
                 roles: [{ value: formateurRoleId, label: "Formateur" }],
             });
         }
     }, [formateurRoleId]);
 
-    // Changer la valeur d'une input
+    useEffect(() => {
+        if (!show) return;
+        async function fetchTrainingOptions() {
+            setTrainingsLoading(true);
+            try {
+                const res = await teamService.getTrainingOptions(1000, projectId);
+                const items = Array.isArray(res?.data) ? res.data : [];
+                setTrainingOptions(items.map((t) => ({ value: t.id, label: t.nom })));
+            } catch {
+                setTrainingOptions([]);
+            } finally {
+                setTrainingsLoading(false);
+            }
+        }
+        fetchTrainingOptions();
+    }, [show, projectId]);
+
     const handleInputChange = (e) => {
         const { name, value } = e.target;
-        setFormData({
-            ...formData,
-            [name]: value,
-        });
+        setFormData((f) => ({ ...f, [name]: value }));
     };
 
-    // Mettre à jour les options sélectionnées dans le multi-select
     const handleMultiSelectChange = (name, selected) => {
-        setSelectedOptions({ ...selectedOptions, [name]: selected });
-        setFormData({ ...formData, roles: selected.map(option => option.value) });
+        setSelectedOptions((s) => ({ ...s, [name]: selected }));
+        setFormData((f) => ({ ...f, roles: (selected || []).map((o) => o.value) }));
     };
 
-    // Montrer le modal
+    const handleTrainingsChange = (selected) => {
+        const arr = selected || [];
+        setSelectedTrainings(arr);
+        setFormData((f) => ({ ...f, training_ids: arr.map((o) => o.value) }));
+        setErrors((prev) => ({ ...prev, training_ids: undefined }));
+    };
+
     const handleShow = () => {
         setShow(true);
-        onLoad(true);
+        onLoad && onLoad(true);
         setFormData({
             first_name: "",
             last_name: "",
@@ -75,86 +95,123 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
             facebook_username: "",
             facebook_link: "",
             profil_id: ROLE_PERSONNEL_ADMIN,
+            training_ids: [],
         });
         setSelectedOptions({
             roles: formateurRoleId ? [{ value: formateurRoleId, label: "Formateur" }] : [],
         });
+        setSelectedTrainings([]);
+        setErrors({});
+        onLoad && onLoad(false);
     };
 
-    // Fermer le modal
     const handleClose = () => {
         setShow(false);
-        onLoad(false);
+        onLoad && onLoad(false);
     };
 
-    // Submitter le formulaire
+    const resolveCreatedUserId = async (createResult, mail, projectId) => {
+        const pickNum = (v) =>
+            v !== undefined && v !== null && !Number.isNaN(Number(v)) ? Number(v) : null;
+
+        let userId =
+            pickNum(createResult?.user_id) ??
+            pickNum(createResult?.id) ??
+            pickNum(createResult?.data?.user_id) ??
+            pickNum(createResult?.data?.id) ??
+            null;
+
+        if (!userId) {
+            try {
+                const members = await teamService.getMemberByProjectId(projectId);
+                const list = Array.isArray(members) ? members : members?.data || [];
+                const found = list.find((m) => (m.mail || m.email) === mail);
+                userId = pickNum(found?.user_id ?? found?.id);
+            } catch {
+                // ignore
+            }
+        }
+        return userId ?? null;
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoadSubmit(true);
-        onLoad(true);
+        onLoad && onLoad(true);
+        setErrors({});
 
         if (!formData.mail || !formData.mail.trim()) {
             setErrors({ mail: ["Email requis"] });
-            onLoad(false);
+            onLoad && onLoad(false);
             setLoadSubmit(false);
+            toast.error("Email requis");
             return;
         }
-
         if (!formateurRoleId) {
-            setErrors({ general: "Le rôle 'formateur' n'est pas disponible dans les options." });
-            onLoad(false);
+            setErrors({
+                general: "Le rôle 'formateur' n'est pas disponible dans les options.",
+            });
+            onLoad && onLoad(false);
             setLoadSubmit(false);
+            toast.error("Le rôle formateur est manquant");
             return;
         }
 
-        const userId = generateUserIdFromForm(formData);
         try {
-            const existingMembers = await teamService.getMemberByProjectId(projectId);
-            const userExists = existingMembers.some(member =>
-                member.user_id === userId &&
-                member.project_id === parseInt(projectId) &&
-                member.profil_id === parseInt(ROLE_PERSONNEL_ADMIN) &&
-                !member.deleted_at
-            );
-
-            if (userExists) {
-                setErrors({ general: "Cet utilisateur est déjà associé à ce projet avec ce profil." });
-                onLoad(false);
-                setLoadSubmit(false);
-                return;
-            }
-
             const formattedData = formatMemberForm(formData);
-            console.log("Formatted data sent to API:", formattedData); // Débogage
-            if (!formattedData.roles || formattedData.roles.length === 0 || formattedData.roles[0] === '') {
+            if (!formattedData.roles?.length || formattedData.roles[0] === "") {
                 throw new Error("Le rôle 'formateur' est manquant ou invalide.");
             }
-            const result = await teamService.addNewMemberToProject(formattedData, projectId);
-            console.log("API response:", result); // Débogage
-            loadData();
+
+            const createRes = await teamService.addNewMemberToProject(
+                formattedData,
+                projectId
+            );
+
+            const userId = await resolveCreatedUserId(
+                createRes,
+                formData.mail,
+                projectId
+            );
+
+            const trainingIds = (formData.training_ids || [])
+                .map((n) => Number(n))
+                .filter(Boolean);
+
+            if (userId && trainingIds.length) {
+                await Promise.all(
+                    trainingIds.map((tId) =>
+                        teamService.bulkAttachTrainersToTraining(
+                            Number(tId),
+                            [Number(userId)],
+                            Number(projectId)
+                        )
+                    )
+                );
+            }
+
+            loadData && loadData();
+            toast.success("Formateur ajouté avec succès");
             handleClose();
         } catch (error) {
-            console.error("Error adding formateur:", error.response?.data || error.message);
-            setErrors(error.response?.data?.errors || { general: error.message || "Une erreur est survenue." });
+            console.error(
+                "Error adding formateur:",
+                error?.response?.data || error?.message
+            );
+            setErrors(
+                error?.response?.data?.errors || {
+                    general: error?.message || "Une erreur est survenue.",
+                }
+            );
+            toast.error("Erreur lors de l'ajout du formateur");
         } finally {
-            onLoad(false);
+            onLoad && onLoad(false);
             setLoadSubmit(false);
         }
     };
 
-    // Fonction placeholder pour générer un user_id (à adapter)
-    const generateUserIdFromForm = (formData) => {
-        return formData.mail ? hashEmail(formData.mail) : Math.floor(Math.random() * 1000); // Exemple fictif
-    };
-
-    const hashEmail = (email) => {
-        return email.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) % 1000;
-    };
-
-    // Affiche l'erreur du field désigné
-    const showError = (field) => {
-        return errors[field] && errors[field].length > 0 ? errors[field][0] : null;
-    };
+    const showError = (field) =>
+        errors[field] && errors[field].length > 0 ? errors[field][0] : null;
 
     return (
         <>
@@ -170,6 +227,7 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
                 centered
                 dialogClassName="asako__modal new-member__modal"
                 size="xl"
+                onHide={handleClose}
             >
                 <Modal.Header className="header">
                     <Modal.Title>
@@ -182,24 +240,23 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
                         <Row>
                             <Col md={6} className="mb-3">
                                 <FormText
-                                    name={"first_name"}
-                                    label={"Prénom"}
-                                    classIcon={"bi bi-person-fill"}
-                                    placeholder={"Prénom"}
+                                    name="first_name"
+                                    label="Prénom"
+                                    classIcon="bi bi-person-fill"
+                                    placeholder="Prénom"
                                     value={formData.first_name}
                                     handleChange={handleInputChange}
                                     error={showError("first_name")}
-                                    autoFocus={true}
+                                    autoFocus
                                     required
                                 />
                             </Col>
-
                             <Col md={6} className="mb-3">
                                 <FormText
-                                    name={"last_name"}
-                                    label={"Nom"}
-                                    classIcon={"bi bi-person-fill"}
-                                    placeholder={"Nom"}
+                                    name="last_name"
+                                    label="Nom"
+                                    classIcon="bi bi-person-fill"
+                                    placeholder="Nom"
                                     value={formData.last_name}
                                     handleChange={handleInputChange}
                                     error={showError("last_name")}
@@ -209,77 +266,94 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
 
                             <Col md={10} className="mb-3">
                                 <FormMultiSelect
-                                    name={"roles"}
-                                    label={"Poste"}
-                                    classIcon={"bi bi-person-badge"}
-                                    placeholder={"Poste"}
+                                    name="roles"
+                                    label="Poste"
+                                    classIcon="bi bi-person-badge"
+                                    placeholder="Poste"
                                     value={selectedOptions.roles}
                                     options={optionData.roles}
                                     onChange={(selected) => handleMultiSelectChange("roles", selected)}
                                     error={showError("roles")}
-                                    isDisabled={true}
+                                    isDisabled
                                     required
                                 />
                             </Col>
 
                             <Col md={2} className="mb-3">
                                 <FormSelect
-                                    name={"profil_id"}
-                                    label={"Profil"}
-                                    classIcon={"bi bi-person-badge"}
-                                    placeholder={"Profil"}
+                                    name="profil_id"
+                                    label="Profil"
+                                    classIcon="bi bi-person-badge"
+                                    placeholder="Profil"
                                     error={showError("profil_id")}
                                     options={optionData.profils}
                                     value={formData.profil_id}
-                                    disabled={true}
+                                    disabled
                                     required
                                 />
                             </Col>
 
+                            <Col md={12} className="mb-3">
+                                <FormMultiSelect
+                                    name="training_ids"
+                                    label="Formations (multi-sélection)"
+                                    classIcon="bi bi-collection"
+                                    placeholder={
+                                        trainingsLoading
+                                            ? "Chargement des formations…"
+                                            : "Sélectionner une ou plusieurs formations"
+                                    }
+                                    value={selectedTrainings}
+                                    options={trainingOptions}
+                                    handleChange={handleTrainingsChange}
+                                    onChange={handleTrainingsChange}
+                                    error={showError("training_ids")}
+                                    isDisabled={trainingsLoading}
+                                />
+                                {trainingsLoading && <Spinner size="sm" className="ms-2" />}
+                            </Col>
+
                             <Col md={6} className="mb-3">
                                 <FormText
-                                    name={"phone"}
-                                    label={"Téléphone"}
-                                    classIcon={"bi bi-phone-fill"}
-                                    placeholder={"Téléphone"}
+                                    name="phone"
+                                    label="Téléphone"
+                                    classIcon="bi bi-phone-fill"
+                                    placeholder="Téléphone"
                                     value={formData.phone}
                                     handleChange={handleInputChange}
                                     error={showError("contact.phone")}
                                     required
                                 />
                             </Col>
-
                             <Col md={6} className="mb-3">
                                 <FormText
-                                    name={"mail"}
-                                    label={"Addresse éléctronique"}
-                                    classIcon={"bi bi-envelope-fill"}
-                                    placeholder={"Addresse éléctronique"}
+                                    name="mail"
+                                    label="Addresse éléctronique"
+                                    classIcon="bi bi-envelope-fill"
+                                    placeholder="Addresse éléctronique"
                                     value={formData.mail}
                                     handleChange={handleInputChange}
                                     error={showError("contact.mail")}
                                     required
                                 />
                             </Col>
-
                             <Col md={6} className="mb-3">
                                 <FormText
-                                    name={"facebook_username"}
-                                    label={"Nom d'utilisateur facebook"}
-                                    classIcon={"bi bi-facebook"}
-                                    placeholder={"Nom d'utilisateur facebook"}
+                                    name="facebook_username"
+                                    label="Nom d'utilisateur facebook"
+                                    classIcon="bi bi-facebook"
+                                    placeholder="Nom d'utilisateur facebook"
                                     value={formData.facebook_username}
                                     handleChange={handleInputChange}
                                     error={showError("contact.facebook_username")}
                                 />
                             </Col>
-
                             <Col md={6} className="mb-3">
                                 <FormText
-                                    name={"facebook_link"}
-                                    label={"Lien du compte facebook"}
-                                    classIcon={"bi bi-hash"}
-                                    placeholder={"Lien du compte facebook"}
+                                    name="facebook_link"
+                                    label="Lien du compte facebook"
+                                    classIcon="bi bi-hash"
+                                    placeholder="Lien du compte facebook"
                                     value={formData.facebook_link}
                                     handleChange={handleInputChange}
                                     error={showError("contact.facebook_link")}
@@ -287,7 +361,9 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
                             </Col>
                         </Row>
 
-                        <button className="asako-btn asako-btn-primary w-50" disabled={loadSubmit}>Enregistrer {loadSubmit && <Spinner size="sm" />}</button>
+                        <button className="asako-btn asako-btn-primary w-50" disabled={loadSubmit}>
+                            Enregistrer {loadSubmit && <Spinner size="sm" />}
+                        </button>
                         {errors.general && <p style={{ color: "red" }}>{errors.general}</p>}
                     </Form>
                 </Modal.Body>

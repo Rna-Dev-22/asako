@@ -11,6 +11,8 @@ use Tymon\JWTAuth\Contracts\JWTSubject;
 use App\Models\Profil;
 use App\Models\Role;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use App\Models\TrainerTraining;
+use App\Models\Training; 
 
 class User extends Authenticatable implements JWTSubject
 {
@@ -142,5 +144,25 @@ class User extends Authenticatable implements JWTSubject
     public function getFullNameAttribute(): string
     {
         return trim(($this->first_name ?? '') . ' ' . ($this->last_name ?? ''));
+    }
+
+    /**
+     * Formations pour lesquelles cet utilisateur est formateur.
+     */
+    public function trainingsAsTrainer(): BelongsToMany
+    {
+        return $this->belongsToMany(Training::class, 'trainer_training', 'user_id', 'training_id')
+            ->using(TrainerTraining::class)
+            ->withPivot(['created_at','updated_at','deleted_at'])
+            ->withTimestamps()
+            ->wherePivotNull('deleted_at');
+    }
+
+    public function trainingsAsTrainerWithTrashedPivot(): BelongsToMany
+    {
+        return $this->belongsToMany(Training::class, 'trainer_training', 'user_id', 'training_id')
+            ->using(TrainerTraining::class)
+            ->withPivot(['created_at','updated_at','deleted_at'])
+            ->withTimestamps();
     }
 }

@@ -15,6 +15,8 @@ import 'react-toastify/dist/ReactToastify.css';
 import ForgotPassword from 'pages/client/home/ForgotPassword.jsx';
 import VerifyCode from 'pages/client/home/VerifyCode.jsx';
 import ResetPassword from 'pages/client/home/ResetPassword.jsx';
+import MemberDetailsPage from 'components/teams/MemberDetailsPage.jsx'; 
+import Catalogue from 'pages/admin/CatalogueClient .jsx';
 
 export default function App() {
   return (
@@ -31,6 +33,9 @@ export default function App() {
             <Route path="/forgot-password" component={ForgotPassword} />
             <Route path="/VerifyCode" component={VerifyCode} />
             <Route path="/reset-password" component={ResetPassword} />
+            <Route path="/projects/:projectId/members/:memberId" component={MemberDetailsPage} />
+            <Route path="/catalogue/:name" component={Catalogue} />
+            <Route path="/projects/:projectId" component={ProjectRoute} />
             <Redirect to="/home"/>  
         </Switch>
       </ProfilProvider>

@@ -135,4 +135,89 @@ class TrainingController extends Controller
             ], 500);
         }
     }
+
+    public function getTrainerTrainingsByUser(int $projectId, int $userId): \Illuminate\Http\JsonResponse
+    {
+        $perPage = (int) request('per_page', 100);
+        $perPage = max(1, min($perPage, 200));
+
+        $list = $this->trainingService->getTrainerTrainingsByUser($projectId, $userId)->getData(true)['data'];
+
+        $page = (int) request('page', 1);
+        $offset = ($page - 1) * $perPage;
+        $slice = array_slice($list, $offset, $perPage);
+
+        return response()->json([
+            'data' => array_values($slice),
+            'pagination' => [
+                'total' => count($list),
+                'per_page' => $perPage,
+                'current_page' => $page,
+                'last_page' => (int) ceil(max(1, count($list)) / $perPage),
+            ],
+        ]);
+    }
+
+    public function showWithTrainers(Request $request, int $id): JsonResponse
+    {
+        $perPage = (int) $request->get('per_page', 10);
+        $perPage = max(1, min($perPage, 100));
+
+        return $this->trainingService->getTrainingWithTrainers($id, $perPage);
+    }
+
+    public function bulkAttachTrainers(Request $request, int $id): JsonResponse
+    {
+        $data = $request->validate([
+            'user_ids'   => 'required|array|min:1',
+            'user_ids.*' => 'integer|exists:users,id',
+        ]);
+
+        try {
+            return $this->trainingService->attachManyTrainersWithRestore($id, $data['user_ids']);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'ok' => false,
+                'error' => 'Impossible d’attacher les formateurs à la formation.',
+                'message' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function softSyncTrainers(Request $request, int $id): JsonResponse
+    {
+        $data = $request->validate([
+            'user_ids'   => 'required|array',
+            'user_ids.*' => 'integer|exists:users,id',
+        ]);
+
+        try {
+            return $this->trainingService->softSyncTrainers($id, $data['user_ids']);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'ok' => false,
+                'error' => 'Impossible de synchroniser les formateurs de la formation.',
+                'message' => $e->getMessage(),
+            ], 500);
+        }
+    }
+    public function syncTrainerTrainings(Request $request, int $projectId, int $userId): JsonResponse
+    {
+        $data = $request->validate([
+            'training_ids'   => 'present|array',
+            'training_ids.*' => 'integer|exists:training,id',
+        ]);
+
+        try {
+            return $this->trainingService->softSyncTrainingsForTrainer($projectId, $userId, $data['training_ids']);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'ok' => false,
+                'error' => 'Impossible de synchroniser les formations du formateur.',
+                'message' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+
 }

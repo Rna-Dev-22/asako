@@ -83,9 +83,15 @@ Route::group([
     Route::post('/', [ProjectController::class, 'createProject']);
     Route::put('/{id}', [ProjectController::class, 'updateProject']);
     Route::delete('/{id}', [ProjectController::class, 'deleteProject']);
+    Route::get('/{id}/cataloguebool', [ProjectController::class, 'getCataloguebool']);
+    Route::get('/{id}/cataloguename', [ProjectController::class, 'getNomCatalogue']);
+    Route::patch('/{id}/cataloguebool', [ProjectController::class, 'updateCataloguebool']);
+    Route::patch('/{id}/cataloguename', [ProjectController::class, 'updateCataloguename']);
+    Route::get('/catalogue/check/{name}', [ProjectController::class, 'checkCatalogueName']);
     Route::post('/{projectId}/members', [ProjectController::class, 'addMember']);
     Route::post('/{projectId}/members/{memberId}/resend-email', [ProjectController::class, 'resendEmail']);
     Route::get('/{projectId}/members', [ProjectController::class, 'getMembers']);
+    Route::get('/{projectId}/members/{memberId}' , [ProjectController::class, 'getMemberById']);
     Route::put('/{projectId}/members/{memberId}', [ProjectController::class, 'updateMember']);
     Route::delete('/{projectId}/members/{memberId}', [ProjectController::class, 'removeMember']);
     Route::get('/{projectId}/cash-registers-flow', [CashRegisterController::class, 'getCashRegisterFlowByProject']);
@@ -100,6 +106,8 @@ Route::group([
     Route::get('/{projectId}/remunerations-fixes-paginated', [RemunerationFixeController::class, 'getFilteredByProjectPaginated']);
     Route::get('/{projectId}/user-roles/{userId}', [ProjectController::class, 'getUserRolesInProject']);
     Route::get('{projectId}/members-filtered', [ProjectController::class, 'getFilteredAndPaginatedMembers']);
+    Route::get('/{projectId}/trainers/{userId}/trainings', [TrainingController::class, 'getTrainerTrainingsByUser']);
+    Route::post('/{projectId}/trainers/{userId}/trainings/sync', [TrainingController::class, 'syncTrainerTrainings']);
 
 });
 
@@ -171,9 +179,10 @@ Route::group([
     Route::get('/', [CashMovementController::class, 'getCashMovement']);
     Route::get('/options', [CashMovementController::class, 'getAllCashMovementOptionByProject']);
     Route::get('/filtered', [CashMovementController::class, 'getFilteredCashMovementByProject']);
+    Route::get('/products', [CashMovementController::class, 'getAllProductsByProject']);
+    Route::delete('/{cashMovementId}', [CashMovementController::class, 'deleteCashMovement']);
     Route::get('/{cashMovementId}', [CashMovementController::class, 'getCashMovementById']);
     Route::put('/{cashMovementId}', [CashMovementController::class, 'updateCashMovement']);
-    Route::delete('/{cashMovementId}', [CashMovementController::class, 'deleteCashMovement']);
 });
 
 Route::group([
@@ -263,6 +272,9 @@ Route::group([
     Route::get('/filtered', [TrainingController::class, 'getFilteredTrainings']);
     Route::get('/{id}/with-students', [TrainingController::class, 'showWithStudents']);
     Route::post('/{id}/students/bulk-attach', [TrainingController::class, 'bulkAttachStudents']);
+    Route::get('/{id}/with-trainers', [TrainingController::class, 'showWithTrainers']);
+    Route::post('/{id}/trainers/bulk-attach', [TrainingController::class, 'bulkAttachTrainers']);
+    Route::post('/{id}/trainers/sync', [TrainingController::class, 'softSyncTrainers']);
     Route::get('/{id}', [TrainingController::class, 'show']);
     Route::put('/{id}', [TrainingController::class, 'update']);
     Route::delete('/{id}', [TrainingController::class, 'destroy']);

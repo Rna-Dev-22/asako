@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\StudentTraining;
+use App\Models\TrainerTraining;
 
 class Training extends Model
 {
@@ -56,5 +57,28 @@ class Training extends Model
           ->using(StudentTraining::class)
           ->withPivot(['created_at','updated_at','deleted_at'])
           ->withTimestamps();
+    }
+
+    public function trainers()
+    {
+        return $this->belongsToMany(User::class, 'trainer_training', 'training_id', 'user_id')
+            ->using(TrainerTraining::class)
+            ->withPivot(['created_at','updated_at','deleted_at'])
+            ->withTimestamps()
+            ->wherePivotNull('deleted_at');
+    }
+
+    public function trainersWithTrashedPivot()
+    {
+        return $this->belongsToMany(User::class, 'trainer_training', 'training_id', 'user_id')
+            ->using(TrainerTraining::class)
+            ->withPivot(['created_at','updated_at','deleted_at'])
+            ->withTimestamps();
+    }
+
+    public function trainersWhoAreTrainersRoleOnly()
+    {
+        return $this->trainers()
+            ->whereHas('roles', fn($q) => $q->where('roles.id', 5));
     }
 }

@@ -3,6 +3,14 @@ import { useParams } from "react-router-dom";
 import projectService from "services/projectService";
 import notifyService from "services/notifyService";
 import "../../../assets/css/projects/cashing/parametreRemuneration.scss";
+import dashboardService from "services/dashboardService";
+import cashingService from "services/cashingService";
+import { Card } from "react-bootstrap";
+import { formatMGA } from "utils/NumberFormatter";
+import DeleteProjectById from "components/projects/projectbyId/DeleteProject";
+import ModifyProjectById from "components/projects/projectbyId/UpdateProject";
+import AddProjectId from "components/projects/projectbyId/AddProjectId";
+import CatalogueForm from "components/projects/Catalogue";
 
 const ParametreRemuneration = () => {
   const { projectId } = useParams();
@@ -12,23 +20,43 @@ const ParametreRemuneration = () => {
   const [remunerationTypeId, setRemunerationTypeId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [filteredProject, setFilteredProject] = useState({});
+  const [thisproject, setthisproject] = useState({});
+  const [projectInformation, setProjectInformation] = useState({
+    membersnumber: 0,
+    ordersnumber: 0,
+    totalcaissing: 0
+  });
 
-  // Charger le nom du projet + type de rémunération actuel
   useEffect(() => {
     if (projectId) {
       setLoading(true);
       setError("");
       Promise.all([
         projectService.getProjectById(projectId),
-        projectService.getRemunerationType(projectId)
+        projectService.getRemunerationType(projectId),
+        dashboardService.getNbOrderInProject(projectId),
+        dashboardService.getNbMemberInProject(projectId),
+        cashingService.getProjectFlow(projectId),
+        projectService.getClientConnectedProject()
       ])
-        .then(([project, remunerationType]) => {
-          setProjectName(project.name);          
+        .then(([project, remunerationType, ordersResult, membersResult, cashingResult, result]) => {
+          setProjectName(project.name);
+
           setRemunerationTypeId(
             remunerationType && remunerationType.remuneration_type_id !== undefined
               ? Number(remunerationType.remuneration_type_id)
               : null
           );
+
+          setProjectInformation({
+            membersnumber: membersResult,
+            ordersnumber: ordersResult,
+            totalcaissing: cashingResult?.total_profit ?? 0,
+          });
+          const filtered = result.projects.find(p => p.id === Number(projectId)) || {};
+          setFilteredProject(filtered);
+          setthisproject(filtered);
         })
         .catch(() => {
           setError("Erreur lors de la récupération du projet ou du type de rémunération.");
@@ -40,8 +68,7 @@ const ParametreRemuneration = () => {
     }
   }, [projectId]);
 
-  // Handler pour changer le type de rémunération
-  const handleChange = async (typeId) => {    
+  const handleChange = async (typeId) => {
     if (Number(remunerationTypeId) === Number(typeId)) return;
     setSaving(true);
     setSuccess(false);
@@ -58,79 +85,127 @@ const ParametreRemuneration = () => {
   };
 
   return (
-   <div className="row">
-  <div className="col-12">
-    <div className="param-remu-container wide">
-      <div className="param-remu-block p-4 p-md-5">
-        <div className="param-remu-header h3 mb-3">Type de rémunération</div>
-        <hr className="param-remu-separator my-2" />
-        {loading ? (
-          <div className="text-center py-2">
-            <div className="spinner-border text-primary" role="status"></div>
+    <div className="row">
+      <div className="col-12">
+        <div className=" rounded p-0 mb-3">
+          <div className="row text-right">
+            <div className="col-md-4 mb-3 mb-md-0">
+              <div className="bg-white p-3 border rounded shadow-sm">
+                <h5 className="mb-2">Nombre</h5>
+                <p className="fw-bold mb-0 text-end text-purple">
+                  {projectInformation.membersnumber}
+                </p>
+              </div>
+            </div>
+
+            <div className="col-md-4 mb-3 mb-md-0">
+              <div className="bg-white p-3 border rounded shadow-sm">
+                <h5 className="mb-2">Nombres de commandes</h5>
+                <p className="fw-bold mb-0 text-end text-purple">
+                  {projectInformation.ordersnumber}
+                </p>
+              </div>
+            </div>
+
+            <div className="col-md-4">
+              <div className="bg-white p-3 border rounded shadow-sm">
+                <h5 className="mb-2">Caisse total (en Ar)</h5>
+                <p className="fw-bold mb-0 text-end text-purple">
+                  {formatMGA(projectInformation.totalcaissing)}
+                </p>
+              </div>
+            </div>
           </div>
-        ) : error ? (
-          <p className="param-remu-error text-danger">{error}</p>
-        ) : (
-          <>
-            <div className="param-remu-question mb-3">
-              Comment <span className="param-remu-projectname fw-bold">{projectName}</span> rémunèrera‑t‑il ses employés&nbsp;?
+        </div>
+        <div className="bg-white rounded shadow-sm p-4 mb-3">
+          <Card className="project">
+            <Card.Header>
+              <div className="d-flex justify-content-between align-items-center">
+                <h4 className="mb-0">
+                  <span>Nom :</span>{" "}
+                  <span className="text-purple-valeur">{filteredProject.name}</span>
+                </h4>
+                <ModifyProjectById data={thisproject}/>
+              </div>
+            </Card.Header>
+            <Card.Body>
+              <h6>
+                Type de projet : <span className="text-purple-valeur">{filteredProject.project_type}</span>
+              </h6>
+              <h6><span>Description :</span></h6>
+              <div dangerouslySetInnerHTML={{ __html: filteredProject.description }} />
+            </Card.Body>
+          </Card>
+        </div>
+        <div className="bg-white rounded shadow-sm p-4">
+          <div className="h4 mb-3">Type de rémunération</div>
+          <hr className="my-2" />
+          {loading ? (
+            <div className="text-center py-2">
+              <div className="spinner-border text-primary" role="status"></div>
             </div>
+          ) : error ? (
+            <p className="text-danger">{error}</p>
+          ) : (
+            <>
+              <div className="mb-3">
+                Comment <span className="fw-bold">{projectName}</span> rémunèrera-t-il ses employés&nbsp;?
+              </div>
+              <div className="d-flex flex-column mt-3 gap-2">
+                <div className="form-check">
+                  <input
+                    className="form-check-input"
+                    type="radio"
+                    name="remuneration"
+                    id="remu-fixe"
+                    value={1}
+                    checked={Number(remunerationTypeId) === 1}
+                    onChange={() => handleChange(1)}
+                    disabled={saving}
+                    style={{ cursor: "pointer" }}
+                  />
+                  <label className="form-check-label" htmlFor="remu-fixe" style={{ cursor: "pointer" }}>
+                    Par un salaire fixe
+                  </label>
+                </div>
 
-            <div className="param-remu-radio-group d-flex gap-4 align-items-center flex-wrap">
-              <div className="form-check">
-                <input
-                  className="form-check-input"
-                  type="radio"
-                  name="remuneration"
-                  id="remu-fixe"
-                  style={{ cursor: "pointer" }}
-                  value={1}
-                  checked={Number(remunerationTypeId) === 1}
-                  onChange={() => handleChange(1)}
-                  disabled={saving}
-                />
-                <label className="form-check-label"
-                style={{ cursor: "pointer" }} 
-                htmlFor="remu-fixe">
-                  Par un salaire fixe
-                </label>
+                <div className="form-check">
+                  <input
+                    className="form-check-input"
+                    type="radio"
+                    name="remuneration"
+                    id="remu-variable"
+                    value={2}
+                    checked={Number(remunerationTypeId) === 2}
+                    onChange={() => handleChange(2)}
+                    disabled={saving}
+                    style={{ cursor: "pointer" }}
+                  />
+                  <label className="form-check-label" htmlFor="remu-variable" style={{ cursor: "pointer" }}>
+                    Par point (variable)
+                  </label>
+                </div>
               </div>
 
-              <div className="form-check gap-3 formCheck">
-                <input
-                  className="form-check-input"
-                  type="radio"
-                  name="remuneration"
-                  id="remu-variable"
-                  style={{ cursor: "pointer" }}
-                  value={2}
-                  checked={Number(remunerationTypeId) === 2}
-                  onChange={() => handleChange(2)}
-                  disabled={saving}
-                />
-                <label
-                  className="form-check-label gap-3"
-                  style={{ cursor: "pointer" }}
-                  htmlFor="remu-variable"
-                >
-                  Par point (variable)
-                </label>
-              </div>
-            </div>
-
-            {saving && (
-              <div className="text-muted mt-3 d-flex align-items-center gap-2">
-                <span className="spinner-border spinner-border-sm"></span>
-                Modification en cours…
-              </div>
-            )}
-          </>
-        )}
+              {saving && (
+                <div className="text-muted mt-3 d-flex align-items-center gap-2">
+                  <span className="spinner-border spinner-border-sm"></span>
+                  Modification en cours…
+                </div>
+              )}
+            </>
+          )}
+        </div>
+        <div className="bg-white rounded shadow-sm p-4 mt-3">
+          <div className="h4 mb-3">Gestion de projet</div>
+          <div className="row">
+            <AddProjectId />
+            <DeleteProjectById data={thisproject} />
+          </div>
+        </div>
+        <CatalogueForm />
       </div>
     </div>
-  </div>
-</div>
-
   );
 };
 

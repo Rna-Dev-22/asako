@@ -23,6 +23,15 @@ class CashMovementRepository
         return $this->vCashMovementLib->find($cashMovementId);
     }
 
+    public function findAllProductsByProject(int $projectId) {
+        return $this->vCashMovementLib
+            ->where('project_id', $projectId)
+            ->select('product')
+            ->distinct()
+            ->orderBy('product')
+            ->pluck('product'); 
+    }
+
     public function findFilteredByProject(array $filters, int $projectId) : LengthAwarePaginator {
         $query = $this->vCashMovementLib->where('project_id', $projectId);
         if (isset($filters['member_id'])) {
@@ -40,7 +49,10 @@ class CashMovementRepository
                 $query->where('movement_date', '<=', $filters['end_date']);
             }
         }
-
+        if (isset($filters['product']) && !empty($filters['product'])) {
+            $query->where('product', 'like', '%' . $filters['product'] . '%');
+        }
+    
     $normalizeToArray = function($val) {
         if ($val === null) return [];
         return is_array($val) ? $val : [$val];

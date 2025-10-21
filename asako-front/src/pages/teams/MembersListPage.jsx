@@ -81,7 +81,7 @@ const MembersListPage = () => {
     const loadData = useCallback(() => {
       setOnLoad(true);
       teamService
-        .getMemberByProjectId(projectId)
+        .getMembersByProjectId(projectId)
         .then((result) => {
           const filteredMembers = isTrainersRoute
             ? result.filter((member) =>
@@ -173,7 +173,6 @@ const MembersListPage = () => {
                     canSeeAllSalaries={canSeeAllSalaries}
                     canModify={canSeeAllSalaries}                   
                     loadData={loadData}
-                    projectId={projectId}
                   />
                 </Col>
               ))}

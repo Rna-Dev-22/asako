@@ -6,6 +6,7 @@ use App\Mail\RegisterMail;
 use App\Models\Client;
 use App\Models\User;
 use App\Repositories\UserRepository;
+use App\Repositories\TrainingRepository;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -17,11 +18,13 @@ class UserService
 {
     protected $userRepository;
     protected $passwordResetService;
+    protected $trainingRepository;
 
-    public function __construct(UserRepository $userRepository, PasswordResetService $passwordResetService)
+    public function __construct(UserRepository $userRepository, PasswordResetService $passwordResetService, TrainingRepository $trainingRepository)
     {
         $this->userRepository = $userRepository;
         $this->passwordResetService = $passwordResetService;
+        $this->trainingRepository = $trainingRepository;
     }
 
 
@@ -131,6 +134,17 @@ class UserService
         return $this->userRepository->findByProject($projectId);
     }
 
+    public function getMemberByIdAndProject(int $userId, int $projectId) : ?User 
+    {
+        $user = $this->userRepository->findById($userId);
+        if(!$user){
+            return null;
+        }
+
+        $belongsToProject = $this->userRepository->isUserInProject($userId, $projectId);
+        return $belongsToProject ? $user : null;
+    }
+    
     public function getFilteredAndPaginatedMembersByProject(
         int $projectId,
         array $filters,
@@ -154,4 +168,37 @@ class UserService
         $this->userRepository->update($data, $userId);
     }
 
+    public function softSyncTrainerTrainings(int $projectId, int $userId, array $trainingIds): void
+    {
+        $this->trainingRepository->softSyncTrainingsForTrainer($projectId, $userId, $trainingIds);
+    }
+
+    public function getTrainersInProject(int $projectId, ?string $name = null): Collection
+    {
+        return $this->userRepository->findTrainersInProject($projectId, $name);
+    }
+
+    public function getTrainersInTraining(int $trainingId): Collection
+    {
+        return $this->userRepository->findTrainersInTraining($trainingId);
+    }
+
+    public function getTrainersInProjectNotInTraining(int $projectId, int $trainingId, ?string $name = null): Collection
+    {
+        return $this->userRepository->findTrainersInProjectNotInTraining($projectId, $trainingId, $name);
+    }
+
+    public function updateMemberAndSyncTrainings(int $projectId, int $userId, array $data) : void 
+    {
+        $trainingIds = $data['training_ids'] ?? null;
+        unset($data['training_ids']);
+
+        if (!empty($data)) {
+            $this->userRepository->update($data, $userId);
+        }
+
+        if (is_array($trainingIds)) {
+            $this->userRepository->softSyncTrainingsForTrainer($userId, $trainingIds);
+        }
+    }
 }
