@@ -192,7 +192,7 @@ class UserService
         unset($data['send_email']);
 
         // Détecter les changements
-        $changes = $this->detectChanges($userBefore, $data, $projectId, $currentProfilId, $currentStatus);
+        $changes = $this->detectChanges($userBefore, $data, $currentProfilId, $currentStatus);
 
         // Mettre à jour l'utilisateur
         $this->userRepository->update($data, $userId, $projectId);
@@ -213,7 +213,7 @@ class UserService
      * @param int|null $currentStatus Statut actuel dans le projet
      * @return array Liste des changements formatés pour l'email
      */
-    protected function detectChanges(User $userBefore, array $newData, int $projectId, ?int $currentProfilId, ?int $currentStatus): array
+    protected function detectChanges(User $userBefore, array $newData, ?int $currentProfilId, ?int $currentStatus): array
     {
         $changes = [];
         
@@ -423,7 +423,7 @@ class UserService
         unset($data['training_ids']);
 
         if (!empty($data)) {
-            $this->userRepository->update($data, $userId);
+            $this->userRepository->update($data, $projectId, $userId);
         }
 
         if (is_array($trainingIds)) {
