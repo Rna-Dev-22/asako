@@ -192,7 +192,7 @@ class UserService
         unset($data['send_email']);
 
         // Détecter les changements
-        $changes = $this->detectChanges($userBefore, $data, $projectId, $currentProfilId, $currentStatus);
+        $changes = $this->detectChanges($userBefore, $data, $currentProfilId, $currentStatus);
 
         // Mettre à jour l'utilisateur
         $this->userRepository->update($data, $userId, $projectId);
@@ -213,16 +213,10 @@ class UserService
      * @param int|null $currentStatus Statut actuel dans le projet
      * @return array Liste des changements formatés pour l'email
      */
-    protected function detectChanges(User $userBefore, array $newData, int $projectId, ?int $currentProfilId, ?int $currentStatus): array
+    protected function detectChanges(User $userBefore, array $newData, ?int $currentProfilId, ?int $currentStatus): array
     {
         $changes = [];
         
-        // DEBUG
-        \Log::info('=== DETECT CHANGES DEBUG ===');
-        \Log::info('Current Profil ID:', ['value' => $currentProfilId]);
-        \Log::info('Current Status:', ['value' => $currentStatus]);
-        \Log::info('New Data:', $newData);
-
         // Prénom
         if (array_key_exists('first_name', $newData)) {
             $oldFirstName = trim($userBefore->first_name ?? '');
@@ -322,8 +316,6 @@ class UserService
             sort($oldRoleIds);
             sort($newRoleIds);
             
-            \Log::info('Roles comparaison:', ['old' => $oldRoleIds, 'new' => $newRoleIds]);
-            
             if ($oldRoleIds !== $newRoleIds) {
                 $oldRoleNames = $userBefore->roles->pluck('name')->join(', ');
                 $newRoleNames = \App\Models\Role::whereIn('id', $newRoleIds)->pluck('name')->join(', ');
@@ -340,8 +332,6 @@ class UserService
         if (array_key_exists('profil_id', $newData)) {
             $oldProfilId = $currentProfilId ? (int)$currentProfilId : null;
             $newProfilId = $newData['profil_id'] ? (int)$newData['profil_id'] : null;
-            
-            \Log::info('Profil comparaison:', ['old' => $oldProfilId, 'new' => $newProfilId]);
             
             if ($oldProfilId !== $newProfilId) {
                 $oldProfilName = $oldProfilId ? (\App\Models\Profil::find($oldProfilId)?->name ?? '-') : '-';
@@ -360,8 +350,6 @@ class UserService
             $oldStatus = $currentStatus !== null ? (int)$currentStatus : 1;
             $newStatus = (int)$newData['status'];
             
-            \Log::info('Status comparaison:', ['old' => $oldStatus, 'new' => $newStatus]);
-            
             if ($oldStatus !== $newStatus) {
                 $changes[] = [
                     'label' => 'Statut',
@@ -370,8 +358,6 @@ class UserService
                 ];
             }
         }
-
-        \Log::info('Changes detected:', $changes);
         
         return $changes;
     }
