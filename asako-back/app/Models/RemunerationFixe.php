@@ -28,6 +28,7 @@ class RemunerationFixe extends Model
         'status' => 'boolean',
         'year'   => 'integer',
         'month'  => 'integer',
+        'user_id' => 'integer',
     ];
 
     public function user()      { return $this->belongsTo(User::class); }
