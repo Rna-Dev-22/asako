@@ -62,7 +62,7 @@ export default function ProductPage() {
         fetchProjectName();
     }, [projectId]);
 
-    const fetchProjectName = async () => {
+    const fetchProjectName = async (projectId) => {
         try {
             const projectData = await projectService.getProjectById(projectId);
             setProjectName(projectData.name);
@@ -70,6 +70,7 @@ export default function ProductPage() {
             console.error("Erreur fetchProjectName:", err);
         }
     };
+
 
     const filtered = useMemo(() => {
         if (!debouncedQuery) return products;
@@ -147,6 +148,7 @@ export default function ProductPage() {
                     <InputGroup.Text id="search-icon">
                         <FontAwesomeIcon icon={faSearch} />
                     </InputGroup.Text>
+                    <InputGroup.Text id="search-icon">🔎</InputGroup.Text>
                     <Form.Control
                         placeholder="Rechercher par nom, désignation ou description..."
                         value={query}

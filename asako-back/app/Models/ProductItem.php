@@ -19,8 +19,7 @@ class ProductItem extends Model
         'prix_vente',
         'tva',
         'type_produit',
-        'nombre',
-        'delete_at'
+        'nombre'
     ];
 
     public function product()

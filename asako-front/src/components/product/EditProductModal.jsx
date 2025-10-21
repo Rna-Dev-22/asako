@@ -29,6 +29,7 @@ export default function EditProductModal({ show, onHide, product, onSuccess }) {
             type_produit: item.type_produit ?? "",
             nombre: item.nombre ?? ""
         });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [product]);
 
     const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
@@ -111,7 +112,7 @@ export default function EditProductModal({ show, onHide, product, onSuccess }) {
 
                 <Modal.Footer>
                     <Button variant="secondary" onClick={onHide} disabled={loading}>Annuler</Button>
-                    <Button className="asako-btn asako-btn-primary" type="submit" disabled={loading}>
+                    <Button variant="primary" type="submit" disabled={loading}>
                         {loading ? (<><Spinner animation="border" size="sm" /> En cours...</>) : "Enregistrer"}
                     </Button>
                 </Modal.Footer>

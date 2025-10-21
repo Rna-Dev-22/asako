@@ -62,6 +62,8 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                         className="bi bi-x-lg fs-4 ms-auto close-button-custom"
                         onClick={onHide}
                     ></i>
+                <Modal.Header closeButton>
+                    <Modal.Title>Ajouter un produit</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     {error && <div className="alert alert-danger">{error}</div>}
@@ -111,7 +113,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
 
                 <Modal.Footer>
                     <Button variant="secondary" onClick={onHide} disabled={loading}>Annuler</Button>
-                    <Button variant="primary" className="asako-btn asako-btn-primary" type="submit" disabled={loading}>
+                    <Button variant="primary" type="submit" disabled={loading}>
                         {loading ? (<><Spinner animation="border" size="sm" /> En cours...</>) : "Créer"}
                     </Button>
                 </Modal.Footer>
