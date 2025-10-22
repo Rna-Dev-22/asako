@@ -11,9 +11,6 @@ import projectService from "services/projectService";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import MemberLoader from "components/teams/MemberLoader.jsx";
 import "../../assets/css/teams/members-list.scss";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTimes, faSearch, faSpinner } from "@fortawesome/free-solid-svg-icons";
-
 
 
 const MembersListPage = () => {
@@ -191,7 +188,7 @@ const MembersListPage = () => {
                   onClick={() => setSearch("")}
                   type="button"
                 >
-                  ×
+                  <i className="bi bi-x clear-icon" />
                 </button>
               )}
             </div>

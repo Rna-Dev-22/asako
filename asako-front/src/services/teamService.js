@@ -309,10 +309,8 @@ const teamService = {
     }
     if (filters.year) params.set("year", Number(filters.year));
     if (filters.month) params.set("month", Number(filters.month));
-
     params.set("page", page);
     params.set("per_page", perPage);
-
     const axios = getAxiosInstance();
     const response = await axios.get(
       `/v1/projects/${projectId}/members-filtered?${params.toString()}`,
