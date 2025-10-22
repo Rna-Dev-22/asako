@@ -59,7 +59,7 @@ export default function ProductCardCustom({ product }) {
                     <span className="product-price">
                         <strong>{formatMGA(product.prix_vente)} Ar</strong>
                     </span>
-                    <Button className="asako-btn asako-btn-primary d-flex align-items-center gap-1">
+                    <Button className="asako-btn asako-btn-primary d-flex align-items-center product-commander">
                         <i className="bi bi-cart3" />
                         <span>Commander</span>
                     </Button>

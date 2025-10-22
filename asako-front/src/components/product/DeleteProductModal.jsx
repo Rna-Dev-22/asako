@@ -29,7 +29,7 @@ export default function DeleteProductModal({ show, onHide, product, onSuccess })
                 ></i>
             </Modal.Header>
             <Modal.Body>
-                Êtes-vous sûr de vouloir supprimer le produit <strong>"{product.designation}"</strong> ?
+                Êtes-vous sûr de vouloir supprimer ce produit ?
             </Modal.Body>
             <Modal.Footer>
                 <Button variant="secondary" onClick={onHide} disabled={loading}>Annuler</Button>

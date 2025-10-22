@@ -27,17 +27,21 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
     const textareaRef = useRef(null);
     const [nomTypeProduit, setNomTypeProduit] = useState("");
 
+
     useEffect(() => {
-        const fetchProducts = async () => {
-            try {
-                const data = await productService.getProductByProject(projectId);
-                setProducts(data);
-            } catch (err) {
-                console.error("Erreur fetchProducts:", err);
-            }
-        };
-        fetchProducts();
-    }, [projectId]);
+        if (show) {
+            fetchProducts();
+        }
+    }, [show, projectId]);
+
+    const fetchProducts = async () => {
+        try {
+            const data = await productService.getProductByProject(projectId);
+            setProducts(data);
+        } catch (err) {
+            console.error("Erreur fetchProducts:", err);
+        }
+    };
 
     useEffect(() => {
         const fetchNom = async () => {
@@ -79,6 +83,7 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
         e.preventDefault();
         if (!form.designation || form.designation.trim() === "" || form.designation === "<p><br></p>") {
             setError("La désignation est obligatoire");
+            notifyService.error("La désignation est obligatoire");
             return;
         }
         if (parseFloat(form.prix_achat) > parseFloat(form.prix_vente)) {
@@ -101,7 +106,7 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
             if (payload.nombre !== "") payload.nombre = parseInt(payload.nombre, 10);
             if (payload.type_produit !== "") payload.type_produit = parseInt(payload.type_produit, 10);
             await productService.updateProductItems(product.id, payload);
-            notifyService.success("produit modifié avec succes");
+            notifyService.success("produit modifié avec succès");
             onSuccess();
         } catch (err) {
             console.error(err);
@@ -154,7 +159,7 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                         <div className="row">
                             <div className="col-md-6 scrollable-quill-section">
                                 <Form.Group className="mb-2">
-                                    <Form.Label>Type de produit <FormRequired/></Form.Label>
+                                    <Form.Label>Type de produit <FormRequired /></Form.Label>
                                     <Form.Control
                                         list="product-options"
                                         name="name"
@@ -170,7 +175,7 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                                     </datalist>
                                 </Form.Group>
                                 <Form.Group className="mb-2">
-                                    <Form.Label>Désignation <FormRequired/> </Form.Label>
+                                    <Form.Label>Désignation <FormRequired /> </Form.Label>
                                     <ReactQuill
                                         theme="snow"
                                         className="bg-white"
@@ -209,21 +214,21 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                         </div>
                         <div className="row">
                             <div className="col mb-2">
-                                <Form.Label>Prix d'achat <FormRequired/></Form.Label>
+                                <Form.Label>Prix d'achat <FormRequired /></Form.Label>
                                 <Form.Control placeholder="Prix d'achat" name="prix_achat" max={99999999} value={form.prix_achat} type="number" min={0} step="any" onChange={handleChange} required />
                             </div>
                             <div className="col mb-2">
-                                <Form.Label>Prix de vente <FormRequired/></Form.Label>
+                                <Form.Label>Prix de vente <FormRequired /></Form.Label>
                                 <Form.Control placeholder="Prix de vente" name="prix_vente" type="number" max={99999999} min={0} step="any" value={form.prix_vente} onChange={handleChange} required />
                             </div>
                         </div>
                         <div className="row">
                             <div className="col mb-2">
-                                <Form.Label>TVA (%) <FormRequired/></Form.Label>
+                                <Form.Label>TVA (%) <FormRequired /></Form.Label>
                                 <Form.Control name="tva" placeholder="TVA" value={form.tva} type="number" min={0} max={100} step="any" onChange={handleChange} required />
                             </div>
                             <div className="col mb-2">
-                                <Form.Label>Nombre du produit en stock <FormRequired/></Form.Label>
+                                <Form.Label>Nombre du produit en stock <FormRequired /></Form.Label>
                                 <Form.Control name="nombre" placeholder="Nombre du produit en stock" type="number" max={99999999} min={0} value={form.nombre} onChange={handleChange} required />
                             </div>
                         </div>
