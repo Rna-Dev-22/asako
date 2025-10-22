@@ -351,3 +351,50 @@
   }
 }
 
+.search-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 250px;
+
+  input.form-control {
+    width: 100%;
+    padding: 6px 30px 6px 30px;
+    border-radius: 20px;
+    font-size: 14px;
+    outline: none;
+
+    &:focus {
+      border-color: var(--primary-color);
+
+    }
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+  color: var(--primary-color);
+
+    pointer-events: none;
+  }
+
+  .clear-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    font-size: 16px;
+  color: var(--primary-color);
+
+    cursor: pointer;
+
+    &:hover {
+      color: var(--font-color);
+
+    }
+  }
+}

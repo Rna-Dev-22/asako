@@ -15,10 +15,10 @@ const teamService = {
   },
 
   resendMemberEmail: async (memberId, projectId) => {
-      const response = await getAxiosInstance().post(
-        `v1/projects/${projectId}/members/${memberId}/resend-email`
-      );
-      return response.data;
+    const response = await getAxiosInstance().post(
+      `v1/projects/${projectId}/members/${memberId}/resend-email`
+    );
+    return response.data;
   },
 
 
@@ -258,10 +258,20 @@ const teamService = {
     return response.data;
   },
 
-  getStudentById: async (projectId, studentId) => {
-    const response = await getAxiosInstance().get(
-      `/v1/projects/${projectId}/students/${studentId}`
-    );
+  getMembersByProjectId: async (projectId) => {
+    const response = await getAxiosInstance().get(`/v1/projects/${projectId}/members`);
+    return response.data;
+  },
+
+  searchUsers: async (query) => {
+    const response = await getAxiosInstance().get("/v1/trainings/users/search", {
+      params: { query },
+    });
+    return response.data;
+  },
+
+  getAllRole: async () => {
+    const response = await getAxiosInstance().get("/v1/roles");
     return response.data;
   },
 
@@ -297,6 +307,7 @@ const teamService = {
       }
     );
   },
+
 };
 
 export default teamService;

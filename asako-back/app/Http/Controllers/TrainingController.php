@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\TrainingService;
+use App\Models\User;
+use App\Models\Training;
 use Illuminate\Http\Request;
+use App\Services\TrainingService;
 use Illuminate\Http\JsonResponse;
 
 class TrainingController extends Controller
@@ -219,5 +221,34 @@ class TrainingController extends Controller
         }
     }
 
+    public function searchUsers(Request $request)
+    {
+        try {
+            $query = $request->input('query');
 
+            if (!$query) {
+                return response()->json([
+                    'ok' => false,
+                    'message' => 'Le paramètre "query" est requis.'
+                ], 400);
+            }
+
+            $users = User::where('first_name', 'like', "%{$query}%")
+                ->orWhere('last_name', 'like', "%{$query}%")
+                ->orWhere('contact', 'like', "%{$query}%")
+                ->get();
+
+            return response()->json([
+                'ok' => true,
+                'count' => $users->count(),
+                'data' => $users
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Une erreur est survenue lors de la recherche des utilisateurs.',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
 }

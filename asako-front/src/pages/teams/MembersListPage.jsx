@@ -11,6 +11,10 @@ import projectService from "services/projectService";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import MemberLoader from "components/teams/MemberLoader.jsx";
 import "../../assets/css/teams/members-list.scss";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faTimes, faSearch, faSpinner } from "@fortawesome/free-solid-svg-icons";
+
+
 
 const MembersListPage = () => {
   const { projectId } = useParams();
@@ -73,14 +77,40 @@ const MembersListPage = () => {
 
   const [members, setMembers] = useState([]);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all"); // <-- nouveau état
+  const [statusFilter, setStatusFilter] = useState("all");
   const [onAddLoad, setOnAddLoad] = useState(false);
   const [onLoad, setOnLoad] = useState(true);
+
+  const [searchResults, setSearchResults] = useState([]);
+  const [loading, setLoading] = useState(false);
 
   const [optionData, setOptionData] = useState({
     roles: [],
     profils: [],
   });
+
+  const handleSearch = async (query) => {
+    if (!query) {
+      setSearchResults([]);
+      return;
+    }
+    setLoading(true);
+    try {
+      const data = await teamService.searchUsers(query);
+      setSearchResults(data);
+    } catch (error) {
+      console.error("Erreur lors de la recherche :", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const delay = setTimeout(() => handleSearch(search), 300);
+    return () => clearTimeout(delay);
+  }, [search]);
+
+
 
   const loadData = useCallback(() => {
     setOnLoad(true);
@@ -89,10 +119,10 @@ const MembersListPage = () => {
       .then((result) => {
         const filteredMembers = isTrainersRoute
           ? result.filter((member) =>
-              member.roles?.some(
-                (role) => role.name?.toLowerCase() === "formateur"
-              )
+            member.roles?.some(
+              (role) => role.name?.toLowerCase() === "formateur"
             )
+          )
           : result;
         setMembers(filteredMembers);
       })
@@ -134,6 +164,7 @@ const MembersListPage = () => {
       return true;
     });
 
+
   return (
     <div className="members-list-container">
       <div className="row page-title-header">
@@ -144,15 +175,24 @@ const MembersListPage = () => {
               <span>{isTrainersRoute ? "formateurs" : "responsables"}</span>
             </h1>
 
-            {/* Barre de recherche */}
-            <div className="search-container">
+            <div className="search-wrapper">
+              <i className="bi bi-search search-icon"></i>
               <input
                 type="text"
                 className="form-control"
-                placeholder="Recherche nom, prénom, numéro..."
+                placeholder="Rechercher par nom, prénom, téléphone..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
+              {search && (
+                <button
+                  className="clear-btn"
+                  onClick={() => setSearch("")}
+                  type="button"
+                >
+                  ×
+                </button>
+              )}
             </div>
 
             {/* Filtre status */}
