@@ -3,30 +3,25 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Product;
-use App\Models\ProductItem;
-use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
+use App\Repositories\ProductCustomRepository;
 
 class ProductCustomController extends Controller
 {
+    protected $repository;
+
+    public function __construct(productCustomRepository $repository)
+    {
+        $this->repository = $repository;
+    }
+
     public function index()
     {
-        $products = Product::with('productItem')
-            ->whereNull('delete_at')
-            ->get();
-
-        return response()->json($products, 200);
+        return response()->json($this->repository->getAll(), 200);
     }
 
     public function show($id)
     {
-        $product = Product::with('productItem')
-            ->where('id', $id)
-            ->whereNull('delete_at')
-            ->firstOrFail();
-
-        return response()->json($product, 200);
+        return response()->json($this->repository->findById($id), 200);
     }
 
     public function store(Request $request)
@@ -34,70 +29,40 @@ class ProductCustomController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:100',
             'project_id' => 'required|integer|exists:projects,id',
-            'designation' => 'required|string',
-            'prix_achat' => 'required|numeric',
-            'prix_vente' => 'required|numeric',
-            'tva' => 'numeric|min:0',
-            'type_produit' => 'nullable|string',
-            'nombre' => 'integer|min:0'
         ]);
 
-        $item = ProductItem::create($request->only([
-            'designation','description','prix_achat','prix_vente','tva','type_produit','nombre'
-        ]));
-
-        $product = Product::create([
-            'name' => $request->name,
-            'project_id' => $request->project_id,
-            'product_id' => $item->id
-        ]);
-
-        return response()->json([
-            'product' => $product,
-            'item' => $item
-        ], 201);
+        $result = $this->repository->create($validated);
+        return response()->json($result, 201);
     }
 
     public function getProductsByProject($projectId)
     {
-        $products = Product::with('productItem')
-            ->where('project_id', $projectId)
-            ->whereNull('delete_at')          
-            ->get();
-
-        return response()->json($products, 200);
+        return response()->json($this->repository->getByProjectId($projectId), 200);
     }
 
     public function update(Request $request, $id)
     {
-        $product = Product::with('productItem')->findOrFail($id);
+        $validated = $request->validate([
+            'name' => 'required|string|max:100',
+        ]);
 
-        $product->update($request->only(['name', 'project_id']));
-
-        if ($product->productItem) {
-            $product->productItem->update($request->only([
-                'designation','description','prix_achat','prix_vente','tva','type_produit','nombre'
-            ]));
-        }
-
-        return response()->json($product->load('productItem'), 200);
+        $product = $this->repository->update($id, $validated);
+        return response()->json($product, 200);
     }
 
     public function destroy($id)
     {
-        $product = Product::with('productItem')->findOrFail($id);
-        $now = Carbon::now();
-        $updates = ['delete_at' => $now];
-        
-        $product->update($updates);
-
-        $product->refresh(); 
-
-        if ($product->productItem) {
-            $product->productItem->update($updates);
-        }
-
+        $this->repository->softDelete($id);
         return response()->json(['message' => 'Produit supprimé (soft delete)'], 200);
+    }
+
+    public function searchByProject(Request $request, $projectId)
+    {
+        $query = $request->query('q', ''); 
+        
+        $products = $this->repository->searchByProject($projectId, $query);
+
+        return response()->json($products, 200);
     }
 
 

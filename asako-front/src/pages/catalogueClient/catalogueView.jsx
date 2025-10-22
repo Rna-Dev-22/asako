@@ -1,0 +1,270 @@
+import React, { useEffect, useState } from "react";
+import productService from "services/productService";
+import AdvancedFilterModal from "pages/catalogueClient/AdvancedFilterModal";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faTimes, faSearch, faSpinner, faFilter } from "@fortawesome/free-solid-svg-icons";
+import {
+    Container, Row, Col, Button, Form, InputGroup
+} from "react-bootstrap";
+import ProductLoader from "components/product/ProductLoader";
+import "../../assets/styles/components/_searchproduct.scss"
+import ProductCardCustom from "components/product/ProductCardCustom";
+import "../../assets/styles/components/_catalogueView.scss";
+
+export default function CatalogueView({ idProjet }) {
+    const [minPrice, setMinPrice] = useState("");
+    const [maxPrice, setMaxPrice] = useState("");
+
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(false);
+
+    const [query, setQuery] = useState("");
+    const [selectedTypes, setSelectedTypes] = useState([]);
+    const [filters, setFilters] = useState(null);
+
+    const [productTypes, setProductTypes] = useState([]);
+
+    const [showAdvanced, setShowAdvanced] = useState(false);
+
+    const [queryTypeProduct, setQueryTypeProduct] = useState("");
+    let searchTimeout;
+
+    const [cartCount, setCartCount] = useState(3);
+
+    useEffect(() => {
+        fetchProducts();
+        fetchProductTypes();
+    }, [idProjet]);
+
+    useEffect(() => {
+        fetchFilteredProducts({
+            texte: query,
+            prix_min: minPrice,
+            prix_max: maxPrice,
+            type_produits: selectedTypes
+        });
+    }, [query, minPrice, maxPrice, selectedTypes]);
+
+
+    const fetchProducts = async () => {
+        setLoading(true);
+        try {
+            let data = await productService.getProductitembyidproject(idProjet);
+            setProducts(Array.isArray(data) ? data : []);
+        } catch (err) {
+            console.error("Erreur fetchProducts:", err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const fetchProductTypes = async () => {
+        try {
+            const data = await productService.getProductValideByProject(idProjet);
+            setProductTypes(data);
+        } catch (err) {
+            console.error("Erreur fetchProductTypes:", err);
+        }
+    };
+
+    const fetchFilteredProducts = async () => {
+        setLoading(true);
+        try {
+            const data = await productService.getProductItemFilter(idProjet, {
+                texte: query || '',
+                prix_min: minPrice || 0,
+                prix_max: maxPrice || 100000000,
+                type_produits: selectedTypes || []
+            });
+            setProducts(Array.isArray(data) ? data : []);
+        } catch (err) {
+            console.error("Erreur fetchFilteredProducts:", err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const totalCount = products.length;
+
+
+    const handleSearchChange = async (value) => {
+        setQuery(value);
+        await fetchFilteredProducts();
+    };
+
+    const handleApplyFilters = async (filters) => {
+        setFilters(filters);
+        setQuery(filters.search);
+        setSelectedTypes(filters.types);
+        setMinPrice(filters.minPrice);
+        setMaxPrice(filters.maxPrice);
+        await fetchFilteredProducts();
+    };
+
+    const handleCheckboxChange = async (id) => {
+        const newSelected = selectedTypes.includes(id)
+            ? selectedTypes.filter((t) => t !== id)
+            : [...selectedTypes, id];
+
+        setSelectedTypes(newSelected);
+        setFilters((prev) => ({ ...prev, types: newSelected }));
+        await fetchFilteredProducts();
+    };
+
+
+
+    const clearSearch = () => {
+        setQuery("");
+        fetchProducts();
+    };
+
+    const handleSearch = (value) => {
+        setQueryTypeProduct(value);
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(async () => {
+            if (value.trim() === "") {
+                fetchProductTypes();
+                return;
+            }
+            try {
+                const data = await productService.getProductsFilterByprojectId(idProjet, value);
+                setProductTypes(data);
+            } catch (err) {
+                console.error("Erreur lors de la recherche :", err);
+            }
+        }, 500);
+    };
+
+    const clearSearchTypeProduct = () => {
+        setQuery("");
+        fetchProductTypes();
+    };
+
+    return (
+        <div className="mx-3 my-3">
+            <div className="bg-white pt-3 mb-3 border border-2 rounded">
+                <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mx-3">
+                    <strong>Types de produit :</strong>
+                    <div className="products-search-box">
+                        <div className="products-search-wrapper">
+                            <input
+                                type="text"
+                                className="form-control"
+                                placeholder="Rechercher un type de produit ..."
+                                value={queryTypeProduct}
+                                onChange={(e) => handleSearch(e.target.value)}
+                            />
+
+                            {queryTypeProduct.length === 0 && (
+                                <i className="bi bi-search search-icon" />
+                            )}
+
+                            {queryTypeProduct.length > 0 && (
+                                <button
+                                    className="clear-search-btn"
+                                >
+                                    <i className="bi bi-x clear-icon" onClick={clearSearchTypeProduct} />
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                </div>
+                <div className="overflow-auto mx-3 mb-3 align-items-center">
+                    <div className="row row-cols-4 g-4 flex-nowrap">
+                        {productTypes.map((type) => (
+                            <div key={type.id} className="col">
+                                <Form.Check
+                                    type="checkbox"
+                                    id={`type-${type.id}`}
+                                    label={type.name}
+                                    checked={selectedTypes.includes(type.id)}
+                                    onChange={() => handleCheckboxChange(type.id)}
+                                    className="custom-type-checkbox"
+                                />
+                            </div>
+                        ))}
+
+                    </div>
+                </div>
+            </div>
+
+            <div className="d-flex justify-content-between align-items-center mb-3">
+                <div className="products-search-box">
+                    <div className="products-search-wrapper">
+                        <input
+                            type="text"
+                            className="form-control"
+                            placeholder="Rechercher par désignation ou description..."
+                            value={query}
+                            onChange={(e) => {
+                                handleSearchChange(e.target.value);
+                            }}
+                        />
+
+                        {query.length === 0 && (
+                            <i className="bi bi-search search-icon" />
+                        )}
+
+                        {query.length > 0 && (
+                            <button
+                                className="clear-search-btn"
+                            >
+                                <i className="bi bi-x clear-icon" onClick={clearSearch} />
+                            </button>
+                        )}
+                    </div>
+                </div>
+                <Button className="asako-btn asako-btn-primary d-flex align-items-center gap-2" onClick={() => setShowAdvanced(true)}>
+                    <FontAwesomeIcon icon={faFilter} />
+                    <span>Filtre avancé</span>
+                </Button>
+            </div>
+
+            {loading ? (
+                <Row>
+                    <Col md={3}><ProductLoader /></Col>
+                    <Col md={3}><ProductLoader /></Col>
+                    <Col md={3}><ProductLoader /></Col>
+                </Row>
+            ) : (
+                <>
+                    {totalCount === 0 ? (
+                        <div className="alert alert-info">Aucun produit trouvé.</div>
+                    ) : (
+                        <Row xs={1} md={2} lg={4} className="g-1">
+                            {products.map((prod) => (
+                                <Col key={prod.id}>
+                                    <ProductCardCustom product={prod} />
+                                </Col>
+                            ))}
+                        </Row>
+                    )}
+                </>
+            )}
+            <AdvancedFilterModal
+                show={showAdvanced}
+                onHide={() => setShowAdvanced(false)}
+                onApply={(filters) => handleApplyFilters(filters)}
+                idProjet={idProjet}
+            />
+            <div className="floating-buttons">
+                <Button className="asako-btn asako-btn-primary-reverse">
+                    <i className="bi bi-person" />
+                    <span>Connexion</span>
+                </Button>
+                <div className="cart-btn-wrapper">
+                    <Button className="asako-btn asako-btn-primary position-relative">
+                        <i className="bi bi-cart3" />
+                        <span>Panier</span>
+                        {cartCount > 0 && (
+                            <span className="cart-badge">{cartCount}</span>
+                        )}
+                    </Button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+
+
