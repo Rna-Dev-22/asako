@@ -340,4 +340,18 @@
   display: block;
 }
 
+.member-profile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+
+  h2 {
+    margin: 0;
+  }
+
+  .all-members-btn {
+    height: 40px;
+  }
+}
 

@@ -5,6 +5,7 @@ import ReactQuill from "react-quill";
 import quillConfig from "config/quillConfig";
 import '../../assets/css/admin/project.scss';
 import 'react-quill/dist/quill.snow.css';
+import notifyService from "services/notifyService";
 
 const ModifyProjectModal = ({data, loadData, update}) => {
     const initialData = data;
@@ -18,15 +19,29 @@ const ModifyProjectModal = ({data, loadData, update}) => {
     });
     const quillModule = quillConfig.getQuillModuleForProject();
     const quillFormat = quillConfig.getQuillFormatForProject();
-    
-    
+      
     const [types, setTypes] = useState([]);
-
     useEffect(() => {
         projectService.getAllTypeProject()
-        .then(result => setTypes(result))
-        .catch(error => console.error(error));
-    }, []);
+        .then(result => {
+            setTypes(result);
+            if (data && Object.keys(data).length > 0) {
+                let typeId = data.project_type_id?.toString() || "";
+                if (!typeId && data.project_type) {
+                    const foundType = result.find(t => t.name === data.project_type);
+                    typeId = foundType ? foundType.id.toString() : "";
+                }
+                setType(typeId);
+            }
+        })
+        .catch(error => console.error("Error fetching project types:", error));
+
+        if (data && Object.keys(data).length > 0) {
+        setName(data.name || "");
+        setDescription(data.description || "");
+        setType(data.project_type_id?.toString() || "");
+    }
+}, [data]);
    
     const [show, setShow] = useState(false);
 
@@ -45,22 +60,44 @@ const ModifyProjectModal = ({data, loadData, update}) => {
     };
 
     const initValue = () => {
-        setName(initialData.name);
-        setDescription(initialData.description);
-        setType(initialData.type);
-        setErrors({});
+        setName(data.name);
+        setDescription(data.description);
+        let typeId = data.project_type_id?.toString() || "";
+        if (!typeId && data.project_type) {
+            const foundType = types.find(t => t.name === data.project_type);
+            typeId = foundType ? foundType.id.toString() : "";
+        }
+        setType(typeId);
+        setErrors({
+            name: [],
+            description: [],
+            type: []
+        });
     }
 
     const handleSubmit = (e) => {
         e.preventDefault();
         const data = {
             name: name,
-            description: description
+            description: description,
+            project_type_id: parseInt(type)
         };
         projectService.updateProject(data, initialData.id)
-        .then(() => {
-            update(data);
+        .then((updatedProject) => {
+            notifyService.success(
+            <div>
+                {`Le projet "${data.name}" a été mis à jour avec succès`}
+                <br />
+                Veuillez patienter... la page va se recharger
+            </div>,
+            { duration: 1000 }
+            );
+
+            update(updatedProject);
             setShow(false);
+            setTimeout(() => {
+                window.location.reload();
+            }, 3000);
         })
         .catch(error => setErrors(error.response.data.errors));
     }
@@ -68,8 +105,8 @@ const ModifyProjectModal = ({data, loadData, update}) => {
 
     return (
         <>
-            <button className="asako-btn-icon asako-btn-primary mr-2" onClick={handleShow}>
-                <i className="bi bi-gear-fill"></i>
+            <button className="asako-btn-primary-reverse" title="Modifier le projet" onClick={handleShow}>
+                <i className="bi bi-pencil-fill"></i>
             </button>
 
             <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal">
