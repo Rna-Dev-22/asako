@@ -36,6 +36,17 @@ const utilService = {
 
     isWithoutSpecialChar : (value) => {
         return /^[A-Za-z0-9_-]*$/.test(value);
+    },
+
+    truncateText : (text, maxLength) => {
+        if (!text || typeof text !== 'string' || maxLength < 3) {
+            return text; 
+        }
+        if (text.length <= maxLength) {
+            return text;
+        }
+        const truncatedLength = maxLength - 3; 
+        return text.substring(0, truncatedLength) + '...';
     }
 }
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import productService from "services/productService";
 import projectService from "services/projectService";
@@ -7,17 +7,18 @@ import AddProductModal from "components/product/AddProductModal";
 import EditProductModal from "components/product/EditProductModal";
 import DeleteProductModal from "components/product/DeleteProductModal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTimes,faSearch } from "@fortawesome/free-solid-svg-icons";
+import { faTimes, faSearch, faSpinner } from "@fortawesome/free-solid-svg-icons";
 import {
     Container,
     Row,
     Col,
     Button,
-    Spinner,
     Form,
     InputGroup,
     Pagination
 } from "react-bootstrap";
+import ProductModal from "components/product/ProductModal";
+import ProductLoader from "components/product/ProductLoader";
 
 export default function ProductPage() {
     const { projectId } = useParams();
@@ -32,11 +33,13 @@ export default function ProductPage() {
     const [pageSize, setPageSize] = useState(10);
 
     const [showAdd, setShowAdd] = useState(false);
+    const [showModal, setModal] = useState(false);
     const [editing, setEditing] = useState(null);
     const [deleting, setDeleting] = useState(null);
+    const [filtered, setFiltered] = useState([]);
 
     useEffect(() => {
-        const t = setTimeout(() => setDebouncedQuery(query.trim().toLowerCase()), 300);
+        const t = setTimeout(() => setDebouncedQuery(query.trim().toLowerCase()), 2000);
         return () => clearTimeout(t);
     }, [query]);
 
@@ -44,8 +47,8 @@ export default function ProductPage() {
         setLoading(true);
         try {
             let data = [];
-            if (productService.getProductbyidproject(projectId)) {
-                data = await productService.getProductbyidproject(projectId);
+            if (productService.getProductitembyidproject(projectId)) {
+                data = await productService.getProductitembyidproject(projectId);
             }
             setProducts(Array.isArray(data) ? data : []);
         } catch (err) {
@@ -59,10 +62,10 @@ export default function ProductPage() {
     useEffect(() => {
         if (!projectId) return;
         fetchProducts();
-        fetchProjectName();
+        fetchProjectName(projectId);
     }, [projectId]);
 
-    const fetchProjectName = async () => {
+    const fetchProjectName = async (projectId) => {
         try {
             const projectData = await projectService.getProjectById(projectId);
             setProjectName(projectData.name);
@@ -71,18 +74,27 @@ export default function ProductPage() {
         }
     };
 
-    const filtered = useMemo(() => {
-        if (!debouncedQuery) return products;
-        return products.filter((p) => {
-            const q = debouncedQuery;
-            if ((p.name || "").toLowerCase().includes(q)) return true;
-            const item = p.product_item;
-            if (!item) return false;
-            if ((item.designation || "").toLowerCase().includes(q)) return true;
-            if ((item.description || "").toLowerCase().includes(q)) return true;
-            return false;
-        });
-    }, [products, debouncedQuery]);
+
+    const fetchFiltered = async () => {
+        setLoading(true);
+        try {
+            let data = [];
+            if (!debouncedQuery) {
+                data = await productService.getProductitembyidproject(projectId);
+            } else {
+                data = await productService.getProductItemFilterByprojectId(projectId, debouncedQuery);
+            }
+            setFiltered(Array.isArray(data) ? data : []);
+        } catch (err) {
+            console.error("Erreur fetchFiltered:", err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        if (projectId) fetchFiltered();
+    }, [debouncedQuery, projectId]);
 
     const totalCount = filtered.length;
     const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
@@ -122,35 +134,57 @@ export default function ProductPage() {
 
     const handleAdded = () => {
         setShowAdd(false);
-        fetchProducts();
+        fetchFiltered();
     };
 
     const handleUpdated = () => {
         setEditing(null);
-        fetchProducts();
+        fetchFiltered();
     };
 
     const handleDeleted = () => {
         setDeleting(null);
-        fetchProducts();
+        fetchFiltered();
+    };
+
+    const closeProjectModal = () => {
+        setModal(false);
+        fetchFiltered();
     };
 
     return (
         <Container className="mt-4">
             <div className="d-flex justify-content-between align-items-center mb-3">
-                <h2>Produits du projet {projectName}</h2>
-                <Button className="asako-btn asako-btn-primary w-20" onClick={() => setShowAdd(true)}>Ajouter</Button>
+                <Button
+                    className="asako-btn asako-btn-primary w-50"
+                    onClick={() => setModal(true)}
+                    title="Gestion de type de produit"
+                >
+                    Gestion de type de produit
+                </Button>
+                <Button
+                    className="asako-btn asako-btn-primary w-20"
+                    onClick={() => setShowAdd(true)}
+                    title="Ajouter un nouveau produit"
+                >
+                    Ajouter
+                </Button>
             </div>
 
             <div className="mb-3 d-flex justify-content-between align-items-center">
-                <InputGroup style={{ maxWidth: 520 }}>
+                <InputGroup className="w-50">
                     <InputGroup.Text id="search-icon">
-                        <FontAwesomeIcon icon={faSearch} />
+                        {loading ? (
+                            <FontAwesomeIcon icon={faSpinner} spin />
+                        ) : (
+                            <FontAwesomeIcon icon={faSearch} />
+                        )}
                     </InputGroup.Text>
                     <Form.Control
                         placeholder="Rechercher par nom, désignation ou description..."
                         value={query}
                         onChange={(e) => {
+                            setLoading(true);
                             setQuery(e.target.value);
                             setPage(1);
                         }}
@@ -168,7 +202,6 @@ export default function ProductPage() {
                     <Form.Select
                         value={pageSize}
                         onChange={handlePageSizeChange}
-                        style={{ width: 120 }}
                         aria-label="Taille page"
                     >
                         <option value={3}>3 / page</option>
@@ -179,7 +212,19 @@ export default function ProductPage() {
             </div>
 
             {loading ? (
-                <div className="text-center py-5"><Spinner animation="border" /></div>
+                <>
+                    <Row>
+                        <Col md={3} >
+                            <ProductLoader />
+                        </Col>
+                        <Col md={3}>
+                            <ProductLoader />
+                        </Col>
+                        <Col md={3}>
+                            <ProductLoader />
+                        </Col>
+                    </Row>
+                </>
             ) : (
                 <>
                     {totalCount === 0 ? (
@@ -227,6 +272,13 @@ export default function ProductPage() {
                 onHide={() => setShowAdd(false)}
                 projectId={projectId}
                 onSuccess={handleAdded}
+            />
+
+            <ProductModal
+                show={showModal}
+                onHide={closeProjectModal}
+                projectId={projectId}
+                NameProject={projectName}
             />
 
             {editing && (

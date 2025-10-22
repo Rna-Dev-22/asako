@@ -1,0 +1,63 @@
+.loader-card {
+    .loader-animated {
+        position: relative;
+        overflow: hidden;
+        background: #e0e0e0;
+    }
+
+    .loader-image {
+        height: 180px;
+        width: 100%;
+        border-radius: 0.5rem;
+        background: #ddd;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .loader-line {
+        height: 12px;
+        border-radius: 4px;
+        background: #ddd;
+        margin-bottom: 8px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .loader-btn {
+        width: 40px;
+        height: 30px;
+        border-radius: 6px;
+        background: #ddd;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .loader-image,
+    .loader-line,
+    .loader-btn {
+        &:after {
+            content: "";
+            display: block;
+            position: absolute;
+            top: 0;
+            left: -150px;
+            height: 100%;
+            width: 150px;
+            background: linear-gradient(to right,
+                    transparent 0%,
+                    rgba(255, 255, 255, 0.4) 50%,
+                    transparent 100%);
+            animation: loading 1.2s infinite;
+        }
+    }
+}
+
+@keyframes loading {
+    0% {
+        left: -150px;
+    }
+
+    100% {
+        left: 100%;
+    }
+}

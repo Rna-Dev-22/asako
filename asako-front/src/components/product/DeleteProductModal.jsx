@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Modal, Button, Spinner } from "react-bootstrap";
 import productService from "services/productService";
 import "../../assets/styles/components/_productmodal.scss";
+import notifyService from "services/notifyService";
 
 export default function DeleteProductModal({ show, onHide, product, onSuccess }) {
     const [loading, setLoading] = useState(false);
@@ -9,13 +10,12 @@ export default function DeleteProductModal({ show, onHide, product, onSuccess })
     const handleDelete = async () => {
         setLoading(true);
         try {
-            await productService.deleteCustom(product.id);
+            await productService.deleteProductItems(product.id);
+            notifyService.success("produit supprimé avec succès");
             onSuccess();
         } catch (err) {
             console.error(err);
-            alert("Erreur lors de la suppression");
-        } finally {
-            setLoading(false);
+            notifyService.error("erreur lors de la supprission")
         }
     };
 
@@ -29,7 +29,7 @@ export default function DeleteProductModal({ show, onHide, product, onSuccess })
                 ></i>
             </Modal.Header>
             <Modal.Body>
-                Êtes-vous sûr de vouloir supprimer le produit <strong>"{product?.name}"</strong> ?
+                Êtes-vous sûr de vouloir supprimer le produit <strong>"{product.designation}"</strong> ?
             </Modal.Body>
             <Modal.Footer>
                 <Button variant="secondary" onClick={onHide} disabled={loading}>Annuler</Button>
