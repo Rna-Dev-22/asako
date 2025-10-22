@@ -19,6 +19,7 @@ import {
 } from "react-bootstrap";
 import ProductModal from "components/product/ProductModal";
 import ProductLoader from "components/product/ProductLoader";
+import "../../../assets/styles/components/_searchproduct.scss";
 
 export default function ProductPage() {
     const { projectId } = useParams();
@@ -73,7 +74,6 @@ export default function ProductPage() {
             console.error("Erreur fetchProjectName:", err);
         }
     };
-
 
     const fetchFiltered = async () => {
         setLoading(true);
@@ -153,152 +153,165 @@ export default function ProductPage() {
     };
 
     return (
-        <Container className="mt-4">
-            <div className="d-flex justify-content-between align-items-center mb-3">
-                <Button
-                    className="asako-btn asako-btn-primary w-50"
-                    onClick={() => setModal(true)}
-                    title="Gestion de type de produit"
-                >
-                    Gestion de type de produit
-                </Button>
-                <Button
-                    className="asako-btn asako-btn-primary w-20"
-                    onClick={() => setShowAdd(true)}
-                    title="Ajouter un nouveau produit"
-                >
-                    Ajouter
-                </Button>
-            </div>
-
-            <div className="mb-3 d-flex justify-content-between align-items-center">
-                <InputGroup className="w-50">
-                    <InputGroup.Text id="search-icon">
-                        {loading ? (
-                            <FontAwesomeIcon icon={faSpinner} spin />
-                        ) : (
-                            <FontAwesomeIcon icon={faSearch} />
-                        )}
-                    </InputGroup.Text>
-                    <Form.Control
-                        placeholder="Rechercher par nom, désignation ou description..."
-                        value={query}
-                        onChange={(e) => {
-                            setLoading(true);
-                            setQuery(e.target.value);
-                            setPage(1);
-                        }}
-                        aria-label="Recherche produits"
-                        aria-describedby="search-icon"
-                    />
-                    <Button variant="outline-secondary" onClick={() => { setQuery(""); setDebouncedQuery(""); }}>
-                        <FontAwesomeIcon icon={faTimes} />
-                    </Button>
-                </InputGroup>
-
-                <div className="ms-md-auto d-flex align-items-center gap-2">
-                    <small className="text-muted me-2">Résultats : <strong>{totalCount}</strong></small>
-
-                    <Form.Select
-                        value={pageSize}
-                        onChange={handlePageSizeChange}
-                        aria-label="Taille page"
+        <>
+            <div className="w-100">
+                <div className="d-flex justify-content-between align-items-center mb-2">
+                    <Button
+                        className="asako-btn asako-btn-primary w-100"
+                        onClick={() => setModal(true)}
+                        title="Gestion de type de produit"
                     >
-                        <option value={3}>3 / page</option>
-                        <option value={10}>10 / page</option>
-                        <option value={20}>20 / page</option>
-                    </Form.Select>
+                        Gestion de type de produit
+                    </Button>
                 </div>
-            </div>
+                <div className="d-flex justify-content-between align-items-center ">
+                    <h3>Produits</h3>
+                    <Button
+                        className="asako-btn asako-btn-primary"
+                        onClick={() => setShowAdd(true)}
+                        title="Ajouter un nouveau produit"
+                    >
+                        Ajouter un produit
+                    </Button>
+                </div>
+                <div className="mb-3 d-flex justify-content-between align-items-center">
+                    <div className="products-search-box">
+                        <div className="products-search-wrapper">
+                            <input
+                                type="text"
+                                className="form-control"
+                                placeholder="Rechercher par désignation ou description..."
+                                value={query}
+                                onChange={(e) => {
+                                    setLoading(true);
+                                    setQuery(e.target.value);
+                                    setPage(1);
+                                }}
+                            />
 
-            {loading ? (
-                <>
-                    <Row>
-                        <Col md={3} >
-                            <ProductLoader />
-                        </Col>
-                        <Col md={3}>
-                            <ProductLoader />
-                        </Col>
-                        <Col md={3}>
-                            <ProductLoader />
-                        </Col>
-                    </Row>
-                </>
-            ) : (
-                <>
-                    {totalCount === 0 ? (
-                        <div className="alert alert-info">Aucun produit trouvé.</div>
-                    ) : (
-                        <>
-                            <Row xs={1} md={2} lg={3} className="g-3">
-                                {currentItems.map((prod) => (
-                                    <Col key={prod.id}>
-                                        <ProductCard
-                                            product={prod}
-                                            onEdit={() => setEditing(prod)}
-                                            onDelete={() => setDeleting(prod)}
-                                        />
-                                    </Col>
-                                ))}
-                            </Row>
+                            {query.length === 0 && (
+                                <i className="bi bi-search search-icon" />
+                            )}
 
-                            <div className="d-flex justify-content-between align-items-center mt-3">
-                                <div>
-                                    <small className="text-muted">
-                                        Page {page} / {totalPages} — affichage {(startIndex + 1)}-{Math.min(startIndex + pageSize, totalCount)} sur {totalCount}
-                                    </small>
-                                </div>
+                            {query.length > 0 && (
+                                <button
+                                    className="clear-search-btn"
+                                    onClick={() => {
+                                        setQuery("");
+                                        setDebouncedQuery("");
+                                    }}
+                                >
+                                    <i className="bi bi-x clear-icon" />
+                                </button>
+                            )}
+                        </div>
+                    </div>
 
-                                <Pagination className="mb-0">
-                                    <Pagination.First onClick={() => handlePageClick(1)} disabled={page === 1} />
-                                    <Pagination.Prev onClick={() => handlePageClick(page - 1)} disabled={page === 1} />
-                                    {paginationRange().map((p) => (
-                                        <Pagination.Item key={p} active={p === page} onClick={() => handlePageClick(p)}>
-                                            {p}
-                                        </Pagination.Item>
+                    <div className="ms-md-auto d-flex align-items-center gap-2">
+                        <small className="text-muted me-2"><strong> Résultats : {totalCount}</strong></small>
+
+                        <Form.Select
+                            value={pageSize}
+                            onChange={handlePageSizeChange}
+                            aria-label="Taille page"
+                        >
+                            <option value={3}>3 / page</option>
+                            <option value={10}>10 / page</option>
+                            <option value={20}>20 / page</option>
+                        </Form.Select>
+                    </div>
+                </div>
+
+                {loading ? (
+                    <>
+                        <Row>
+                            <Col md={3} >
+                                <ProductLoader />
+                            </Col>
+                            <Col md={3}>
+                                <ProductLoader />
+                            </Col>
+                            <Col md={3}>
+                                <ProductLoader />
+                            </Col>
+                        </Row>
+                    </>
+                ) : (
+                    <>
+                        {totalCount === 0 ? (
+                            <div className="alert alert-info">Aucun produit trouvé.</div>
+                        ) : (
+                            <>
+                                <Row xs={1} md={2} lg={3} className="g-3">
+                                    {currentItems.map((prod) => (
+                                        <Col key={prod.id}>
+                                            <ProductCard
+                                                product={prod}
+                                                onEdit={() => setEditing(prod)}
+                                                onDelete={() => setDeleting(prod)}
+                                            />
+                                        </Col>
                                     ))}
-                                    <Pagination.Next onClick={() => handlePageClick(page + 1)} disabled={page === totalPages} />
-                                    <Pagination.Last onClick={() => handlePageClick(totalPages)} disabled={page === totalPages} />
-                                </Pagination>
-                            </div>
-                        </>
-                    )}
-                </>
-            )}
+                                </Row>
 
-            <AddProductModal
-                show={showAdd}
-                onHide={() => setShowAdd(false)}
-                projectId={projectId}
-                onSuccess={handleAdded}
-            />
 
-            <ProductModal
-                show={showModal}
-                onHide={closeProjectModal}
-                projectId={projectId}
-                NameProject={projectName}
-            />
+                                <div className="d-flex justify-content-between align-items-center mt-3">
+                                    <div>
+                                    </div>
+                                    <Pagination className="mb-0">
+                                        <Pagination.First onClick={() => handlePageClick(1)} disabled={page === 1} />
+                                        <Pagination.Prev onClick={() => handlePageClick(page - 1)} disabled={page === 1} />
+                                        {paginationRange().map((p) => (
+                                            <Pagination.Item key={p} active={p === page} onClick={() => handlePageClick(p)}>
+                                                {p}
+                                            </Pagination.Item>
+                                        ))}
+                                        <Pagination.Next onClick={() => handlePageClick(page + 1)} disabled={page === totalPages} />
+                                        <Pagination.Last onClick={() => handlePageClick(totalPages)} disabled={page === totalPages} />
+                                    </Pagination>
+                                </div>
+                            </>
+                        )}
+                    </>
+                )}
 
-            {editing && (
-                <EditProductModal
-                    show={!!editing}
-                    onHide={() => setEditing(null)}
-                    product={editing}
-                    onSuccess={handleUpdated}
+
+                <AddProductModal
+                    show={showAdd}
+                    onHide={() => setShowAdd(false)}
                     projectId={projectId}
+                    onSuccess={handleAdded}
                 />
-            )}
 
-            {deleting && (
-                <DeleteProductModal
-                    show={!!deleting}
-                    onHide={() => setDeleting(null)}
-                    product={deleting}
-                    onSuccess={handleDeleted}
+
+                <ProductModal
+                    show={showModal}
+                    onHide={closeProjectModal}
+                    projectId={projectId}
+                    NameProject={projectName}
                 />
-            )}
-        </Container>
+
+
+                {editing && (
+                    <EditProductModal
+                        show={!!editing}
+                        onHide={() => setEditing(null)}
+                        product={editing}
+                        onSuccess={handleUpdated}
+                        projectId={projectId}
+                    />
+                )}
+
+
+                {deleting && (
+                    <DeleteProductModal
+                        show={!!deleting}
+                        onHide={() => setDeleting(null)}
+                        product={deleting}
+                        onSuccess={handleDeleted}
+                    />
+                )}
+            </div>
+        </>
     );
 }

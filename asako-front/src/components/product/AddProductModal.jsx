@@ -44,16 +44,21 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
     const [applyTva, setApplyTva] = useState(false);
 
     useEffect(() => {
-        const fetchProducts = async () => {
-            try {
-                const data = await productService.getProductValideByProject(projectId);
-                setProducts(data);
-            } catch (err) {
-                console.error("Erreur fetchProducts:", err);
-            }
-        };
-        fetchProducts();
-    }, [projectId]);
+        if (show) {
+            fetchProducts();
+        }
+    }, [show, projectId]);
+
+
+    const fetchProducts = async () => {
+        try {
+            const data = await productService.getProductValideByProject(projectId);
+            setProducts(data);
+        } catch (err) {
+            console.error("Erreur fetchProducts:", err);
+        }
+    };
+
 
     const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -79,6 +84,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
         e.preventDefault();
         if (!form.designation || form.designation.trim() === "" || form.designation === "<p><br></p>") {
             setError("La désignation est obligatoire");
+            notifyService.error("La désignation est obligatoire");
             return;
         }
         if (parseFloat(form.prix_achat) > parseFloat(form.prix_vente)) {
@@ -109,7 +115,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
             };
             const res = await productService.createProductitem(payload);
             handleClose();
-            notifyService.success("produit ajouter avec succes");
+            notifyService.success("produit ajouter avec succès");
             setLoading(false);
             onSuccess(res);
             setShowAlert(false);
@@ -118,7 +124,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                 description: "",
                 prix_achat: "",
                 prix_vente: "",
-                tva: "",
+                tva: "0.00",
                 type_produit: "",
                 nombre: ""
             });

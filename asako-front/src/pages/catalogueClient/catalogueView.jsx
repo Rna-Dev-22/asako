@@ -25,6 +25,7 @@ export default function CatalogueView({ idProjet }) {
     const [productTypes, setProductTypes] = useState([]);
 
     const [showAdvanced, setShowAdvanced] = useState(false);
+    const [hasActiveFilters, sethasActiveFilters] = useState(false);
 
     const [queryTypeProduct, setQueryTypeProduct] = useState("");
     let searchTimeout;
@@ -140,9 +141,19 @@ export default function CatalogueView({ idProjet }) {
         fetchProductTypes();
     };
 
+    const clearFilters = async () => {
+        setQuery("");
+        setMinPrice("");
+        setMaxPrice("");
+        setSelectedTypes([]);
+        setFilters(null);
+        await fetchProducts();
+        sethasActiveFilters(false);
+    };
+
     return (
         <div className="mx-3 my-3">
-            <div className="bg-white pt-3 mb-3 border border-2 rounded">
+            <div className="bg-white pt-3 mb-2 border border-2 rounded">
                 <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mx-3">
                     <strong>Types de produit :</strong>
                     <div className="products-search-box">
@@ -214,10 +225,26 @@ export default function CatalogueView({ idProjet }) {
                         )}
                     </div>
                 </div>
-                <Button className="asako-btn asako-btn-primary d-flex align-items-center gap-2" onClick={() => setShowAdvanced(true)}>
-                    <FontAwesomeIcon icon={faFilter} />
-                    <span>Filtre avancé</span>
-                </Button>
+                <div className="d-flex align-items-center filtermood">
+                    <Button
+                        className="asako-btn asako-btn-primary d-flex align-items-center gap-2 btn-filtre-avance"
+                        onClick={() => setShowAdvanced(true)}
+                    >
+                        <FontAwesomeIcon icon={faFilter} />
+                        <span>Filtre avancé</span>
+                    </Button>
+
+                    {hasActiveFilters && (
+                        <Button
+                            className="asako-btn asako-btn-primary-reverse d-flex align-items-center gap-2 btn-filtre-avance"
+                            onClick={clearFilters}
+                        >
+                            <FontAwesomeIcon icon={faTimes} />
+                            <span>Annuler les filtres</span>
+                        </Button>
+                    )}
+                </div>
+
             </div>
 
             {loading ? (
@@ -231,13 +258,13 @@ export default function CatalogueView({ idProjet }) {
                     {totalCount === 0 ? (
                         <div className="alert alert-info">Aucun produit trouvé.</div>
                     ) : (
-                        <Row xs={1} md={2} lg={4} className="g-1">
+                        <div className="product-list-container">
                             {products.map((prod) => (
-                                <Col key={prod.id}>
+                                <div className="product-item" key={prod.id}>
                                     <ProductCardCustom product={prod} />
-                                </Col>
+                                </div>
                             ))}
-                        </Row>
+                        </div>
                     )}
                 </>
             )}
@@ -246,6 +273,7 @@ export default function CatalogueView({ idProjet }) {
                 onHide={() => setShowAdvanced(false)}
                 onApply={(filters) => handleApplyFilters(filters)}
                 idProjet={idProjet}
+                sethasActiveFilters={sethasActiveFilters}
             />
             <div className="floating-buttons">
                 <Button className="asako-btn asako-btn-primary-reverse">

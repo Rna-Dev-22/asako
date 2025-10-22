@@ -28,6 +28,7 @@ class productCustomRepository
         return Product::with('productItem')
             ->where('project_id', $projectId)
             ->whereNull('delete_at')
+            ->orderBy('name', 'asc')
             ->get();
     }
 
