@@ -13,6 +13,10 @@ class Remuneration extends Model
         'user_id'
     ];
 
+    protected $casts = [
+    'user_id' => 'integer',
+    ];
+
     public function user()
     {
         return $this->belongsTo(User::class);
