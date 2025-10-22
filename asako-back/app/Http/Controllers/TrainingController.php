@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\TrainingService;
+use App\Models\User;
+use App\Models\Training;
 use Illuminate\Http\Request;
+use App\Services\TrainingService;
 use Illuminate\Http\JsonResponse;
 use App\Repositories\UserRepository;
 
