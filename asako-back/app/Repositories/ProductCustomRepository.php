@@ -32,8 +32,22 @@ class productCustomRepository
             ->get();
     }
 
+    public function nameExists(int $projectId, string $name, int $excludeId = null): int
+    {
+        $query = Product::where('project_id', $projectId)
+                        ->where('name', $name);
+        if ($excludeId) {
+            $query->where('id', '!=', $excludeId);
+        }
+
+        return $query->exists() ? 1 : 0;
+    }
+
     public function create(array $data)
     {
+        if (($this->nameExists($data['project_id'], $data['name']))==1) {
+            return (1);
+        }
         return Product::create([
             'name' => $data['name'],
             'project_id' => $data['project_id'],
@@ -43,6 +57,11 @@ class productCustomRepository
     public function update($id, array $data)
     {
         $product = Product::findOrFail($id);
+        if (
+            ($this->nameExists($product->project_id, $data['name'], $product->id))==1
+        ) {
+            return (1);
+        }
 
         $product->update([
             'name' => $data['name'] ?? $product->name,
