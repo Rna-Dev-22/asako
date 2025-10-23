@@ -174,13 +174,23 @@ const CashMovement = () => {
                 <div className="col-12">
                     <div className="page-header d-flex justify-content-between align-items-center">
                         <h1>Caisses</h1>
-                        <button
-                            className="btn-billetage"
-                            onClick={() => setShowBilletageModal(true)}
-                        >
-                            Billetage
-                        </button>
+                        <div className="d-flex gap-2">
+                            <button
+                                className="btn-billetage"
+                                onClick={() => history.push(`/projects/${projectId}/cash-movements/parameters`)}
+                            >
+                                Paramètre de caisse
+                            </button>
+                            <button
+                                className="btn-billetage"
+                                onClick={() => setShowBilletageModal(true)}
+                            >
+                                Billetage
+                            </button>
+                        </div>
+
                     </div>
+
                 </div>
             </div>
             <Row>
@@ -194,7 +204,7 @@ const CashMovement = () => {
 
             <Card className="mb-4 cash-movement-filter__card">
                 <Card.Header>
-                    <h4 onClick={toggleFilter}>Filtre</h4>
+                    <h4 className="semi-bold" onClick={toggleFilter}>Filtre</h4>
                 </Card.Header>
                 <Card.Body className={`body ${showFilter ? 'show' : 'hide'}`}>
                     <Form onSubmit={handleFilter}>
@@ -282,7 +292,7 @@ const CashMovement = () => {
             <Card className="cash-movement__card">
                 <Card.Body className="body">
                     <Card.Title>
-                        <h1>Mouvement de Caisse</h1>
+                        <h4 className="semi-bold">Mouvement de Caisse</h4>
                     </Card.Title>
                     <ul>
                         <li><strong>Qte: </strong>Quantité</li>
