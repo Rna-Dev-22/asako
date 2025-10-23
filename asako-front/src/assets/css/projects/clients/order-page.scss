@@ -45,6 +45,20 @@
         .task-link-badge, .paid-status-badge {
             cursor: pointer; 
         }
+        // Style pour le nom du client cliquable
+        .client-name-cell .client-link-text {
+            color: var(--bs-primary);
+            font-weight: 600;
+            cursor: pointer;
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+        
+        .icon-only-btn {
+            padding: 0.25rem 0.5rem;
+            line-height: 1;
+        }
     }
 }
 

@@ -28,4 +28,12 @@ class ShopClient extends Model
     {
         return $this->belongsTo(Project::class);
     }
+
+    /**
+     * Un client peut avoir plusieurs commandes de cartes.
+     */
+    public function orders()
+    {
+        return $this->hasMany(TaskCardOrder::class, 'client_id');
+    }
 }

@@ -46,9 +46,12 @@ use App\Http\Controllers\UserCustomAuthController;
 
 Route::middleware('auth:api')->prefix('v1/projects/{project}')->group(function () {
     Route::apiResource('shop-clients', ShopClientController::class);
+    Route::get('shop-clients/{clientId}/task-card-orders', [TaskCardOrderController::class, 'getOrdersByClient']);
     // Commandes liées aux cartes
     Route::get('task-card-orders', [TaskCardOrderController::class, 'index']);
     Route::post('task-card-orders', [TaskCardOrderController::class, 'store']);
+    Route::patch('task-card-orders/{taskCardOrder}', [TaskCardOrderController::class, 'update']);
+    Route::get('task-card-orders/by-card/{taskCardId}', [TaskCardOrderController::class, 'showByTaskCardId']);
     Route::delete('task-card-orders/{taskCardId}', [TaskCardOrderController::class, 'destroy']); 
 });
 
