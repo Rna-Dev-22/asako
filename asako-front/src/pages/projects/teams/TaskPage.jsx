@@ -6,6 +6,8 @@ import { useParams } from "react-router-dom";
 import { useTask } from "contexts/TaskContext.jsx";
 import TaskColumnLoader from "components/projects/teams/tasks/TaskColumnLoader";
 import "../../../assets/css/projects/teams/task-page.scss";
+import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
+
 
 const TaskPage = () => {
     const { projectId } = useParams();
@@ -154,6 +156,7 @@ const TaskPage = () => {
         tempColumns[columnIndex].cards.splice(cardIndex, 1, tempCards);
         setTasks(tempColumns);
     }
+        const history = useHistory();
 
     return (
         <>
@@ -164,6 +167,12 @@ const TaskPage = () => {
                     </div>
                 </div>
             </div>
+            <button
+                className="btn-billetage"
+                onClick={() => history.push(`/projects/${projectId}/teams/members`)}
+            >
+                Voir membre
+            </button>
             <div className="task-container">
                 {onInitLoad &&
                     <>

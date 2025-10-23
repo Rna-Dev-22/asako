@@ -6,6 +6,7 @@ import teamService from "services/teamService";
 import FormSelect from "components/FormSelect.jsx";
 import notifyService from "services/notifyService";
 import projectService from "services/projectService"; // ← AJOUT
+import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 
 const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRoute }) => {
     // State pour montrer ou non le modal
@@ -112,7 +113,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
             setLoadSubmit(false);
             return;
         }
-        
+
         const payload = {
             ...formData,
             contact: {
@@ -168,7 +169,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
     };
 
     const generateUserIdFromForm = (formData) => {
-        return formData.mail ? hashEmail(formData.mail) : Math.floor(Math.random() * 1000);        
+        return formData.mail ? hashEmail(formData.mail) : Math.floor(Math.random() * 1000);
     };
     const hashEmail = (email) =>
         email.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0) % 1000;
@@ -178,8 +179,16 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
 
     const isFixe = remType === 1;
 
+    const history = useHistory();
+
     return (
         <>
+            <button
+                className="asako-btn-primary-reverse "
+                onClick={() => history.push(`/projects/${projectId}/teams/tasks`)}
+            >
+                Voir tâche
+            </button>
             <button className="asako-btn asako-btn-primary" onClick={handleShow}>
                 {isTrainersRoute ? "Ajouter un nouveau formateur" : "Ajouter un nouveau membre"}
             </button>
@@ -286,19 +295,19 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                                 />
                             </Col>
                         </Row>
-                        
-                            {/* Ligne 5 : Envoi email */}
-                            <Form.Group controlId="sendEmail" className="mt-3">
-                                <Form.Check
-                                    type="switch"
-                                    id ="sendEmail"
-                                    label="Informer l’utilisateur par email qu’il a été inscrit dans le projet"
-                                    checked={formData.sendEmail || false}
-                                    onChange={(e) =>
-                                        setFormData({ ...formData, sendEmail: e.target.checked })
-                                    }
-                                />
-                            </Form.Group>
+
+                        {/* Ligne 5 : Envoi email */}
+                        <Form.Group controlId="sendEmail" className="mt-3">
+                            <Form.Check
+                                type="switch"
+                                id="sendEmail"
+                                label="Informer l’utilisateur par email qu’il a été inscrit dans le projet"
+                                checked={formData.sendEmail || false}
+                                onChange={(e) =>
+                                    setFormData({ ...formData, sendEmail: e.target.checked })
+                                }
+                            />
+                        </Form.Group>
                         <div className="d-flex justify-content-center mt-4">
                             <button className="asako-btn asako-btn-primary w-50" disabled={loadSubmit}>
                                 Enregistrer {loadSubmit && <Spinner size="sm" />}
