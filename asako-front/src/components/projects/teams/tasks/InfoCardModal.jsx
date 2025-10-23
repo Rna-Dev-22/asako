@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { Col, Form, Modal, Row, Badge } from "react-bootstrap";
+import { Col, Form, Modal, Row, Badge, Spinner} from "react-bootstrap";
 import ReactQuill from 'react-quill';
 import TaskMemberModal from "./TaskMemberModal";
 import TaskDateModal from "./TaskDateModal";
 import TaskMoveModal from "./TaskMoveModal";
 import taskService from "services/taskService";
 import orderService from "services/orderService";
+import OrderEditModal from "components/projects/clients/OrderEditModal.jsx"; 
 import { useParams } from "react-router-dom";
 import TaskCommentWrapper from "./TaskCommentWrapper";
 import AddTaskComment from "./AddTaskComment";
@@ -59,6 +60,9 @@ const InfoCardModal = ({
   const [memberNotInCard, setMemberNotInCard] = useState([]);
   const [linkToOrderMenu, setLinkToOrderMenu] = useState(false);
   const [done, setDone] = useState(cardCompleteInfo.done || 0);
+  const [showOrderEditModal, setShowOrderEditModal] = useState(false);
+  const [taskCardOrder, setTaskCardOrder] = useState(null); 
+  const [loadingOrder, setLoadingOrder] = useState(false);
 
   // Etat responsables (section droite)
   const [admin, setAdmin] = useState(false);
@@ -84,6 +88,19 @@ const InfoCardModal = ({
     per_page: 5,
     total: 0
   });
+
+  const loadTaskCardOrder = async (cardId) => {
+      setLoadingOrder(true);
+      try {
+          const result = await orderService.getTaskCardOrderByTaskCardId(projectId, cardId); 
+          setTaskCardOrder(result.data || null);
+      } catch (error) {
+          console.error("Erreur lors du chargement des détails de commande:", error);
+          setTaskCardOrder(null); 
+      } finally {
+          setLoadingOrder(false);
+      }
+  };
 
   // Récupération responsable (paginated)
   const loadResponsibleMembers = (newPage = page, newSearch = searchValue) => {
@@ -122,29 +139,28 @@ const InfoCardModal = ({
       .catch(console.error);  
   };
   
-  // chargement complet de la carte
   useEffect(() => {
-    if (!showInfo) return;
-    if (!projectId || taskColumnId <= 0 || taskCardId <= 0) {
-        return; 
-    }
+  if (!showInfo || !projectId || taskColumnId <= 0 || taskCardId <= 0) return;
 
-    taskService.getCardById(projectId, taskColumnId, taskCardId)
-      .then(result => {
-        setCardCompleteInfo(result);
+  taskService.getCardById(projectId, taskColumnId, taskCardId)
+    .then(result => {
+        setCardCompleteInfo(prev => ({ ...prev, ...result }));
         setFormData({ description: result.description, name: result.name });
-        setLinkToOrderMenu(result.is_linked_to_order || false); 
-      })
-      .catch(console.error);
 
-    loadMembersNotInCard();
-    loadAttachments();
-    loadComments();
-    loadResponsibleMembers(1, '');
-    setPage(1);
-    setSearchValue('');
-    loadResponsiblesTotal();
-  }, [showInfo, projectId, taskColumnId, taskCardId]);
+        if (result.is_linked_to_order) {
+            loadTaskCardOrder(taskCardId).then(() => {
+                setLinkToOrderMenu(true); 
+                setCardCompleteInfo(prev => ({ ...prev, isLinkedToOrder: true }));
+            });
+        } else {
+            setTaskCardOrder(null);
+            setLinkToOrderMenu(false);
+            setCardCompleteInfo(prev => ({ ...prev, isLinkedToOrder: false }));
+        }
+    })
+    .catch(console.error);
+}, [showInfo, projectId, taskColumnId, taskCardId]);
+
 
   // Pagination et recherche responsables
   useEffect(() => {
@@ -197,10 +213,14 @@ const InfoCardModal = ({
     update({ ...card, nb_comment: card.nb_comment - 1 }, cardIndex);
   };
   
-//  liaison au menu commande
-const handleLinkToOrderChange = async (checked) => {
-        setLinkToOrderMenu(checked);
-
+  //  liaison au menu commande
+  const handleLinkToOrderChange = async (checked) => {
+      setLinkToOrderMenu(checked);
+      if (checked) {
+          if (taskCardOrder?.id) {
+              notifyService.info("Cette carte est déjà liée à une commande.");
+              return;
+          }
         const payload = {
             task_card_id: taskCardId,
             client_name: "Non renseigné",
@@ -214,32 +234,47 @@ const handleLinkToOrderChange = async (checked) => {
             task_column_name: cardCompleteInfo.column_title,
         };
 
-        if (checked) {
-            try {
-                await orderService.createTaskCardOrder(projectId, payload);
-                setCardCompleteInfo(prev => ({ ...prev, isLinkedToOrder: true }));
-                notifyService.success("La tâche a bien été reliée au menu commande");
-            } catch (error) {
-                console.error(error);
-                setLinkToOrderMenu(false);
-                notifyService.error("Erreur lors de la création de la commande.");
-            }
-        } else {
-            try {
-                await orderService.deleteTaskCardOrder(projectId, taskCardId);
-                setCardCompleteInfo(prev => ({ ...prev, isLinkedToOrder: false }));
-                notifyService.success("La tâche n’est plus liée au commande");
-                if (fromOrderList) {
-                    close();
-                }
-
-            } catch (error) {
-                console.error(error);
-                setLinkToOrderMenu(true);
-                notifyService.error("Erreur lors de la suppression de la commande.");
-            }
+        try {
+            const response = await orderService.createTaskCardOrder(projectId, payload);
+            setCardCompleteInfo(prev => ({ ...prev, isLinkedToOrder: true }));
+            setTaskCardOrder(response.data.data);
+            notifyService.success("La tâche a bien été reliée au menu commande");
+        } catch (error) {
+            console.error(error);
+            setLinkToOrderMenu(false);
+            notifyService.error("Erreur lors de la création de la commande.");
         }
-    };
+    } else {
+        try {
+            await orderService.deleteTaskCardOrder(projectId, taskCardId);
+            setCardCompleteInfo(prev => ({ ...prev, isLinkedToOrder: false }));
+            setTaskCardOrder(null); 
+            notifyService.success("La tâche n’est plus liée au menu commande");
+            if (fromOrderList) close();
+        } catch (error) {
+            console.error(error);
+            setLinkToOrderMenu(true);
+            notifyService.error("Erreur lors de la suppression de la commande.");
+        }
+    }
+  };
+  // Gestion de la mise à jour de la commande depuis le modal d'édition
+  const handleOrderUpdate = async (orderId, data) => {
+      try {
+          await orderService.updateTaskCardOrder(projectId, orderId, data);   
+          await loadTaskCardOrder(taskCardId);    
+          if (fromOrderList) { 
+              update && update({ ...card, ...taskCardOrder }, cardIndex); 
+          }
+            
+          notifyService.success('Détails de la commande mis à jour.');
+          setShowOrderEditModal(false);
+      } catch (error) {
+            console.error("Échec de la mise à jour des détails de commande :", error);
+            notifyService.error('Erreur lors de la mise à jour des détails de commande.');
+            throw error;
+      }
+  };
 
   const handleSubmitUpdateDescription = e => {
     e.preventDefault();
@@ -355,6 +390,12 @@ const handleLinkToOrderChange = async (checked) => {
       console.error("Erreur lors de la mise à jour du statut :", error);
     }
   };
+  const openOrderModal = async () => {
+    if (!taskCardOrder) {
+        await loadTaskCardOrder(taskCardId); 
+    }
+    setShowOrderEditModal(true); 
+  };
 
   return (
     <>
@@ -390,20 +431,31 @@ const handleLinkToOrderChange = async (checked) => {
                     <h3 onClick={() => setShowNameInput(true)}>
                       {cardCompleteInfo.name}
                     </h3>
+                    {cardCompleteInfo.isLinkedToOrder && taskCardOrder?.id && (
+                        <p className="order-link-info">
+                            <i className="bi bi-cart-fill me-1"></i> Commande N°: 
+                            <strong className="ms-1">{taskCardOrder.id}</strong>
+                            {taskCardOrder.client?.nom && (
+                                <span className="text-muted ms-2">({taskCardOrder.client.nom})</span>
+                            )}
+                        </p>
+                    )}
                     <p>Dans la liste <u>{cardCompleteInfo.column_title}</u> </p>
-                      <Form.Check 
-                        type="checkbox"
-                        label="Relier au menu commande"
-                        checked={linkToOrderMenu}
-                        onChange={e => handleLinkToOrderChange(e.target.checked)}
-                      />
-                      <Form.Check 
-                        type="checkbox"
-                        label="Marquer la carte comme terminée"
-                        checked={done === 1}
-                        onChange={handleCheck}
-                        style={{ marginTop: '5px' }}
-                      />
+                     <div className="task-actions-switches">
+                        <Form.Check 
+                          type="checkbox"
+                          label="Relier au menu commande"
+                          checked={linkToOrderMenu}
+                          onChange={e => handleLinkToOrderChange(e.target.checked)}
+                        />
+                        <Form.Check 
+                          type="checkbox"
+                          label="Marquer la carte comme terminée"
+                          checked={done === 1}
+                          onChange={handleCheck}
+                          style={{ marginTop: '5px' }}
+                        />
+                    </div>
                   </div>
                 )}
 
@@ -429,6 +481,15 @@ const handleLinkToOrderChange = async (checked) => {
 
               {/* Boutons d’action */}
               <div className="horizontal-actions">
+                {cardCompleteInfo.isLinkedToOrder && (
+                <button
+                  className="action-button action-button-order"
+                  onClick={openOrderModal}
+                  disabled={loadingOrder}
+                >
+                  <i className="bi bi-journal-check" />{taskCardOrder?.id ? 'Modifier Détails Commande' : 'Ajouter Détails Commande'}
+                </button>
+                )}
                 <button className="action-button" onClick={() => handleToggleOption("member")}><i className="bi bi-person" /> Membre</button>
                 <button className="action-button" onClick={() => handleToggleOption("date")}><i className="bi bi-calendar-check" /> Dates</button>
                 <button className="action-button" onClick={() => handleToggleOption("move")}><i className="bi bi-arrow-right" /> Déplacer</button>
@@ -746,6 +807,22 @@ const handleLinkToOrderChange = async (checked) => {
           </Form>
         </Modal.Body>
       </Modal>
+        {showOrderEditModal && (
+            <OrderEditModal 
+              show={showOrderEditModal}
+              handleClose={() => setShowOrderEditModal(false)}
+              orderData={taskCardOrder || { 
+              id: null, 
+              task_card_id: taskCardId, 
+              task_column_id: taskColumnId,
+              client_name: cardCompleteInfo.name,
+              price: 0,
+              is_paid: false
+              }} 
+              projectId={projectId}
+              loadData={() => loadTaskCardOrder(taskCardId)} 
+            />
+        )}
     </>
   );
 };

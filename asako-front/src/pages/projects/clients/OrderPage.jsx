@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from "react";
-import { Badge, Card, Form, Table, OverlayTrigger, Tooltip } from "react-bootstrap";
+import React, { useEffect, useState, useCallback } from "react";
+import { Badge, Card, Form, Table, OverlayTrigger, Tooltip, Button } from "react-bootstrap";
 import { useHistory, useParams } from "react-router-dom/cjs/react-router-dom.min";
 import orderService from "services/orderService";
 import { changeDateFormat } from "utils/DateFormatter";
 import OrderFilter from "components/projects/clients/OrderFilter";
 import AsakoPagination from "components/AsakoPagination.jsx";
 import UnPaidModal from "components/projects/clients/UnpaidModal";
+import OrderEditModal from "components/projects/clients/OrderEditModal.jsx"; 
 import '../../../assets/css/projects/clients/order-page.scss';
 
 const OrderPage = () => {
@@ -38,6 +39,9 @@ const OrderPage = () => {
         return formattedPrice;
     };
 
+    const [showEditModal, setShowEditModal] = useState(false);
+    const [selectedOrderToEdit, setSelectedOrderToEdit] = useState(null);
+
 
     useEffect(() => {
         const fetchColumns = async () => {
@@ -52,25 +56,50 @@ const OrderPage = () => {
     }, [projectId]);
 
 
-    useEffect(() => {
-        const fetchTaskCardOrders = async () => {
-            setIsLoading(true); 
-            try {
-                const result = await orderService.getFilteredTaskCardOrders(projectId, taskFilters);
-                setTaskCardOrders(result.data || []);
-                setTaskPagination(result); 
-            } catch (error) {
-                console.error("Erreur lors de la récupération des TaskCardOrders :", error);
-                setTaskCardOrders([]);
-            } finally {
-                setIsLoading(false); 
-            }
-        };    
-        fetchTaskCardOrders();
+   const fetchTaskCardOrders = useCallback(async () => {
+        setIsLoading(true); 
+        try {
+            const result = await orderService.getFilteredTaskCardOrders(projectId, taskFilters);
+            setTaskCardOrders(result.data || []);
+            setTaskPagination(result); 
+        } catch (error) {
+            console.error("Erreur lors de la récupération des TaskCardOrders :", error);
+            setTaskCardOrders([]);
+        } finally {
+            setIsLoading(false); 
+        }
     }, [projectId, taskFilters]); 
 
+    useEffect(() => {
+        fetchTaskCardOrders();
+    }, [projectId, taskFilters, fetchTaskCardOrders]);
+    
     const goToTaskCard = (cardId) => {
         history.push(`/projects/${projectId}/tasks#card-${cardId}`);
+    };
+
+    const handleEditOrder = (order) => {
+        setSelectedOrderToEdit(order);
+        setShowEditModal(true);
+    };
+
+    const handleOrderUpdate = async (orderId, data) => {
+        try {
+            const result = await orderService.updateTaskCardOrder(projectId, orderId, data);
+            
+            await fetchTaskCardOrders(); 
+            
+            alert('Commande mise à jour avec succès !'); 
+        } catch (error) {
+             console.error("Échec de la mise à jour de la commande :", error);
+             throw error; 
+        }
+    };
+
+    const goToClientDetails = (clientId) => {
+    if (clientId) {
+        history.push(`/projects/${projectId}/clients/${clientId}`); 
+    }
     };
 
     // Fonction de rendu du tableau TaskCardOrders
@@ -114,6 +143,7 @@ const OrderPage = () => {
                                 <th>Lien tâche</th>
                                 <th className="text-end">Prix (Ar)</th>
                                 <th className="text-center">Payé</th>
+                                <th>Actions</th> 
                             </tr>
                         </thead>
                         <tbody>
@@ -140,9 +170,14 @@ const OrderPage = () => {
                                             <OverlayTrigger
                                                 placement="bottom"
                                                 delay={{ show: 250, hide: 400 }}
-                                                overlay={<Tooltip>{order.contact_number || 'Non renseigné'}</Tooltip>}
+                                                overlay={<Tooltip>{order.client?.nom || 'Non renseigné'}</Tooltip>}
                                             >
-                                                <span>{order.client_name || 'Non renseigné'}</span>
+                                                <span
+                                                    className="pointer text-primary"
+                                                    onClick={() => order.client?.id && goToClientDetails(order.client.id)}
+                                                >
+                                                    {order.client?.nom || 'Non renseigné'}
+                                                </span>
                                             </OverlayTrigger>
                                         </td>
                                         <td className="text-muted contact-number-cell">
@@ -181,6 +216,16 @@ const OrderPage = () => {
                                             >
                                                 {order.is_paid ? 'Payé' : 'Non Payé'}
                                             </Badge>
+                                        </td>
+                                        <td className="text-center">
+                                            <Button 
+                                                variant="outline-primary" 
+                                                size="sm"
+                                                className="icon-only-btn"
+                                                onClick={() => handleEditOrder(order)}
+                                            >
+                                                <i className="bi bi-pencil-square"></i>
+                                            </Button>
                                         </td>
                                     </tr>
                                 ))
@@ -394,6 +439,13 @@ const OrderPage = () => {
                     </Card>
                 </div>
             )}
+            <OrderEditModal 
+                show={showEditModal}
+                handleClose={() => setShowEditModal(false)}
+                orderData={selectedOrderToEdit}
+                projectId={projectId}
+                loadData={fetchTaskCardOrders}
+            />
         </>
     );
 }
