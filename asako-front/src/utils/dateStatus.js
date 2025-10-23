@@ -12,7 +12,7 @@ export const getDueDateStatus = (dueDatetime, isDone = false) => {
     }
 
     if (isDone == 1 || isDone == true) {
-        return { status: "done", badgeColor: "success", label: "Terminée", className: "is-complete" };
+        return { status: "done", badgeColor: "success", label: "Terminée", className: "is-complete "};
     }
 
     const dueDate = moment(dueDatetime);

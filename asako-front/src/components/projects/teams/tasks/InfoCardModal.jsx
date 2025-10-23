@@ -47,7 +47,7 @@ const InfoCardModal = ({
       {
         return getDueDateStatus(cardCompleteInfo.due_datetime, cardCompleteInfo.done);
       }
-    , [cardCompleteInfo.due_datetime, cardCompleteInfo.done
+    , [cardCompleteInfo.due_datetime, cardCompleteInfo.done,
     ]);
 
   const [showNameInput, setShowNameInput] = useState(false);
@@ -134,6 +134,7 @@ const InfoCardModal = ({
         setCardCompleteInfo(result);
         setFormData({ description: result.description, name: result.name });
         setLinkToOrderMenu(result.is_linked_to_order || false); 
+        setDone(result.done || 0);
       })
       .catch(console.error);
 
@@ -410,20 +411,19 @@ const handleLinkToOrderChange = async (checked) => {
               {cardCompleteInfo?.due_datetime && (
                 <Badge 
                   bg={badgeColor} 
-                  className="card-date "
-                  style={{ cursor: 'pointer' }}
+                  className="card-date"
                   onClick={() => handleToggleOption("date")}
                 >
-                  <i className="bi bi-calendar-event"></i>
+                  <i className="bi bi-calendar lg"></i>
                   <span>
-                    {new Date(cardCompleteInfo.due_datetime).toLocaleDateString('fr-FR', {
-                      weekday: 'short',
-                      day: '2-digit',
-                      month: 'short',
-                      year: 'numeric'
-                    })}
-                    {cardCompleteInfo.due_datetime.slice(timeStart, timeEnd) && ` à ${cardCompleteInfo.due_datetime.slice(timeStart, timeEnd)}`}
+                      {new Date(cardCompleteInfo.due_datetime).toLocaleDateString('fr-FR', {
+                        weekday: 'short',
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric'
+                      })}
                   </span>
+                  {cardCompleteInfo.due_datetime.slice(timeStart, timeEnd) && ` à ${cardCompleteInfo.due_datetime.slice(timeStart, timeEnd)}`}                
                 </Badge>
               )}
 
