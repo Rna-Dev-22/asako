@@ -6,68 +6,78 @@ import {
   Card, 
   Tab, 
   Tabs, 
-  Table 
+  Table, 
+  Spinner
 } from "react-bootstrap";
 import { Pie } from "react-chartjs-2";
+import clientsService from "services/clientsService";
+import notifyService from "services/notifyService";
 import "../../assets/css/clients/clients-list.scss"; 
-
-const STATIC_ORDERS = [
-  { id: 101, date: '2025-09-01', total: 150.00, statut: 'Livrée' },
-  { id: 102, date: '2025-09-15', total: 45.50, statut: 'Annulée' },
-  { id: 103, date: '2025-10-02', total: 225.99, statut: 'En cours' },
-  { id: 104, date: '2025-10-05', total: 30.00, statut: 'Livrée' },
-];
-
-const PRODUCT_DATA = [
-  { name: 'Produit A (Café)', value: 3 },
-  { name: 'Produit B (Thé)', value: 1 },
-  { name: 'Produit C (Jus)', value: 1 },
-];
 
 const CHART_COLORS = ['#4709c2', '#00C49F', '#FFBB28', '#FF8042'];
 
-const STATIC_STATS = {
-  totalOrders: STATIC_ORDERS.filter(o => o.statut === 'Livrée').length,
-};
+const ClientOrderHistory = ({ orders, loading }) => {
+  if (loading) {
+    return <div className="text-center py-4"><Spinner animation="border" size="sm" /> Chargement de l'historique...</div>;
+  }
 
-const ClientOrderHistory = () => (
-  <Table striped bordered hover responsive size="sm">
-    <thead>
-      <tr>
-        <th># Commande</th>
-        <th>Date</th>
-        <th>Total</th>
-        <th>Statut</th>
-      </tr>
-    </thead>
-    <tbody>
-      {STATIC_ORDERS.map(order => (
-        <tr key={order.id}>
+  if (!orders || orders.length === 0) {
+    return <p className="text-center py-4 text-muted">Aucun historique de commande trouvé pour ce client.</p>;
+  }
+
+  return (
+    <Table striped bordered hover responsive size="sm" className="client-order-table">
+      <thead>
+        <tr>
+          <th># Commande</th>
+          <th>Carte Tâche</th>
+          <th>Date Livraison</th>
+          <th>Total (Ar)</th>
+          <th>Statut Paiement</th>
+        </tr>
+      </thead>
+      <tbody>
+        {orders.map(order => <tr key={order.id}>
           <td>{order.id}</td>
-          <td>{order.date}</td>
-          <td>{new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'USD' }).format(order.total)}</td>
+          <td>{order.task_column_title}</td>
+          <td>{order.delivery_date || 'Non spécifiée'}</td>
+          <td>{new Intl.NumberFormat('fr-FR').format(order.price)}</td>
           <td>
-            <span className={`badge bg-${
-              order.statut === 'Livrée' ? 'success' : 
-              order.statut === 'Annulée' ? 'danger' : 
-              'warning'
-            }`}>
-              {order.statut}
+            <span className={`badge bg-${order.is_paid ? 'success' : 'danger'}`}>
+              {order.is_paid ? 'Payée' : 'Impayée'}
             </span>
           </td>
-        </tr>
-      ))}
-    </tbody>
-  </Table>
-);
+        </tr>)}
+      </tbody>
+    </Table>
+  );
+};
 
-const ClientStatistics = () => {
+  const ClientStatistics = ({ orders }) => {
+  if (!orders || orders.length === 0) {
+    return <p className="text-center py-4 text-muted">Statistiques non disponibles sans historique de commande.</p>;
+  }
+
+  const totalOrders = orders.length;
+  const paidOrders = orders.filter(o => o.is_paid).length;
+  
+  const productDistribution = orders.reduce((acc, order) => {
+    const key = order.product_type || 'Non spécifié';
+    acc[key] = (acc[key] || 0) + 1; 
+    return acc;
+  }, {});
+  
+  const PRODUCT_DATA = Object.keys(productDistribution).map(name => ({
+    name: name,
+    value: productDistribution[name],
+  }));
+
   const pieData = {
     labels: PRODUCT_DATA.map(p => p.name),
     datasets: [{
-      label: 'Quantité commandée',
+      label: 'Nombre de commandes',
       data: PRODUCT_DATA.map(p => p.value),
-      backgroundColor: CHART_COLORS,
+      backgroundColor: CHART_COLORS.slice(0, PRODUCT_DATA.length), 
       hoverBackgroundColor: CHART_COLORS.map(c => c + 'AA'),
       borderWidth: 1,
     }]
@@ -94,43 +104,72 @@ const ClientStatistics = () => {
   return (
     <Row className="align-items-center">
       <Col md={12} className="mb-4">
-        <Card className="text-center client-stat-card bg-info text-white"> 
+        <Card className={`text-center client-stat-card bg-${paidOrders === totalOrders ? 'success' : 'warning'} text-white`}> 
           <Card.Body>
-            <h3>{STATIC_STATS.totalOrders}</h3>
-            <p className="mb-0">Commandes Livrées (sur {STATIC_ORDERS.length} au total)</p>
+            <h3>{paidOrders} / {totalOrders}</h3>
+            <p className="mb-0">Commandes Payées (sur {totalOrders} au total)</p>
           </Card.Body>
         </Card>
       </Col>
 
       <Col md={12}>
-        <h4>Distribution des produits commandés</h4>
-        <div className="chart-pie-container"> 
-          <Pie data={pieData} options={pieOptions} />
-        </div>
+        <h4>Distribution des types de produits commandés</h4>
+        {PRODUCT_DATA.length > 0 ? (
+          <div className="chart-pie-container"> 
+            <Pie data={pieData} options={pieOptions} />
+          </div>
+        ) : (
+          <p className="text-muted text-center">Aucun type de produit renseigné.</p>
+        )}
       </Col>
     </Row>
   );
 };
 
 const ClientDetailsPage = () => {
-  const { clientId } = useParams();
+  const { projectId, clientId } = useParams();
   const location = useLocation();
   const [client, setClient] = useState(null);
+  const [orders, setOrders] = useState([]); 
   const [loading, setLoading] = useState(true);
+  const [loadingOrders, setLoadingOrders] = useState(true); 
 
-  useEffect(() => {
-    setLoading(true);
-    if (location.state && location.state.client) {
-      setClient(location.state.client);
+  const loadClientData = async (pId, cId) => {
+    try {
+      const clientResult = await clientsService.getClientById(pId, cId);
+      setClient(clientResult.data);
+      
+      setLoadingOrders(true);
+      const ordersResult = await clientsService.getOrdersByClient(pId, cId);
+      setOrders(ordersResult.data);
+    } catch (error) {
+      console.error("Erreur lors du chargement des données client/commandes:", error);
+      notifyService.error("Impossible de charger les données du client.");
+      setClient(null); 
+    } finally {
+      setLoading(false);
+      setLoadingOrders(false);
     }
-    setLoading(false);
-  }, [location.state]);
+  };
+
+ useEffect(() => {
+    if (projectId && clientId) {
+      setLoading(true);
+      loadClientData(projectId, clientId); 
+    } else if (location.state?.client) {
+      setClient(location.state.client);
+      if (projectId) {
+          loadClientData(projectId, clientId);
+      }
+      setLoading(false);
+    }
+  }, [projectId, clientId, location.state]);
 
   if (loading) {
     return (
       <div className="client-details-container loading-state text-center">
         <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Chargement...</span>
+          <span className="visually-hidden"></span>
         </div>
         <p className="mt-2">Chargement des détails du client...</p>
       </div>
@@ -172,14 +211,14 @@ const ClientDetailsPage = () => {
         <Tab eventKey="history" title="Historique de Commandes">
           <Card>
             <Card.Body>
-              <ClientOrderHistory />
+              <ClientOrderHistory orders={orders} loading={loadingOrders} /> 
             </Card.Body>
           </Card>
         </Tab>
         <Tab eventKey="stats" title="Statistiques">
           <Card>
             <Card.Body>
-              <ClientStatistics />
+              <ClientStatistics orders={orders} /> 
             </Card.Body>
           </Card>
         </Tab>

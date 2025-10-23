@@ -56,13 +56,12 @@ const clientsService = {
     return response.data;
   },
 
-  searchClients: async (projectId, search = "") => {
-    const params = search ? { q: search } : {};
+  getOrdersByClient: async (projectId, clientId) => {
     const response = await getAxiosInstance().get(
-      `/v1/projects/${projectId}/shop-clients`,
-      { ...withProjectHeader(projectId), params }
+      `/v1/projects/${projectId}/shop-clients/${clientId}/task-card-orders`,
+      withProjectHeader(projectId)
     );
-    return response.data;
+    return response.data; 
   },
 };
 
