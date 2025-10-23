@@ -17,6 +17,8 @@ export default function ProductModal({ show, onHide, projectId, NameProject }) {
     const [pageSize, setPageSize] = useState(5);
     const [totalPages, setTotalPages] = useState(1);
 
+    const existName = 1;
+
     const fetchProducts = async () => {
         try {
             setLoading(true);
@@ -47,16 +49,16 @@ export default function ProductModal({ show, onHide, projectId, NameProject }) {
             setLoading(true);
             if (editing) {
                 const mess = await productService.updateProducts(editing.id, formData);
-                if (mess == 1) {
-                    const message = "Le produit " + formData.name + " existe déjà.";
+                if (mess == existName) {
+                    const message = "Erreur lors de la modification. Le produit " + formData.name + " existe déjà.";
                     notifyService.error(message);
                     return;
                 }
                 notifyService.success("type de produit modifié avec succès");
             } else {
                 const mess = await productService.createProduct(formData);
-                if (mess == 1) {
-                    const message = "Le produit " + formData.name + " existe déjà.";
+                if (mess == existName) {
+                    const message = "Erreur lors de la création. Le produit " + formData.name + " existe déjà.";
                     notifyService.error(message);
                     return;
                 }
