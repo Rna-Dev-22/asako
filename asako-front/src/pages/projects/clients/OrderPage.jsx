@@ -147,6 +147,10 @@ const OrderPage = () => {
         setPaginatedOrders(allOrders.slice(indexOfFirstOrder, indexOfLastOrder));
     }, [allOrders, currentPage, ordersPerPage]);
 
+    useEffect(() => {
+        fetchTaskCardOrders();
+    }, [projectId, taskFilters, fetchTaskCardOrders]);
+    
     const goToTaskCard = (cardId) => {
         history.push(`/projects/${projectId}/tasks#card-${cardId}`);
     };
