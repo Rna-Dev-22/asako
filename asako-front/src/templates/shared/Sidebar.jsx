@@ -4,16 +4,16 @@ import { Collapse } from 'react-bootstrap';
 import { useProfil } from 'contexts/ProfilContext.jsx';
 import '../../assets/styles/sidebar.scss';
 
-const Sidebar = ({setSidebarWidth}) => {
+const Sidebar = ({ setSidebarWidth }) => {
   const TYPE_PROJET = { FORMATION: 1, BOUTIQUE: 2 };
 
-  const {    
+  const {
     getProjectId,
-    projectType,    
+    projectType,
     isAdmin,
     isAdminOrManagerOrCaissier,
-    profil,                 
-    roles,                 
+    profil,
+    roles,
     ROLE_MANAGER_ID,
     ROLE_CAISSIER_ID,
     isThisProfilAdmin,
@@ -30,10 +30,10 @@ const Sidebar = ({setSidebarWidth}) => {
     (Array.isArray(roles) && (roles.includes(ROLE_MANAGER_ID) || roles.includes(ROLE_CAISSIER_ID)));
 
 
-  const [admin, setAdmin] = useState(!!snapshotAdmin);      
+  const [admin, setAdmin] = useState(!!snapshotAdmin);
   const [canRemAndParam, setCanRemAndParam] = useState(!!snapshotCanRemAndParam);
   const [canSeeCaisse, setCanSeeCaisse] = useState(false);
-  const [canShowCaisseSidebar, setCanShowCaisseSidebar] = useState(true); 
+  const [canShowCaisseSidebar, setCanShowCaisseSidebar] = useState(true);
 
   const [menuState, setMenuState] = useState({});
   const location = useLocation();
@@ -105,7 +105,7 @@ const Sidebar = ({setSidebarWidth}) => {
 
     items.forEach(el => {
       const over = () => { if (body?.classList.contains('sidebar-icon-only')) el.classList.add('hover-open'); };
-      const out  = () => { if (body?.classList.contains('sidebar-icon-only')) el.classList.remove('hover-open'); };
+      const out = () => { if (body?.classList.contains('sidebar-icon-only')) el.classList.remove('hover-open'); };
       el._over = over; el._out = out;
       el.addEventListener('mouseover', over);
       el.addEventListener('mouseout', out);
@@ -114,7 +114,7 @@ const Sidebar = ({setSidebarWidth}) => {
     return () => {
       items.forEach(el => {
         if (el._over) el.removeEventListener('mouseover', el._over);
-        if (el._out)  el.removeEventListener('mouseout', el._out);
+        if (el._out) el.removeEventListener('mouseout', el._out);
         delete el._over; delete el._out;
       });
     };
@@ -140,11 +140,11 @@ const Sidebar = ({setSidebarWidth}) => {
       <div className="text-center sidebar-brand-wrapper d-flex align-items-center">
         <a className="sidebar-brand brand-logo" href="#">
           <div className='logo'>
-            <img src={'/assets/img/Asako.png'} alt='asako logo'/>
+            <img src={'/assets/img/Asako.png'} alt='asako logo' />
           </div>
         </a>
         <a className="sidebar-brand brand-logo-mini pt-3" href="#">
-          <img src={'/assets/img/Asako.png'} alt='asako logo'/>
+          <img src={'/assets/img/Asako.png'} alt='asako logo' />
         </a>
       </div>
 
@@ -186,6 +186,7 @@ const Sidebar = ({setSidebarWidth}) => {
                   </Link>
                 </li>
               </ul>
+
             </Collapse>
           </li>
         )}
@@ -286,7 +287,7 @@ const Sidebar = ({setSidebarWidth}) => {
             </li>
           </>
         )}
-        </ul>
+      </ul>
     </nav>
   );
 };

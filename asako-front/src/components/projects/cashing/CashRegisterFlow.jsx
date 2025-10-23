@@ -45,7 +45,7 @@ const CashRegisterFlow = (loadData) => {
             <Card className="mb-4 cash-register-flow__card">
                 <Card.Body>
                     <Card.Title>
-                        <h4>Les Caisses du projet</h4>
+                        <h4 className="semi-bold">Les Caisses du projet</h4>
                     </Card.Title>
                     <Table striped>
                         <thead>

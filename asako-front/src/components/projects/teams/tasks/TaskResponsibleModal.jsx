@@ -3,8 +3,8 @@ import { Modal, Spinner, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import taskService from 'services/taskService';
 import teamService from 'services/teamService';
-import FormSelect from 'components/FormSelect.jsx';
 import FormText from 'components/FormText.jsx';
+import FormSelectMultiple from 'components/FormSelectMultiple';
 import { showError } from 'utils/error';
 import notifyService from "services/notifyService";
 import "assets/css/projects/teams/taskResponsibleModal.scss";
@@ -16,7 +16,7 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
   const { projectId } = useParams();
 
   const [formData, setFormData] = useState({
-    user_id: '',
+    user_ids: [],
     task_card_id: '',
     task_column_id: '',
     point: '1',
@@ -74,11 +74,19 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
     if (!show) return;
     setIsLoading(true);
     try {
-      const result = await teamService.getMemberByProjectId(projectId);
-      setOptionsMembers(result.map(member => ({
-        label: `${member.first_name} ${member.last_name}`,
-        value: member.id
-      })));
+      const result = await teamService.getMembersByProjectId(projectId);
+      const assigned = await taskService.getResponsibleMembers(projectId, taskColumnId, taskCardId);
+      const assignedInColumnIds = assigned
+      .filter(r => r.task_column_id == taskColumnId)
+      .map(r => r.user_id);
+
+      setOptionsMembers(
+        result.map(member => ({
+          label: `${member.first_name} ${member.last_name}`,
+          value: member.id,
+          disabled: assignedInColumnIds.includes(member.id)
+        }))
+      );
     } catch (err) {
       setErrors({ general: 'Erreur lors du chargement des membres' });
     } finally {
@@ -103,8 +111,8 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
   };
 
   const handleAdd = async () => {
-    if (!formData.user_id) {
-      setErrors({ user_id: 'Veuillez sélectionner un membre' });
+    if (!formData.user_ids) {
+      setErrors({ user_ids: 'Veuillez sélectionner au moins un membre' });
       return;
     }
 
@@ -117,32 +125,48 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
     setSubmitting(true);
     try {
       const currentDate = new Date().toISOString().split('T')[0];
-      await taskService.addResponsible({
-        task_card_id: formData.task_card_id,
-        user_id: formData.user_id,
-        task_column_id: formData.task_column_id,
-        point: parseInt(formData.point),
-        created_at: formData.created_at,
-        updated_at: formData.created_at,
-      });
-      loadData();
+      for(const userId of formData.user_ids){
+        await taskService.addResponsible({
+          task_card_id: formData.task_card_id,
+          user_id:userId,
+          task_column_id: formData.task_column_id,
+          point: parseInt(formData.point),
+          created_at: formData.created_at,
+          updated_at: currentDate,
+        });
+      }
+
+      await loadData();
       notifyService.success(
         <div>
-          <strong>Le responsable a été bien assigné à la carte.</strong>
+            <strong>
+            {formData.user_ids.length > 1
+              ? `${formData.user_ids.length} responsables ont été assignés à la carte.`
+              : "Le responsable a été bien assigné à la carte."}
+          </strong>
         </div>
       );
-       onClose();
-    } finally {
+
+      setFormData(prev=>({
+        ...prev,
+        user_ids:[],
+      }))
+
+      onClose();
+    }catch(err){
+      setErrors({generao:"Une erreur est survenu lors d'ajout des responsables"})
+      
+    }finally {
       setSubmitting(false);
     }
   };  
 
   return (
-    <Modal show={show} onHide={onClose} centered size="sm">
+    <Modal show={show} onHide={onClose} centered>
       <Modal.Header className="modal_header fs-6 fw-bold" >
         <Modal.Title>
           <i className="bi bi-person-check me-2"></i>{'  '}
-          Assigner un Responsable
+          Assigner un ou plusieurs responsables
         </Modal.Title>
       </Modal.Header>
       <Modal.Body className="pt-3">
@@ -162,15 +186,19 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
         ) : (
           <>
             <div className="mb-4">
-              <label htmlFor="task-user-select" className="form-label fw-semibold mb-1">Responsable</label>
-              <FormSelect
-                formClass="input"
-                name="user_id"
-                value={formData.user_id}
-                placeholder="Sélectionner un membre"
-                handleChange={handleChange}
+              <FormSelectMultiple
+                name="user_ids"
+                label="Responsables"
+                placeholder="Sélectionner un ou plusieurs membres"
                 options={optionsMembers}
-                error={showError(errors, 'user_id')}
+                value={formData.user_ids || []}
+                handleChange={(e) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    [e.target.name]: e.target.value,
+                  }))
+                }
+                error={showError(errors, 'user_ids')}
               />
             </div>
             <div className="mb-4">
