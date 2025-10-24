@@ -5,14 +5,17 @@ namespace App\Http\Controllers;
 use App\Services\TrainingService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use App\Repositories\UserRepository;
 
 class TrainingController extends Controller
 {
     protected TrainingService $trainingService;
+    protected UserRepository $userRepository;
 
-    public function __construct(TrainingService $trainingService)
+    public function __construct(TrainingService $trainingService, UserRepository $userRepository)
     {
         $this->trainingService = $trainingService;
+        $this->userRepository = $userRepository;
     }
 
     public function getTrainingTypes(): JsonResponse
@@ -218,6 +221,4 @@ class TrainingController extends Controller
             ], 500);
         }
     }
-
-
 }
