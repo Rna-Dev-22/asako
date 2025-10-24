@@ -61,7 +61,6 @@ class TaskCardOrderRepository
             ->get();
     }
 
-
     /**
      * Crée une nouvelle commande.
      */
