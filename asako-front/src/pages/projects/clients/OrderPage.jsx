@@ -97,9 +97,9 @@ const OrderPage = () => {
     };
 
     const goToClientDetails = (clientId) => {
-    if (clientId) {
+        if (clientId) {
         history.push(`/projects/${projectId}/clients/${clientId}`); 
-    }
+        }
     };
 
     // Fonction de rendu du tableau TaskCardOrders
