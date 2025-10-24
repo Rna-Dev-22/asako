@@ -168,48 +168,50 @@ const StudentsListPage = () => {
                         type="button"
                     >Nouvel apprenant</button>
                 </Card.Header>
-                <Card.Body>
-                    
-                    <Table bordered striped className="training-list__table">
-                        <thead>
-                            <tr>
-                                <th className="col-fullname">Nom & Prénom</th>
-                                <th className="col-phone">Tel.</th>
-                                <th className="col-email">E-mail</th>
-                                <th className="col-birthdate">Naissance</th>
-                                <th className="col-remark">Remarque</th>
-                                <th className="col-facebook">Facebook</th>
-                                <th className="col-formation">Formation</th>
-                                <th className="action">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {onLoad ? (
+
+                <Card.Body> 
+                    <div className="table-responsive-students">
+                        <Table bordered striped className="training-list__table">
+                            <thead>
                                 <tr>
-                                    <td colSpan={8} className="text-center py-4">
-                                        <Spinner animation="border" size="sm" className="me-2" />
-                                        Chargement des apprenants...
-                                    </td>
+                                    <th className="col-fullname">Nom & Prénom</th>
+                                    <th className="col-phone">Tel.</th>
+                                    <th className="col-email">E-mail</th>
+                                    <th className="col-birthdate">Année de naissance</th>
+                                    <th className="col-remark">Remarque</th>
+                                    <th className="col-facebook">Facebook</th>
+                                    <th className="col-formation">Formation</th>
+                                    <th className="action">Action</th>
                                 </tr>
-                            ) : (Array.isArray(students) && students.length === 0) ? (
-                                <tr>
-                                    <td colSpan={8} className="text-center">
-                                        Aucun apprenant disponible.
-                                    </td>
-                                </tr>
-                            ) : (
-                                students.map(student => (
-                                    <StudentLine
-                                        key={student.id}
-                                        student={student}
-                                        projectId={projectId}
-                                        onEdit={handleShowEdit}
-                                        onRemove={handleShowRemove}
-                                    />
-                                ))
-                            )}
-                        </tbody>
-                    </Table>
+                            </thead>
+                            <tbody>
+                                {onLoad ? (
+                                    <tr>
+                                        <td colSpan={8} className="text-center py-4">
+                                            <Spinner animation="border" size="sm" className="me-2" />
+                                            Chargement des apprenants...
+                                        </td>
+                                    </tr>
+                                ) : (Array.isArray(students) && students.length === 0) ? (
+                                    <tr>
+                                        <td colSpan={8} className="text-center">
+                                            Aucun apprenant disponible.
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    students.map(student => (
+                                        <StudentLine
+                                            key={student.id}
+                                            student={student}
+                                            projectId={projectId}
+                                            onEdit={handleShowEdit}
+                                            onRemove={handleShowRemove}
+                                        />
+                                    ))
+                                )}
+                            </tbody>
+                        </Table>
+                    </div>
                     <AsakoPagination
                         page={pagination.page}
                         setPage={setPage}

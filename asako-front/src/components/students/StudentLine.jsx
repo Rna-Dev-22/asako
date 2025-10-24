@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
-import { formatFrenchDate } from "utils/DateFormatter";
 import teamService from "services/teamService";
 
 const DEFAULT_LINE_HEIGHT_PX = 20;
@@ -91,8 +90,10 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
       <td className="td-email">
         {emailText || <span className="text-muted">Non renseigné</span>}
       </td>
-      <td className="td-birthdate">{formatFrenchDate(student.birth_date)}</td>
-      <td className="td-remark no-break-text">
+      <td className="td-birthdate">
+        {student.birth_date ? new Date(student.birth_date).getFullYear() : "Non renseigné"}
+      </td>
+      <td className="td-remark">
         {remarkText ? (
           <>
             <div
@@ -129,7 +130,7 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
             )}
           </>
         ) : (
-          <span className="text-muted">Non renseigné</span>
+          <span className="d-block text-muted text-center align-middle">Non renseigné</span>
         )}
       </td>
       <td className="td-facebook">

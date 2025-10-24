@@ -1,14 +1,60 @@
 .catalogue-indisponible {
     width: 100vw;
     height: 100vh;
-    overflow: hidden;
-    margin: 0;
-    padding: 0;
+    display: flex; 
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    flex-direction: column;
+}
 
-    .catalogue-image {
+.bloc-centre {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.text-bas {
+    color: var(--font-color-gray);
+}
+
+.text-haut {
+    font-size: 3rem;
+}
+
+.icone-alert {
+    font-size: 12rem;
+}
+
+.cataloguenon {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+
+    >*:first-child {
+        position: absolute;
+        top: 0;
+        left: 0;
         width: 100%;
         height: 100%;
-        object-fit: cover;
-        display: block;
+        z-index: 0;
     }
+
+    >*:last-child {
+        position: relative;
+        z-index: 1;
+    }
+}
+
+.fond-blur {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    filter: blur(5px);
+    transform: scale(1.05);
 }

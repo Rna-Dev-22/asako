@@ -92,10 +92,10 @@ export default function ProductCard({ product, onEdit, onDelete }) {
                     <div className="text-muted mb-3">Aucun produit trouvé.</div>
                 )}
                 <div className="mt-auto d-flex justify-content-end gap-2">
-                    <Button size="xs" className="asako-btn asako-btn-primary-reverse" variant="outline-primary" onClick={onEdit}>
+                    <Button size="xs" className="asako-btn btn-icon-mini asako-btn-primary-reverse" variant="outline-primary" onClick={onEdit}>
                         <i className="bi bi-pencil-fill"></i>
                     </Button>
-                    <Button size="xs" className="asako-btn asako-btn-danger" variant="outline-primary" onClick={onDelete}>
+                    <Button size="xs" className="asako-btn btn-icon-mini asako-btn-danger" variant="outline-primary" onClick={onDelete}>
                         <i className="bi bi-trash-fill"></i>
                     </Button>
                 </div>
