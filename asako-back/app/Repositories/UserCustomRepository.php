@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Models\UserCustom;
+use Illuminate\Support\Facades\Hash;
+use Carbon\Carbon;
+
+class UserCustomRepository
+{
+    public function create(array $data): UserCustom
+    {
+        $tokenData = UserCustom::generateTokenWithExpiry();
+        
+        return UserCustom::create([
+            'first_name'   => $data['first_name'],
+            'last_name'    => $data['last_name'],
+            'mail'         => $data['mail'],
+            'password'     => Hash::make($data['password']),
+            'custom_token' => $tokenData['token'],
+            'custom_token_expires_at' => $tokenData['expires_at'],
+        ]);
+    }
+
+    public function findByMail(string $mail): ?UserCustom
+    {
+        return UserCustom::where('mail', $mail)
+            ->whereNull('deleted_at') 
+            ->first();
+    }
+
+    public function findByToken(string $token): ?UserCustom
+    {
+        return UserCustom::where('custom_token', $token)
+            ->whereNull('deleted_at') 
+            ->first();
+    }
+
+    public function attemptLogin(UserCustom $user, string $password): array|bool
+    {
+        if (Hash::check($password, $user->password)) {
+            $tokenData = UserCustom::generateTokenWithExpiry();
+
+            $user->update([
+                'custom_token' => $tokenData['token'],
+                'custom_token_expires_at' => $tokenData['expires_at'],
+            ]);
+
+            return [
+                'user' => $user,
+                'token' => $tokenData['token'],
+                'expires_at' => $tokenData['expires_at'],
+            ];
+        }
+        return false;
+    }
+
+    public function invalidateToken(UserCustom $user): void
+    {
+        $user->custom_token = null;
+        $user->custom_token_expires_at = null; 
+        $user->save();
+    }
+}
