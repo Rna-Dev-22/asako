@@ -210,9 +210,9 @@ $color-red-trello: red;
     display: inline-block;     
     width: auto;               
     height: auto;               
-    font-size: 1.5rem; 
+    font-size:0.8rem; 
     color: $color-text-light; 
-    margin-right: 0.25rem;      
+    margin-right: 6px;      
     vertical-align: middle;    
   }
 
@@ -225,16 +225,26 @@ $color-red-trello: red;
   @include trello-badge($color-bg-light, $color-text-primary);
   border: 1px solid $color-border-subtle;
   transition: all 0.2s ease-in-out;
-  cursor: pointer;
-  margin-right: 20px;
-  margin-top: 10px;
-
+  
+  margin-right: 25px;
+  margin-bottom: 20px;
+  padding: 5px 10px;
+  font-size: 0.11em;
+  font-weight: 500;
   display: inline-flex;     
   align-items: center;      
-  gap: 5px;  
+  gap: 8px;
+  color:$color-bg-light; 
 
   &:hover {
-    background-color: $color-border-subtle;
+    background-color: var(--primary-color-darkGrey);
+    border-color: $color-text-primary;
+    color: var(--font-color-light);
+    cursor: pointer;
+  }
+
+  & > div:has(.form-check) {
+    margin-bottom: 15px;
   }
 
   i {
