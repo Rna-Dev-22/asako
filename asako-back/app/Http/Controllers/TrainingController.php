@@ -7,14 +7,17 @@ use App\Models\Training;
 use Illuminate\Http\Request;
 use App\Services\TrainingService;
 use Illuminate\Http\JsonResponse;
+use App\Repositories\UserRepository;
 
 class TrainingController extends Controller
 {
     protected TrainingService $trainingService;
+    protected UserRepository $userRepository;
 
-    public function __construct(TrainingService $trainingService)
+    public function __construct(TrainingService $trainingService, UserRepository $userRepository)
     {
         $this->trainingService = $trainingService;
+        $this->userRepository = $userRepository;
     }
 
     public function getTrainingTypes(): JsonResponse
@@ -233,10 +236,7 @@ class TrainingController extends Controller
                 ], 400);
             }
 
-            $users = User::where('first_name', 'like', "%{$query}%")
-                ->orWhere('last_name', 'like', "%{$query}%")
-                ->orWhere('contact', 'like', "%{$query}%")
-                ->get();
+            $users = $this->userRepository->searchUsers($query);
 
             return response()->json([
                 'ok' => true,

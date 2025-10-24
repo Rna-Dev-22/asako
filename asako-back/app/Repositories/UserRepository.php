@@ -39,43 +39,49 @@ class UserRepository
         $this->vTaskCardMemberLib = $vTaskCardMemberLib;
     }
 
-    public function findUserInCardByName(string $name, int $cardId) : Collection {
+    public function findUserInCardByName(string $name, int $cardId): Collection
+    {
         return $this->vTaskCardMemberLib
             ->where('task_card_id', $cardId)
             ->where(function ($q) use ($name) {
-                $q->where('first_name', 'like', '%'.$name.'%')
-                  ->orWhere('last_name', 'like', '%'.$name.'%');
+                $q->where('first_name', 'like', '%' . $name . '%')
+                    ->orWhere('last_name', 'like', '%' . $name . '%');
             })
             ->get();
     }
 
-    public function findUserInCard(int $cardId) : Collection {
+    public function findUserInCard(int $cardId): Collection
+    {
         return $this->vTaskCardMemberLib
             ->where('task_card_id', $cardId)
             ->get();
     }
 
-    public function findUserInProjectButNotInCardByName(string $name, int $cardId) : Collection {
+    public function findUserInProjectButNotInCardByName(string $name, int $cardId): Collection
+    {
         return $this->vProjectUserNotInCard
             ->where('task_card_id', $cardId)
             ->where(function ($q) use ($name) {
-                $q->where('first_name', 'like', '%'.$name.'%')
-                  ->orWhere('last_name', 'like', '%'.$name.'%');
+                $q->where('first_name', 'like', '%' . $name . '%')
+                    ->orWhere('last_name', 'like', '%' . $name . '%');
             })
             ->get();
     }
 
-    public function findById(int $userId) : User {
+    public function findById(int $userId): User
+    {
         return $this->model->find($userId);
     }
 
-    public function isUserInProject(int $userId, int $projectId) : bool {
+    public function isUserInProject(int $userId, int $projectId): bool
+    {
         return $this->vUsersWithProfilInProject
             ->where(['id' => $userId, 'project_id' => $projectId])
             ->exists();
     }
-    
-    public function findUsersWithProfilInProjectById(int $userId, int $projectId) : VUsersWithProfilInProject {
+
+    public function findUsersWithProfilInProjectById(int $userId, int $projectId): VUsersWithProfilInProject
+    {
         return $this->vUsersWithProfilInProject
             ->where(['id' => $userId, 'project_id' => $projectId])
             ->first();
@@ -110,8 +116,8 @@ class UserRepository
         // join project_user_roles to get status
         $q->leftJoin('project_user_roles as pur', function ($join) use ($projectId) {
             $join->on('pur.user_id', '=', 'v.id')
-                 ->where('pur.project_id', '=', $projectId)
-                 ->whereNull('pur.deleted_at');
+                ->where('pur.project_id', '=', $projectId)
+                ->whereNull('pur.deleted_at');
         });
 
         $sfMonth = DB::table('salaire_fixes as s')
@@ -123,11 +129,11 @@ class UserRepository
 
         $q->leftJoinSub($sfMonth, 'sf_last', function ($join) {
             $join->on('sf_last.user_id', '=', 'v.id')
-                 ->on('sf_last.project_id', '=', 'v.project_id');
+                ->on('sf_last.project_id', '=', 'v.project_id');
         })->leftJoin('salaire_fixes as sf', function ($join) {
             $join->on('sf.id', '=', 'sf_last.id');
         });
-        
+
         $rfMonth = DB::table('remunerations_fixes as r')
             ->select('r.user_id', 'r.project_id', 'r.year', 'r.month', DB::raw('MAX(r.id) as id'))
             ->where('r.project_id', $projectId)
@@ -137,11 +143,11 @@ class UserRepository
 
         $q->leftJoinSub($rfMonth, 'rf_last', function ($join) {
             $join->on('rf_last.user_id', '=', 'v.id')
-                 ->on('rf_last.project_id', '=', 'v.project_id');
+                ->on('rf_last.project_id', '=', 'v.project_id');
         })->leftJoin('remunerations_fixes as rf', function ($join) {
             $join->on('rf.id', '=', 'rf_last.id');
         });
-        
+
         $q->select([
             'v.*',
             DB::raw('CAST(COALESCE(sf.salaire, 0) AS UNSIGNED) as salaire'),
@@ -174,8 +180,8 @@ class UserRepository
         // join project_user_roles to get status
         $q->leftJoin('project_user_roles as pur', function ($join) use ($projectId) {
             $join->on('pur.user_id', '=', 'v.id')
-                 ->where('pur.project_id', '=', $projectId)
-                 ->whereNull('pur.deleted_at');
+                ->where('pur.project_id', '=', $projectId)
+                ->whereNull('pur.deleted_at');
         });
 
         // Filtre par nom
@@ -183,7 +189,7 @@ class UserRepository
             $name = trim($filters['name']);
             $q->where(function ($w) use ($name) {
                 $w->where('v.first_name', 'like', "%{$name}%")
-                  ->orWhere('v.last_name', 'like', "%{$name}%");
+                    ->orWhere('v.last_name', 'like', "%{$name}%");
             });
         }
 
@@ -213,17 +219,17 @@ class UserRepository
         // Salaire fixe du mois
         $q->leftJoin('salaire_fixes as sf', function ($join) use ($projectId, $year, $month) {
             $join->on('sf.user_id', '=', 'v.id')
-                 ->where('sf.project_id', '=', $projectId)
-                 ->whereMonth('sf.created_at', '=', $month)
-                 ->whereYear('sf.created_at', '=', $year);
+                ->where('sf.project_id', '=', $projectId)
+                ->whereMonth('sf.created_at', '=', $month)
+                ->whereYear('sf.created_at', '=', $year);
         });
 
         // Rémunération fixe (paiement effectif du mois)
         $q->leftJoin('remunerations_fixes as rf', function ($join) use ($projectId, $year, $month) {
             $join->on('rf.user_id', '=', 'v.id')
-                 ->where('rf.project_id', '=', $projectId)
-                 ->where('rf.year', '=', $year)
-                 ->where('rf.month', '=', $month);
+                ->where('rf.project_id', '=', $projectId)
+                ->where('rf.year', '=', $year)
+                ->where('rf.month', '=', $month);
         });
 
         // Sélection des colonnes
@@ -241,11 +247,11 @@ class UserRepository
         ]);
 
         $q->orderBy('v.first_name', 'asc')->orderBy('v.last_name', 'asc');
-             
+
         return $q->paginate($perPage);
     }
 
-        /**
+    /**
      * Récupère le profil actuel d'un utilisateur dans un projet
      *
      * @param int $userId
@@ -287,21 +293,21 @@ class UserRepository
     public function findByIdWithProjectRelations(int $userId, int $projectId): ?User
     {
         $user = $this->findById($userId);
-        
+
         if (!$user) {
             return null;
         }
-        
+
         // Charger les rôles pour ce projet uniquement
-        $user->load(['roles' => function($query) use ($projectId) {
+        $user->load(['roles' => function ($query) use ($projectId) {
             $query->wherePivot('project_id', $projectId)
                 ->wherePivotNull('deleted_at');
         }]);
-        
+
         return $user;
     }
 
-        /**
+    /**
      * Met à jour l'utilisateur et le status du membre dans le projet si fourni
      *
      * @param array $data
@@ -309,11 +315,12 @@ class UserRepository
      * @param int $projectId
      * @return void
      */
-    public function update(array $data, int $userId, int $projectId) : void {
+    public function update(array $data, int $userId, int $projectId): void
+    {
         $user = $this->model->findOrFail($userId);
 
         $userFields = [];
-        foreach (['first_name','last_name','mail','password','contact','fcm_token'] as $k) {
+        foreach (['first_name', 'last_name', 'mail', 'password', 'contact', 'fcm_token'] as $k) {
             if (array_key_exists($k, $data)) {
                 $userFields[$k] = $data[$k];
             }
@@ -339,7 +346,7 @@ class UserRepository
         // Mise à jour du profil si fourni
         if (array_key_exists('profil_id', $data)) {
             $profilId = $data['profil_id'] ? (int)$data['profil_id'] : null;
-            
+
             if ($profilId) {
                 \DB::table('project_user_profils')
                     ->updateOrInsert(
@@ -393,15 +400,15 @@ class UserRepository
         $q = $this->model->newQuery()
             ->whereHas('roles', function ($r) use ($projectId) {
                 $r->where('roles.id', 5)
-                ->where('project_user_roles.project_id', $projectId)
-                ->whereNull('project_user_roles.deleted_at');
+                    ->where('project_user_roles.project_id', $projectId)
+                    ->whereNull('project_user_roles.deleted_at');
             });
 
         if ($name) {
             $name = trim($name);
             $q->where(function ($w) use ($name) {
                 $w->where('first_name', 'like', "%{$name}%")
-                ->orWhere('last_name', 'like', "%{$name}%");
+                    ->orWhere('last_name', 'like', "%{$name}%");
             });
         }
 
@@ -420,19 +427,19 @@ class UserRepository
         $q = $this->model->newQuery()
             ->whereHas('roles', function ($r) use ($projectId) {
                 $r->where('roles.id', 5)
-                ->where('project_user_roles.project_id', $projectId)
-                ->whereNull('project_user_roles.deleted_at');
+                    ->where('project_user_roles.project_id', $projectId)
+                    ->whereNull('project_user_roles.deleted_at');
             })
             ->whereDoesntHave('trainingsAsTrainer', function ($t) use ($trainingId) {
                 $t->where('training.id', $trainingId)
-                ->whereNull('trainer_training.deleted_at');
+                    ->whereNull('trainer_training.deleted_at');
             });
 
         if ($name) {
             $name = trim($name);
             $q->where(function ($w) use ($name) {
                 $w->where('first_name', 'like', "%{$name}%")
-                ->orWhere('last_name', 'like', "%{$name}%");
+                    ->orWhere('last_name', 'like', "%{$name}%");
             });
         }
 
@@ -470,5 +477,18 @@ class UserRepository
                 }
             }
         });
+    }
+    /**
+     * Recherche les utilisateurs par nom, prénom ou contact
+     *
+     * @param string $query
+     * @return \Illuminate\Support\Collection
+     */
+    public function searchUsers(string $query)
+    {
+        return User::where('first_name', 'like', "%{$query}%")
+            ->orWhere('last_name', 'like', "%{$query}%")
+            ->orWhere('contact', 'like', "%{$query}%")
+            ->get();
     }
 }
