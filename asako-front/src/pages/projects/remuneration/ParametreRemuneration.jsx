@@ -98,7 +98,7 @@ const ParametreRemuneration = () => {
           <div className="row text-right">
             <div className="col-md-4 mb-3 mb-md-0">
               <div className="bg-white p-3 border rounded shadow-sm">
-                <h5 className="mb-2">Nombre</h5>
+                <h5 className="mb-2">Nombre de personnes dans l'équipe</h5>
                 <p className="fw-bold mb-0 text-end text-purple">
                   {projectInformation.membersnumber}
                 </p>
@@ -107,7 +107,7 @@ const ParametreRemuneration = () => {
 
             <div className="col-md-4 mb-3 mb-md-0">
               <div className="bg-white p-3 border rounded shadow-sm">
-                <h5 className="mb-2">Nombres de commandes</h5>
+                <h5 className="mb-2">Nombre de commandes</h5>
                 <p className="fw-bold mb-0 text-end text-purple">
                   {projectInformation.ordersnumber}
                 </p>
