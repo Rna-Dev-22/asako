@@ -2,44 +2,33 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\TaskCard; 
-use App\Models\TaskCardOrder;
 use App\Http\Requests\TaskCardOrderRequest;
-use App\Http\Requests\TaskCardOrderUpdateRequest; 
+use App\Http\Requests\TaskCardOrderUpdateRequest;
 use App\Http\Resources\TaskCardOrderResource;
+use App\Repositories\TaskCardOrderRepository;
 use Illuminate\Http\JsonResponse;
 
 class TaskCardOrderController extends Controller
 {
+    protected $repository;
+
+    public function __construct(TaskCardOrderRepository $repository)
+    {
+        $this->repository = $repository;
+    }
+
     /**
      * Liste toutes les commandes liées à un projet donné.
      */
     public function index($projectId): JsonResponse
     {
-        $query = TaskCardOrder::whereHas('taskColumn', function ($q) use ($projectId) {
-            $q->where('project_id', $projectId);
-        })->with(['taskColumn', 'client']);
+        $filters = [
+            'task_column_ids' => request()->input('task_column_ids'),
+            'search' => request()->input('search'),
+            'per_page' => request()->input('per_page', 10),
+        ];
 
-        if (request()->has('task_column_ids')) {
-            $ids = request()->input('task_column_ids');
-            if (is_string($ids)) {
-                $ids = explode(',', $ids);
-            }
-
-            if (!empty($ids)) {
-                $query->whereIn('task_column_id', $ids);
-            }
-        }
-
-        if ($search = request()->input('search')) {
-            $query->where(function ($q) use ($search) {
-                $q->where('client_name', 'like', "%{$search}%")
-                  ->orWhere('product_type', 'like', "%{$search}%")
-                  ->orWhere('delivery_location', 'like', "%{$search}%");
-            });
-        }
-
-        $orders = $query->paginate(request('per_page', 10));
+        $orders = $this->repository->getOrdersByProject($projectId, $filters);
 
         return TaskCardOrderResource::collection($orders)
             ->response()
@@ -52,46 +41,23 @@ class TaskCardOrderController extends Controller
     public function store(TaskCardOrderRequest $request, $projectId): JsonResponse
     {
         $validated = $request->validated();
-        $taskCardId = $validated['task_card_id'];
-
-        TaskCard::where('id', $taskCardId)->update([
-            'is_linked_to_order' => true
-        ]);
-
-        $order = TaskCardOrder::create([
-            'task_card_id'      => $taskCardId,
-            'task_column_id'    => $validated['task_column_id'],
-            'client_name'       => $validated['client_name'] ?? 'Non renseigné',
-            'contact_number'    => 'Non renseigné',
-            'delivery_date'     => null,
-            'delivery_location' => 'Non renseigné',
-            'product_type'      => 'Non renseigné',
-            'price'             => 0,
-            'is_paid'           => false,
-        ]);
+        $order = $this->repository->createOrder($validated);
 
         return response()->json([
             'message' => 'Commande créée avec succès.',
             'data'    => new TaskCardOrderResource($order),
         ], 201);
     }
-    
+
     /**
-     * Affiche une commande spécifique liée à une carte de tâche.
+     * Affiche une commande spécifique liée à une carte.
      */
-    public function showByTaskCardId($projectId, $taskCardId): JsonResponse 
+    public function showByTaskCardId($projectId, $taskCardId): JsonResponse
     {
-        $order = TaskCardOrder::where('task_card_id', $taskCardId)
-            ->whereHas('taskColumn.project', function ($q) use ($projectId) {
-                $q->where('id', $projectId);
-            })
-            ->with(['client', 'taskColumn']) 
-            ->first();
+        $order = $this->repository->getOrderByTaskCard($projectId, $taskCardId);
 
         if (!$order) {
-            return response()->json([
-                'message' => 'Commande non trouvée pour cette carte.',
-            ], 404);
+            return response()->json(['message' => 'Commande non trouvée pour cette carte.'], 404);
         }
 
         return (new TaskCardOrderResource($order))
@@ -102,10 +68,9 @@ class TaskCardOrderController extends Controller
     /**
      * Met à jour les détails d'une commande spécifique.
      */
-    public function update(TaskCardOrderUpdateRequest $request, $projectId, TaskCardOrder $taskCardOrder): JsonResponse
+    public function update(TaskCardOrderUpdateRequest $request, $projectId, $taskCardOrder): JsonResponse
     {
         $validated = $request->validated();
-
         $taskCardOrder->update($validated);
 
         return response()->json([
@@ -114,26 +79,12 @@ class TaskCardOrderController extends Controller
         ], 200);
     }
 
-
-
     /**
-     * Récupère toutes les TaskCardOrders liées à un client spécifique (ShopClient).
+     * Récupère toutes les commandes liées à un client spécifique.
      */
     public function getOrdersByClient($projectId, $clientId): JsonResponse
     {
-        $orders = TaskCardOrder::where('client_id', $clientId)
-            ->whereHas('taskColumn', function ($q) use ($projectId) {
-                $q->where('project_id', $projectId);
-            })
-            ->with(['client', 'taskColumn']) 
-            ->orderBy('id', 'desc')
-            ->get();
-
-        if ($orders->isEmpty()) {
-            return response()->json([
-                'data' => [],
-            ], 200);
-        }
+        $orders = $this->repository->getOrdersByClient($projectId, $clientId);
 
         return TaskCardOrderResource::collection($orders)
             ->response()
@@ -141,25 +92,16 @@ class TaskCardOrderController extends Controller
     }
 
     /**
-     * Supprime définitivement une commande (DELETE réel, pas soft delete).
+     * Supprime définitivement une commande.
      */
     public function destroy($projectId, $taskCardId): JsonResponse
     {
-        $order = TaskCardOrder::where('task_card_id', $taskCardId)->first();
+        $deleted = $this->repository->deleteOrderByTaskCard($taskCardId);
 
-        if (!$order) {
-            return response()->json([
-                'message' => 'Aucune commande liée à cette carte.',
-            ], 404);
+        if (!$deleted) {
+            return response()->json(['message' => 'Aucune commande liée à cette carte.'], 404);
         }
 
-        TaskCard::where('id', $taskCardId)->update([
-            'is_linked_to_order' => false
-        ]);
-        $order->delete();
-
-        return response()->json([
-            'message' => 'Commande supprimée avec succès.',
-        ]);
+        return response()->json(['message' => 'Commande supprimée avec succès.']);
     }
 }
