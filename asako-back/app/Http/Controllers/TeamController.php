@@ -44,7 +44,7 @@ class TeamController extends ConnectedController
     public function updateMember(MemberRequest $request, $projectId, $memberId) : JsonResponse {
         $data = $request->validated();
         try {
-            $this->memberService->updateMember($data, $memberId);
+            $this->memberService->updateMember($data, $projectId, $memberId);
             return response()->json();
         } catch (\Exception $e) {
             return response()->json(['message' => $e->getMessage(), 500]);

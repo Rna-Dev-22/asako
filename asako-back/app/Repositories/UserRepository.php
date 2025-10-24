@@ -95,7 +95,7 @@ class UserRepository
         return $this->model->where(['mail' => $mail])->first();
     }
 
-    /** Liste non paginée */
+        /** Liste non paginée */
     public function findByProject(int $projectId, ?int $year = null, ?int $month = null): Collection
     {
         $now   = now();
@@ -110,8 +110,8 @@ class UserRepository
         // join project_user_roles to get status
         $q->leftJoin('project_user_roles as pur', function ($join) use ($projectId) {
             $join->on('pur.user_id', '=', 'v.id')
-                 ->where('pur.project_id', '=', $projectId)
-                 ->whereNull('pur.deleted_at');
+                ->where('pur.project_id', '=', $projectId)
+                ->whereNull('pur.deleted_at');
         });
 
         $sfMonth = DB::table('salaire_fixes as s')
@@ -123,7 +123,7 @@ class UserRepository
 
         $q->leftJoinSub($sfMonth, 'sf_last', function ($join) {
             $join->on('sf_last.user_id', '=', 'v.id')
-                 ->on('sf_last.project_id', '=', 'v.project_id');
+                ->on('sf_last.project_id', '=', 'v.project_id');
         })->leftJoin('salaire_fixes as sf', function ($join) {
             $join->on('sf.id', '=', 'sf_last.id');
         });
@@ -137,22 +137,71 @@ class UserRepository
 
         $q->leftJoinSub($rfMonth, 'rf_last', function ($join) {
             $join->on('rf_last.user_id', '=', 'v.id')
-                 ->on('rf_last.project_id', '=', 'v.project_id');
+                ->on('rf_last.project_id', '=', 'v.project_id');
         })->leftJoin('remunerations_fixes as rf', function ($join) {
             $join->on('rf.id', '=', 'rf_last.id');
         });
         
         $q->select([
-            'v.*',
+            'v.id',
+            'v.first_name',
+            'v.last_name',
+            'v.mail',
+            'v.contact',
+            'v.profil_id',
+            'v.profil',
+            'v.project_id',
             DB::raw('CAST(COALESCE(sf.salaire, 0) AS UNSIGNED) as salaire'),
             DB::raw('CAST(COALESCE(pur.status, 1) AS UNSIGNED) as status'),
             DB::raw('CAST(rf.id AS UNSIGNED) as remuneration_fixe_id'),
             DB::raw('CAST(rf.cash_movement_id AS UNSIGNED) as cash_movement_id'),
         ]);
 
+        // Ajout de ce GROUP BY pour éviter les doublons
+        $q->groupBy(
+            'v.id',
+            'v.first_name',
+            'v.last_name',
+            'v.mail',
+            'v.contact',
+            'v.profil_id',
+            'v.profil',
+            'v.project_id',
+            'sf.salaire',
+            'pur.status',
+            'rf.id',
+            'rf.cash_movement_id'
+        );
+
         $q->orderBy('v.first_name', 'asc')->orderBy('v.last_name', 'asc');
 
-        return $q->get();
+        // Charger les rôles APRÈS pour éviter les doublons
+        $users = $q->get();
+        
+        // Charger les rôles pour chaque utilisateur
+        $userIds = $users->pluck('id')->unique()->toArray();
+        
+        $rolesData = DB::table('project_user_roles as pur')
+            ->join('roles as r', 'r.id', '=', 'pur.role_id')
+            ->where('pur.project_id', $projectId)
+            ->whereIn('pur.user_id', $userIds)
+            ->whereNull('pur.deleted_at')
+            ->select('pur.user_id', 'r.id as role_id', 'r.name as role_name')
+            ->get()
+            ->groupBy('user_id');
+        
+        // Attacher les rôles à chaque utilisateur
+        foreach ($users as $user) {
+            $userRoles = $rolesData->get($user->id, collect());
+            $user->roles = $userRoles->map(function($role) {
+                return (object)[
+                    'id' => $role->role_id,
+                    'name' => $role->role_name
+                ];
+            })->values();
+        }
+
+        return $users;
     }
 
     /** Liste paginée avec filtre */

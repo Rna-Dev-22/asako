@@ -286,6 +286,7 @@ Route::group([
     Route::get('/{id}', [TrainingController::class, 'show']);
     Route::put('/{id}', [TrainingController::class, 'update']);
     Route::delete('/{id}', [TrainingController::class, 'destroy']);
+    Route::get('/users/search', [TrainingController::class, 'searchUsers']);
 });
 
 
@@ -350,4 +351,3 @@ Route::group(['prefix' => 'v1/product-items'
     Route::get('/project/{project_id}/valid-items', [ProductItemController::class, 'getValidItemsByProjectAndProducts']);
     Route::get('/project/{project_id}/filter', [ProductItemController::class, 'filterValidItems']);
 });
-

@@ -233,7 +233,7 @@ class ProjectService
      */
     public function updateMember(array $member, int $projectId, int $memberId) : void {
     DB::transaction(function() use ($member, $projectId, $memberId) {
-        $this->userService->updateMember($member, $memberId);
+        $this->userService->updateMember($member, $projectId, $memberId);
 
         $this->projectUserProfilService->changeProfil($memberId, $projectId, $member['profil_id']);
         $this->projectUserRoleService->updateProjectUserRoles($member['roles'], $memberId, $projectId);
