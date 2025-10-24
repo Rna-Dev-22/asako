@@ -6,15 +6,16 @@ use App\Http\Requests\TaskCardOrderRequest;
 use App\Http\Requests\TaskCardOrderUpdateRequest;
 use App\Http\Resources\TaskCardOrderResource;
 use App\Repositories\TaskCardOrderRepository;
+use App\Models\TaskCardOrder;
 use Illuminate\Http\JsonResponse;
 
 class TaskCardOrderController extends Controller
 {
-    protected $repository;
+    protected TaskCardOrderRepository $taskCardOrderRepository;
 
-    public function __construct(TaskCardOrderRepository $repository)
+    public function __construct(TaskCardOrderRepository $taskCardOrderRepository)
     {
-        $this->repository = $repository;
+        $this->taskCardOrderRepository = $taskCardOrderRepository;
     }
 
     /**
@@ -28,7 +29,7 @@ class TaskCardOrderController extends Controller
             'per_page' => request()->input('per_page', 10),
         ];
 
-        $orders = $this->repository->getOrdersByProject($projectId, $filters);
+        $orders = $this->taskCardOrderRepository->getOrdersByProject($projectId, $filters);
 
         return TaskCardOrderResource::collection($orders)
             ->response()
@@ -41,7 +42,7 @@ class TaskCardOrderController extends Controller
     public function store(TaskCardOrderRequest $request, $projectId): JsonResponse
     {
         $validated = $request->validated();
-        $order = $this->repository->createOrder($validated);
+        $order = $this->taskCardOrderRepository->createOrder($validated);
 
         return response()->json([
             'message' => 'Commande créée avec succès.',
@@ -54,7 +55,7 @@ class TaskCardOrderController extends Controller
      */
     public function showByTaskCardId($projectId, $taskCardId): JsonResponse
     {
-        $order = $this->repository->getOrderByTaskCard($projectId, $taskCardId);
+        $order = $this->taskCardOrderRepository->getOrderByTaskCard($projectId, $taskCardId);
 
         if (!$order) {
             return response()->json(['message' => 'Commande non trouvée pour cette carte.'], 404);
@@ -68,7 +69,7 @@ class TaskCardOrderController extends Controller
     /**
      * Met à jour les détails d'une commande spécifique.
      */
-    public function update(TaskCardOrderUpdateRequest $request, $projectId, $taskCardOrder): JsonResponse
+    public function update(TaskCardOrderUpdateRequest $request, $projectId, TaskCardOrder $taskCardOrder): JsonResponse
     {
         $validated = $request->validated();
         $taskCardOrder->update($validated);
@@ -84,7 +85,7 @@ class TaskCardOrderController extends Controller
      */
     public function getOrdersByClient($projectId, $clientId): JsonResponse
     {
-        $orders = $this->repository->getOrdersByClient($projectId, $clientId);
+        $orders = $this->taskCardOrderRepository->getOrdersByClient($projectId, $clientId);
 
         return TaskCardOrderResource::collection($orders)
             ->response()
@@ -96,7 +97,7 @@ class TaskCardOrderController extends Controller
      */
     public function destroy($projectId, $taskCardId): JsonResponse
     {
-        $deleted = $this->repository->deleteOrderByTaskCard($taskCardId);
+        $deleted = $this->taskCardOrderRepository->deleteOrderByTaskCard($taskCardId);
 
         if (!$deleted) {
             return response()->json(['message' => 'Aucune commande liée à cette carte.'], 404);
