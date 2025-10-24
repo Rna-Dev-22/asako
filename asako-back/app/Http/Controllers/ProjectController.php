@@ -216,7 +216,8 @@ class ProjectController extends ConnectedController
             'contact',
             'roles',
             'profil_id',
-            'status'
+            'status',
+            'send_email',
         ]);
 
         try {

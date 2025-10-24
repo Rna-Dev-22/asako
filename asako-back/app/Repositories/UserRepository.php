@@ -95,7 +95,7 @@ class UserRepository
         return $this->model->where(['mail' => $mail])->first();
     }
 
-    /** Liste non paginée */
+        /** Liste non paginée */
     public function findByProject(int $projectId, ?int $year = null, ?int $month = null): Collection
     {
         $now   = now();
@@ -110,8 +110,8 @@ class UserRepository
         // join project_user_roles to get status
         $q->leftJoin('project_user_roles as pur', function ($join) use ($projectId) {
             $join->on('pur.user_id', '=', 'v.id')
-                 ->where('pur.project_id', '=', $projectId)
-                 ->whereNull('pur.deleted_at');
+                ->where('pur.project_id', '=', $projectId)
+                ->whereNull('pur.deleted_at');
         });
 
         $sfMonth = DB::table('salaire_fixes as s')
@@ -123,7 +123,7 @@ class UserRepository
 
         $q->leftJoinSub($sfMonth, 'sf_last', function ($join) {
             $join->on('sf_last.user_id', '=', 'v.id')
-                 ->on('sf_last.project_id', '=', 'v.project_id');
+                ->on('sf_last.project_id', '=', 'v.project_id');
         })->leftJoin('salaire_fixes as sf', function ($join) {
             $join->on('sf.id', '=', 'sf_last.id');
         });
@@ -137,22 +137,71 @@ class UserRepository
 
         $q->leftJoinSub($rfMonth, 'rf_last', function ($join) {
             $join->on('rf_last.user_id', '=', 'v.id')
-                 ->on('rf_last.project_id', '=', 'v.project_id');
+                ->on('rf_last.project_id', '=', 'v.project_id');
         })->leftJoin('remunerations_fixes as rf', function ($join) {
             $join->on('rf.id', '=', 'rf_last.id');
         });
         
         $q->select([
-            'v.*',
-            DB::raw('COALESCE(sf.salaire, 0) as salaire'),
-            DB::raw('COALESCE(pur.status, 1) as status'),
-            DB::raw('rf.id as remuneration_fixe_id'),
-            DB::raw('rf.cash_movement_id'),
+            'v.id',
+            'v.first_name',
+            'v.last_name',
+            'v.mail',
+            'v.contact',
+            'v.profil_id',
+            'v.profil',
+            'v.project_id',
+            DB::raw('CAST(COALESCE(sf.salaire, 0) AS UNSIGNED) as salaire'),
+            DB::raw('CAST(COALESCE(pur.status, 1) AS UNSIGNED) as status'),
+            DB::raw('CAST(rf.id AS UNSIGNED) as remuneration_fixe_id'),
+            DB::raw('CAST(rf.cash_movement_id AS UNSIGNED) as cash_movement_id'),
         ]);
+
+        // Ajout de ce GROUP BY pour éviter les doublons
+        $q->groupBy(
+            'v.id',
+            'v.first_name',
+            'v.last_name',
+            'v.mail',
+            'v.contact',
+            'v.profil_id',
+            'v.profil',
+            'v.project_id',
+            'sf.salaire',
+            'pur.status',
+            'rf.id',
+            'rf.cash_movement_id'
+        );
 
         $q->orderBy('v.first_name', 'asc')->orderBy('v.last_name', 'asc');
 
-        return $q->get();
+        // Charger les rôles APRÈS pour éviter les doublons
+        $users = $q->get();
+        
+        // Charger les rôles pour chaque utilisateur
+        $userIds = $users->pluck('id')->unique()->toArray();
+        
+        $rolesData = DB::table('project_user_roles as pur')
+            ->join('roles as r', 'r.id', '=', 'pur.role_id')
+            ->where('pur.project_id', $projectId)
+            ->whereIn('pur.user_id', $userIds)
+            ->whereNull('pur.deleted_at')
+            ->select('pur.user_id', 'r.id as role_id', 'r.name as role_name')
+            ->get()
+            ->groupBy('user_id');
+        
+        // Attacher les rôles à chaque utilisateur
+        foreach ($users as $user) {
+            $userRoles = $rolesData->get($user->id, collect());
+            $user->roles = $userRoles->map(function($role) {
+                return (object)[
+                    'id' => $role->role_id,
+                    'name' => $role->role_name
+                ];
+            })->values();
+        }
+
+        return $users;
     }
 
     /** Liste paginée avec filtre */
@@ -245,7 +294,63 @@ class UserRepository
         return $q->paginate($perPage);
     }
 
+        /**
+     * Récupère le profil actuel d'un utilisateur dans un projet
+     *
+     * @param int $userId
+     * @param int $projectId
+     * @return int|null
+     */
+    public function getCurrentProfilIdInProject(int $userId, int $projectId): ?int
+    {
+        return \DB::table('project_user_profils')
+            ->where('user_id', $userId)
+            ->where('project_id', $projectId)
+            ->whereNull('deleted_at')
+            ->value('profil_id');
+    }
+
     /**
+     * Récupère le statut actuel d'un utilisateur dans un projet
+     *
+     * @param int $userId
+     * @param int $projectId
+     * @return int|null
+     */
+    public function getCurrentStatusInProject(int $userId, int $projectId): ?int
+    {
+        return \DB::table('project_user_roles')
+            ->where('user_id', $userId)
+            ->where('project_id', $projectId)
+            ->whereNull('deleted_at')
+            ->value('status');
+    }
+
+    /**
+     * Récupère l'utilisateur avec ses relations chargées pour un projet
+     *
+     * @param int $userId
+     * @param int $projectId
+     * @return User|null
+     */
+    public function findByIdWithProjectRelations(int $userId, int $projectId): ?User
+    {
+        $user = $this->findById($userId);
+        
+        if (!$user) {
+            return null;
+        }
+        
+        // Charger les rôles pour ce projet uniquement
+        $user->load(['roles' => function($query) use ($projectId) {
+            $query->wherePivot('project_id', $projectId)
+                ->wherePivotNull('deleted_at');
+        }]);
+        
+        return $user;
+    }
+
+        /**
      * Met à jour l'utilisateur et le status du membre dans le projet si fourni
      *
      * @param array $data
@@ -256,7 +361,6 @@ class UserRepository
     public function update(array $data, int $userId, int $projectId) : void {
         $user = $this->model->findOrFail($userId);
 
-    
         $userFields = [];
         foreach (['first_name','last_name','mail','password','contact','fcm_token'] as $k) {
             if (array_key_exists($k, $data)) {
@@ -272,20 +376,64 @@ class UserRepository
             $user->update($userFields);
         }
 
+        // Mise à jour du statut si fourni
         if (array_key_exists('status', $data)) {
             $this->projectUserRole
                 ->newQuery()
                 ->where('user_id', $userId)
                 ->where('project_id', $projectId)
                 ->update(['status' => (int)$data['status']]);
-                
-        try {
-    \Mail::to($user->mail)->send(new \App\Mail\StatusChanged($user, (int)$data['status']));
-} catch (\Exception $e) {
-    \Log::error("Erreur mail: ".$e->getMessage());
-}
+        }
 
+        // Mise à jour du profil si fourni
+        if (array_key_exists('profil_id', $data)) {
+            $profilId = $data['profil_id'] ? (int)$data['profil_id'] : null;
+            
+            if ($profilId) {
+                \DB::table('project_user_profils')
+                    ->updateOrInsert(
+                        [
+                            'user_id' => $userId,
+                            'project_id' => $projectId,
+                        ],
+                        [
+                            'profil_id' => $profilId,
+                            'deleted_at' => null
+                        ]
+                    );
+            } else {
+                // Si profil_id est null, soft delete
+                \DB::table('project_user_profils')
+                    ->where('user_id', $userId)
+                    ->where('project_id', $projectId)
+                    ->update(['deleted_at' => now()]);
+            }
+        }
 
+        // Mise à jour des rôles si fourni
+        if (array_key_exists('roles', $data) && is_array($data['roles'])) {
+            // Soft delete tous les anciens rôles
+            $this->projectUserRole
+                ->newQuery()
+                ->where('user_id', $userId)
+                ->where('project_id', $projectId)
+                ->update(['deleted_at' => now()]);
+
+            // Insérer ou réactiver les nouveaux rôles
+            foreach ($data['roles'] as $roleId) {
+                \DB::table('project_user_roles')
+                    ->updateOrInsert(
+                        [
+                            'user_id' => $userId,
+                            'project_id' => $projectId,
+                            'role_id' => (int)$roleId,
+                        ],
+                        [
+                            'status' => array_key_exists('status', $data) ? (int)$data['status'] : 1,
+                            'deleted_at' => null
+                        ]
+                    );
+            }
         }
     }
 
