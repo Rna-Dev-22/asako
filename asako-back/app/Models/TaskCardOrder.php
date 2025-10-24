@@ -14,6 +14,7 @@ class TaskCardOrder extends Model
     protected $fillable = [
         'task_card_id',
         'task_column_id',
+        'client_id', 
         'client_name',
         'contact_number',
         'delivery_date',
@@ -37,5 +38,13 @@ class TaskCardOrder extends Model
     public function taskColumn()
     {
         return $this->belongsTo(TaskColumn::class);
+    }
+
+    /**
+     * Relation : cette commande appartient à un client (ShopClient)
+     */
+    public function client()
+    {
+        return $this->belongsTo(ShopClient::class, 'client_id');
     }
 }

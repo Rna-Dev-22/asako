@@ -257,3 +257,36 @@ $color-red-trello: red;
     display: inline;
   }
 }
+
+// Styles pour le modal d'information de la carte
+.task-card__modal {
+    .info-card__details {
+        .task-actions-switches {
+            margin-top: 10px;
+            margin-bottom: 15px;
+            
+            .form-check {
+                font-size: 0.95rem;
+                label {
+                    cursor: pointer;
+                    color: var(--bs-body-color);
+                }
+            }
+        }
+        
+        // Style pour l'info de commande 
+        .order-link-info {
+            font-size: 0.9rem;
+            color: var(--bs-secondary);
+            margin-bottom: 5px;
+            i {
+                color: var(--primary-color);
+                font-size: 1rem;
+            }
+            strong {
+                color: var(--bs-dark);
+                font-weight: 700;
+            }
+        }
+    }
+}
