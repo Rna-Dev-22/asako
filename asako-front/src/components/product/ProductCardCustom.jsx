@@ -26,7 +26,7 @@ export default function ProductCardCustom({ product }) {
     }, [product]);
 
     return (
-        <Card className="product-card-custom shadow-sm border-0 mb-4">
+        <Card className="product-card-custom shadow-sm border-0 mb-2">
             <div className="product-image-wrapper">
                 <Card.Img
                     variant="top"

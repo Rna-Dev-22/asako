@@ -1,51 +1,104 @@
-.floating-buttons {
-    position: fixed;
-    bottom: 25px;
-    right: 25px;
-    display: flex;
-    flex-direction:row;
-    gap: 10px;
-    z-index: 9999;
-    align-items: flex-end;
+.catalogue-container {
+    box-sizing: border-box;
+    transition: padding-top 0.3s ease;
 
-    button {
+    &.filters-visible {
+        padding-top: 265px;
+    }
+
+    &.filters-hidden {
+        padding-top: 70px;
+    }
+
+
+    .filter-header {
+        position: fixed;
+        top: 0;
+        left: 1rem;
+        right: 1rem;
+        width: auto;
+        z-index: 5;
+        transition: all 0.3s ease;
+        background-color: var(--bg-task-button-hover);
+    }
+
+    .floating-buttons {
         display: flex;
+        justify-content: space-between;
         align-items: center;
-        gap: 6px;
-        padding: 10px 16px;
-        font-weight: 600;
-        min-height: 20px;
-        border-radius: 10px;
-    }
+        margin-right: 1rem;
+        gap: 10px;
 
-    .cart-btn-wrapper {
-        position: relative;
-    }
+        .btn-masquer {
+            flex: 0 0 70%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px;
+        }
 
-    .cart-badge {
-        position: absolute;
-        top: -6px;
-        right: -6px;
-        background-color:var(--warning-color);
-        color: var(--font-color-light);
-        border-radius: 50%;
-        font-size: 0.75rem;
-        font-weight: bold;
-        padding: 3px 7px;
-        line-height: 1;
-        box-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
+        .btn-connexion {
+            flex: 0 0 15%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px 16px;
+
+            i {
+                margin-right: 8px;
+            }
+        }
+
+        .btn-panier {
+            flex: 0 0 15%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px 16px;
+            position: relative;
+
+            i {
+                margin-right: 8px;
+            }
+
+            .cart-badge {
+                position: absolute;
+                top: -6px;
+                right: -6px;
+                background-color: var(--warning-color);
+                color: var(--font-color-light);
+                border-radius: 50%;
+                font-size: 0.75rem;
+                font-weight: bold;
+                padding: 3px 7px;
+                line-height: 1;
+                box-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
+            }
+        }
     }
 }
 
-.btn-filtre-avance {
-    height: 40px; 
-    gap: 10px;
+
+.product-list-wrapper {
+    padding: 15px;
+    overflow-y: auto;
 }
 
 .product-list-container {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
     gap: 10px;
+}
+
+.btn-filtre-avance {
+    height: 40px;
+    gap: 10px;
+}
+
+.product-list-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 5px;
     justify-content: start;
 }
 
@@ -53,6 +106,56 @@
     box-sizing: border-box;
 }
 
-.filtermood{
+.filtermood {
     gap: 5px;
+}
+
+.product-type-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    padding-bottom: 0.5rem;
+
+    &::-webkit-scrollbar {
+        height: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: var(--font-color-gray);
+        border-radius: 10px;
+    }
+
+    .product-type-row {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 0.75rem;
+    }
+
+    .product-type-col {
+        flex: 0 0 calc(33.333% - 0.75rem);
+    }
+
+    @media (min-width: 576px) {
+        .product-type-col {
+            flex: 0 0 calc(20% - 0.75rem);
+        }
+    }
+
+    @media (min-width: 768px) {
+        .product-type-col {
+            flex: 0 0 calc(20% - 0.75rem);
+        }
+    }
+
+    @media (min-width: 1200px) {
+        .product-type-col {
+            flex: 0 0 calc(20% - 0.75rem);
+        }
+    }
+
+    @media (min-width: 1400px) {
+        .product-type-col {
+            flex: 0 0 calc(10% - 0.75rem);
+        }
+    }
 }
