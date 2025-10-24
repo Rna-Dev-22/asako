@@ -1,51 +1,149 @@
 import React, { useState } from 'react';
 import FormRequired from 'components/FormRequired';
+import CataLogueService from 'services/catalogueService';
+import notifyService from 'services/notifyService';
 
-const CatalogueRegister = ({ toggleForm }) => {
+const CatalogueRegister = ({ toggleForm , setIsLogin , setPasswordDefautl , setMailDefault}) => {
     const [passwordVisible, setPasswordVisible] = useState(false);
+    const [errorMessage, setErrorMessage] = useState('');
+
+    const [formData, setFormData] = useState({
+        first_name: '',
+        last_name: '',
+        mail: '',
+        contact: '',
+        password: '',
+        confirm_password: ''
+    });
 
     const togglePasswordVisibility = () => {
         setPasswordVisible(!passwordVisible);
     };
-    
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        console.log("Tentative d'inscription");
+
+    const handleChange = (e) => {
+        const { id, value } = e.target;
+        setFormData(prevData => ({
+            ...prevData,
+            [id.replace('register-', '')]: value
+        }));
     };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setErrorMessage('');
+
+        if (formData.password !== formData.confirm_password) {
+            setErrorMessage('Les mots de passe ne correspondent pas.');
+            return;
+        }
+
+        try {
+            const dataToSend = {
+                first_name: formData.first_name,
+                last_name: formData.last_name,
+                mail: formData.mail,
+                password: formData.password
+            };
+
+            await CataLogueService.register(dataToSend);
+
+            setFormData({
+                first_name: '',
+                last_name: '',
+                mail: '',
+                contact: '',
+                password: '',
+                confirm_password: ''
+            });
+
+            notifyService.success("inscription réussit!!")
+            setMailDefault(formData.mail);
+            setPasswordDefautl(formData.password);
+
+            setTimeout(() => {
+                setIsLogin(true);
+            }, 2000);
+
+        } catch (error) {
+            console.error("❌ Erreur API :", error);
+            const message = error.response?.data?.message || "Une erreur est survenue lors de l'inscription.";
+            setErrorMessage(message);
+        }
+    };
+
+
 
     return (
         <form onSubmit={handleSubmit} className="auth-form register-form">
             <h2>Créez votre compte</h2>
+            {errorMessage && (
+                <div className="alert alert-danger mt-3 mb-4" role="alert">
+                    {errorMessage}
+                </div>
+            )}
 
             <div className="row">
                 <div className="col-md-6 form-group">
-                    <label htmlFor="register-first-name">Prénom <FormRequired/> </label>
-                    <input type="text" id="register-first-name" className="form-control" placeholder="Prénom" required />
+                    <label htmlFor="register-first-name">Prénom <FormRequired /> </label>
+                    <input
+                        type="text"
+                        id="register-first_name"
+                        className="form-control"
+                        placeholder="Prénom"
+                        value={formData.first_name}
+                        onChange={handleChange}
+                        required
+                    />
                 </div>
                 <div className="col-md-6 form-group">
-                    <label htmlFor="register-last-name">Nom <FormRequired/> </label>
-                    <input type="text" id="register-last-name" className="form-control" placeholder="Nom" required />
+                    <label htmlFor="register-last-name">Nom <FormRequired /> </label>
+                    <input
+                        type="text"
+                        id="register-last_name"
+                        className="form-control"
+                        placeholder="Nom"
+                        value={formData.last_name}
+                        onChange={handleChange}
+                        required
+                    />
                 </div>
             </div>
 
             <div className="form-group">
-                <label htmlFor="register-mail">Email <FormRequired/> </label>
-                <input type="email" id="register-mail" className="form-control" placeholder="Adresse email" required />
+                <label htmlFor="register-mail">Email <FormRequired /> </label>
+                <input
+                    type='email'
+                    id="register-mail"
+                    className="form-control"
+                    placeholder="Adresse email"
+                    value={formData.mail}
+                    onChange={handleChange}
+                    required
+                />
             </div>
 
             <div className="form-group">
                 <label htmlFor="register-contact">Contact (Téléphone/Adresse)</label>
-                <input type="text" id="register-contact" className="form-control" placeholder="Numéro de contact" />
+                <input
+                    type="text"
+                    id="register-contact"
+                    className="form-control"
+                    placeholder="Numéro de contact"
+                    value={formData.contact}
+                    onChange={handleChange}
+                />
             </div>
 
             <div className="form-group">
-                <label htmlFor="register-password">Mot de passe <FormRequired/> </label>
+                <label htmlFor="register-password">Mot de passe <FormRequired /> </label>
                 <div className="input-group">
                     <input
                         type={passwordVisible ? "text" : "password"}
                         id="register-password"
                         className="form-control"
                         placeholder="Mot de passe"
+                        value={formData.password}
+                        onChange={handleChange}
                         required
                     />
                     <div className="input-group-append">
@@ -57,13 +155,15 @@ const CatalogueRegister = ({ toggleForm }) => {
             </div>
 
             <div className="form-group">
-                <label htmlFor="register-confirm-password">Confirmation Mot de passe <FormRequired/> </label>
+                <label htmlFor="register-confirm-password">Confirmation Mot de passe <FormRequired /> </label>
                 <div className="input-group">
                     <input
                         type={passwordVisible ? "text" : "password"}
-                        id="register-confirm-password"
+                        id="register-confirm_password"
                         className="form-control"
                         placeholder="Confirmez votre mot de passe"
+                        value={formData.confirm_password}
+                        onChange={handleChange}
                         required
                     />
                     <div className="input-group-append">

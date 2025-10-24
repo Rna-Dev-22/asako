@@ -10,6 +10,9 @@ const CatalogueAuthFormContainer = () => {
         setIsLogin(!isLogin);
     };
 
+    const [mailDefault,setMailDefault] = useState("");
+    const [passwordDefautl,setPasswordDefautl]= useState("")
+
     return (
         <div className="auth-form-container">
             
@@ -28,7 +31,9 @@ const CatalogueAuthFormContainer = () => {
                 </button>
             </div>
             <div className="auth-form-container__body">
-                {isLogin ? <Login toggleForm={toggleForm} /> : <Register toggleForm={toggleForm} />}
+                {isLogin ? <Login toggleForm={toggleForm}  mailDefault={mailDefault} passwordDefautl={passwordDefautl} /> :
+                    <Register toggleForm={toggleForm} setMailDefault={setMailDefault} setPasswordDefautl={setPasswordDefautl}  setIsLogin={setIsLogin}/>
+                }
             </div>
         </div>
     );
