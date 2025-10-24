@@ -128,7 +128,7 @@ const Dashboard = () => {
                 <div className="card">
                   <div className="card-body pb-0">
                     <div className="d-flex justify-content-between">
-                      <h4 className="card-title mb-0">Nombres d'équipes</h4>
+                      <h4 className="card-title mb-0">Nombre de personnes dans l'équipe</h4>
                     </div>
                     <h3 className="font-weight-medium mb-4">{overview.members.toLocaleString()}</h3>
                   </div>
@@ -138,7 +138,7 @@ const Dashboard = () => {
                 <div className="card">
                   <div className="card-body pb-0">
                     <div className="d-flex justify-content-between">
-                      <h4 className="card-title mb-0">Nombres de commandes</h4>
+                      <h4 className="card-title mb-0">Nombre de commandes</h4>
                     </div>
                     <h3 className="font-weight-medium">{overview.orders.toLocaleString()}</h3>
                   </div>
