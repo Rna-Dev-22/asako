@@ -5,58 +5,59 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreShopClientRequest;
 use App\Http\Requests\UpdateShopClientRequest;
 use App\Http\Resources\ShopClientResource;
-use App\Models\ShopClient;
+use App\Repositories\ShopClientRepository;
 
 class ShopClientController extends Controller
 {
+    protected $shopClientRepository;
+
+    public function __construct(ShopClientRepository $shopClientRepository)
+    {
+        $this->shopClientRepository = $shopClientRepository;
+    }
+
     /**
-     * Afficher la liste des clients (index)
+     * Afficher la liste des clients
      */
     public function index($projectId)
     {
-    $clients = ShopClient::where('project_id', $projectId)->get();
-    return ShopClientResource::collection($clients);
+        $clients = $this->shopClientRepository->getAllByProject($projectId);
+        return ShopClientResource::collection($clients);
     }
 
-
     /**
-     * Ajouter un nouveau client (store).
+     * Ajouter un nouveau client
      */
     public function store(StoreShopClientRequest $request)
     {
-        $client = ShopClient::create($request->validated());
+        $client = $this->shopClientRepository->create($request->validated());
         return new ShopClientResource($client);
     }
 
     /**
-     * Afficher un client spécifique (show)
+     * Afficher un client spécifique
      */
     public function show($projectId, $id)
     {
-    $client = ShopClient::where('project_id', $projectId)->findOrFail($id);
-    return new ShopClientResource($client);
+        $client = $this->shopClientRepository->findByProject($projectId, $id);
+        return new ShopClientResource($client);
     }
 
     /**
-     * Mettre à jour un client (update)
+     * Mettre à jour un client
      */
     public function update(UpdateShopClientRequest $request, $projectId, $id)
     {
-    $client = ShopClient::where('project_id', $projectId)->findOrFail($id);
-
-    $client->update($request->validated());
-
-    return new ShopClientResource($client);
+        $client = $this->shopClientRepository->update($request->validated(), $projectId, $id);
+        return new ShopClientResource($client);
     }
 
-
     /**
-     * Supprimer un client (destroy)
+     * Supprimer un client
      */
     public function destroy($projectId, $id)
     {
-    $client = ShopClient::where('project_id', $projectId)->findOrFail($id);
-    $client->delete();
-    return response()->json(['message' => 'Client supprimé avec succès.']);
+        $this->shopClientRepository->delete($projectId, $id);
+        return response()->json(['message' => 'Client supprimé avec succès.']);
     }
 }
