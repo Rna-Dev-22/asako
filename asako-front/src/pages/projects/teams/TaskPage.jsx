@@ -205,6 +205,7 @@ const TaskPage = () => {
                         >
                             <i className="bi bi-person btn-icon-spacer"></i>Voir membres
                         </button>
+
                         <button
                             className="asako-btn asako-btn-primary-reverse d-flex align-items-center text-nowrap btn-align-tasks"
                             onClick={() => history.push(`/projects/${projectId}/orders`)}
