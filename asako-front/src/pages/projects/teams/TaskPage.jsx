@@ -204,10 +204,10 @@ const TaskPage = () => {
                     </div>
                     <div className="d-flex buttons-space">
                         <button
-                            className="asako-btn asako-btn-primary d-flex align-items-center text-nowrap btn-align-tasks d-flex gap-3"
+                            className="asako-btn asako-btn-primary d-flex align-items-center text-nowrap btn-align-tasks gap-2"
                             onClick={() => history.push(`/projects/${projectId}/teams/members`)}
                         >
-                            Voir membre
+                            <i className="bi bi-person btn-icon-spacer"></i>Voir membres
                         </button>
                         <button
                             className="asako-btn asako-btn-primary-reverse d-flex align-items-center text-nowrap btn-align-tasks"
