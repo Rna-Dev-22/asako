@@ -6,10 +6,19 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Models\UserCustom;
+use App\Repositories\UserCustomRepository;
 use Carbon\Carbon;
 
 class CustomAuthMiddleware
 {
+
+    protected $userRepository;
+
+    public function __construct(UserCustomRepository $userRepository)
+    {
+        $this->userRepository = $userRepository;
+    }
+
     public function handle(Request $request, Closure $next): Response
     {
         $token = $request->header('Authorization');
@@ -18,27 +27,22 @@ class CustomAuthMiddleware
             return response()->json(['message' => 'Token manquant'], 401);
         }
 
-        $user = UserCustom::where('custom_token', $token)->first();
+        $user = $this->userRepository->findByToken($token); 
 
         if (!$user) {
             return response()->json(['message' => 'Token invalide'], 401);
         }
 
-        if ($user->isTokenExpired()) {
-            $user->update([
-                'custom_token' => null,
-                'custom_token_expires_at' => null,
-            ]);
 
+        if ($user->isTokenExpired()) {
+            $this->userRepository->invalidateToken($user); 
             return response()->json(['message' => 'Token expiré'], 401);
         }
-
-        $user->update([
-            'custom_token_expires_at' => Carbon::now()->addSeconds(3600),
-        ]);
+        $this->userRepository->extendTokenExpiration($user);
 
         $request->merge(['auth_user_custom' => $user]);
 
         return $next($request);
     }
 }
+

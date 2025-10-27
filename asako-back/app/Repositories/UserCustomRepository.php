@@ -55,10 +55,17 @@ class UserCustomRepository
         return false;
     }
 
-    public function invalidateToken(UserCustom $user): void
+        public function invalidateToken(UserCustom $user): void
     {
         $user->custom_token = null;
         $user->custom_token_expires_at = null; 
         $user->save();
+    }
+
+    public function extendTokenExpiration(UserCustom $user): void
+    {
+        $user->update([
+            'custom_token_expires_at' => Carbon::now()->addSeconds(3600),
+        ]);
     }
 }

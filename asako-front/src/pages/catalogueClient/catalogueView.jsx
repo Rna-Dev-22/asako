@@ -12,7 +12,7 @@ import ProductCardCustom from "components/product/ProductCardCustom";
 import "../../assets/styles/components/_catalogueView.scss";
 import { useHistory } from 'react-router-dom';
 
-export default function CatalogueView({ idProjet , catalogueName}) {
+export default function CatalogueView({ idProjet, catalogueName }) {
     const [minPrice, setMinPrice] = useState("");
     const [maxPrice, setMaxPrice] = useState("");
 
@@ -253,9 +253,9 @@ export default function CatalogueView({ idProjet , catalogueName}) {
                         )}
                     </Button>
 
-                    <Button 
-                    className="asako-btn asako-btn-primary-reverse d-flex align-items-center justify-content-center btn-connexion"
-                    onClick={Tologin}>
+                    <Button
+                        className="asako-btn asako-btn-primary-reverse d-flex align-items-center justify-content-center btn-connexion"
+                        onClick={Tologin}>
                         <i className="bi bi-person me-2" />
                         <span>Connexion</span>
                     </Button>
