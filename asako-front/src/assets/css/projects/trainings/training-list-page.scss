@@ -24,26 +24,25 @@
     }
   }
 
-  .card-body { padding: 1.5rem; }
+  .card-body { 
+    padding: 1.5rem;
+  }
 
   .training-list__table {
-    width: 100%;
     table-layout: fixed;
-    margin-top: 1rem;
-    border-radius: 10px;
-    border-collapse: separate;
-    border-spacing: 0;
+    width: 100%;
+
+    tr {
+      width: inherit;
+      transition: background 0.13s;
+      &:nth-child(even) { background: var(--neutral-color); }
+      &:hover td { background: #f2edfc; }
+    }
 
     th, td {
-      vertical-align: top;
-      overflow: hidden;
-      padding: 10px 10px 2px 10px;
-      height: 48px;
-      font-size: 15px;
-      border-right: 1px solid var(--border-color);
-      background-clip: padding-box;
+      overflow: visible;
+      vertical-align: middle;
     }
-    th:last-child, td:last-child { border-right: none; }
 
     th {
       background: var(--loader-gray-color);
@@ -52,13 +51,25 @@
       font-size: 15px;
       text-align: center;
       border-bottom: 1.5px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      padding: 10px 8px;
     }
 
-    tr {
-      width: inherit;
-      transition: background 0.13s;
-      &:nth-child(even) { background: var(--neutral-color); }
-      &:hover td { background: #f2edfc; }
+    th:last-child {
+      border-right: none;
+    }
+
+    td {
+      padding: 10px 8px;
+      height: auto;
+      min-height: 50px;
+      font-size: 15px;
+      border-right: 1px solid var(--border-color);
+      background-clip: padding-box;
+    }
+
+    td:last-child {
+      border-right: none;
     }
 
     .td-break-word {
@@ -68,7 +79,7 @@
 
     .voir-plus-container {
       text-align: center;
-      margin-top: 2px;
+      margin-top: 4px;
       justify-content: center;
       align-items: center;
       display: flex;
@@ -85,23 +96,65 @@
       word-break: break-word;
     }
 
-    .nom         { width: 12%;  min-width: 100px;  text-align: center;}
-    .description { width: 17%;  min-width: 120px;  text-align: center;}
-    .duree_seance { width: 6.7%;  min-width: 60px; text-align: right !important;}
-    .duree_formation { width: 6.7%;  min-width: 60px; text-align: right !important;}
-    .rentre      { width: 9%;  min-width: 85px;  text-align: center;}
-    .prix        { width: 8.1%;   min-width: 60px;  text-align: right !important; font-variant-numeric: tabular-nums;}
-    .type        { width: 10%;  min-width: 80px;  text-align: center;}
-    .avantages   { width: 15%;  min-width: 110px; text-align: center;}
-    .action      { width: 6.5%;   min-width: 75px;  padding: 10px 6px !important; text-align: center;}
+    .nom {
+      width: 12%;
+      text-align: center;
+      text-wrap: wrap;
+    }
+
+    .description {
+      width: 19.6%;
+      text-align: left;
+      text-wrap: wrap;
+    }
+
+    .duree_seance {
+      width: 6.7%;
+      text-align: center;
+    }
+
+    .duree_formation {
+      width: 6.7%;
+      text-align: center;
+    }
+
+    .rentre {
+      width: 10%;
+      text-align: center;
+    }
+
+    .prix {
+      width: 10%;
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .type {
+      width: 10%;
+      text-align: center;
+      text-wrap: wrap;
+    }
+
+    .avantages {
+      width: 15%;
+      text-align: left;
+      text-wrap: wrap;
+    }
+
+    .action {
+      width: 10%;
+      min-width: 50px;
+      padding: 10px 6px !important;
+      text-align: center;
+    }
 
     @media (max-width: 1400px) {
       .description, .avantages { 
-        max-width: 90px; 
         font-size: 14px; 
       }
       th, td { font-size: 13.5px; }
     }
+
     @media (max-width: 1100px) {
       .nom, 
       .description, 
@@ -119,8 +172,43 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    gap: 4px;
+    flex-wrap: nowrap;
   }
 }
+
+.asako-btn-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 15px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  &.asako-btn-primary {
+    background-color: var(--primary-color);
+    color: var(--font-color-light);
+    
+    &:hover {
+      background-color: var(--primary-color-darker);
+    }
+  }
+  
+  &.asako-btn-danger {
+    background-color: var(--danger-color);
+    color: var(--font-color-light);
+    
+    &:hover {
+      background-color: var(--danger-color-darker);
+    }
+  }
+}
+
 .btn-formation {
   min-width: 180px;
   max-width: 240px;
@@ -129,16 +217,18 @@
   background: var(--primary-color);
   border: none;
   color: var(--font-color-light);
-     height: 2.5rem;
+  height: 2.5rem;
   border-radius: 5px;
   padding: 0.3rem 1.25rem;
   font-size: 1rem;
+  
   &:not(:disabled):hover {
     background: var(--font-color-light);
     border: 1px solid var(--primary-color);
     color: var(--primary-color);
     transition: all 0.5s ease-in-out;
   }
+  
   &:disabled {
     opacity: 0.7;
     background-color: var(--primary-color-disabled);
@@ -156,8 +246,6 @@ td.avantages > div {
   text-align: left;
   white-space: normal !important;
   word-break: break-word;
-  min-width: 180px;
-  max-width: 320px;
   font-size: 14px;
   line-height: 1.4em;
   padding: 0;
@@ -194,12 +282,17 @@ td.avantages p {
   color: var(--link-color);
   border: none;
   padding: 0;
-  margin: 2px 0 0 0;
+  margin: 4px 0 0 0;
   font-size: 13px;
   cursor: pointer;
   text-decoration: underline;
   outline: none;
   text-align: center;
+  
+  &:hover {
+    color: var(--primary-color);
+    text-decoration: none;
+  }
 }
 
 .td-three-lines {
@@ -212,13 +305,12 @@ td.avantages p {
   white-space: pre-line !important;
   word-break: break-word;
   line-height: 1.4em;
-  max-height: 4.2em;
-  min-width: 80px;
+  max-height: calc(1.4em * 3);
   font-size: 14px;
   padding: 0;
 }
 
-.td-three-lines.show-all, .show-all {
+.td-three-lines.show-all {
   -webkit-line-clamp: unset !important;
   line-clamp: unset !important;
   overflow: visible !important;
@@ -226,9 +318,17 @@ td.avantages p {
   white-space: pre-line !important;
 }
 
+.show-all {
+  -webkit-line-clamp: unset !important;
+  line-clamp: unset !important;
+  overflow: visible !important;
+  max-height: none !important;
+}
+
 .type-edit-input {
   max-width: 250px;
 }
+
 .training-header-title {
   display: flex;
   align-items: center;
@@ -242,6 +342,16 @@ td.avantages p {
 .training-header-title small {
   margin: 0;
   line-height: 1;
+}
+
+.clickable-name {
+  cursor: pointer;
+  color: var(--primary-color);
+  text-decoration: none;
+  
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 .asako__modal.new-member__modal {
@@ -260,7 +370,9 @@ td.avantages p {
       display: flex;
       align-items: center;
 
-      strong { color: var(--font-color-light);
+      strong { 
+        color: var(--font-color-light);
+      }
 
       .formations-total {
         margin-left: 1rem;
@@ -278,7 +390,8 @@ td.avantages p {
     }
   }
 
-  .modal-body.form { padding: 18px 24px; }
+  .modal-body.form { 
+    padding: 18px 24px; 
   }
 }
 
@@ -305,10 +418,33 @@ td.avantages p {
   font-size: 0.84rem;
   line-height: 1.2;
 }
-.richtext--micro p { margin: 0.2rem 0; }
+
+.richtext--micro p { 
+  margin: 0.2rem 0; 
+}
+
 .richtext--micro ol,
 .richtext--micro ul {
   padding-left: 0.9rem;
   margin: 0.2rem 0 0.3rem;
 }
-.richtext--micro li { margin: 0.08rem 0; }
+
+.richtext--micro li { 
+  margin: 0.08rem 0; 
+}
+
+.table-responsive-training {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-color: var(--primary-color) transparent;
+  scrollbar-width: thin;
+
+  &::-webkit-scrollbar {
+    height: 8px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--primary-color);
+    border-radius: 4px;
+  }
+}

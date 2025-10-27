@@ -45,6 +45,7 @@ const TrainingsListPage = ({
           </button>
         </Card.Header>
         <Card.Body>
+          <div className="table-responsive-training">
           <Table bordered striped className="training-list__table">
             <thead>
               <tr>
@@ -87,6 +88,7 @@ const TrainingsListPage = ({
             </tbody>
           </Table>
           <AsakoPagination page={page} setPage={setPage} pagination={pagination} />
+          </div>
         </Card.Body>
       </Card>
     </>
