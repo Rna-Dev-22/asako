@@ -9,6 +9,8 @@ class ShopClient extends Model
 {
     use HasFactory;
 
+    protected $dates = ['deleted_at'];
+
     protected $table = 'shop_clients';
 
     protected $fillable = [
