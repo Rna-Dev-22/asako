@@ -144,9 +144,15 @@ const InfoCardModal = ({
 
   taskService.getCardById(projectId, taskColumnId, taskCardId)
     .then(result => {
-        setCardCompleteInfo(prev => ({ ...prev, ...result }));
-        setFormData({ description: result.description, name: result.name });
-
+      console.log("Résultat de getCardById:", result);
+      setCardCompleteInfo(prev => ({ 
+        ...prev, 
+        ...result,
+        column_title: result.task_column?.title || "", 
+      }));
+      setFormData({ description: result.description, name: result.name });
+      setDone(result.done || 0);
+    
         if (result.is_linked_to_order) {
             loadTaskCardOrder(taskCardId).then(() => {
                 setLinkToOrderMenu(true); 
