@@ -10,8 +10,9 @@ import ProductLoader from "components/product/ProductLoader";
 import "../../assets/styles/components/_searchproduct.scss"
 import ProductCardCustom from "components/product/ProductCardCustom";
 import "../../assets/styles/components/_catalogueView.scss";
+import { useHistory } from 'react-router-dom';
 
-export default function CatalogueView({ idProjet }) {
+export default function CatalogueView({ idProjet , catalogueName}) {
     const [minPrice, setMinPrice] = useState("");
     const [maxPrice, setMaxPrice] = useState("");
 
@@ -33,6 +34,8 @@ export default function CatalogueView({ idProjet }) {
     const [cartCount, setCartCount] = useState(3);
 
     const [showFilters, setShowFilters] = useState(true);
+
+    const history = useHistory();
 
     useEffect(() => {
         const handleScroll = () => {
@@ -125,8 +128,6 @@ export default function CatalogueView({ idProjet }) {
         await fetchFilteredProducts();
     };
 
-
-
     const clearSearch = () => {
         setQuery("");
         fetchProducts();
@@ -164,6 +165,10 @@ export default function CatalogueView({ idProjet }) {
         sethasActiveFilters(false);
     };
 
+    const Tologin = () =>{
+        history.push(`/catalogue/${catalogueName}/Profil`);
+    }
+
     return (
         <div className={`catalogue-container mx-3 ${showFilters ? "filters-visible" : "filters-hidden"}`}>
             <div
@@ -187,7 +192,9 @@ export default function CatalogueView({ idProjet }) {
                         )}
                     </Button>
 
-                    <Button className="asako-btn asako-btn-primary-reverse d-flex align-items-center justify-content-center btn-connexion">
+                    <Button 
+                    className="asako-btn asako-btn-primary-reverse d-flex align-items-center justify-content-center btn-connexion"
+                    onClick={Tologin}>
                         <i className="bi bi-person me-2" />
                         <span>Connexion</span>
                     </Button>

@@ -53,13 +53,13 @@ class UserCustomAuthController extends Controller
         $user = $this->userRepository->findByMail($request->mail);
 
         if (!$user) {
-            return response()->json(['message' => 'Identifiants invalides'], 401);
+            return response()->json(['message' => 'ce mail ne possède pas de compte'], 401);
         }
         
         $loginResult = $this->userRepository->attemptLogin($user, $request->password);
 
         if (!$loginResult) {
-            return response()->json(['message' => 'Identifiants invalides'], 401);
+            return response()->json(['message' => 'Veilliez verifier votre mot de passe'], 401);
         }
 
         return response()->json([
