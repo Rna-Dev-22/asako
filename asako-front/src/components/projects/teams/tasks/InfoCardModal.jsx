@@ -144,7 +144,6 @@ const InfoCardModal = ({
 
   taskService.getCardById(projectId, taskColumnId, taskCardId)
     .then(result => {
-      console.log("Résultat de getCardById:", result);
       setCardCompleteInfo(prev => ({ 
         ...prev, 
         ...result,
