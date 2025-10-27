@@ -6,8 +6,7 @@ import ProductCard from "components/product/ProductCard";
 import AddProductModal from "components/product/AddProductModal";
 import EditProductModal from "components/product/EditProductModal";
 import DeleteProductModal from "components/product/DeleteProductModal";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTimes, faSearch, faSpinner } from "@fortawesome/free-solid-svg-icons";
+import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 import {
     Container,
     Row,
@@ -39,6 +38,9 @@ export default function ProductPage() {
     const [deleting, setDeleting] = useState(null);
     const [filtered, setFiltered] = useState([]);
     const [activeCatalogue, setActivateCatalogue] = useState(false);
+    const [catalogueName, setCatalogueName] = useState("");
+
+    const history = useHistory();
 
     useEffect(() => {
         const t = setTimeout(() => setDebouncedQuery(query.trim().toLowerCase()), 2000);
@@ -49,6 +51,13 @@ export default function ProductPage() {
         if (projectId) {
             projectService.getCatalogueBool(projectId)
                 .then(result => setActivateCatalogue(result))
+                .catch(err => console.error(err));
+            projectService.getCatalogueName(projectId)
+                .then(result => {
+                    if (result && result) {
+                        setCatalogueName(result);
+                    }
+                })
                 .catch(err => console.error(err));
         }
     }, [projectId]);
@@ -161,6 +170,10 @@ export default function ProductPage() {
         fetchFiltered();
     };
 
+    const handelCatalogue = () => {
+        history.push(`/catalogue/${catalogueName}`);
+    }
+
     return (
         <>
             <div className="w-100">
@@ -169,6 +182,7 @@ export default function ProductPage() {
                         <Button
                             className="asako-btn asako-btn-primary w-100 mb-2"
                             title="Voir le catalogue"
+                            onClick={handelCatalogue}
                         >
                             Voir le catalogue
                         </Button>
