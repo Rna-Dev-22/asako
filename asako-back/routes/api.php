@@ -31,6 +31,7 @@ use App\Http\Controllers\ProductCustomController;
 use App\Http\Controllers\ShopClientController;
 use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\TaskCardOrderController;
+use App\Http\Controllers\UserCustomAuthController;
 
 /*
 |--------------------------------------------------------------------------
@@ -81,6 +82,16 @@ Route::post('/DefinePassword', [ResetPasswordController::class, 'NewPassword']);
 Route::post('/forgot-password', [ResetPasswordController::class, 'forgotPassword'])->withoutMiddleware(['auth:sanctum', 'guest']);
 Route::post('/reset-password', [ResetPasswordController::class, 'resetPassword'])->withoutMiddleware(['auth:sanctum', 'guest']);
 Route::post('/verify-reset-code', [ResetPasswordController::class, 'verifyResetCode']);
+
+Route::prefix('/auth-custom')->group(function () {
+    Route::post('/register', [UserCustomAuthController::class, 'register']);
+    Route::post('/login', [UserCustomAuthController::class, 'login']);
+});
+
+Route::middleware(['auth.custom'])->group(function () {
+    Route::post('/logout', [UserCustomAuthController::class, 'logout']); 
+    Route::get('/profile', [UserCustomAuthController::class, 'profile']); 
+});
 
 Route::group([
     'prefix' => 'v1/projects'
