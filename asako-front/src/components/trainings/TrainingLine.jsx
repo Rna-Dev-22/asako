@@ -142,13 +142,13 @@ const TrainingLine = ({
       <td className="text-end">
         <CellText value={formatNumber(training.duree_formation)} cellKey="duree_formation" />
       </td>
-      <td>
+      <td className="rentre">
         <CellText value={formatFrenchDate(training.rentre)} cellKey="rentre" />
       </td>
       <td className="text-end text-right">
         <CellText value={formatMGA(training.prix)} cellKey="prix" />
       </td>
-      <td>
+      <td className="type">
         <CellText value={training.training_type ? training.training_type.nom_type : ""} cellKey="type" />
       </td>
       <td className="avantages">
