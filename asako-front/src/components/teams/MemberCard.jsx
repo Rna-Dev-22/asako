@@ -1,5 +1,5 @@
 import React, { useMemo, useEffect, useState } from "react";
-import { useParams,useHistory } from "react-router-dom";
+import { useParams, useHistory } from "react-router-dom";
 import RenvoyerMail from "./RenvoyerMail.jsx";
 import { Badge, Card, Col, Row, Spinner, Dropdown, Image } from "react-bootstrap";
 import ModifyMemberModal from "./ModifyMemberModal.jsx";
@@ -8,7 +8,6 @@ import RemoveMemberModal from "./RemoveMemberModal.jsx";
 import RemoveFormateurModal from "./RemoveFormateurModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import teamService from "services/teamService";
-import { Link } from "react-router-dom"; // <-- ajoute ceci tout en haut
 
 const MemberCard = ({
   member = {},
@@ -97,6 +96,22 @@ const MemberCard = ({
     };
   }, [isTrainersRoute, member?.id, projectId]);
 
+  const handleCardClick = (e) => {
+    // Empêcher la navigation si on clique sur un élément interactif
+    const target = e.target;
+    if (
+      target.closest('.footer') ||
+      target.closest('button') ||
+      target.closest('a') ||
+      target.closest('.dropdown')
+    ) {
+      return;
+    }
+    if (member?.id) {
+      history.push(`/projects/${projectId}/members/${member.id}`);
+    }
+  };
+
   const renderTrainerTrainingsMenu = () => {
     if (!isTrainersRoute) return null;
 
@@ -160,60 +175,48 @@ const MemberCard = ({
     );
   };
 
-  const isActif = ["actif", "1", 1].includes(member?.status);
+  const isActif = member?.status === "actif" || member?.status === 1;
 
   return (
     <Card className="member-card mb-4">
-      <Card.Body className="body">
-        <Link
-        to={`/projects/${projectId}/members/${member.id}`}
-        className="member-card-link"
+      <Card.Body 
+        className="body" 
+        onClick={handleCardClick} 
+        style={{ cursor: member?.id ? 'pointer' : 'default' }}
       >
         <div>
           <Row className="member-information mb-3">
             <Col md={3}>
-              <div className="member-image"
-                style={{cursor: member?.id ? 'pointer' : 'default'}}
-                onClick={() => {
-                    if (member?.id) {
-                      history.push(`/projects/${projectId}/members/${member.id}`);
-                    } else {
-                      console.warn("Member ID undefined, impossible de naviguer");
-                    }
-                    }}
-              >
-                  {member.avatar ? (
-                    <Image
-                      src={member.avatar}
-                      roundedCircle
-                      className="member-avatar-img"
-                      alt="Avatar"
-                    />
-                  ) : (
-                    <div className="member-avatar-fallback">
-                      {member.first_name ? member.first_name.charAt(0).toUpperCase() : "M"}
-                    </div>
-                  )}
+              <div className="member-image">
+                {member.avatar ? (
+                  <Image
+                    src={member.avatar}
+                    roundedCircle
+                    className="member-avatar-img"
+                    alt="Avatar"
+                  />
+                ) : (
+                  <div className="member-avatar-fallback">
+                    {member.first_name
+                      ? member.first_name.charAt(0).toUpperCase()
+                      : "M"}
+                  </div>
+                )}
               </div>
             </Col>
             <Col md={9}>
-              <div className="member-name-phone"
-                style={{cursor: member?.id ? 'pointer' : 'default'}}
-                onClick={() => {
-                    if (member?.id) {
-                      history.push(`/projects/${projectId}/members/${member.id}`);
-                    } else {
-                      console.warn("Member ID undefined, impossible de naviguer");
-                    }
-                    }}
-              >
-                  <h4>
-                    <span style={{ display: "block" }}>{member?.first_name ?? ""}</span>
-                    <span style={{ display: "block" }}>{member?.last_name ?? ""}</span>
-                  </h4>
+              <div className="member-name-phone">
+                <h4>
+                  <span style={{ display: "block" }}>
+                    {member?.first_name ?? ""}
+                  </span>
+                  <span style={{ display: "block" }}>
+                    {member?.last_name ?? ""}
+                  </span>
+                </h4>
 
-                  <p className="phone">{member?.profil ?? "-"}</p>
-                  {renderSalaire()}
+                <p className="phone">{member?.profil ?? "-"}</p>
+                {renderSalaire()}
               </div>
             </Col>
           </Row>
@@ -254,6 +257,7 @@ const MemberCard = ({
                       href={member?.contact?.facebook_link}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
                     >
                       {member?.contact?.facebook_username}
                     </a>
@@ -272,7 +276,6 @@ const MemberCard = ({
             </div>
           </div>
         </div>
-        </Link>
       </Card.Body>
 
       {canModify && (
@@ -281,8 +284,8 @@ const MemberCard = ({
             {renderTrainerTrainingsMenu()}
           </div>
 
-          <div className=" footer-buttons">
-            <div title="Informer l’utilisateur par email qu’il a été inscrit dans le projet">
+          <div className="footer-buttons">
+            <div title="Informer l'utilisateur par email qu'il a été inscrit dans le projet">
               <RenvoyerMail member={member} loadData={loadData} />
             </div>
             <div title="Modifier les informations du membre">
