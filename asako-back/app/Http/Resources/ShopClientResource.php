@@ -19,6 +19,8 @@ class ShopClientResource extends JsonResource
             'email'     => $this->email,
             'telephone' => $this->telephone,
             'adresse'   => $this->adresse,
+            'is_deleted'  => $this->deleted_at !== null,
+            'deleted_at'  => $this->deleted_at,
             'created_at'=> $this->created_at,
             'updated_at'=> $this->updated_at,
         ];
