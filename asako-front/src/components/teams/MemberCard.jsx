@@ -207,12 +207,8 @@ const MemberCard = ({
             <Col md={9}>
               <div className="member-name-phone">
                 <h4>
-                  <span style={{ display: "block" }}>
-                    {member?.first_name ?? ""}
-                  </span>
-                  <span style={{ display: "block" }}>
-                    {member?.last_name ?? ""}
-                  </span>
+                  <span className="member-card-name"> {member?.first_name ?? ""} </span>
+                  <span className="member-card-name"> {member?.last_name ?? ""} </span>
                 </h4>
 
                 <p className="phone">{member?.profil ?? "-"}</p>
