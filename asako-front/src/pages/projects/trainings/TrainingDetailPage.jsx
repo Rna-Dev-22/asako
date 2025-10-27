@@ -829,9 +829,9 @@ const TrainingDetailPage = () => {
                 ) : (
                   pageData.map(s => (
                     <tr key={s.id}>
-                      <td>{s.last_name} {s.first_name}</td>
+                      <td className='td-break-word'>{s.last_name} {s.first_name}</td>
                       <td>{s.email || <span className="text-muted">Non renseigné</span>}</td>
-                      <td>{renderFacebookCell(s)}</td>
+                      <td className='td-break-word'>{renderFacebookCell(s)}</td>
                     </tr>
                   ))
                 )}
