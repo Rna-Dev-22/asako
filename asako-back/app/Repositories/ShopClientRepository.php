@@ -47,7 +47,7 @@ class ShopClientRepository
     {
         $client = $this->findByProject($projectId, $id);
         $client->delete(); 
-        return true;
+        return $client;
     }
 
     /**
