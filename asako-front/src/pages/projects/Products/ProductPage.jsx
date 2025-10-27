@@ -38,11 +38,20 @@ export default function ProductPage() {
     const [editing, setEditing] = useState(null);
     const [deleting, setDeleting] = useState(null);
     const [filtered, setFiltered] = useState([]);
+    const [activeCatalogue, setActivateCatalogue] = useState(false);
 
     useEffect(() => {
         const t = setTimeout(() => setDebouncedQuery(query.trim().toLowerCase()), 2000);
         return () => clearTimeout(t);
     }, [query]);
+
+    useEffect(() => {
+        if (projectId) {
+            projectService.getCatalogueBool(projectId)
+                .then(result => setActivateCatalogue(result))
+                .catch(err => console.error(err));
+        }
+    }, [projectId]);
 
     const fetchProducts = async () => {
         setLoading(true);
@@ -155,7 +164,15 @@ export default function ProductPage() {
     return (
         <>
             <div className="w-100">
-                <div className="d-flex justify-content-between align-items-center mb-2">
+                <div className="d-flex flex-column mb-2">
+                    {activeCatalogue === 1 && (
+                        <Button
+                            className="asako-btn asako-btn-primary w-100 mb-2"
+                            title="Voir le catalogue"
+                        >
+                            Voir le catalogue
+                        </Button>
+                    )}
                     <Button
                         className="asako-btn asako-btn-primary w-100"
                         onClick={() => setModal(true)}
