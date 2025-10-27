@@ -4,6 +4,7 @@ import ReactQuill from "react-quill";
 import projectService from "services/projectService";
 import quillConfig from "config/quillConfig";
 import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
+import FormRequired from "components/FormRequired";
 import 'react-quill/dist/quill.snow.css';
 
 const AddProjectModal = ({loadData}) => {
@@ -113,7 +114,7 @@ const AddProjectModal = ({loadData}) => {
                         {/* Nom */}
                         <Form.Group controlId="AddProjectFormName" className="project__form--group mb-3">
                             <Form.Label>
-                                <span><i className="bi bi-house"></i></span> Nom du projet
+                                <span><i className="bi bi-house"></i></span> Nom du projet<FormRequired />
                             </Form.Label>
                             <Form.Control
                                 type="text"
@@ -132,7 +133,7 @@ const AddProjectModal = ({loadData}) => {
                         {/* Type de projet */}
                         <Form.Group controlId="AddProjectFormType" className="project__form--group mb-3">
                             <Form.Label className="project__form--label">
-                                <span><i className="bi bi-tags"></i></span> Type de projet
+                                <span><i className="bi bi-tags"></i></span> Type de projet<FormRequired />
                             </Form.Label>
                             <Form.Select
                                 className="form-control project__form--input"
@@ -156,7 +157,7 @@ const AddProjectModal = ({loadData}) => {
                         {/* Type de rémunération (dynamique) */}
                         <Form.Group controlId="AddProjectFormRemunerationType" className="project__form--group mb-3">
                             <Form.Label className="project__form--label">
-                                <span><i className="bi bi-cash-coin"></i></span> Type de rémunération
+                                <span><i className="bi bi-cash-coin"></i></span> Type de rémunération<FormRequired />
                             </Form.Label>
 
                             <Form.Select
@@ -188,7 +189,7 @@ const AddProjectModal = ({loadData}) => {
                         {/* Description */}
                         <Form.Group controlId="AddProjectFormDescription" className="project__form--group description-form mb-3">
                             <Form.Label>
-                                <span><i className="bi bi-info-circle"></i></span> Description
+                                <span><i className="bi bi-info-circle"></i></span> Description<FormRequired />
                             </Form.Label>
                             <ReactQuill
                                 theme="snow"
