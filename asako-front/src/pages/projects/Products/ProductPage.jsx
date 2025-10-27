@@ -39,6 +39,7 @@ export default function ProductPage() {
     const [filtered, setFiltered] = useState([]);
     const [activeCatalogue, setActivateCatalogue] = useState(false);
     const [catalogueName, setCatalogueName] = useState("");
+    const catalogueActive=1;
 
     const history = useHistory();
 
@@ -178,7 +179,7 @@ export default function ProductPage() {
         <>
             <div className="w-100">
                 <div className="d-flex flex-column mb-2">
-                    {activeCatalogue === 1 && (
+                    {activeCatalogue === catalogueActive && (
                         <Button
                             className="asako-btn asako-btn-primary w-100 mb-2"
                             title="Voir le catalogue"
