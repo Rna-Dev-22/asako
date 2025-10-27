@@ -57,26 +57,19 @@ const TaskMoveModal = ({ card, close, move, cardIndex, columnIndex}) => {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
-        console.log("➡️ Début déplacement de la carte");
+
         try {
-            console.log("🔹 move() vers colonne:", formData.column);
             await  move(columnIndex, cardIndex, formData.position, formData.column);
             const data = {
                 column: formData.column,
                 position: formData.position    
             };
-            console.log("🔹 taskService.moveCard()");
             await taskService.moveCard(data, projectId, card.task_column_id, card.id);
 
             card.task_column_id = formData.column;
-                console.log("✅ Déplacement effectué");
-    console.log("📋 assignResponsible =", assignResponsible);
-    console.log("📋 responsibleData =", responsibleData);
 
             if(responsibleData?.responsables?.length > 0){
-                console.log("🚀 Début ajout des responsables...");
                 for (const userId of responsibleData.responsables){
-                    console.log("➕ Ajout responsable:", userId);
                     const data = {
                         task_card_id:  card.id ,
                         task_column_id:card.task_column_id,
@@ -86,15 +79,13 @@ const TaskMoveModal = ({ card, close, move, cardIndex, columnIndex}) => {
                         updated_at: new Date().toISOString().split("T")[0],
                     }
                     await taskService.addResponsible(data, projectId, card.task_column_id, card.id);
-                    console.log("✅ Tous les responsables ont été ajoutés !");
                 }
             }else{
-                console.log("⚠️ Aucun responsable à ajouter");
                 close();
             }
         
         }catch (error){
-            console.error(error);
+             setErrorMessage("Une erreur est survenue lors du déplacement de la carte.");
         }
     };
     
@@ -197,7 +188,6 @@ const TaskMoveModal = ({ card, close, move, cardIndex, columnIndex}) => {
                     }}
                     projectId={projectId}
                     onConfirm={(data) => {
-                        console.log("✅ Responsable sélectionné:", data);
                         setResponsibleData(data);
                         setAssignResponsible(true); 
                         setShowSelectModal(false);
