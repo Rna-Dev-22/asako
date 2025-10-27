@@ -54,6 +54,7 @@ jobs:
       - name: Configure Laravel environment
         run: |
           docker exec asako-backend cp .env.example .env
+          docker exec asako-backend php artisan config:clear
           docker exec asako-backend php artisan key:generate
           docker exec asako-backend php artisan migrate --force
 
