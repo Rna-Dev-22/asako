@@ -32,6 +32,19 @@ export default function CatalogueView({ idProjet }) {
 
     const [cartCount, setCartCount] = useState(3);
 
+    const [showFilters, setShowFilters] = useState(true);
+
+    useEffect(() => {
+        const handleScroll = () => {
+            const scrollY = window.scrollY;
+            if (scrollY > 200) setShowFilters(false);
+            else setShowFilters(true);
+        };
+        window.addEventListener("scroll", handleScroll);
+        return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
+
+
     useEffect(() => {
         fetchProducts();
         fetchProductTypes();
@@ -137,7 +150,7 @@ export default function CatalogueView({ idProjet }) {
     };
 
     const clearSearchTypeProduct = () => {
-        setQuery("");
+        setQueryTypeProduct("");
         fetchProductTypes();
     };
 
@@ -152,98 +165,135 @@ export default function CatalogueView({ idProjet }) {
     };
 
     return (
-        <div className="mx-3 my-3">
-            <div className="bg-white pt-3 mb-2 border border-2 rounded">
-                <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mx-3">
-                    <strong>Types de produit :</strong>
-                    <div className="products-search-box">
-                        <div className="products-search-wrapper">
-                            <input
-                                type="text"
-                                className="form-control"
-                                placeholder="Rechercher un type de produit ..."
-                                value={queryTypeProduct}
-                                onChange={(e) => handleSearch(e.target.value)}
-                            />
-
-                            {queryTypeProduct.length === 0 && (
-                                <i className="bi bi-search search-icon" />
-                            )}
-
-                            {queryTypeProduct.length > 0 && (
-                                <button
-                                    className="clear-search-btn"
-                                >
-                                    <i className="bi bi-x clear-icon" onClick={clearSearchTypeProduct} />
-                                </button>
-                            )}
-                        </div>
-                    </div>
-                </div>
-                <div className="overflow-auto mx-3 mb-3 align-items-center">
-                    <div className="row row-cols-4 g-4 flex-nowrap">
-                        {productTypes.map((type) => (
-                            <div key={type.id} className="col">
-                                <Form.Check
-                                    type="checkbox"
-                                    id={`type-${type.id}`}
-                                    label={type.name}
-                                    checked={selectedTypes.includes(type.id)}
-                                    onChange={() => handleCheckboxChange(type.id)}
-                                    className="custom-type-checkbox"
-                                />
-                            </div>
-                        ))}
-
-                    </div>
-                </div>
-            </div>
-
-            <div className="d-flex justify-content-between align-items-center mb-3">
-                <div className="products-search-box">
-                    <div className="products-search-wrapper">
-                        <input
-                            type="text"
-                            className="form-control"
-                            placeholder="Rechercher par désignation ou description..."
-                            value={query}
-                            onChange={(e) => {
-                                handleSearchChange(e.target.value);
-                            }}
-                        />
-
-                        {query.length === 0 && (
-                            <i className="bi bi-search search-icon" />
-                        )}
-
-                        {query.length > 0 && (
-                            <button
-                                className="clear-search-btn"
-                            >
-                                <i className="bi bi-x clear-icon" onClick={clearSearch} />
-                            </button>
-                        )}
-                    </div>
-                </div>
-                <div className="d-flex align-items-center filtermood">
+        <div className={`catalogue-container mx-3 ${showFilters ? "filters-visible" : "filters-hidden"}`}>
+            <div
+                className={`filter-header ${showFilters ? "visible" : ""}`}
+            >
+                <div className="floating-buttons mt-3 mb-3">
                     <Button
-                        className="asako-btn asako-btn-primary d-flex align-items-center gap-2 btn-filtre-avance"
-                        onClick={() => setShowAdvanced(true)}
+                        className="asako-btn asako-btn-primary d-flex justify-content-between align-items-center btn-masquer"
+                        onClick={() => setShowFilters(!showFilters)}
                     >
-                        <FontAwesomeIcon icon={faFilter} />
-                        <span>Filtre avancé</span>
+                        {showFilters ? (
+                            <>
+                                <span>Masquer le filtre</span>
+                                <i className="bi bi-chevron-up"></i>
+                            </>
+                        ) : (
+                            <>
+                                <span>Afficher le filtre</span>
+                                <i className="bi bi-chevron-down"></i>
+                            </>
+                        )}
                     </Button>
 
-                    {hasActiveFilters && (
-                        <Button
-                            className="asako-btn asako-btn-primary-reverse d-flex align-items-center gap-2 btn-filtre-avance"
-                            onClick={clearFilters}
-                        >
-                            <FontAwesomeIcon icon={faTimes} />
-                            <span>Annuler les filtres</span>
-                        </Button>
-                    )}
+                    <Button className="asako-btn asako-btn-primary-reverse d-flex align-items-center justify-content-center btn-connexion">
+                        <i className="bi bi-person me-2" />
+                        <span>Connexion</span>
+                    </Button>
+
+                    <Button className="asako-btn asako-btn-primary d-flex align-items-center justify-content-center position-relative btn-panier">
+                        <i className="bi bi-cart3 me-2" />
+                        <span>Panier</span>
+                        {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
+                    </Button>
                 </div>
+
+
+                {showFilters && (
+                    <>
+                        <div className="bg-white pt-3 mb-2 px-3 border border-2 rounded ">
+                            <div className="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <strong>Types de produit :</strong>
+                                <div className="products-search-box">
+                                    <div className="products-search-wrapper">
+                                        <input
+                                            type="text"
+                                            className="form-control"
+                                            placeholder="Rechercher un type de produit ..."
+                                            value={queryTypeProduct}
+                                            onChange={(e) => handleSearch(e.target.value)}
+                                        />
+
+                                        {queryTypeProduct.length === 0 && (
+                                            <i className="bi bi-search search-icon" />
+                                        )}
+
+                                        {queryTypeProduct.length > 0 && (
+                                            <button
+                                                className="clear-search-btn"
+                                            >
+                                                <i className="bi bi-x clear-icon" onClick={clearSearchTypeProduct} />
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="product-type-scroll align-items-center">
+                                <div className="product-type-row">
+                                    {productTypes.map((type) => (
+                                        <div key={type.id} className="product-type-col">
+                                            <Form.Check
+                                                type="checkbox"
+                                                id={`type-${type.id}`}
+                                                label={type.name}
+                                                checked={selectedTypes.includes(type.id)}
+                                                onChange={() => handleCheckboxChange(type.id)}
+                                                className="custom-type-checkbox"
+                                            />
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                        <div className="d-flex justify-content-between align-items-center mb-3">
+                            <div className="products-search-box">
+                                <div className="products-search-wrapper">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        placeholder="Rechercher par désignation ou description..."
+                                        value={query}
+                                        onChange={(e) => {
+                                            handleSearchChange(e.target.value);
+                                        }}
+                                    />
+
+                                    {query.length === 0 && (
+                                        <i className="bi bi-search search-icon" />
+                                    )}
+
+                                    {query.length > 0 && (
+                                        <button
+                                            className="clear-search-btn"
+                                        >
+                                            <i className="bi bi-x clear-icon" onClick={clearSearch} />
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                            <div className="d-flex align-items-center filtermood">
+                                <Button
+                                    className="asako-btn asako-btn-primary d-flex align-items-center gap-2 btn-filtre-avance"
+                                    onClick={() => setShowAdvanced(true)}
+                                >
+                                    <FontAwesomeIcon icon={faFilter} />
+                                    <span>Filtre avancé</span>
+                                </Button>
+
+                                {hasActiveFilters && (
+                                    <Button
+                                        className="asako-btn asako-btn-primary-reverse d-flex align-items-center gap-2 btn-filtre-avance"
+                                        onClick={clearFilters}
+                                    >
+                                        <FontAwesomeIcon icon={faTimes} />
+                                        <span>Annuler les filtres</span>
+                                    </Button>
+                                )}
+                            </div>
+                        </div>
+                    </>
+                )}
 
             </div>
 
@@ -275,21 +325,6 @@ export default function CatalogueView({ idProjet }) {
                 idProjet={idProjet}
                 sethasActiveFilters={sethasActiveFilters}
             />
-            <div className="floating-buttons">
-                <Button className="asako-btn asako-btn-primary-reverse">
-                    <i className="bi bi-person" />
-                    <span>Connexion</span>
-                </Button>
-                <div className="cart-btn-wrapper">
-                    <Button className="asako-btn asako-btn-primary position-relative">
-                        <i className="bi bi-cart3" />
-                        <span>Panier</span>
-                        {cartCount > 0 && (
-                            <span className="cart-badge">{cartCount}</span>
-                        )}
-                    </Button>
-                </div>
-            </div>
         </div>
     );
 }

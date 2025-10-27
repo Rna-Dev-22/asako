@@ -17,7 +17,10 @@
         <li>Poste(s) : <strong>{{ implode(', ', $roles) }}</strong></li>
         <li>Téléphone : <strong>{{ $contact }}</strong></li>
     </ul>
-    <p>Vous pouvez définir votre mot de passe ici: <strong>mbola hovaina</strong></p><br>
+    <p>Vous pouvez définir votre mot de passe ici: 
+        <span><a href="{{ $resetLink }}" style="color: #0000EE;" >Définir mon mot de passe</a></span>
+        <p>Ce lien est valable pendant 24 heures pour raisons de securité</p>
+    </p><br>
     <p>Cordialement,</p>
     <p>Rna Dev<br>
     <a href="https://rna-dev.mg/" style="color: #0000EE;">rna-dev.mg</a><br>

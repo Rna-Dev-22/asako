@@ -36,6 +36,7 @@ export default function App() {
             <Route path="/projects/:projectId/members/:memberId" component={MemberDetailsPage} />
             <Route path="/catalogue/:name" component={Catalogue} />
             <Route path="/projects/:projectId" component={ProjectRoute} />
+            <Route path="/DefinePassword" component={DefinePassword} />
             <Redirect to="/home"/>  
         </Switch>
       </ProfilProvider>

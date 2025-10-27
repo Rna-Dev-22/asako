@@ -2,9 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\PasswordReset;
 use App\Repositories\PasswordResetRepository;
-use Carbon\Carbon;
+use Illuminate\Support\Str;
 
 class PasswordResetService
 {
@@ -21,16 +20,18 @@ class PasswordResetService
     public function getUserIdByToken($token) : int {
         return $this->passwordResetRepository->findByToken($token)['user_id'];
     }
-
     public function createPasswordResetToken($userId) : string {
         $token = bin2hex(random_bytes(50));
+        $uid = Str::uuid()->toString();
+
         $data = [
             'user_id' => $userId,
+            'uid' =>$uid,
             'token' => $token,
             'expires' => null
         ];
         $this->passwordResetRepository->create($data);
-        return $token;
+        return $uid;
     }
 
 }
