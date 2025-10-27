@@ -193,14 +193,14 @@ $color-red-trello: red;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.25rem 0.5rem;
+  padding:5px 10px !important;
   border-radius: 5px;
   font-size: 0.9rem;
   font-weight: 600;
   line-height: 1.2;
   text-transform: none; 
   background-color: $bg-color;
-  color: $text-color;
+  color: white;
   cursor: pointer;
 
   .bi {
@@ -225,16 +225,12 @@ $color-red-trello: red;
   @include trello-badge($color-bg-light, $color-text-primary);
   border: 1px solid $color-border-subtle;
   transition: all 0.2s ease-in-out;
-  
   margin-right: 25px;
   margin-bottom: 20px;
-  padding: 5px 10px;
-  font-size: 0.11em;
   font-weight: 500;
   display: inline-flex;     
   align-items: center;      
   gap: 8px;
-  color:$color-bg-light; 
 
   &:hover {
     background-color: var(--primary-color-darkGrey);
