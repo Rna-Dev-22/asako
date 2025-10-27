@@ -46,17 +46,10 @@ const MemberCard = ({
     );
   };
 
-  const roles = useMemo(
-    () => (Array.isArray(member?.roles) ? member.roles : []),
-    [member?.roles]
-  );
+  const roles = useMemo(() => (Array.isArray(member?.roles) ? member.roles : []), [member?.roles]);
 
-  const ModifyModalComponent = isTrainersRoute
-    ? ModifyFormateurModal
-    : ModifyMemberModal;
-  const RemoveModalComponent = isTrainersRoute
-    ? RemoveFormateurModal
-    : RemoveMemberModal;
+  const ModifyModalComponent = isTrainersRoute ? ModifyFormateurModal : ModifyMemberModal;
+  const RemoveModalComponent = isTrainersRoute ? RemoveFormateurModal : RemoveMemberModal;
 
   const [trainerTrainings, setTrainerTrainings] = useState([]);
   const [trainingsLoading, setTrainingsLoading] = useState(false);
@@ -160,7 +153,7 @@ const MemberCard = ({
     );
   };
 
-  const isActif = member?.status === "actif" || member?.status === 1;
+  const isActif = ["actif", "1", 1].includes(member?.status);
 
   return (
     <Card className="member-card mb-4">

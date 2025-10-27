@@ -7,17 +7,25 @@
 
     .card-body {
         padding-bottom: 100px;
-        td.description{
-            ul, p {
+        td.description-cell {
+            .product-list-ul, p {
                 margin-bottom: 0;
             }
         }
 
-        td.is-paid {
-            .badge {
+        td.is-paid-cell {
+            .paid-status-badge {
                 cursor: pointer;
-                z-index: 100;
+                z-index: 100; 
             }
+        }
+
+        .no-data-message {
+            text-align: center;
+        }
+
+        .order-row {
+            cursor: pointer; 
         }
     }
 
@@ -25,4 +33,117 @@
     .badge {
         padding: 5px 15px;
     }
+}
+
+// Styles spécifiques au Nouveau Tableau (TaskCardOrders)
+.task-order-list-card {
+    .task-order-table {
+        .contact-number-cell {
+            font-size: 0.85rem; 
+        }
+
+        .task-link-badge, .paid-status-badge {
+            cursor: pointer; 
+        }
+    }
+}
+
+.task-order-table .badge {
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+
+// Styles spécifiques à l'Ancienne Table (Legacy)
+.legacy-order-card {
+
+    .legacy-order-table {
+        .status-badge {
+            background-color: var(--primary-color); 
+            color: white;
+        }
+
+        .product-list-ul {
+            margin-bottom: 0; 
+        }
+    }
+}
+
+.task-order-list-card .task-link-header-text {
+    color: var(--primary-color); 
+    font-weight: 600;
+}
+
+.task-order-table .task-link-badge {
+    background-color: var(--primary-color) !important; 
+    color: white !important; 
+    font-weight: 500;
+}
+
+.task-order-table td:nth-child(6) { 
+    text-align: center; 
+}
+
+.task-order-table .task-column-badge {
+    width: 120px; 
+    white-space: nowrap; 
+    overflow: hidden;    
+    text-overflow: ellipsis; 
+    
+    display: inline-block;
+    padding: 6px 12px;
+}
+
+.task-column-filter-control {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem; 
+  margin-top: 0.5rem;
+
+  .filter-label {
+    font-weight: 600;
+    color: var(--bs-secondary); 
+    margin-bottom: 0;
+    white-space: nowrap;
+  }
+
+  .filter-select {
+    max-width: 220px;
+    border-radius: 0.5rem;
+    border-color: var(--bs-border-color);
+    background-color: var(--bs-light);
+    color: var(--bs-body-color);
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: var(--bs-white);
+      border-color: var(--bs-primary);
+    }
+
+    &:focus {
+      border-color: var(--bs-primary);
+      box-shadow: 0 0 0 0.15rem rgba(var(--bs-primary-rgb), 0.25);
+    }
+  }
+}
+
+.btn-icon-spacer {
+    margin-right: 0.6rem; 
+}
+
+.btn-align-tasks {
+    align-self: center; 
+    position: relative; 
+    top: -5px; 
+}
+.page-title-header .col-12 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center; 
+}
+.page-title-header .page-header {
+    padding-bottom: 8px; 
+    margin-top: 0;
+    margin-bottom: 0;
 }

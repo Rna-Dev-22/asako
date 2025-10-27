@@ -60,5 +60,11 @@ class ProjectUserRoleService
             ->map(fn ($id) => (int) $id)
             ->toArray();
     }
+    public function updateStatus(int $userId, int $projectId, int $status): void
+    {
+    ProjectUserRole::forUserProject($userId, $projectId)
+            ->update(['status' => $status]);
+    }
+
 
 }

@@ -3,6 +3,9 @@ import ValidationError from "errors/ValidationError";
 
 const orderService = {
 
+    // ---------------------
+    // Méthodes pour commandes classiques
+    // ---------------------
     updateOrder: async (projectId, orderId, order) => {
         try {
             await getAxiosInstance().put(`v1/projects/${projectId}/orders/${orderId}`, order);
@@ -84,6 +87,71 @@ const orderService = {
         } catch (error) {
             throw error;
         }
-    }
-}
+    },
+    
+    // Nouvelles méthodes pour TaskCardOrders
+    getTaskCardOrders: async (projectId) => {
+        try {
+            const response = await getAxiosInstance().get(`v1/projects/${projectId}/task-card-orders`);
+            return response.data;
+        } catch (error) {
+            console.error("Erreur lors de la récupération des TaskCardOrders :", error);
+            throw error;
+        }
+    },
+
+    createTaskCardOrder: async (projectId, data) => {
+        try {
+            const response = await getAxiosInstance().post(`v1/projects/${projectId}/task-card-orders`, data);
+            return response.data;
+        } catch (error) {
+            const response = error.response;
+            if (response) {
+                switch (response.status) {
+                    case 422:
+                        throw new ValidationError(response.data.errors);
+                    default:
+                        throw error;
+                }
+            }
+            throw error;
+        }
+    },
+
+    deleteTaskCardOrder: async (projectId, orderId) => {
+        try {
+            const response = await getAxiosInstance().delete(`v1/projects/${projectId}/task-card-orders/${orderId}`);
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
+    
+    getFilteredTaskCardOrders: async (projectId, filters = {}) => {
+    try {
+        const params = { ...filters };
+        if (Array.isArray(filters.task_column_ids)) {
+            params.task_column_ids = filters.task_column_ids.join(',');
+        }
+
+        const response = await getAxiosInstance().get(`v1/projects/${projectId}/task-card-orders`, {
+            params,
+        });
+        return response.data;
+        } catch (error) {
+            console.error("Erreur lors du filtrage des TaskCardOrders :", error);
+            throw error;
+        }
+    },
+    getTaskColumns: async (projectId) => {
+        try {
+            const response = await getAxiosInstance().get(`v1/projects/${projectId}/task-columns`);
+            return response.data;
+        } catch (error) {
+            console.error("Erreur lors de la récupération des colonnes de tâches :", error);
+            throw error;
+        }
+    },
+};
+
 export default orderService;

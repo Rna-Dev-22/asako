@@ -314,10 +314,8 @@ class TaskController extends ConnectedController
         }
     }
 
-   public function deleteResponsible(int $projectId, $columnId, int $cardId, $userId): JsonResponse
+   public function deleteResponsible(int $projectId, int $columnId, int $cardId, int $userId): JsonResponse
     {
-        $userId = (int) $userId;
-        $columnId = (int) $columnId;
         try {
             $success = $this->taskService->deleteResponsible($cardId, $userId, $columnId);
             if ($success) {

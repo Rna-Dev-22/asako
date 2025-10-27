@@ -11,6 +11,8 @@ class VUsersWithRoles extends Model
 
     public $casts = [
         'contact' => 'array',
-        'roles' => 'array'
+        'roles' => 'array',
+        'project_id' => 'integer',
+        'profil_id' => 'integer',
     ];
 }

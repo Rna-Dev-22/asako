@@ -1,60 +1,73 @@
 import FormText from "components/FormText.jsx";
 import FormMultiSelect from "components/FormMultiSelect.jsx";
-import React, { useEffect, useMemo, useState } from "react";
-import { Col, Form, Modal, Row, Spinner } from "react-bootstrap";
+import React, { useEffect, useMemo, useState, useRef } from "react";
+import { Col, Form, Modal, Row, Spinner, FormCheck } from "react-bootstrap";
 import teamService from "services/teamService";
 import { useParams } from "react-router-dom";
 import FormSelect from "components/FormSelect.jsx";
+import FormToggle from "components/FormToggle.jsx";
 import projectService from "services/projectService";
 import notifyService from "services/notifyService";
 import salaireFixeApi from "services/salaireFixeService";
 
-const ModifyMemberModal = ({ member, loadData, optionData, salaire, remunerationTypeId }) => {
-    const { projectId } = useParams();
+const ModifyMemberModal = ({
+  member,
+  loadData,
+  optionData,
+  salaire,
+  remunerationTypeId,
+  updateMembersList,
+}) => {
+  const { projectId } = useParams();
+  const isMounted = useRef(false);
 
-    // State UI
-    const [show, setShow] = useState(false);
-    const [loadSubmit, setLoadSubmit] = useState(false);
-    const [errors, setErrors] = useState({});
+  // State UI
+  const [show, setShow] = useState(false);
+  const [loadSubmit, setLoadSubmit] = useState(false);
+  const [errors, setErrors] = useState({});
 
-    // Type de rémunération (1 = FIXE)
-    const [remType, setRemType] = useState(Number(remunerationTypeId) || null);
-    const isFixe = remType === 1;
+  const [remType, setRemType] = useState(Number(remunerationTypeId) || null);
+  const isFixe = remType === 1;
 
-    const [formData, setFormData] = useState({
-        first_name: "",
-        last_name: "",
-        roles: [],
-        phone: "",
-        mail: "",
-        facebook_link: "",
-        facebook_username: "",
-        profil_id: "",
-        salaire: "",
-      });
+  const [formData, setFormData] = useState({
+    first_name: "",
+    last_name: "",
+    roles: [],
+    phone: "",
+    mail: "",
+    facebook_link: "",
+    facebook_username: "",
+    profil_id: "",
+    salaire: "",
+    status: member?.status ?? 1,
+    send_email: false,
+  });
 
   const [selectedOptions, setSelectedOptions] = useState({ roles: [] });
 
-  // Suivre les changements de la prop
+
   useEffect(() => {
     setRemType(Number(remunerationTypeId) || null);
   }, [remunerationTypeId]);
-  
+
   useEffect(() => {
     if (!show) return;
-    let alive = true;
+    isMounted.current = true;
+
     projectService
       .getProjectById(projectId)
       .then((res) => {
+        if (!isMounted.current) return;
         const p = res?.data ?? res;
-        if (!alive) return;
         setRemType(Number(p?.remuneration_type_id) || null);
       })
-      .catch(() => {});
-    return () => { alive = false; };
+      .catch(() => { });
+
+    return () => {
+      isMounted.current = false;
+    };
   }, [show, projectId]);
 
-  // Pré-remplissage initial lors de l’ouverture
   const handleShow = () => {
     setShow(true);
     setErrors({});
@@ -68,30 +81,39 @@ const ModifyMemberModal = ({ member, loadData, optionData, salaire, remuneration
       facebook_link: member?.contact?.facebook_link ?? "",
       profil_id: member?.profil_id ?? "",
       salaire: isFixe ? (salaire ?? member?.salaire ?? "") : "",
+      status: member?.status ?? "actif",
+      send_email: false,
     });
     setSelectedOptions({
-      roles: (member?.roles ?? []).map((role) => ({ value: role.id, label: role.name })),
+      roles: (member?.roles ?? []).map((role) => ({
+        value: role.id,
+        label: role.name,
+      })),
     });
   };
 
   const handleClose = () => setShow(false);
 
-  // Garder salaire synchro avec le type
   useEffect(() => {
     if (!show) return;
     if (isFixe) {
       if (formData.salaire === "" || formData.salaire == null) {
-        setFormData((prev) => ({ ...prev, salaire: salaire ?? member?.salaire ?? "" }));
+        setFormData((prev) => ({
+          ...prev,
+          salaire: salaire ?? member?.salaire ?? "",
+        }));
       }
     } else if (formData.salaire !== "") {
       setFormData((prev) => ({ ...prev, salaire: "" }));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isFixe, show, salaire]);
+  }, [isFixe, show, salaire, member, formData.salaire]);
 
   const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const { name, value, type, checked } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : name === "status" ? Number(value) : value,
+    }));
   };
 
   const handleRolesChange = (selected) => {
@@ -104,7 +126,9 @@ const ModifyMemberModal = ({ member, loadData, optionData, salaire, remuneration
     errors[field] && errors[field].length > 0 ? errors[field][0] : null;
 
   const toNumberOrNull = (v) =>
-    v === "" || v === null || typeof v === "undefined" ? null : Number(String(v).replace(",", "."));
+    v === "" || v === null || typeof v === "undefined"
+      ? null
+      : Number(String(v).replace(",", "."));
 
   const isMemberModified = useMemo(() => {
     if (!member) return false;
@@ -115,8 +139,10 @@ const ModifyMemberModal = ({ member, loadData, optionData, salaire, remuneration
       formData.phone !== (member?.contact?.phone ?? "") ||
       formData.facebook_username !== (member?.contact?.facebook_username ?? "") ||
       formData.facebook_link !== (member?.contact?.facebook_link ?? "") ||
-      JSON.stringify(formData.roles) !== JSON.stringify((member?.roles ?? []).map((r) => r.id)) ||
-      String(formData.profil_id ?? "") !== String(member?.profil_id ?? "")
+      JSON.stringify(formData.roles) !==
+      JSON.stringify((member?.roles ?? []).map((r) => r.id)) ||
+      String(formData.profil_id ?? "") !== String(member?.profil_id ?? "") ||
+      formData.status !== (member?.status ?? 1) // 1 = actif par défaut
     );
   }, [formData, member]);
 
@@ -139,7 +165,6 @@ const ModifyMemberModal = ({ member, loadData, optionData, salaire, remuneration
     setErrors({});
 
     try {
-      // 1) update des infos du membre (SANS salaire)
       if (isMemberModified) {
         await teamService.updateMember(
           {
@@ -153,23 +178,38 @@ const ModifyMemberModal = ({ member, loadData, optionData, salaire, remuneration
             },
             roles: formData.roles || [],
             profil_id: formData.profil_id || null,
+            status: formData.status,
+            send_email: formData.send_email,
           },
           member.id,
           projectId
         );
+
+        if (!isMounted.current) return;
 
         notifyService.success(
           <div>
             <strong>{formData.first_name} {formData.last_name}</strong> a été modifié(e) avec succès.
           </div>
         );
-      }
 
-      // 2) update du salaire fixe si nécessaire
+        if (typeof updateMembersList === "function") {
+          updateMembersList((prev) =>
+            prev.map((m) =>
+              m.id === member.id ? { ...m, ...formData } : m
+            )
+          );
+        }
+      }
+      console.log("Status envoyé :", formData.status);
+
+
       if (salaireChanged) {
         const nextSalaire = toNumberOrNull(formData.salaire);
         const clean = nextSalaire == null ? 0 : Math.max(0, Number(nextSalaire));
         await salaireFixeApi.update(Number(projectId), Number(member.id), { salaire: clean });
+
+        if (!isMounted.current) return;
 
         notifyService.success(
           <div>
@@ -178,9 +218,12 @@ const ModifyMemberModal = ({ member, loadData, optionData, salaire, remuneration
         );
       }
 
-      handleClose();
-      if (typeof loadData === "function") loadData();
+      if (isMounted.current) {
+        handleClose();
+        if (typeof loadData === "function") loadData();
+      }
     } catch (error) {
+      if (!isMounted.current) return;
       setErrors(error?.response?.data?.errors || {});
       notifyService.error(
         <div>
@@ -190,13 +233,16 @@ const ModifyMemberModal = ({ member, loadData, optionData, salaire, remuneration
         </div>
       );
     } finally {
-      setLoadSubmit(false);
+      if (isMounted.current) setLoadSubmit(false);
     }
   };
 
   return (
     <>
-      <button className="asako-btn-icon asako-btn-primary" onClick={handleShow}>
+      <button
+        className="asako-btn-icon asako-btn-primary"
+        onClick={handleShow}
+      >
         <i className="bi bi-pencil-fill"></i>
       </button>
 
@@ -216,7 +262,7 @@ const ModifyMemberModal = ({ member, loadData, optionData, salaire, remuneration
 
         <Modal.Body className="form">
           <Form id="modify-member-form" onSubmit={handleSubmit}>
-            {/* L1 : Prénom / Nom */}
+            {/* Prénom / Nom */}
             <Row className="gy-4">
               <Col md={6}>
                 <FormText
@@ -243,51 +289,49 @@ const ModifyMemberModal = ({ member, loadData, optionData, salaire, remuneration
               </Col>
             </Row>
 
-            {/* L2 : Poste / Profil / Salaire si FIXE */}
+            {/* Poste / Profil / Salaire */}
             <Row className="gy-4">
-                  <Col md={6}>
-                    <FormMultiSelect
-                      name="roles"
-                      label="Poste"
-                      classIcon="bi bi-person-badge"
-                      placeholder="Poste"
-                      value={selectedOptions.roles}
-                      options={optionData.roles}
-                      handleChange={handleRolesChange}
-                      error={showError("roles")}
-                    />
-                  </Col>
-
-                  <Col md={isFixe ? 3 : 6}>
-                    <FormSelect
-                      name="profil_id"
-                      label="Profil"
-                      classIcon="bi bi-person-badge"
-                      placeholder="Profil"
-                      error={showError("profil_id")}
-                      options={optionData.profils}
-                      handleChange={handleInputChange}
-                      value={formData.profil_id}
-                    />
-                  </Col>
-
-                {isFixe && (
-                  <Col md={3}>
-                    <FormText
-                      name="salaire"
-                      label="Salaire"
-                      classIcon="bi bi-currency-dollar"
-                      placeholder="Salaire"
-                      value={formData.salaire ?? ""}
-                      handleChange={handleInputChange}
-                      error={showError("salaire")}
-                      inputProps={{ type: "number", min: 0, step: "0.01" }}
-                    />
-                  </Col>
+              <Col md={6}>
+                <FormMultiSelect
+                  name="roles"
+                  label="Poste"
+                  classIcon="bi bi-person-badge"
+                  placeholder="Poste"
+                  value={selectedOptions.roles}
+                  options={optionData.roles}
+                  handleChange={handleRolesChange}
+                  error={showError("roles")}
+                />
+              </Col>
+              <Col md={isFixe ? 3 : 6}>
+                <FormSelect
+                  name="profil_id"
+                  label="Profil"
+                  classIcon="bi bi-person-badge"
+                  placeholder="Profil"
+                  error={showError("profil_id")}
+                  options={optionData.profils}
+                  handleChange={handleInputChange}
+                  value={formData.profil_id}
+                />
+              </Col>
+              {isFixe && (
+                <Col md={3}>
+                  <FormText
+                    name="salaire"
+                    label="Salaire"
+                    classIcon="bi bi-currency-dollar"
+                    placeholder="Salaire"
+                    value={formData.salaire ?? ""}
+                    handleChange={handleInputChange}
+                    error={showError("salaire")}
+                    inputProps={{ type: "number", min: 0, step: "0.01" }}
+                  />
+                </Col>
               )}
             </Row>
 
-            {/* L3 : Téléphone / Email */}
+            {/* Téléphone / Email */}
             <Row className="gy-4">
               <Col md={6}>
                 <FormText
@@ -313,7 +357,7 @@ const ModifyMemberModal = ({ member, loadData, optionData, salaire, remuneration
               </Col>
             </Row>
 
-            {/* L4 : Facebook */}
+            {/* Facebook */}
             <Row className="gy-4">
               <Col md={6}>
                 <FormText
@@ -338,6 +382,26 @@ const ModifyMemberModal = ({ member, loadData, optionData, salaire, remuneration
                 />
               </Col>
             </Row>
+
+            {/* Statut / Email */}
+            <Row className="gy-4 mt-2">
+              <Col md={6}>
+                <FormToggle
+                  name="status"
+                  handleChange={handleInputChange}
+                  value={formData.status}
+                />
+                <FormCheck
+                  type="checkbox"
+                  name="send_email"
+                  label="Informer l’utilisateur par email que son compte a été modifié"
+                  checked={formData.send_email}
+                  onChange={handleInputChange}
+                />
+              </Col>
+              <Col md={6} className="d-flex align-items-center">
+              </Col>
+            </Row>
           </Form>
         </Modal.Body>
 
@@ -349,7 +413,8 @@ const ModifyMemberModal = ({ member, loadData, optionData, salaire, remuneration
               className="btn btn-primary d-flex justify-content-center align-items-center w-50"
               disabled={loadSubmit}
             >
-              Enregistrer {loadSubmit && <Spinner size="sm" className="ms-2" />}
+              Enregistrer
+              {loadSubmit && <Spinner size="sm" className="ms-2" />}
             </button>
           </div>
         </Modal.Footer>
