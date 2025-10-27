@@ -1,40 +1,54 @@
+@import "../../../styles/_breakpoints.scss";
 
-.basic-navbar-nav{
-    border-color: var(--primary-color);
+// .basic-navbar-nav{
+//     border-color: var(--primary-color);
 
-    .navbar-toggler-icon {
-        color: var(--primary-color);
-    }
-}
+//     .navbar-toggler-icon {
+//         color: var(--primary-color);
+//     }
+// }
 .home-header {
     left: 0 !important;
     background: white;
     box-shadow: 1px 1px 2px gray;
     animation: fadeIn 2000ms ease-in-out forwards;
+
     .toggler {
-        border-color: red;
+        border-color: var(--primary-color);
         color: red;
+
+        .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23000000' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+            color: red;
+        }
+
         span {
             color: red;
         }
+
     }
     
     .menu-right{
         justify-content: flex-end;
+
         .menu-right-item {
             display: flex;
             align-items: center;
-            .link {
+
+            .nav-link {
                 color: black;
             }
-            .link.active {
+
+            .nav-link.active {
                 color: black;
                 font-weight: 500;
             }
-            .link:hover {
+
+            .nav-link:hover {
                 color: var(--primary-color);
                 transition: color 0.3s;
             }
+
             .btn-connect {
                 background: var(--primary-color);
                 color: white;
@@ -44,6 +58,7 @@
                 font-weight: 500;
                 font-size: 15px;
             }
+
             .btn-connect:hover {
                 background: white;
                 color: var(--primary-color);
@@ -51,5 +66,42 @@
                 transition: all 0.5s;
             }
         }
+    }
+}
+
+// pour mobile
+@include respond-to("md") {
+    .menu-right {
+
+        .menu-right-item {
+            flex-direction: column !important;
+            text-align: center;
+            margin-top: 10px;
+
+            .nav-link,
+            .btn-connect {
+                padding: 10px 0;
+                width: 100%;
+            }
+        }
+    }
+}
+
+@include respond-to("sm") {
+    .menu-container {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        text-align: center;
+        padding-right: 15px !important;
+
+        .img{
+            width: 60px;
+            margin-bottom: 0px;
+        }
+    }
+
+    .menu-right {
+        width: 100%;
     }
 }
