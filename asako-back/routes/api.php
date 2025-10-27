@@ -86,7 +86,7 @@ Route::prefix('/auth-custom')->group(function () {
 });
 
 Route::middleware(['auth.custom'])->group(function () {
-    Route::post('/auth-custom/logout', [UserCustomAuthController::class, 'logout']); 
+    Route::post('/logout', [UserCustomAuthController::class, 'logout']); 
     Route::get('/profile', [UserCustomAuthController::class, 'profile']); 
 });
 

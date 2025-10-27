@@ -5,7 +5,7 @@ import "../../assets/styles/components/_AuthPage.scss"
 
 export default function LoginCatalogue() {
     const handleBack = () => {
-        window.history.back(); // ou useNavigate(-1) si tu es avec react-router
+        window.history.back(); 
     };
     return (
         <div className="auth-page">

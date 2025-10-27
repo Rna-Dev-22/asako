@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import FormRequired from 'components/FormRequired';
 import CataLogueService from 'services/catalogueService';
 import notifyService from 'services/notifyService';
+import { Spinner } from 'react-bootstrap';
 
-const CatalogueRegister = ({ toggleForm , setIsLogin , setPasswordDefautl , setMailDefault}) => {
+const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMailDefault }) => {
     const [passwordVisible, setPasswordVisible] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
 
@@ -15,6 +16,8 @@ const CatalogueRegister = ({ toggleForm , setIsLogin , setPasswordDefautl , setM
         password: '',
         confirm_password: ''
     });
+
+    const [loading, setLoading] = useState(false);
 
     const togglePasswordVisibility = () => {
         setPasswordVisible(!passwordVisible);
@@ -37,6 +40,11 @@ const CatalogueRegister = ({ toggleForm , setIsLogin , setPasswordDefautl , setM
             return;
         }
 
+        if ((formData.password.length)<6){
+            setErrorMessage('le mot de passe doit contenir au moins 6 caractères.')
+            return;
+        }
+
         try {
             const dataToSend = {
                 first_name: formData.first_name,
@@ -45,6 +53,7 @@ const CatalogueRegister = ({ toggleForm , setIsLogin , setPasswordDefautl , setM
                 password: formData.password
             };
 
+            setLoading(true);
             await CataLogueService.register(dataToSend);
 
             setFormData({
@@ -66,8 +75,10 @@ const CatalogueRegister = ({ toggleForm , setIsLogin , setPasswordDefautl , setM
 
         } catch (error) {
             console.error("❌ Erreur API :", error);
-            const message = error.response?.data?.message || "Une erreur est survenue lors de l'inscription.";
+            const message = error.response?.data?.message || "Ce mail possède déjà un compte.";
             setErrorMessage(message);
+        }finally{
+            setLoading(false)
         }
     };
 
@@ -75,7 +86,6 @@ const CatalogueRegister = ({ toggleForm , setIsLogin , setPasswordDefautl , setM
 
     return (
         <form onSubmit={handleSubmit} className="auth-form register-form">
-            <h2>Créez votre compte</h2>
             {errorMessage && (
                 <div className="alert alert-danger mt-3 mb-4" role="alert">
                     {errorMessage}
@@ -174,7 +184,9 @@ const CatalogueRegister = ({ toggleForm , setIsLogin , setPasswordDefautl , setM
                 </div>
             </div>
 
-            <button type="submit" className="asako-btn asako-btn-primary btn-block mt-4">S'inscrire</button>
+            <button type="submit" className="asako-btn asako-btn-primary btn-block mt-4" disabled={loading}>
+                {loading ? (<><Spinner animation="border" size="sm" /> Inscription...</>) : "S'inscrire"}
+            </button>
 
             <p className="mt-3 text-center">
                 Déjà un compte ? <span className="link-toggle" onClick={toggleForm}>Se Connecter</span>
