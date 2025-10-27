@@ -6,6 +6,7 @@ use App\Http\Requests\StoreShopClientRequest;
 use App\Http\Requests\UpdateShopClientRequest;
 use App\Http\Resources\ShopClientResource;
 use App\Repositories\ShopClientRepository;
+use Illuminate\Http\JsonResponse;
 
 class ShopClientController extends Controller
 {
@@ -17,7 +18,7 @@ class ShopClientController extends Controller
     }
 
     /**
-     * Afficher la liste des clients
+     * Afficher la liste des clients actifs 
      */
     public function index($projectId)
     {
@@ -53,11 +54,25 @@ class ShopClientController extends Controller
     }
 
     /**
-     * Supprimer un client
+     * Soft delete d’un client 
      */
-    public function destroy($projectId, $id)
+    public function destroy($projectId, $id): JsonResponse
     {
-        $this->shopClientRepository->delete($projectId, $id);
-        return response()->json(['message' => 'Client supprimé avec succès.']);
+        $this->shopClientRepository->softDelete($projectId, $id);
+        return response()->json([
+            'message' => 'Client supprimé (désactivé) avec succès.',
+        ]);
+    }
+
+    /**
+     * Restaurer un client supprimé 
+     */
+    public function restore($projectId, $id): JsonResponse
+    {
+        $client = $this->shopClientRepository->restore($projectId, $id);
+        return response()->json([
+            'message' => 'Client restauré avec succès.',
+            'client' => new ShopClientResource($client),
+        ]);
     }
 }

@@ -41,12 +41,26 @@ class ShopClientRepository
     }
 
     /**
-     * Supprimer un client
+     * Soft delete du client (marquer comme supprimé)
      */
-    public function delete($projectId, $id)
+    public function softDelete($projectId, $id)
     {
         $client = $this->findByProject($projectId, $id);
-        $client->delete();
+        $client->delete(); 
         return true;
     }
+
+    /**
+     * Restaurer un client supprimé
+     */
+    public function restore($projectId, $id)
+    {
+        $client = ShopClient::withTrashed()
+            ->where('project_id', $projectId)
+            ->findOrFail($id);
+
+        $client->restore(); 
+        return $client;
+    }
 }
+
