@@ -114,7 +114,7 @@ const TaskMemberModal = ({ card, close }) => {
                             <div className="empty-state">Aucun membre dans cette carte</div>
                         )}
                         {memberInCard.map((member, index) => (
-                            <div className="member-card" >
+                            <div className="modal-member-card" key={member.id}>
                                 <div className="member-avatar">
                                     <i className="bi bi-person-fill"></i>
                                 </div>
@@ -125,7 +125,7 @@ const TaskMemberModal = ({ card, close }) => {
                                     {member.load && <Spinner size="sm" className="member-spinner" />}
                                 </div>
                                 <div className="member-action">
-                                    <i className="bi bi-x remove-icon" key={member.id} onClick={() => removeFromCard(index)}></i>
+                                    <i className="bi bi-x remove-icon" onClick={() => removeFromCard(index)}></i>
                                 </div>
                             </div>
                         ))}
@@ -144,7 +144,7 @@ const TaskMemberModal = ({ card, close }) => {
                             <div className="empty-state">Aucun autre membre disponible</div>
                         )}
                         {memberNotInCard.map((member, index) => (
-                            <div className="member-card" key={member.id} onClick={() => addToCard(index)}>
+                            <div className="modal-member-card" key={member.id} onClick={() => addToCard(index)}>
                                 <div className="member-avatar">
                                     <i className="bi bi-person"></i>
                                 </div>

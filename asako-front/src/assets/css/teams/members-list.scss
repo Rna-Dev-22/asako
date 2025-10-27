@@ -157,7 +157,7 @@
 
     .footer {
       display: flex;
-      justify-content: flex-end;
+      justify-content: center;
       padding: 10px;
     }
 
@@ -166,7 +166,7 @@
       gap: 12px;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
     }
 
     .footer-buttons {
@@ -292,6 +292,10 @@
   background-color: var(--bg-light);
   color: var(--text-dark);
   margin: 0 auto 1rem auto;
+}
+
+.member-card-name {
+    display: block;
 }
 
 .salary {
