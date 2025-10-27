@@ -12,6 +12,7 @@ const TaskMoveModal = ({ card, close, move, cardIndex, columnIndex}) => {
     const { columns } = useTask();
     const { projectId } = useParams();
     const [column, setColumn] = useState({ nb_card: 0,});
+    const [errorMessage, setErrorMessage] = useState(null);
 
     const [formData, setFormData] = useState({
         column: card.task_column_id,
@@ -56,6 +57,7 @@ const TaskMoveModal = ({ card, close, move, cardIndex, columnIndex}) => {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
+
         try {
             await  move(columnIndex, cardIndex, formData.position, formData.column);
             const data = {
@@ -64,23 +66,26 @@ const TaskMoveModal = ({ card, close, move, cardIndex, columnIndex}) => {
             };
             await taskService.moveCard(data, projectId, card.task_column_id, card.id);
 
-            if(assignResponsible && responsibleData?.responsables?.length > 0){
+            card.task_column_id = formData.column;
+
+            if(responsibleData?.responsables?.length > 0){
                 for (const userId of responsibleData.responsables){
-                    await taskService.addResponsible({
-                        task_card_id: card.id,
+                    const data = {
+                        task_card_id:  card.id ,
+                        task_column_id:card.task_column_id,
                         user_id: userId,
-                        task_column_id: formData.column,
                         point: responsibleData.point,
                         created_at: responsibleData.created_at,
                         updated_at: new Date().toISOString().split("T")[0],
-                    });
+                    }
+                    await taskService.addResponsible(data, projectId, card.task_column_id, card.id);
                 }
             }else{
                 close();
             }
         
         }catch (error){
-            console.error(error);
+             setErrorMessage("Une erreur est survenue lors du déplacement de la carte.");
         }
     };
     
@@ -184,6 +189,7 @@ const TaskMoveModal = ({ card, close, move, cardIndex, columnIndex}) => {
                     projectId={projectId}
                     onConfirm={(data) => {
                         setResponsibleData(data);
+                        setAssignResponsible(true); 
                         setShowSelectModal(false);
                     }}
                     taskCardId={card.id}
