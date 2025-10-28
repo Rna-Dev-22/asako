@@ -35,7 +35,8 @@ class productCustomRepository
     public function nameExists(int $projectId, string $name, int $excludeId = null): int
     {
         $query = Product::where('project_id', $projectId)
-                        ->where('name', $name);
+                        ->where('name', $name)
+                        ->whereNull('delete_at');
         if ($excludeId) {
             $query->where('id', '!=', $excludeId);
         }

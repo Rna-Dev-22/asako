@@ -39,7 +39,7 @@ export default function ProductPage() {
     const [filtered, setFiltered] = useState([]);
     const [activeCatalogue, setActivateCatalogue] = useState(false);
     const [catalogueName, setCatalogueName] = useState("");
-    const catalogueActive=1;
+    const catalogueActive = 1;
 
     const history = useHistory();
 
@@ -170,6 +170,10 @@ export default function ProductPage() {
         setModal(false);
         fetchFiltered();
     };
+
+    const simpleCloseModal = () => {
+        setModal(false);
+    }
 
     const handelCatalogue = () => {
         history.push(`/catalogue/${catalogueName}`);
@@ -321,6 +325,8 @@ export default function ProductPage() {
                     onHide={closeProjectModal}
                     projectId={projectId}
                     NameProject={projectName}
+                    simpleOneHide={simpleCloseModal}
+                    simpleOneShow={() => setModal(true)}
                 />
 
 
