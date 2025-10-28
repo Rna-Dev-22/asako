@@ -46,7 +46,8 @@ class ShopClientRepository
     public function softDelete($projectId, $id)
     {
         $client = $this->findByProject($projectId, $id);
-        $client->delete(); 
+        $client->deleted_at = now();
+        $client->save();
         return $client;
     }
 
