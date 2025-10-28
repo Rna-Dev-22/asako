@@ -1,5 +1,5 @@
 import React from "react";
-import { Modal, Button } from "react-bootstrap";
+import { Modal, Button, Spinner } from "react-bootstrap";
 import "../assets/styles/components/_warning.scss";
 
 export default function CustomAlertModal({
@@ -10,6 +10,8 @@ export default function CustomAlertModal({
     message = "Êtes-vous sûr de vouloir continuer ?",
     confirmText = "Continuer",
     cancelText = "Annuler",
+    laodingText = "execution",
+    loading = false
 }) {
     return (
         <Modal show={show} onHide={onCancel} centered>
@@ -30,7 +32,7 @@ export default function CustomAlertModal({
                     {cancelText}
                 </Button>
                 <Button variant="danger" className="asako-btn asako-btn-warning ms-2 px-4" onClick={onConfirm}>
-                    {confirmText}
+                    {loading ? (<><Spinner animation="border" size="sm" /> {laodingText}...</>) : `${confirmText}`}
                 </Button>
             </Modal.Footer>
         </Modal>

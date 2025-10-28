@@ -213,6 +213,8 @@ export default function ProductModal({ show, onHide, projectId, NameProject, sim
                 message={`Êtes-vous sûr de vouloir supprimer le type de produit "${productToDelete?.name}" ? Cette action est irréversible.`}
                 confirmText="Supprimer"
                 cancelText="Annuler"
+                laodingText="Suppression"
+                loading={loading}
             />
         </>
     );
