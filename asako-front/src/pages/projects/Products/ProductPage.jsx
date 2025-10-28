@@ -176,7 +176,9 @@ export default function ProductPage() {
     }
 
     const handelCatalogue = () => {
-        history.push(`/catalogue/${catalogueName}`);
+        const baseUrl = window.location.origin;
+        const url = `${baseUrl}/catalogue/${catalogueName}`;
+        window.open(url, '_blank');
     }
 
     return (
