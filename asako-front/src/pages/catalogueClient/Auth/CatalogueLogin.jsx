@@ -3,15 +3,19 @@ import FormRequired from 'components/FormRequired';
 import notifyService from 'services/notifyService';
 import CataLogueService from 'services/catalogueService';
 import { Spinner } from 'react-bootstrap';
+import { useHistory } from "react-router-dom";
+import { useCatalogue } from 'routes/CatalogueContext';
 
 const CatalogueLogin = ({ toggleForm, mailDefault, passwordDefautl }) => {
+    const { catalogueGlobal, setCatalogueGlobal } = useCatalogue();
+    const history = useHistory();
 
     const [formData, setFormData] = useState({
         email: mailDefault,
         password: passwordDefautl
     });
 
-    const [loading,setLoading]=useState(false);
+    const [loading, setLoading] = useState(false);
 
     const handleChange = (e) => {
         const { id, value } = e.target;
@@ -22,7 +26,12 @@ const CatalogueLogin = ({ toggleForm, mailDefault, passwordDefautl }) => {
     };
 
     const handleBack = () => {
-        window.history.back(); 
+        if(catalogueGlobal != "") {
+            history.push(`/catalogue/${catalogueGlobal}`);
+        }
+        else{
+            window.history.back(); 
+        }
     }
 
     const [passwordVisible, setPasswordVisible] = useState(false);
@@ -40,14 +49,14 @@ const CatalogueLogin = ({ toggleForm, mailDefault, passwordDefautl }) => {
             const success = await CataLogueService.login(formData.email, formData.password);
             console.log(success);
             if (success) {
-                notifyService.success("Connexion réussie !");
+                notifyService.success("Connexion réussie");
                 handleBack();
             }
         } catch (err) {
             console.error("❌ Erreur de connexion :", err);
             const message = err.response?.data?.message || "Identifiants incorrects ou erreur serveur.";
             setError(message);
-        }finally{
+        } finally {
             setLoading(false)
         }
     };
