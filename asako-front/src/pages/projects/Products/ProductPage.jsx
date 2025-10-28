@@ -39,7 +39,7 @@ export default function ProductPage() {
     const [filtered, setFiltered] = useState([]);
     const [activeCatalogue, setActivateCatalogue] = useState(false);
     const [catalogueName, setCatalogueName] = useState("");
-    const catalogueActive=1;
+    const catalogueActive = 1;
 
     const history = useHistory();
 
@@ -172,9 +172,9 @@ export default function ProductPage() {
     };
 
     const handelCatalogue = () => {
-        const baseUrl = window.location.origin; 
-    const url = `${baseUrl}/catalogue/${catalogueName}`;
-    window.open(url, '_blank');
+        const baseUrl = window.location.origin;
+        const url = `${baseUrl}/catalogue/${catalogueName}`;
+        window.open(url, '_blank');
     }
 
     return (
