@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { toast } from "react-toastify";
 
-const getAxiosInstanceCustom = () => {
+const getAxiosInstanceCustom = (redirect) => {
 
     const token = localStorage.getItem('asakoCustomTokenId');
     const axiosInstance = axios.create({
@@ -18,7 +18,7 @@ const getAxiosInstanceCustom = () => {
         },
         error => {
             if (error.response.status === 401) {
-                window.location.href = "/catalogue/dzatttyy-/login";
+                redirect("/catalogue-profil/login");
             } else if (error.response.status === 422) {
                 toast.error("Erreur de validation");
             }

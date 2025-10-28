@@ -19,11 +19,21 @@ const CataLogueService = {
         }
     },
 
-    profil: async () => {
+    profil: async (redirectFonction) => {
         try {
-            const response = await getAxiosInstanceCustom().get(`/profile`);
+            const response = await getAxiosInstanceCustom(redirectFonction).get(`/profile`);
             return response;
         } catch (error) {
+            throw error;
+        }
+    },
+
+    logout: async (redirectFonction) => {
+        try {
+            const response = await getAxiosInstanceCustom(redirectFonction).post(`/logout`);
+            return response;
+        } catch (error) {
+            localStorage.removeItem("asakoCustomTokenId");
             throw error;
         }
     }

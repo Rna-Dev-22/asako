@@ -11,10 +11,13 @@ import "../../assets/styles/components/_searchproduct.scss"
 import ProductCardCustom from "components/product/ProductCardCustom";
 import "../../assets/styles/components/_catalogueView.scss";
 import { useHistory } from 'react-router-dom';
+import { useCatalogue } from "routes/CatalogueContext";
+import CataLogueService from "services/catalogueService";
 
 export default function CatalogueView({ idProjet, catalogueName }) {
     const [minPrice, setMinPrice] = useState("");
     const [maxPrice, setMaxPrice] = useState("");
+    const { catalogueGlobal, setCatalogueGlobal } = useCatalogue();
 
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -30,12 +33,13 @@ export default function CatalogueView({ idProjet, catalogueName }) {
 
     const [queryTypeProduct, setQueryTypeProduct] = useState("");
     let searchTimeout;
-
     const [cartCount, setCartCount] = useState(3);
 
     const [showFilters, setShowFilters] = useState(true);
-
     const history = useHistory();
+
+    const [getProfil, seGetProfil] = useState(false);
+    const [userData, setUserData] = useState(null);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -51,6 +55,8 @@ export default function CatalogueView({ idProjet, catalogueName }) {
     useEffect(() => {
         fetchProducts();
         fetchProductTypes();
+        setCatalogueGlobal(catalogueName);
+        fetchProfil();
     }, [idProjet]);
 
     useEffect(() => {
@@ -62,6 +68,19 @@ export default function CatalogueView({ idProjet, catalogueName }) {
         });
     }, [query, minPrice, maxPrice, selectedTypes]);
 
+
+    const fetchProfil = async () => {
+        try {
+            let response = await CataLogueService.profil(history.push);
+            setUserData(response.data.user);
+            seGetProfil(true);
+            console.log("Données du profil stockées:", response.data.user);
+        } catch (err) {
+            console.error("Erreur fetchProfil:", err);
+            seGetProfil(false);
+            setUserData(null);
+        }
+    };
 
     const fetchProducts = async () => {
         setLoading(true);
@@ -165,8 +184,12 @@ export default function CatalogueView({ idProjet, catalogueName }) {
         sethasActiveFilters(false);
     };
 
-    const Tologin = () => {
-        history.push(`/catalogue/${catalogueName}/Profil`);
+    const toLogin = () => {
+        history.push(`/catalogue-profil/Login`);
+    }
+
+    const toProfil = () => {
+        history.push(`/catalogue-profil`);
     }
 
     return (
@@ -192,12 +215,25 @@ export default function CatalogueView({ idProjet, catalogueName }) {
                         )}
                     </Button>
 
-                    <Button
-                        className="asako-btn asako-btn-primary-reverse d-flex align-items-center justify-content-center btn-connexion"
-                        onClick={Tologin}>
-                        <i className="bi bi-person me-2" />
-                        <span>Connexion</span>
-                    </Button>
+                    {getProfil && userData ? (
+                        <Button
+                            className="asako-btn asako-btn-primary-reverse d-flex align-items-center justify-content-center btn-connexion"
+                            onClick={toProfil}
+                        >
+                            <i className="bi bi-person me-2" />
+                            <span>
+                                {userData.first_name || 'Profil'}
+                            </span>
+                        </Button>
+                    ) : (
+                        <Button
+                            className="asako-btn asako-btn-primary-reverse d-flex align-items-center justify-content-center btn-connexion"
+                            onClick={toLogin}
+                        >
+                            <i className="bi bi-person me-2" />
+                            <span>Connexion</span>
+                        </Button>
+                    )}
 
                     <Button className="asako-btn asako-btn-primary d-flex align-items-center justify-content-center position-relative btn-panier">
                         <i className="bi bi-cart3 me-2" />

@@ -3,8 +3,13 @@ import FormRequired from 'components/FormRequired';
 import CataLogueService from 'services/catalogueService';
 import notifyService from 'services/notifyService';
 import { Spinner } from 'react-bootstrap';
+import { useHistory } from 'react-router-dom';
+import { useCatalogue } from 'routes/CatalogueContext';
 
 const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMailDefault }) => {
+    const { catalogueGlobal, setCatalogueGlobal } = useCatalogue();
+    const history = useHistory();
+
     const [passwordVisible, setPasswordVisible] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
 
@@ -40,7 +45,7 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
             return;
         }
 
-        if ((formData.password.length)<6){
+        if ((formData.password.length) < 6) {
             setErrorMessage('le mot de passe doit contenir au moins 6 caractères.')
             return;
         }
@@ -65,19 +70,22 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
                 confirm_password: ''
             });
 
-            notifyService.success("inscription réussit!!")
+            notifyService.success("inscription réussie")
             setMailDefault(formData.mail);
             setPasswordDefautl(formData.password);
 
-            setTimeout(() => {
-                setIsLogin(true);
-            }, 2000);
+            if (catalogueGlobal != "") {
+                history.push(`/catalogue/${catalogueGlobal}`);
+            }
+            else {
+                window.history.back();
+            }
 
         } catch (error) {
             console.error("❌ Erreur API :", error);
             const message = error.response?.data?.message || "Ce mail possède déjà un compte.";
             setErrorMessage(message);
-        }finally{
+        } finally {
             setLoading(false)
         }
     };
@@ -133,7 +141,7 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
             </div>
 
             <div className="form-group">
-                <label htmlFor="register-contact">Contact (Téléphone/Adresse)</label>
+                <label htmlFor="register-contact">Contact</label>
                 <input
                     type="text"
                     id="register-contact"
