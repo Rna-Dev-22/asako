@@ -4,7 +4,7 @@
     height: calc(100vh - 50px);
     padding-top: 50px;
     position: relative;
-    display: grid;
+    display: flex;
     justify-content: center;
     background-color: var(--primary-color);
     color: var(--font-color-light);
@@ -28,7 +28,7 @@
         @include respond-to("lg") {
             position: relative;
             top: 0;
-            margin: 30px ;
+            margin: 30px auto;
             padding: 30px;
             width: 90vw;
         }

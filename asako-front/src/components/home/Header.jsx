@@ -14,7 +14,7 @@ const Header = () => {
                         <Nav.Link className="link" href="#offer">Offres</Nav.Link>
                         <Nav.Link className="link" href="#feature">Fonctionnalités</Nav.Link>
                         <Nav.Link className="link" href="#contact">Nous contacter</Nav.Link>
-                        <Nav.Link className="link" href="/login" as="div">
+                        <Nav.Link className="link" href="/login">
                             <button className="btn-connect" >
                                 Se Connecter
                             </button>
