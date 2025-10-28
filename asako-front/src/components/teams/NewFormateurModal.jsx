@@ -8,12 +8,10 @@ import FormSelect from "components/FormSelect.jsx";
 import { toast } from "react-toastify";
 
 const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
-    // State pour montrer ou non le modal
     const [show, setShow] = useState(false);
     const [loadSubmit, setLoadSubmit] = useState(false);
     const ROLE_PERSONNEL_ADMIN = "3";
 
-    // Les informations controllées du formulaire
     const formateurRole = optionData.roles.find(
         (r) => r.label?.toLowerCase() === "formateur"
     );
@@ -128,7 +126,6 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
                 const found = list.find((m) => (m.mail || m.email) === mail);
                 userId = pickNum(found?.user_id ?? found?.id);
             } catch {
-                // ignore
             }
         }
         return userId ?? null;
