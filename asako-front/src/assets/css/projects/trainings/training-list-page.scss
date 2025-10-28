@@ -121,6 +121,41 @@
     align-items: center;
   }
 }
+
+.asako-btn-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 15px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  &.asako-btn-primary {
+    background-color: var(--primary-color);
+    color: var(--font-color-light);
+    
+    &:hover {
+      background-color: var(--primary-color-darker);
+    }
+  }
+  
+  &.asako-btn-danger {
+    background-color: var(--danger-color);
+    color: var(--font-color-light);
+    
+    &:hover {
+      background-color: var(--danger-color-darker);
+    }
+  }
+}
+
+
+
 .btn-formation {
   min-width: 180px;
   max-width: 240px;
