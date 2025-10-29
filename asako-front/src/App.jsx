@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Route, Switch, Redirect } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import Home from './pages/client/home/Home.jsx';
@@ -12,16 +12,18 @@ import "bootstrap-icons/font/bootstrap-icons.css";
 import './App.scss';
 import "./index.scss";
 import 'react-toastify/dist/ReactToastify.css';
-import Catalogue from 'pages/admin/CatalogueClient .jsx';
 import ForgotPassword from 'pages/client/home/ForgotPassword.jsx';
 import VerifyCode from 'pages/client/home/VerifyCode.jsx';
 import ResetPassword from 'pages/client/home/ResetPassword.jsx';
 import CatalogueRoute from 'routes/CatalogueRoute.jsx';
+import CatalogueDetail from 'routes/CatalogueDetail.jsx';
+import { CatalogueProvider } from 'routes/CatalogueContext.jsx';
 
 export default function App() {
   return (
     <> 
       <ProfilProvider>
+        <CatalogueProvider>
         <ToastContainer limit={3}/>
         <Switch>
             <Route path="/home" component={ Home } />
@@ -29,7 +31,8 @@ export default function App() {
             <Route path="/login" component={ Login } />
             <Route path="/sign" component={ Sign } />
             <Route exact path="/projects/choose" component={ProjectPage} />
-            <Route path="/catalogue/:name" component={CatalogueRoute} />
+            <Route path="/catalogue" component={CatalogueRoute} />
+            <Route path="/catalogue-profil" component={CatalogueDetail} />
             <Route path="/projects/:projectId" component={ProjectRoute} />
             <Route path="/forgot-password" component={ForgotPassword} />
             <Route path="/VerifyCode" component={VerifyCode} />
@@ -37,6 +40,7 @@ export default function App() {
             <Route path="/DefinePassword" component={DefinePassword} />
             <Redirect to="/home"/>  
         </Switch>
+        </CatalogueProvider>
       </ProfilProvider>
     </>
   );

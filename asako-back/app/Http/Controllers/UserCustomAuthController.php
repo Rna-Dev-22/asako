@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Repositories\UserCustomRepository;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use App\Mail\MailCustomRegister;
 
 class UserCustomAuthController extends Controller
 {
@@ -30,6 +32,8 @@ class UserCustomAuthController extends Controller
         }
 
         $user = $this->userRepository->create($request->only('first_name', 'last_name', 'mail', 'password'));
+
+        Mail::to($user->mail)->send(new MailCustomRegister($user)); 
 
         return response()->json([
             'message' => 'Inscription réussie',
