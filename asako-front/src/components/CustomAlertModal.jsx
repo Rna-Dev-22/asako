@@ -11,7 +11,8 @@ export default function CustomAlertModal({
     confirmText = "Continuer",
     cancelText = "Annuler",
     laodingText = "execution",
-    loading = false
+    loading = false,
+    iconSize = "large"
 }) {
     return (
         <Modal show={show} onHide={onCancel} centered>
@@ -24,7 +25,7 @@ export default function CustomAlertModal({
                 ></i>
             </Modal.Header>
             <Modal.Body className="bg-white text-center">
-                <i className="bi bi-exclamation-triangle-fill text-warning fs-1 mb-3 icone-alert"></i>
+                <i className={`bi bi-exclamation-triangle-fill text-warning fs-1 mb-3 icone-alert ${iconSize}`}></i>
                 <p>{message}</p>
             </Modal.Body>
             <Modal.Footer className="bg-white d-flex justify-content-end border-0 pt-1">

@@ -3,7 +3,21 @@
 }
 
 .icone-alert {
-    font-size: 5rem;
+    &.small {
+        font-size: 2rem;
+    }
+
+    &.medium {
+        font-size: 4.5rem;
+    }
+
+    &.large {
+        font-size: 5rem;
+    }
+
+    &.xlarge {
+        font-size: 8rem;
+    }
 }
 
 .btn-danger {
