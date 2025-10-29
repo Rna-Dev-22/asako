@@ -85,6 +85,11 @@ export default function ProductModal({ show, onHide, projectId, NameProject, sim
         simpleOneHide();
     };
 
+    const handleCancelAlert = () => {
+        setShowAlert(false);  
+        simpleOneShow();       
+    };
+
     const handleConfirmDelete = async () => {
         try {
             setLoading(true);
@@ -207,7 +212,7 @@ export default function ProductModal({ show, onHide, projectId, NameProject, sim
             </Modal>
             <CustomAlertModal
                 show={showAlert}
-                onCancel={simpleOneShow}
+                onCancel={handleCancelAlert}
                 onConfirm={handleConfirmDelete}
                 title="Confirmation de suppression"
                 message={`Êtes-vous sûr de vouloir supprimer le type de produit "${productToDelete?.name}" ? Cette action est irréversible.`}
@@ -215,6 +220,7 @@ export default function ProductModal({ show, onHide, projectId, NameProject, sim
                 cancelText="Annuler"
                 laodingText="Suppression"
                 loading={loading}
+                iconSize="medium"
             />
         </>
     );
