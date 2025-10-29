@@ -17,6 +17,8 @@ class UserCustomRepository
             'last_name'    => $data['last_name'],
             'mail'         => $data['mail'],
             'password'     => Hash::make($data['password']),
+            'contact'      => $data['contact'] ?? null,
+            'adresse'      => $data['adresse'] ?? null,
             'custom_token' => $tokenData['token'],
             'custom_token_expires_at' => $tokenData['expires_at'],
         ]);

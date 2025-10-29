@@ -74,7 +74,6 @@ export default function CatalogueView({ idProjet, catalogueName }) {
             let response = await CataLogueService.profil(history.push);
             setUserData(response.data.user);
             seGetProfil(true);
-            console.log("Données du profil stockées:", response.data.user);
         } catch (err) {
             console.error("Erreur fetchProfil:", err);
             seGetProfil(false);

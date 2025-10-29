@@ -5,6 +5,7 @@ import notifyService from 'services/notifyService';
 import { Spinner } from 'react-bootstrap';
 import { useHistory } from 'react-router-dom';
 import { useCatalogue } from 'routes/CatalogueContext';
+import utilService from 'services/utilService';
 
 const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMailDefault }) => {
     const { catalogueGlobal, setCatalogueGlobal } = useCatalogue();
@@ -18,11 +19,13 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
         last_name: '',
         mail: '',
         contact: '',
+        adresse: '',
         password: '',
         confirm_password: ''
     });
 
     const [loading, setLoading] = useState(false);
+    const maxPassWord = 6;
 
     const togglePasswordVisibility = () => {
         setPasswordVisible(!passwordVisible);
@@ -30,9 +33,17 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
 
     const handleChange = (e) => {
         const { id, value } = e.target;
+        const key = id.replace('register-', '');
+        if (key === 'contact') {
+            if (!utilService.validatePhoneNumberInput(value)) {
+                setErrorMessage("veiller introduire du contact valide.");
+                return;
+            }
+        }
+        setErrorMessage('');
         setFormData(prevData => ({
             ...prevData,
-            [id.replace('register-', '')]: value
+            [key]: value
         }));
     };
 
@@ -45,7 +56,7 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
             return;
         }
 
-        if ((formData.password.length) < 6) {
+        if ((formData.password.length) < maxPassWord) {
             setErrorMessage('le mot de passe doit contenir au moins 6 caractères.')
             return;
         }
@@ -55,6 +66,8 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
                 first_name: formData.first_name,
                 last_name: formData.last_name,
                 mail: formData.mail,
+                contact: formData.contact,
+                adresse: formData.adresse,
                 password: formData.password
             };
 
@@ -66,6 +79,7 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
                 last_name: '',
                 mail: '',
                 contact: '',
+                adresse: '',
                 password: '',
                 confirm_password: ''
             });
@@ -141,14 +155,28 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
             </div>
 
             <div className="form-group">
-                <label htmlFor="register-contact">Contact</label>
+                <label htmlFor="register-contact">Contact <FormRequired /> </label>
                 <input
-                    type="text"
+                    type="tel"
                     id="register-contact"
                     className="form-control"
                     placeholder="Numéro de contact"
                     value={formData.contact}
                     onChange={handleChange}
+                    required
+                />
+            </div>
+
+            <div className="form-group">
+                <label htmlFor="register-adresse">Adresse <FormRequired /></label>
+                <input
+                    type="text"
+                    id="register-adresse"
+                    className="form-control"
+                    placeholder="Adresse"
+                    value={formData.adresse}
+                    onChange={handleChange}
+                    required
                 />
             </div>
 

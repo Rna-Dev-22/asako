@@ -25,13 +25,15 @@ class UserCustomAuthController extends Controller
             'last_name'  => 'required|string|max:100',
             'mail'       => 'required|string|email|max:35|unique:users,mail',
             'password'   => 'required|string|min:6',
+            'contact'    => 'nullable|string|max:20',
+            'adresse'    => 'nullable|string|max:255'
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $user = $this->userRepository->create($request->only('first_name', 'last_name', 'mail', 'password'));
+        $user = $this->userRepository->create($request->only('first_name', 'last_name', 'mail', 'password', 'contact', 'adresse'));
 
         Mail::to($user->mail)->send(new MailCustomRegister($user)); 
 
