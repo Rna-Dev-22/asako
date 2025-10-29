@@ -5,6 +5,7 @@ import FormSelect from 'components/FormSelect.jsx';
 import clientsService from 'services/clientsService';
 import orderService from 'services/orderService';
 import notifyService from 'services/notifyService';
+import '../../../assets/css/projects/orders/OrderEditModal.scss';
 
 const OrderEditModal = ({ show, handleClose, orderData, projectId, loadData }) => {
     const isMounted = useRef(false);
@@ -26,6 +27,7 @@ const OrderEditModal = ({ show, handleClose, orderData, projectId, loadData }) =
     
     const [clientOptions, setClientOptions] = useState([]);
     const [selectedClientOption, setSelectedClientOption] = useState(null);
+    const [clientSuggestions, setClientSuggestions] = useState([]);
 
 
     useEffect(() => {
@@ -44,8 +46,9 @@ const OrderEditModal = ({ show, handleClose, orderData, projectId, loadData }) =
                 const options = (result?.data ?? result ?? []).map(client => ({
                     value: String(client.id),
                     label: client.nom,
+                    telephone: client.telephone,
+                    adresse: client.adresse,
                 }));
-
                 setClientOptions(options);
                 initializeFormData(options);
             } catch (err) {
@@ -60,11 +63,11 @@ const OrderEditModal = ({ show, handleClose, orderData, projectId, loadData }) =
 
                 setFormData({
                     client_id: initialClientId,
-                    client_name: orderData.client_name || '',
-                    contact_number: orderData.contact_number || '',
-                    delivery_date: orderData.delivery_date || '', 
-                    delivery_location: orderData.delivery_location || '',
-                    product_type: orderData.product_type || '',
+                    client_name: orderData.client_name === 'Non renseigné' ? '' : orderData.client_name || '',
+                    contact_number: orderData.contact_number === 'Non renseigné' ? '' : orderData.contact_number || '',
+                    delivery_date: orderData.delivery_date === 'Non renseigné' ? '' : orderData.delivery_date || '',
+                    delivery_location: orderData.delivery_location === 'Non renseigné' ? '' : orderData.delivery_location || '',
+                    product_type: orderData.product_type === 'Non renseigné' ? '' : orderData.product_type || '',
                     price: orderData.price || 0,
                     is_paid: orderData.is_paid || false,
                 });
@@ -103,10 +106,24 @@ const OrderEditModal = ({ show, handleClose, orderData, projectId, loadData }) =
 
     const handleInputChange = (e) => {
         const { name, value, type, checked } = e.target;
-        setFormData((prev) => ({
+        setFormData(prev => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
+
+        if (name === "client_name") {
+            const filtered = clientOptions.filter(c =>
+                c.label.toLowerCase().includes(value.toLowerCase())
+            );
+            setClientSuggestions(filtered);
+        }
+    };
+    const handleSelectClientSuggestion = (client) => {
+        setFormData(prev => ({
             ...prev,
-            [name]: type === "checkbox" ? checked : value,
+            client_name: client.label,
+            client_id: client.value,
+            contact_number: client.telephone || '',
+            delivery_location: client.adresse || ''
         }));
+        setClientSuggestions([]);
     };
 
     const handleClientChange = (e) => {
@@ -129,37 +146,80 @@ const OrderEditModal = ({ show, handleClose, orderData, projectId, loadData }) =
         setLoadSubmit(true);
         setErrors({});
 
-        const dataToSend = {
-            ...formData,
-            client_id: formData.client_id || null,
-            price: Number(formData.price),
-            is_paid: formData.is_paid,
-            delivery_date: formData.delivery_date || null,
-        };
+        let clientIdToUse = formData.client_id;
+        if (!clientIdToUse && formData.client_name.trim() !== '') {
+            try {
+                const existingClient = clientOptions.find(
+                    c => c.label.toLowerCase() === formData.client_name.toLowerCase()
+                );
 
-        try {
+                if (existingClient) {
+                    clientIdToUse = existingClient.value;
+                } else {
+                    const newClient = await clientsService.addNewClient(
+                        {
+                            nom: formData.client_name,
+                            telephone: formData.contact_number || null,
+                            adresse: formData.delivery_location || null,
+                        },
+                        projectId
+                    );
+
+                    clientIdToUse = newClient.data.id;
+
+                    setClientOptions(prev => [
+                        ...prev,
+                        {
+                            value: String(newClient.data.id),
+                            label: newClient.data.nom,
+                            telephone: newClient.data.telephone,
+                            adresse: newClient.data.adresse,
+                        }
+                    ]);
+                }
+            } catch (error) {
+                console.error("Erreur lors de la création du client :", error);
+                notifyService.error("Impossible de créer le client automatiquement.");
+            }
+        }
+
+    const dataToSend = {
+        ...formData,
+        client_id: clientIdToUse || null,
+        client_name: formData.client_name || 'Non renseigné',
+        contact_number: formData.contact_number || 'Non renseigné',
+        delivery_date: formData.delivery_date || null,
+        delivery_location: formData.delivery_location || 'Non renseigné',
+        product_type: formData.product_type || 'Non renseigné',
+        price: Number(formData.price),
+        is_paid: formData.is_paid,
+    };
+
+    try {
         if (orderData?.id) {
-             await orderService.updateTaskCardOrder(projectId, orderData.id, dataToSend);
+            await orderService.updateTaskCardOrder(projectId, orderData.id, dataToSend);
         } else {
-             dataToSend.task_card_id = orderData.task_card_id; 
-             dataToSend.task_column_id = orderData.task_column_id;
-             await orderService.createTaskCardOrder(projectId, dataToSend); 
+            dataToSend.task_card_id = orderData.task_card_id;
+            dataToSend.task_column_id = orderData.task_column_id;
+            await orderService.createTaskCardOrder(projectId, dataToSend);
         }
 
         if (!isMounted.current) return;
-            
-            notifyService.success(
-                <div>
-                    Commande #{orderData.id} pour{" "}
-                    <strong>{formData.client_id ? selectedClientOption?.label : formData.client_name}</strong>{" "}
-                    mise à jour avec succès.
-                </div>
-            );
-            
-            if (typeof loadData === "function") loadData(); 
-            
-            handleClose();
 
+        const updatedClientName =
+            formData.client_name?.trim() !== ""
+                ? formData.client_name
+                : "Non renseigné";
+
+        notifyService.success(
+            <div>
+                Commande N°{orderData.id} pour <strong>{updatedClientName}</strong> mise à jour avec succès.
+            </div>
+        );
+
+        if (typeof loadData === "function") loadData();
+
+        handleClose();
         } catch (error) {
             if (!isMounted.current) return;
             setErrors(error?.response?.data?.errors || {});
@@ -175,7 +235,6 @@ const OrderEditModal = ({ show, handleClose, orderData, projectId, loadData }) =
         }
     };
 
-
     return (
         <Modal
             show={show}
@@ -186,7 +245,7 @@ const OrderEditModal = ({ show, handleClose, orderData, projectId, loadData }) =
         >
             <Modal.Header className="header">
                 <Modal.Title>
-                    <h4>Modifier la Commande #{orderData?.id}</h4>
+                    <h4>Modifier la Commande N°{orderData?.id}</h4>
                 </Modal.Title>
                 <i className="bi bi-x-lg" onClick={handleClose}></i>
             </Modal.Header>
@@ -199,39 +258,60 @@ const OrderEditModal = ({ show, handleClose, orderData, projectId, loadData }) =
                     </div>
                 ) : (
                     <Form id="modify-order-form" onSubmit={handleSubmit}>
-                        <Row className="gy-4">
-                            <Col md={6}>
-                                <FormSelect
-                                    name="client_id"
-                                    label="Client de la Base de Données (Optionnel)"
-                                    classIcon="bi bi-person-badge"
-                                    placeholder="Sélectionner un client"
-                                    error={showError("client_id")}
-                                    options={clientOptions}
-                                    handleChange={handleClientChange}
-                                    value={formData.client_id} 
-                                    isClearable={true}
-                                />
-                            </Col>
-                            
-                            <Col md={6}>
+                        <Row className="gy-4">                
+                            <Col md={6} className="position-relative">
                                 <FormText
                                     name="client_name"
-                                    label="Nom du Client (Texte Libre)"
+                                    label="Nom du client"
                                     classIcon="bi bi-person-fill"
                                     placeholder="Nom du client"
                                     value={formData.client_name}
                                     handleChange={handleInputChange}
                                     error={showError("client_name")}
                                 />
-                            </Col>
+                                    {clientSuggestions.length > 0 && (
+                                        <div className="client-suggestions shadow-sm border bg-white rounded">
+                                            <div className="d-flex justify-content-between align-items-center p-2 border-bottom bg-light">
+                                                <strong>Suggestions</strong>
+                                                    <i
+                                                        className="bi bi-x-lg text-danger pointer"
+                                                        onClick={() => setClientSuggestions([])}
+                                                        style={{ cursor: "pointer" }}
+                                                    ></i>
+                                            </div>
+
+                                            {clientSuggestions.map(client => (
+                                            <div
+                                                key={client.value}
+                                                className="suggestion-item p-2"
+                                                onClick={() => handleSelectClientSuggestion(client)}
+                                            >
+                                                <div className="fw-semibold">{client.label}</div>
+                                                <small className="text-muted">{client.telephone || 'N° inconnu'}</small>
+                                            </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </Col>
+                                <Col md={6}>
+                                    <FormText
+                                        name="contact_number"
+                                        label="Numéro du Client"
+                                        classIcon="bi bi-telephone-fill"
+                                        placeholder="Ex: 032 xx xxx xx"
+                                        value={formData.contact_number}
+                                        handleChange={handleInputChange}
+                                        error={showError("contact_number")}
+                                    />
+                                </Col>
                         </Row>
 
                         <Row className="gy-4 mt-2">
                             <Col md={6}>
                                 <FormText
+                                    type='date'
                                     name="delivery_date"
-                                    label="Date de Livraison Prévue"
+                                    label="Date de livraison prévue"
                                     classIcon="bi bi-calendar-date"
                                     placeholder="AAAA-MM-JJ"
                                     value={formData.delivery_date}
@@ -244,7 +324,7 @@ const OrderEditModal = ({ show, handleClose, orderData, projectId, loadData }) =
                             <Col md={6}>
                                 <FormText
                                     name="delivery_location"
-                                    label="Lieu de Livraison"
+                                    label="Lieu de livraison"
                                     classIcon="bi bi-geo-alt-fill"
                                     placeholder="Ex: Anosy, Antananarivo"
                                     value={formData.delivery_location}
@@ -257,36 +337,8 @@ const OrderEditModal = ({ show, handleClose, orderData, projectId, loadData }) =
                         <Row className="gy-4 mt-2">
                             <Col md={6}>
                                 <FormText
-                                    name="contact_number"
-                                    label="Numéro de Contact"
-                                    classIcon="bi bi-phone-fill"
-                                    placeholder="Ex: 032 xx xxx xx"
-                                    value={formData.contact_number}
-                                    handleChange={handleInputChange}
-                                    error={showError("contact_number")}
-                                />
-                            </Col>
-                            
-                            {/* Prix Total */}
-                            <Col md={6}>
-                                <FormText
-                                    name="price"
-                                    label="Prix Total (Ar)"
-                                    classIcon="bi bi-currency-dollar"
-                                    placeholder="Prix"
-                                    value={formData.price ?? 0}
-                                    handleChange={handleInputChange}
-                                    error={showError("price")}
-                                    inputProps={{ type: "number", min: 0, step: "0.01" }}
-                                />
-                            </Col>
-                        </Row>
-                        
-                        <Row className="gy-4 mt-2">
-                            <Col md={6}>
-                                <FormText
                                     name="product_type"
-                                    label="Type de Produit"
+                                    label="Type de produit"
                                     classIcon="bi bi-box-seam-fill"
                                     placeholder="Type de produit"
                                     value={formData.product_type}
@@ -295,6 +347,41 @@ const OrderEditModal = ({ show, handleClose, orderData, projectId, loadData }) =
                                 />
                             </Col>
                             
+                            {/* Prix Total */}
+                            <Col md={6}>
+                                <FormText
+                                    name="price"
+                                    label="Prix total (Ar)"
+                                    classIcon="bi bi-currency-dollar"
+                                    placeholder="Prix"
+                                    value={formData.price ?? ""}
+                                    handleChange={(e) => {
+                                        const value = e.target.value;
+                                        if (/^[0-9]*\.?[0-9]*$/.test(value) || value === "") {
+                                            setFormData((prev) => ({ ...prev, price: value }));
+                                        }
+                                    }}
+                                    error={showError("price")}
+                                    inputProps={{
+                                        type: "number",
+                                        min: 0,
+                                        step: "0.01",
+                                        onKeyDown: (e) => {
+                                            if (
+                                                !(
+                                                    (e.key >= "0" && e.key <= "9") ||
+                                                    ["Backspace", "Tab", "Delete", "ArrowLeft", "ArrowRight", "."].includes(e.key)
+                                                )
+                                            ) {
+                                            e.preventDefault();
+                                            }
+                                        },
+                                    }}
+                                />
+                            </Col>
+                        </Row>
+                        
+                        <Row className="gy-4 mt-2">                                                  
                             <Col md={6} className="d-flex align-items-center">
                                 <Form.Group className="pt-4 mt-1">
                                     <Form.Check 

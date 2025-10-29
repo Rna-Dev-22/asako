@@ -30,7 +30,7 @@ const ClientOrderHistory = ({ orders, loading }) => {
       <thead>
         <tr>
           <th># Commande</th>
-          <th>Carte Tâche</th>
+          <th>État de la commande</th>
           <th>Date Livraison</th>
           <th>Total (Ar)</th>
           <th>Statut Paiement</th>
@@ -40,7 +40,18 @@ const ClientOrderHistory = ({ orders, loading }) => {
         {orders.map(order => <tr key={order.id}>
           <td>{order.id}</td>
           <td>{order.task_column_title}</td>
-          <td>{order.delivery_date || 'Non spécifiée'}</td>
+          <td>
+              {order.delivery_date
+                ? (() => {
+                  const date = new Date(order.delivery_date);
+                  const day = date.getDate();
+                  const month = date.toLocaleString('fr-FR', { month: 'long' });
+                  const year = date.getFullYear();
+                  const monthCapitalized = month.charAt(0).toUpperCase() + month.slice(1);
+                  return `${day} ${monthCapitalized} ${year}`;
+                })()
+              : 'Non spécifiée'}
+          </td>
           <td>{new Intl.NumberFormat('fr-FR').format(order.price)}</td>
           <td>
             <span className={`badge bg-${order.is_paid ? 'success' : 'danger'}`}>
