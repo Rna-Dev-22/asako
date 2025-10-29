@@ -173,17 +173,32 @@ const OrderPage = () => {
                                                 overlay={<Tooltip>{order.client?.nom || 'Non renseigné'}</Tooltip>}
                                             >
                                                 <span
-                                                    className="pointer text-primary"
                                                     onClick={() => order.client?.id && goToClientDetails(order.client.id)}
+                                                        className={`pointer ${
+                                                            order.client?.nom && order.client?.nom !== 'Non renseigné'
+                                                                ? 'text-primary'
+                                                                : 'text-muted'
+                                                    }`}
                                                 >
-                                                    {order.client?.nom || 'Non renseigné'}
+                                                        {order.client_name || 'Non renseigné'}
                                                 </span>
                                             </OverlayTrigger>
                                         </td>
-                                        <td className="text-muted contact-number-cell">
+                                        <td className="contact-number-cell text-dark">
                                             {order.contact_number || 'N/A'}
                                         </td>
-                                        <td>{order.delivery_date ? changeDateFormat(order.delivery_date, 'll') : 'N/A'}</td>
+                                        <td>
+                                            {order.delivery_date
+                                                ? (() => {
+                                                    const date = new Date(order.delivery_date);
+                                                    const day = date.getDate();
+                                                    const month = date.toLocaleString('fr-FR', { month: 'long' });
+                                                    const year = date.getFullYear();
+                                                    const monthCapitalized = month.charAt(0).toUpperCase() + month.slice(1);
+                                                    return `${day} ${monthCapitalized} ${year}`;
+                                                })()
+                                            : 'N/A'}
+                                        </td>
                                         <td>{order.delivery_location || 'N/A'}</td>
                                         <td>{order.product_type || 'N/A'}</td>
                                         <td>
@@ -218,14 +233,11 @@ const OrderPage = () => {
                                             </Badge>
                                         </td>
                                         <td className="text-center">
-                                            <Button 
-                                                variant="outline-primary" 
-                                                size="sm"
-                                                className="icon-only-btn"
+                                           <i
+                                                className="bi bi-pencil-square edit-icon"
+                                                title="Modifier la commande"
                                                 onClick={() => handleEditOrder(order)}
-                                            >
-                                                <i className="bi bi-pencil-square"></i>
-                                            </Button>
+                                            ></i>
                                         </td>
                                     </tr>
                                 ))
