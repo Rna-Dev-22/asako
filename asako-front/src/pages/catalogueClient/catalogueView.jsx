@@ -85,15 +85,18 @@ export default function CatalogueView({ idProjet ,catalogueName }) {
         }
     };
 
-    const fetchFilteredProducts = async () => {
+
+    const fetchFilteredProducts = async (filtersOverride = {}) => {
         setLoading(true);
         try {
-            const data = await productService.getProductItemFilter(idProjet, {
-                texte: query || '',
-                prix_min: minPrice || 0,
-                prix_max: maxPrice || 100000000,
-                type_produits: selectedTypes || []
-            });
+            const filtersToUse = {
+                texte: filtersOverride.texte !== undefined ? filtersOverride.texte : query || '',
+                prix_min: filtersOverride.prix_min !== undefined ? filtersOverride.prix_min : minPrice || 0,
+                prix_max: filtersOverride.prix_max !== undefined ? filtersOverride.prix_max : maxPrice || 100000000,
+                type_produits: filtersOverride.type_produits !== undefined ? filtersOverride.type_produits : selectedTypes || []
+            };
+
+            const data = await productService.getProductItemFilter(idProjet, filtersToUse);
             setProducts(Array.isArray(data) ? data : []);
         } catch (err) {
             console.error("Erreur fetchFilteredProducts:", err);
@@ -104,10 +107,14 @@ export default function CatalogueView({ idProjet ,catalogueName }) {
 
     const totalCount = products.length;
 
-
     const handleSearchChange = async (value) => {
         setQuery(value);
-        await fetchFilteredProducts();
+        await fetchFilteredProducts({
+            texte: value,
+            prix_min: minPrice,
+            prix_max: maxPrice,
+            type_produits: selectedTypes
+        });
     };
 
     const handleApplyFilters = async (filters) => {
@@ -130,7 +137,7 @@ export default function CatalogueView({ idProjet ,catalogueName }) {
 
     const clearSearch = () => {
         setQuery("");
-        fetchProducts();
+        fetchFilteredProducts();
     };
 
     const handleSearch = (value) => {
@@ -327,7 +334,7 @@ export default function CatalogueView({ idProjet ,catalogueName }) {
                         ) : (
                             <>
                                 {totalCount === 0 ? (
-                                    <div className="alert alert-info">Aucun produit trouvé.</div>
+                                    <div className="alert alert-info no-product-message">Aucun produit trouvé.</div>
                                 ) : (
                                     <div className="product-list-container">
                                         {products.map((prod) => (
