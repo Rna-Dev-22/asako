@@ -185,3 +185,14 @@
         }
     }
 }
+
+.no-product-message {
+    background-color: transparent !important; 
+    border: none !important;                  
+    color: var(--font-color-gray);            
+    text-align: center;                       
+    font-size: 0.9rem;                        
+    margin-top: 2rem;                         
+    padding: 0;                               
+    box-shadow: none;                         
+}
