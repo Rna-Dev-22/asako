@@ -173,21 +173,31 @@ export default function CatalogueView({ idProjet ,catalogueName }) {
     const renderProductTypeFilters = () => (
         <div className={`product-type-sidebar p-3 mb-3 bg-light rounded shadow-sm ${showFilters ? 'sidebar-visible' : 'sidebar-hidden'}`}>
             <h5 className="mb-3">Types de produits</h5>
-            <InputGroup className="mb-3">
-                <Form.Control
-                    placeholder="Rechercher un type..."
-                    value={queryTypeProduct}
-                    onChange={(e) => handleSearch(e.target.value)}
-                />
-                {queryTypeProduct.length > 0 && (
-                    <Button
-                        variant="outline-secondary"
-                        onClick={clearSearchTypeProduct}
-                    >
-                        <FontAwesomeIcon icon={faTimes} />
-                    </Button>
-                )}
-            </InputGroup>
+            <div className="products-search-box w-100">
+                <div className="products-search-wrapper w-100">
+                    <input
+                        type="text"
+                        className="form-control"
+                        placeholder="Type de produit..."
+                        value={queryTypeProduct}
+                        onChange={(e) => {
+                            handleSearch(e.target.value);
+                        }}
+                    />
+
+                    {queryTypeProduct.length === 0 && (
+                        <i className="bi bi-search search-icon" />
+                    )}
+
+                    {queryTypeProduct.length > 0 && (
+                        <button
+                            className="clear-search-btn"
+                        >
+                            <i className="bi bi-x clear-icon" onClick={clearSearchTypeProduct} />
+                        </button>
+                    )}
+                </div>
+            </div>
 
             <div className="product-types-list">
                 {productTypes.map((type) => (
