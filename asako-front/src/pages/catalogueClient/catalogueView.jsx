@@ -72,6 +72,13 @@ export default function CatalogueView({ idProjet, catalogueName }) {
 
     const fetchProfil = async () => {
         try {
+            const token = localStorage.getItem("asakoCustomTokenId");
+            if (!token) {
+                throw new Error("Token introuvable dans le localStorage");
+            }
+            if (token == "" ) {
+                throw new Error("Token introuvable dans le localStorage");
+            }
             let response = await CataLogueService.profil(history.push);
             setUserData(response.data.user);
             seGetProfil(true);
