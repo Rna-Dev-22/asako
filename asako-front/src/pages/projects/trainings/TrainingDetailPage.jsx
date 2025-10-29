@@ -118,27 +118,33 @@ const BulkAttachTrainersModal = ({ show, onClose, trainingId, projectId, onDone 
   }, [show]);
   const nonLinkedSorted = useMemo(() => {
     const linkedSet = new Set(linkedTrainerIds);
-    return serverAllMembers
-      .filter(m => !linkedSet.has(m.id))
-      .filter(m => {
-        const fullName = `${m.first_name || ''} ${m.last_name || ''}`.toLowerCase();
-        const email = `${m.mail || ''}`.toLowerCase();
-        const okName = searchName ? fullName.includes(searchName.trim().toLowerCase()) : true;
-        const okEmail = searchEmail ? email.includes(searchEmail.trim().toLowerCase()) : true;
-        return okName && okEmail;
-      })
-      .sort((a, b) => {
-        const lnA = (a.last_name || '').toLowerCase();
-        const lnB = (b.last_name || '').toLowerCase();
-        if (lnA < lnB) return -1;
-        if (lnA > lnB) return 1;
-        const fnA = (a.first_name || '').toLowerCase();
-        const fnB = (b.first_name || '').toLowerCase();
-        if (fnA < fnB) return -1;
-        if (fnA > fnB) return 1;
-        return 0;
-      });
-  }, [serverAllMembers, linkedTrainerIds, searchName, searchEmail]);
+  
+  // ✅ Dédupliquer par ID d'abord
+  const uniqueMembers = Array.from(
+    new Map(serverAllMembers.map(m => [m.id, m])).values()
+  );
+  
+  return uniqueMembers
+    .filter(m => !linkedSet.has(m.id))
+    .filter(m => {
+      const fullName = `${m.first_name || ''} ${m.last_name || ''}`.toLowerCase();
+      const email = `${m.mail || ''}`.toLowerCase();
+      const okName = searchName ? fullName.includes(searchName.trim().toLowerCase()) : true;
+      const okEmail = searchEmail ? email.includes(searchEmail.trim().toLowerCase()) : true;
+      return okName && okEmail;
+    })
+    .sort((a, b) => {
+      const lnA = (a.last_name || '').toLowerCase();
+      const lnB = (b.last_name || '').toLowerCase();
+      if (lnA < lnB) return -1;
+      if (lnA > lnB) return 1;
+      const fnA = (a.first_name || '').toLowerCase();
+      const fnB = (b.first_name || '').toLowerCase();
+      if (fnA < fnB) return -1;
+      if (fnA > fnB) return 1;
+      return 0;
+    });
+}, [serverAllMembers, linkedTrainerIds, searchName, searchEmail]);
 
   const nonLinkedTotal = nonLinkedSorted.length;
   const lastPageClient = Math.max(1, Math.ceil(nonLinkedTotal / PAGE_SIZE_MODAL));
@@ -648,24 +654,35 @@ const TrainingDetailPage = () => {
   }, [trainingId, projectId]);
 
   const loadAllTrainersLinked = useCallback(async () => {
-    setTrainerLoading(true);
-    try {
-      const res = await teamService.getTrainingWithTrainers(
-        Number(trainingId),
-        INITIAL_PAGE,
-        LINKED_FETCH_LIMIT,
-        projectId
-      );
-      if (!training) setTraining(res.training);
-      const list = Array.isArray(res?.trainers?.data) ? res.trainers.data : [];
-      setRawTrainers(list);
-    } catch {
-      setRawTrainers([]);
-      toast.error('Échec du chargement des formateurs liés.');
-    } finally {
-      setTrainerLoading(false);
-    }
-  }, [trainingId, projectId, training]);
+  setTrainerLoading(true);
+  try {
+    // Charger les formateurs liés à la formation (pour avoir les IDs)
+    const res = await teamService.getTrainingWithTrainers(
+      Number(trainingId),
+      INITIAL_PAGE,
+      LINKED_FETCH_LIMIT,
+      projectId
+    );
+    if (!training) setTraining(res.training);
+    const list = Array.isArray(res?.trainers?.data) ? res.trainers.data : [];
+    
+    // Charger TOUS les membres du projet (avec status complet) - comme dans MembersListPage
+    const allMembers = await teamService.getMembersByProjectId(projectId);
+    
+    // Filtrer pour ne garder que les formateurs liés à cette formation
+    const linkedTrainerIds = new Set(list.map(t => t.id));
+    const completeTrainers = allMembers.filter(member => 
+      linkedTrainerIds.has(member.id) && member.roles?.some(role => role.name?.toLowerCase() === 'formateur')
+    );
+    
+    setRawTrainers(completeTrainers);
+  } catch{
+    setRawTrainers([]);
+    toast.error('Échec du chargement des formateurs liés.');
+  } finally {
+    setTrainerLoading(false);
+  }
+}, [trainingId, projectId, training]);
 
   useEffect(() => { loadAllStudentsLinked(); }, [loadAllStudentsLinked]);
   useEffect(() => { loadAllTrainersLinked(); }, [loadAllTrainersLinked]);
@@ -708,17 +725,11 @@ const TrainingDetailPage = () => {
   };
 
   const toMemberCardModel = (u) => {
-    const rolesCsv = (u.roles ?? u.role ?? '').toString();
-    let roles = rolesCsv
-      ? rolesCsv.split(',').map(r => ({ name: r.trim() })).filter(r => r.name)
-      : [];
-    if (!roles.some(r => r.name?.toLowerCase() === 'formateur')) {
-      roles = [{ name: 'Formateur' }, ...roles];
-    }
+    const roles = [{ name: 'Formateur' }];
     const contact = u.contact ?? {};
     const facebook_username =
       u.facebook_name ?? contact.facebook_username ?? u.facebook_username ?? '';
-    const facebook_link = u.facebook_link ?? contact.facebook_link ?? '';
+    const facebook_link = u.facebook_link ?? contact.facebook_link;
     const phone = u.phone ?? u.telephone ?? contact.phone ?? contact.telephone ?? '';
 
     return {
@@ -730,6 +741,7 @@ const TrainingDetailPage = () => {
       roles,
       contact: { facebook_username, facebook_link, phone },
       salaire: null,
+      status: u.status,
     };
   };
 
