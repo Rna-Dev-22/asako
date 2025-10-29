@@ -1,13 +1,22 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Modal, Spinner } from "react-bootstrap";
 import clientsService from "services/clientsService";
 import { useParams } from "react-router-dom";
 import notifyService from "services/notifyService";
 
 const RemoveClientModal = ({ client, loadData }) => {
-    const { projectId } = useParams();    
+    const { projectId } = useParams();
     const [show, setShow] = useState(false);
     const [loadDelete, setLoadDelete] = useState(false);
+
+    const isMounted = useRef(true);
+
+    useEffect(() => {
+        isMounted.current = true;
+        return () => {
+            isMounted.current = false; 
+        };
+    }, []);
 
     const handleShow = () => setShow(true);
     const handleClose = () => setShow(false);
@@ -16,17 +25,20 @@ const RemoveClientModal = ({ client, loadData }) => {
         e.preventDefault();
         setLoadDelete(true);
 
-        clientsService.deleteClient(client.id, projectId)
+        clientsService
+            .deleteClient(client.id, projectId)
             .then(() => {
+                if (!isMounted.current) return; 
                 notifyService.success(
                     <div>
-                         <strong>{client.nom}</strong> a été supprimé(e).
+                        <strong>{client.nom}</strong> a été supprimé(e).
                     </div>
                 );
                 handleClose();
-                loadData();
+                loadData && loadData();
             })
             .catch((error) => {
+                if (!isMounted.current) return;
                 notifyService.error(
                     <div>
                         Une erreur est survenue lors de la suppression.
@@ -34,7 +46,9 @@ const RemoveClientModal = ({ client, loadData }) => {
                 );
                 console.error(error);
             })
-            .finally(() => setLoadDelete(false));
+            .finally(() => {
+                if (isMounted.current) setLoadDelete(false);
+            });
     };
 
     return (
@@ -46,7 +60,11 @@ const RemoveClientModal = ({ client, loadData }) => {
                 <i className="bi bi-trash-fill"></i>
             </button>
 
-            <Modal show={show} centered dialogClassName="asako__modal delete-client__modal">
+            <Modal
+                show={show}
+                centered
+                dialogClassName="asako__modal delete-client__modal"
+            >
                 <Modal.Header className="header">
                     <Modal.Title>
                         <h4>Supprimer un client</h4>
@@ -55,7 +73,8 @@ const RemoveClientModal = ({ client, loadData }) => {
                 </Modal.Header>
                 <Modal.Body className="delete-body">
                     <p>
-                        Êtes-vous sûr de vouloir supprimer <span>{client.first_name} {client.last_name}</span> ?
+                        Êtes-vous sûr de vouloir supprimer{" "}
+                        <span>{client.nom}</span> ?
                     </p>
                 </Modal.Body>
                 <Modal.Footer>
