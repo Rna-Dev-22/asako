@@ -255,8 +255,21 @@ const OrderPage = () => {
                                                 </span>
                                             </OverlayTrigger>
                                         </td>
-                                        <td>{order.contact_number || 'N/A'}</td>
-                                        <td>{order.delivery_date || 'N/A'}</td>
+                                        <td className="contact-number-cell text-dark">
+                                            {order.contact_number || 'N/A'}
+                                        </td>
+                                        <td>
+                                            {order.delivery_date
+                                                ? (() => {
+                                                    const date = new Date(order.delivery_date);
+                                                    const day = date.getDate();
+                                                    const month = date.toLocaleString('fr-FR', { month: 'long' });
+                                                    const year = date.getFullYear();
+                                                    const monthCapitalized = month.charAt(0).toUpperCase() + month.slice(1);
+                                                    return `${day} ${monthCapitalized} ${year}`;
+                                                })()
+                                            : 'N/A'}
+                                        </td>
                                         <td>{order.delivery_location || 'N/A'}</td>
                                         <td>{order.product_type || 'N/A'}</td>
                                         <td>{order.task_column_title || 'Non liée'}</td>
@@ -277,7 +290,7 @@ const OrderPage = () => {
                                             </Badge>
                                         </td>
                                         <td className="text-center">
-                                            <i
+                                           <i
                                                 className="bi bi-pencil-square edit-icon"
                                                 title="Modifier la commande"
                                                 onClick={() => handleEditOrder(order)}
