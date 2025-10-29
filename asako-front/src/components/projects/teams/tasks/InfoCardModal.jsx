@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Col, Form, Modal, Row } from "react-bootstrap";
+import { Col, Form, Modal, Row, Badge } from "react-bootstrap";
 import ReactQuill from 'react-quill';
 import TaskMemberModal from "./TaskMemberModal";
 import TaskDateModal from "./TaskDateModal";
@@ -20,6 +20,7 @@ import { useProfil } from "contexts/ProfilContext.jsx";
 import notifyService from "services/notifyService";
 import "assets/css/projects/teams/infoCardModal.scss";
 import 'react-quill/dist/quill.snow.css';
+import { getDueDateStatus } from "utils/dateStatus"; 
 
 const InfoCardModal = ({
   card, showInfo, close, update, cardIndex, moveCard, columnIndex, remove, fromOrderList = false
@@ -29,7 +30,9 @@ const InfoCardModal = ({
 
   const taskColumnId = Number(card?.task_column_id);
   const taskCardId = Number(card?.id);
-  
+  const timeStart= 11;
+  const timeEnd = 16;
+
   const [cardCompleteInfo, setCardCompleteInfo] = useState({
     name: "",
     column_title: "",
@@ -38,6 +41,15 @@ const InfoCardModal = ({
     attachments: [],
     isLinkedToOrder: false,
   });
+
+  const { badgeColor} = 
+    React.useMemo(() => 
+      {
+        return getDueDateStatus(cardCompleteInfo.due_datetime, cardCompleteInfo.done);
+      }
+    , [cardCompleteInfo.due_datetime, cardCompleteInfo.done,
+    ]);
+
   const [showNameInput, setShowNameInput] = useState(false);
   const [showDescriptionInput, setShowDescriptionInput] = useState(false);
   const [formData, setFormData] = useState({ description: "", name: "" });
@@ -46,7 +58,7 @@ const InfoCardModal = ({
   const [showCommentInput, setShowCommentInput] = useState(false);
   const [memberNotInCard, setMemberNotInCard] = useState([]);
   const [linkToOrderMenu, setLinkToOrderMenu] = useState(false);
-  const [isChecked, setIsChecked] = useState(false);
+  const [done, setDone] = useState(cardCompleteInfo.done || 0);
 
   // Etat responsables (section droite)
   const [admin, setAdmin] = useState(false);
@@ -122,6 +134,7 @@ const InfoCardModal = ({
         setCardCompleteInfo(result);
         setFormData({ description: result.description, name: result.name });
         setLinkToOrderMenu(result.is_linked_to_order || false); 
+        setDone(result.done || 0);
       })
       .catch(console.error);
 
@@ -326,6 +339,24 @@ const handleLinkToOrderChange = async (checked) => {
     textAlign: "center"
   };
 
+  const handleCheck = async () => {
+    try {
+      if (done === 1) {
+        await taskService.uncheckCard(projectId, taskColumnId, taskCardId);
+        setDone(0);
+        setCardCompleteInfo(prev => ({ ...prev, done: 0 }));
+        update({ ...card, done: 0 }, cardIndex);
+      } else {
+        await taskService.checkCard(projectId, taskColumnId, taskCardId);
+        setDone(1);
+        setCardCompleteInfo(prev => ({ ...prev, done: 1 }));
+        update({ ...card, done: 1 }, cardIndex);
+      }
+    } catch (error) {
+      console.error("Erreur lors de la mise à jour du statut :", error);
+    }
+  };
+
   return (
     <>
       <Modal show={showInfo} centered size="xl" dialogClassName="task-card__modal">
@@ -347,7 +378,6 @@ const handleLinkToOrderChange = async (checked) => {
           <Row>
             {/* === SECTION GAUCHE : détails de la carte === */}
             <Col md={5} className="info-card__details">
-              <div className="item" style={{ marginRight: 20 }}>
                 {showNameInput ? (
                   <Form onSubmit={handleSubmitUpdateName}>
                     <FormText
@@ -367,11 +397,35 @@ const handleLinkToOrderChange = async (checked) => {
                         label="Relier au menu commande"
                         checked={linkToOrderMenu}
                         onChange={e => handleLinkToOrderChange(e.target.checked)}
-                        className="mt-3 mb-4" 
+                      />
+                      <Form.Check 
+                        type="checkbox"
+                        label="Marquer la carte comme terminée"
+                        checked={done === 1}
+                        onChange={handleCheck}
+                        style={{ marginTop: '5px' }}
                       />
                   </div>
                 )}
-              </div>
+
+              {cardCompleteInfo?.due_datetime && (
+                <Badge 
+                  bg={badgeColor} 
+                  className="card-date"
+                  onClick={() => handleToggleOption("date")}
+                >
+                  <i className="bi bi-calendar lg"></i>
+                  <span>
+                      {new Date(cardCompleteInfo.due_datetime).toLocaleDateString('fr-FR', {
+                        weekday: 'short',
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric'
+                      })}
+                  </span>
+                  {cardCompleteInfo.due_datetime.slice(timeStart, timeEnd) && ` à ${cardCompleteInfo.due_datetime.slice(timeStart, timeEnd)}`}                
+                </Badge>
+              )}
 
               {/* Boutons d’action */}
               <div className="horizontal-actions">
@@ -385,7 +439,23 @@ const handleLinkToOrderChange = async (checked) => {
 
               {/* Sous-modals */}
               {showOption === "member" && <TaskMemberModal close={handleToggleOption} card={card} refreshMembers={loadMembersNotInCard} />}
-              {showOption === "date" && <TaskDateModal update={update} card={card} close={handleToggleOption} />}
+              
+              {showOption === "date" && 
+                <TaskDateModal 
+                  card={cardCompleteInfo}
+                  close={handleToggleOption}
+                  onSave={(updatedCard) => {
+                    setCardCompleteInfo(prev => ({
+                      ...prev,
+                      ...updatedCard,
+                      due_datetime: updatedCard.due_datetime
+                      }));
+                    update({...card, ...updatedCard}, cardIndex);
+                    }
+                  }
+                />
+                }
+
               {showOption === "move" && <TaskMoveModal move={moveCard} close={handleToggleOption} card={card} cardIndex={cardIndex} columnIndex={columnIndex} />}
               {showOption === "attachment" && <TaskAttachmentModal cardIndex={cardIndex} card={card} close={handleToggleOption} added={loadAttachments} update={update} />}
               {/* Pièces jointes */}

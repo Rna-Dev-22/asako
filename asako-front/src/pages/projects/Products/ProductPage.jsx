@@ -6,8 +6,7 @@ import ProductCard from "components/product/ProductCard";
 import AddProductModal from "components/product/AddProductModal";
 import EditProductModal from "components/product/EditProductModal";
 import DeleteProductModal from "components/product/DeleteProductModal";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTimes, faSearch, faSpinner } from "@fortawesome/free-solid-svg-icons";
+import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 import {
     Container,
     Row,
@@ -38,11 +37,31 @@ export default function ProductPage() {
     const [editing, setEditing] = useState(null);
     const [deleting, setDeleting] = useState(null);
     const [filtered, setFiltered] = useState([]);
+    const [activeCatalogue, setActivateCatalogue] = useState(false);
+    const [catalogueName, setCatalogueName] = useState("");
+    const catalogueActive = 1;
+
+    const history = useHistory();
 
     useEffect(() => {
         const t = setTimeout(() => setDebouncedQuery(query.trim().toLowerCase()), 2000);
         return () => clearTimeout(t);
     }, [query]);
+
+    useEffect(() => {
+        if (projectId) {
+            projectService.getCatalogueBool(projectId)
+                .then(result => setActivateCatalogue(result))
+                .catch(err => console.error(err));
+            projectService.getCatalogueName(projectId)
+                .then(result => {
+                    if (result && result) {
+                        setCatalogueName(result);
+                    }
+                })
+                .catch(err => console.error(err));
+        }
+    }, [projectId]);
 
     const fetchProducts = async () => {
         setLoading(true);
@@ -152,10 +171,25 @@ export default function ProductPage() {
         fetchFiltered();
     };
 
+    const handelCatalogue = () => {
+        const baseUrl = window.location.origin;
+        const url = `${baseUrl}/catalogue/${catalogueName}`;
+        window.open(url, '_blank');
+    }
+
     return (
         <>
             <div className="w-100">
-                <div className="d-flex justify-content-between align-items-center mb-2">
+                <div className="d-flex flex-column mb-2">
+                    {activeCatalogue === catalogueActive && (
+                        <Button
+                            className="asako-btn asako-btn-primary w-100 mb-2"
+                            title="Voir le catalogue"
+                            onClick={handelCatalogue}
+                        >
+                            Voir le catalogue
+                        </Button>
+                    )}
                     <Button
                         className="asako-btn asako-btn-primary w-100"
                         onClick={() => setModal(true)}

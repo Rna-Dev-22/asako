@@ -1,3 +1,13 @@
+
+$color-text-primary: black;
+$color-text-light: white;
+$color-bg-light: white;
+$color-border-subtle: lightgray;
+$color-blue-trello: blue; 
+$color-green-trello: green; 
+$color-orange-trello: orange; 
+$color-red-trello: red;
+
 /* Styles pour les boutons horizontaux */
 .horizontal-actions {
     display: flex;
@@ -179,3 +189,67 @@
   line-height: 1;
 }
 
+@mixin trello-badge($bg-color, $text-color: $color-text-light) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding:5px 10px !important;
+  border-radius: 5px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: none; 
+  background-color: $bg-color;
+  color: white;
+  cursor: pointer;
+
+  .bi {
+    font-size: 1rem;
+  }
+  .bi-calendar-event {
+    display: inline-block;     
+    width: auto;               
+    height: auto;               
+    font-size:0.8rem; 
+    color: $color-text-light; 
+    margin-right: 6px;      
+    vertical-align: middle;    
+  }
+
+  span {
+    white-space: nowrap; 
+  }
+}
+
+.card-date {
+  @include trello-badge($color-bg-light, $color-text-primary);
+  border: 1px solid $color-border-subtle;
+  transition: all 0.2s ease-in-out;
+  margin-right: 25px;
+  margin-bottom: 20px;
+  font-weight: 500;
+  display: inline-flex;     
+  align-items: center;      
+  gap: 8px;
+
+  &:hover {
+    background-color: var(--primary-color-darkGrey);
+    border-color: $color-text-primary;
+    color: var(--font-color-light);
+    cursor: pointer;
+  }
+
+  & > div:has(.form-check) {
+    margin-bottom: 15px;
+  }
+
+  i {
+    display: inline-block;
+    vertical-align: middle; 
+    margin-right: 10px !important;
+  }
+
+  span {
+    display: inline;
+  }
+}
