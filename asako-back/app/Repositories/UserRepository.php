@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Exceptions\UserExistException;
 use App\Models\User;
 use App\Models\ProjectUserRole;
+use App\Models\TrainerTraining;
 use App\Models\VProjectUserNotInCard;
 use App\Models\VTaskCardMembersLib;
 use App\Models\VUsersWithProfilInProject;
@@ -309,7 +310,7 @@ class UserRepository
      */
     public function getCurrentProfilIdInProject(int $userId, int $projectId): ?int
     {
-        return \DB::table('project_user_profils')
+        return DB::table('project_user_profils')
             ->where('user_id', $userId)
             ->where('project_id', $projectId)
             ->whereNull('deleted_at')
@@ -325,7 +326,7 @@ class UserRepository
      */
     public function getCurrentStatusInProject(int $userId, int $projectId): ?int
     {
-        return \DB::table('project_user_roles')
+        return DB::table('project_user_roles')
             ->where('user_id', $userId)
             ->where('project_id', $projectId)
             ->whereNull('deleted_at')
@@ -397,7 +398,7 @@ class UserRepository
             $profilId = $data['profil_id'] ? (int)$data['profil_id'] : null;
 
             if ($profilId) {
-                \DB::table('project_user_profils')
+                DB::table('project_user_profils')
                     ->updateOrInsert(
                         [
                             'user_id' => $userId,
@@ -410,7 +411,7 @@ class UserRepository
                     );
             } else {
                 // Si profil_id est null, soft delete
-                \DB::table('project_user_profils')
+                DB::table('project_user_profils')
                     ->where('user_id', $userId)
                     ->where('project_id', $projectId)
                     ->update(['deleted_at' => now()]);
@@ -428,7 +429,7 @@ class UserRepository
 
             // Insérer ou réactiver les nouveaux rôles
             foreach ($data['roles'] as $roleId) {
-                \DB::table('project_user_roles')
+                DB::table('project_user_roles')
                     ->updateOrInsert(
                         [
                             'user_id' => $userId,
