@@ -161,3 +161,17 @@
     margin-top: 0;
     margin-bottom: 0;
 }
+.pointer {
+  cursor: pointer;
+}
+.edit-icon {
+    font-size: 1.2rem;
+    color: var(--bs-primary);
+    cursor: pointer;
+    transition: transform 0.2s ease, color 0.2s ease;
+
+    &:hover {
+        transform: scale(1.1);
+        color: var(--bs-primary-text-emphasis);
+    }
+}
