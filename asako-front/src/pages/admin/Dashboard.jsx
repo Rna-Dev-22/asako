@@ -4,6 +4,7 @@ import { Bar } from "react-chartjs-2";
 import dashboardService from "services/dashboardService";
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
 import { useProfil } from "contexts/ProfilContext.jsx";
+import "../../assets/css/admin/dashboard.scss";
 
 const Dashboard = () => {
   const {projectId} = useParams();
@@ -62,7 +63,7 @@ const Dashboard = () => {
   };
   const profitOverviewOptions= {
       responsive: true,
-      maintainAspectRatio: true,
+      maintainAspectRatio: false,
       layout: {
         padding: {
           left: 0,
@@ -112,7 +113,7 @@ const Dashboard = () => {
     };
     
     return (
-        <div>
+        <div className="dashboard-container">
         <div className="row page-title-header">
           <div className="col-12">
             <div className="page-header">
@@ -144,10 +145,10 @@ const Dashboard = () => {
                   </div>
                 </div>
               </div>
-              <Col md={12} className="grid-margin">
+              <Col md={12} className="grid-margin chart-section">
                 <Card>
                   <Card.Body>
-                    <div className="d-flex align-items-center justify-content-between w-100">
+                    <div className="d-flex align-items-center justify-content-between w-100 flex-wrap ">
                       <h4 className="card-title mb-0">Évolution des bénéfices au cours de l'année <span style={{color: 'var(--primary-color)'}}>{selectedYear}</span></h4>
                       <div className="dropdown">
                         <Dropdown>
@@ -163,7 +164,7 @@ const Dashboard = () => {
                         </Dropdown>
                       </div>
                     </div>
-                    <div>
+                    <div className="chart-wrapper">
                       <Bar data={marketingOverviewData} options={profitOverviewOptions} height={100} id="profitsOverview"/>
                     </div>
                   </Card.Body>

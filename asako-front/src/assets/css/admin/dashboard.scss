@@ -1,0 +1,152 @@
+@import "../../styles/_breakpoints.scss";
+
+.dashboard-container {
+    padding: 20px;
+    .page-title-header {
+        margin-bottom: 1rem;
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+        }
+        @include respond-to("md") {
+            h1 {
+                font-size: 1.5rem;
+                text-align: center;
+            }
+        }
+    }
+    .grid-margin {
+        margin-bottom: 1.5rem;
+
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease;
+        &:hover {
+            transform: translateY(-3px);
+        }
+        .card-body {
+            padding: 1.5rem;
+            h4 {
+                font-size: 1rem;
+                font-weight: 600;
+                color: #444;
+            }
+            h3 {
+                font-size: 2rem;
+                font-weight: 700;
+                color: var(--primary-color);
+            }
+        }
+    }
+}
+
+    .chart-section {
+        .card {
+            .card-body {
+                padding: 1.5rem;
+
+                h4 {
+                    font-size: 1.2rem;
+                    font-weight: 600;
+                    margin-bottom: 1rem;
+                }
+                .dropdown {
+                    button {
+                        font-size: 0.9rem;
+                    }
+                }
+                .chart-wrapper {
+                    width: 100%;
+                    overflow-x: auto; 
+                }               
+                canvas {
+                    width: 100% !important;
+                    height: auto !important;
+                }
+            }
+        }
+
+        @include respond-to("md") {
+        .chart-wrapper{
+            height: 300px;
+        }
+        }
+
+        @include respond-to("sm") {
+        .chart-wrapper {
+            height: 220px;
+        }
+        }
+    }      
+
+    @include respond-to("xl") {
+        padding: 15px;
+    }
+
+    @include respond-to("lg") {
+        .col-xl-6 {
+        width: 100%;
+        margin-bottom: 20px;
+        }
+    }
+
+    @include respond-to("md") {
+
+        .grid-margin {
+            .card-body {
+                h3 {
+                font-size: 1.5rem;
+                }
+
+                h4 {
+                font-size: 0.95rem;
+                }
+            }
+        }
+        .chart-section {
+            h4 {
+                text-align: center;
+            }
+        }
+    }
+
+    @include respond-to("sm") {
+        padding: 10px;
+
+        .page-title-header h1 {
+        font-size: 1.2rem;
+        text-align: center;
+        }
+        .card {
+            .card-body {
+                padding: 1rem;
+                text-align: center;
+
+                h3 {
+                font-size: 1.3rem;
+                }
+
+                h4 {
+                font-size: 1rem;
+                }  
+            }     
+            .chart-section {
+
+                .card-body {
+                    padding: 1rem;
+                }
+            }
+            .dropdown {
+                width: 100%;
+                display: flex;
+                justify-content: center;
+                margin-top: 10px;
+
+                button {
+                    width: 80%;
+                }
+            }
+        }
+    }
+}

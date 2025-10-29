@@ -451,10 +451,12 @@
   .sidebar {
     position: fixed; 
     height: 100vh;
+    width: 100vw;
     z-index: 1030;
   }
 
   .sidebar-icon-only {
+    
     .navbar {
       left: 0 !important;
     }
