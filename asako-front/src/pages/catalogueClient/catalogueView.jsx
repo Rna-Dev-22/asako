@@ -14,6 +14,7 @@ import { useHistory } from 'react-router-dom';
 import notifyService from "services/notifyService";
 import CataLogueService from "services/catalogueService";
 import { useCatalogue } from "routes/CatalogueContext";
+import PanierModal from "./PanierModal";
 
 export default function CatalogueView({ idProjet, catalogueName }) {
     const [minPrice, setMinPrice] = useState("");
@@ -36,13 +37,19 @@ export default function CatalogueView({ idProjet, catalogueName }) {
     const [queryTypeProduct, setQueryTypeProduct] = useState("");
     let searchTimeout;
 
-    const [cartCount, setCartCount] = useState(3);
+    const [cartCount, setCartCount] = useState(0);
+    const [productCommande, setProductCommande] = useState([]);
 
     const [showFilters, setShowFilters] = useState(true);
     const [getProfil, seGetProfil] = useState(false);
     const [userData, setUserData] = useState(null);
 
     const history = useHistory();
+    const [showPanierModal, setShowPanierModal] = useState(false);
+
+    const handleClosePanierModal = () => setShowPanierModal(false);
+    const handleShowPanierModal = () => setShowPanierModal(true);
+
 
     useEffect(() => {
         const handleScroll = () => {
@@ -72,6 +79,27 @@ export default function CatalogueView({ idProjet, catalogueName }) {
         });
     }, [query, minPrice, maxPrice, selectedTypes]);
 
+
+    const fetchProfilPanier = async () => {
+        try {
+            const token = localStorage.getItem("asakoCustomTokenId");
+            if (token == "" ) {
+                notifyService.error("veillez connecter pour passer commande.");
+                await new Promise(resolve => setTimeout(resolve, 2000));
+            }
+            if (!token) {
+                notifyService.error("veillez connecter pour passer commander.");
+                await new Promise(resolve => setTimeout(resolve, 2000));
+            }
+            let response = await CataLogueService.profil(history.push);
+            setUserData(response.data.user);
+            seGetProfil(true);
+        } catch (err) {
+            console.error("Erreur fetchProfil:", err);
+            seGetProfil(false);
+            setUserData(null);
+        }
+    };
 
     const fetchProducts = async () => {
         setLoading(true);
@@ -168,6 +196,13 @@ export default function CatalogueView({ idProjet, catalogueName }) {
         setQuery("");
         fetchFilteredProducts();
     };
+
+    const handelPanier = () => {
+        fetchProfilPanier();
+        console.log("chjefjqdhf",productCommande);
+        handleShowPanierModal();
+    };
+
 
     const handleSearch = (value) => {
         setQueryTypeProduct(value);
@@ -306,7 +341,10 @@ export default function CatalogueView({ idProjet, catalogueName }) {
                         </Button>
                     )}
 
-                    <Button className="asako-btn asako-btn-primary d-flex align-items-center justify-content-center position-relative btn-panier">
+                    <Button 
+                        className="asako-btn asako-btn-primary d-flex align-items-center justify-content-center position-relative btn-panier"
+                        onClick={handelPanier}
+                    >
                         <i className="bi bi-cart3 me-2" />
                         <span>Panier</span>
                         {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
@@ -384,13 +422,20 @@ export default function CatalogueView({ idProjet, catalogueName }) {
                                 {totalCount === 0 ? (
                                     <div className="alert alert-info no-product-message">Aucun produit trouvé.</div>
                                 ) : (
-                                    <div className="product-list-container">
-                                        {products.map((prod) => (
-                                            <div className="product-item" key={prod.id}>
-                                                <ProductCardCustom product={prod} />
-                                            </div>
-                                        ))}
-                                    </div>
+                        <div className="product-list-container">
+                            {products.map((prod) => (
+                                <div className="product-item" key={prod.id}>
+                                    <ProductCardCustom 
+                                        product={prod} 
+                                        setCartCount={setCartCount}
+                                        cartCount={cartCount}
+                                        setProductCommande={setProductCommande}
+                                        productCommande={productCommande}
+                                        key={prod.id}
+                                    />
+                                </div>
+                            ))}
+                        </div>
                                 )}
                             </>
                         )}
@@ -404,6 +449,17 @@ export default function CatalogueView({ idProjet, catalogueName }) {
                 idProjet={idProjet}
                 sethasActiveFilters={sethasActiveFilters}
             />
+
+            <PanierModal
+                show={showPanierModal}
+                handleClose={handleClosePanierModal}
+                productCommande={productCommande}
+                setProductCommande={setProductCommande}
+                loading={loading}
+                setLoading={setLoading}
+                setCartCount={setCartCount}
+            />
+
         </div>
     );
 }
