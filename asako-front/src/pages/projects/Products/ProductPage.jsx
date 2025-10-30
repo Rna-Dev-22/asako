@@ -277,7 +277,7 @@ export default function ProductPage() {
                 ) : (
                     <>
                         {totalCount === 0 ? (
-                            <div className="alert alert-info">Aucun produit trouvé.</div>
+                            <div className="alert alert-info no-product-message">Aucun produit trouvé.</div>
                         ) : (
                             <>
                                 <Row xs={1} md={2} lg={3} className="g-3">
