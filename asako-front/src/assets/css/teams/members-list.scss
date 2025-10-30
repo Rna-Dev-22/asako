@@ -1,3 +1,5 @@
+@import "../../styles/_breakpoints.scss";
+
 .members-list-container {
   h1 {
     span {
@@ -28,6 +30,11 @@
           align-items: center;
           font-size: 60px;
           color: var(--font-color);
+
+          @include respond-to("sm"){
+            display: flex;
+            justify-content: center;
+          }
         }
 
         .member-name-phone {
@@ -77,7 +84,7 @@
 
     .footer {
       display: flex;
-      justify-content: flex-end;
+      justify-content: right;
       padding: 10px;
     }
   }
@@ -87,6 +94,11 @@
     min-width: 240px;
     box-sizing: border-box;
     line-height: 1.5;
+    padding: 10px;
+
+    @include respond-to("sm") {
+      margin-right: 30px;
+    }
 
     .body {
       padding: 3% 10%;
@@ -128,12 +140,12 @@
 
       .roles {
         width: 100%;
-        max-height: 160px; // Hauteur maximale pour le scroll
-        overflow-y: scroll; // Scroll vertical uniquement si nécessaire
+        max-height: 160px; 
+        overflow-y: scroll; 
         padding-bottom: 5px;
         display: block;
-        flex-wrap: wrap; // Permet aux badges de passer à la ligne
-        gap: 8px; // Espace uniforme entre les badges (horizontal et vertical)
+        flex-wrap: wrap; 
+        gap: 8px; 
         background-color: var(--primary-color-light);
         padding: 1em 1em 1em 1em;
         padding-right: -5px;
@@ -145,9 +157,8 @@
 
         .mail-container i {
           margin-right: 0.5rem;
-          /* Ajuste la valeur selon ton goût */
         }
-
+        
         .role-badge {
           padding: 7px 15px;
           font-size: 0.9rem;
@@ -166,7 +177,7 @@
       gap: 12px;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-end;
     }
 
     .footer-buttons {
@@ -267,6 +278,16 @@
   font-weight: 700;
   background-color: var(--bg-light);
   color: var(--text-dark);
+
+  @media (max-width:1100px){
+    background-color:var(--primary-color-light) ;
+    width: 200px;
+    height: 80px;
+    font-size: 36px;
+    font-weight: 700;
+    border: 3px solid var(--border-color);
+    margin: 0 auto 1rem auto;
+  }
 }
 
 .member-avatar-img-lg {
@@ -416,3 +437,56 @@
     }
   }
 }
+
+.mb-3{
+  @media (max-width: 768px){
+    margin-bottom: 1rem !important;
+    display: flex;
+    justify-content: center;
+    text-align: center;
+  }
+
+  @media (min-width:768px) and (max-width:1100px){
+    margin-bottom: 1rem !important;
+    display: flex;
+    justify-content: center;
+    text-align: center;
+  }
+
+  @media (min-width: 1100px) and (max-width: 1300px) {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+  }
+
+}
+
+.member-image{
+  @media (max-width: 768px){
+    margin-top: 8px;
+  }
+}
+.col-md-3{
+
+  @media (max-width: 768px){
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  @media (min-width:768px) and (max-width:1100px){
+    flex: 0 0 50% !important;
+    max-width: 50% !important;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  @media (min-width: 1100px) and (max-width: 1300px) {
+    flex: 0 0 33% !important;
+    max-width: 33% !important;
+  }
+}
+
+
+    
