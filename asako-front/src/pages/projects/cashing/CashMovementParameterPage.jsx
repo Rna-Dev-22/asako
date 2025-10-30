@@ -18,7 +18,7 @@ const CashMovementParameterPage = () => {
             </div>
             <Link to={'flows'}>
                 <Button className="mb-4">
-                    <i className="bi bi-arrow-left"></i>
+                    <i className="bi bi-arrow-left-short"></i>
                     Mouvement de caisse
                 </Button>
             </Link>
