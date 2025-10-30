@@ -195,174 +195,176 @@ const CashMovement = () => {
                     </div>
                 </div>
             </div>
-            <Row>
-                <Col md={8}>
-                    <CashRegisterFlow loadData={loadData} />
-                </Col>
-                <Col md={4}>
-                    <CashMovementDashboard loadData={loadData} />
-                </Col>
-            </Row>
-
-            <Card className="mb-4 cash-movement-filter__card">
-                <Card.Header>
-                    <h4 className="semi-bold" onClick={toggleFilter}>Filtre</h4>
-                </Card.Header>
-                <Card.Body className={`body ${showFilter ? 'show' : 'hide'}`}>
-                    <Form onSubmit={handleFilter}>
-                        <Row>
-                            <Col md={3}>
-                                <FormText
-                                    type="date"
-                                    label={"Avant le:"}
-                                    name={"end_date"}
-                                    value={filters.end_date}
-                                    handleChange={handleChangeFilter}
-                                />
-                            </Col>
-                            <Col md={3}>
-                                <FormText
-                                    type="date"
-                                    label={"Après le:"}
-                                    name={"start_date"}
-                                    value={filters.start_date}
-                                    handleChange={handleChangeFilter}
-                                />
-                            </Col>
-                            <Col md={3}>
-                                <FormMultiSelect
-                                    name={"cash_registers"}
-                                    label={"Caisse"}
-                                    options={filterOptions.cash_registers}
-                                    handleChange={handleChangeMultipleFilter}
-                                    placeholder={"Caisse"}
-                                    formClass={"multi-select"}
-                                    value={selectedFilters.cash_registers}
-                                />
-                            </Col>
-                            <Col md={3}>
-                                <FormMultiSelect
-                                    name={"cash_movements_types"}
-                                    label={"Type de Mouvement"}
-                                    options={filterOptions.cash_movements_types}
-                                    handleChange={handleChangeMultipleFilter}
-                                    placeholder={"Type de mouvement"}
-                                    value={selectedFilters.cash_movements_types}
-                                    formClass={"multi-select"}
-                                />
-                            </Col>
-                            <Col md={12}>
-                                <label htmlFor="designation"><strong>Désignation</strong></label>
-                                <div className="input-group">
-                                    <input
-                                        list="designationList"
-                                        id="designation"
-                                        name="product"
-                                        placeholder="Chercher une désignation..."
-                                        value={filters.product || ""}
-                                        onChange={handleDesignationChange}
-                                        className="form-control"
+            <div className="card-caisse-projet">
+                <Row>
+                    <Col xs={12} xl={8}>
+                        <CashRegisterFlow loadData={loadData} />
+                    </Col>
+                    <Col xs={12} xl={4}>
+                        <CashMovementDashboard loadData={loadData} />
+                    </Col>
+                </Row>           
+                <Card className="mb-4 cash-movement-filter__card">
+                    <Card.Header>
+                        <h4 className="semi-bold" onClick={toggleFilter}>Filtre</h4>
+                    </Card.Header>
+                    <Card.Body className={`body ${showFilter ? 'show' : 'hide'}`}>
+                        <Form onSubmit={handleFilter}>
+                            <Row>
+                                <Col md={3}>
+                                    <FormText
+                                        type="date"
+                                        label={"Avant le:"}
+                                        name={"end_date"}
+                                        value={filters.end_date}
+                                        handleChange={handleChangeFilter}
                                     />
+                                </Col>
+                                <Col md={3}>
+                                    <FormText
+                                        type="date"
+                                        label={"Après le:"}
+                                        name={"start_date"}
+                                        value={filters.start_date}
+                                        handleChange={handleChangeFilter}
+                                    />
+                                </Col>
+                                <Col md={3}>
+                                    <FormMultiSelect
+                                        name={"cash_registers"}
+                                        label={"Caisse"}
+                                        options={filterOptions.cash_registers}
+                                        handleChange={handleChangeMultipleFilter}
+                                        placeholder={"Caisse"}
+                                        formClass={"multi-select"}
+                                        value={selectedFilters.cash_registers}
+                                    />
+                                </Col>
+                                <Col md={3}>
+                                    <FormMultiSelect
+                                        name={"cash_movements_types"}
+                                        label={"Type de Mouvement"}
+                                        options={filterOptions.cash_movements_types}
+                                        handleChange={handleChangeMultipleFilter}
+                                        placeholder={"Type de mouvement"}
+                                        value={selectedFilters.cash_movements_types}
+                                        formClass={"multi-select"}
+                                    />
+                                </Col>
+                                <Col md={12}>
+                                    <label htmlFor="designation"><strong>Désignation</strong></label>
+                                    <div className="input-group">
+                                        <input
+                                            list="designationList"
+                                            id="designation"
+                                            name="product"
+                                            placeholder="Chercher une désignation..."
+                                            value={filters.product || ""}
+                                            onChange={handleDesignationChange}
+                                            className="form-control"
+                                        />
 
-                                    <button
-                                        type="button"
-                                        className="btn btn-outline-secondary"
-                                        onClick={filters.product ? handleResetdesign : undefined}
-                                    >
-                                        {loadingspinner ? (
-                                            <Spinner animation="border" size="sm" />
-                                        ) : filters.product ? (
-                                            <FontAwesomeIcon icon={faTimes} />
-                                        ) : (
-                                            <FontAwesomeIcon icon={faSearch} />
-                                        )}
+                                        <button
+                                            type="button"
+                                            className="btn btn-outline-secondary"
+                                            onClick={filters.product ? handleResetdesign : undefined}
+                                        >
+                                            {loadingspinner ? (
+                                                <Spinner animation="border" size="sm" />
+                                            ) : filters.product ? (
+                                                <FontAwesomeIcon icon={faTimes} />
+                                            ) : (
+                                                <FontAwesomeIcon icon={faSearch} />
+                                            )}
 
-                                    </button>
+                                        </button>
 
-                                    <datalist id="designationList">
-                                        {products.map((p, idx) => (
-                                            <option key={idx} value={p} />
-                                        ))}
-                                    </datalist>
-                                </div>
-                            </Col>
-                        </Row>
-                    </Form>
-                </Card.Body>
-            </Card>
-
-            <Card className="cash-movement__card">
-                <Card.Body className="body">
-                    <Card.Title>
-                        <h4 className="semi-bold">Mouvement de Caisse</h4>
-                    </Card.Title>
-                    <ul>
-                        <li><strong>Qte: </strong>Quantité</li>
-                        <li><strong>PU: </strong>Prix Unitaire ( en Ariary )</li>
-                        {(options.cash_movements_types.length === 0) &&
-                            <li>
-                                Aucun type de mouvement n'est encore enregistrée.
-                                Veuillez en créer dans <em onClick={() => redirectToParameter()} style={{ color: '#3498db', cursor: 'pointer' }}>paramétrage caisse</em>
-                            </li>
-                        }
-                        {(options.cash_registers.length === 0) &&
-                            <li>
-                                Aucune caisse n'est encore enregistrée.
-                                Veuillez en créer dans <em onClick={() => redirectToParameter()} style={{ color: '#3498db', cursor: 'pointer' }}>paramétrage caisse</em>
-                            </li>
-                        }
-                    </ul>
-                    <Table bordered striped className="cash-movement__table">
-                        <thead>
-                            <tr>
-                                <th className="movement_date">Date</th>
-                                <th className="responsable">Responsable</th>
-                                <th className="cash_register">Caisse</th>
-                                <th className="type">Type</th>
-                                <th className={`product ${isFormationProject ? 'product-wide' : ''}`}>Désignation</th>
-                                {!hideSupplierColumn && <th>Fournisseur</th>}
-                                <th className="quantity">Qte</th>
-                                <th className="unit_price">PU</th>
-                                <th className="total_inflow">Entrée totale</th>
-                                <th className="total_outflow">Sortie totale</th>
-                                {admin &&
-                                    <th>Action</th>
-                                }
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {admin &&
-                                <>
-                                    <tr className="input-line">
-                                        <AddCashMovementLine
+                                        <datalist id="designationList">
+                                            {products.map((p, idx) => (
+                                                <option key={idx} value={p} />
+                                            ))}
+                                        </datalist>
+                                    </div>
+                                </Col>
+                            </Row>
+                        </Form>
+                    </Card.Body>
+                </Card> 
+                <Card className="cash-movement__card">
+                    <Card.Body className="body">
+                        <Card.Title>
+                            <h4 className="semi-bold">Mouvement de Caisse</h4>
+                        </Card.Title>
+                        <ul>
+                            <li><strong>Qte: </strong>Quantité</li>
+                            <li><strong>PU: </strong>Prix Unitaire ( en Ariary )</li>
+                            {(options.cash_movements_types.length === 0) &&
+                                <li>
+                                    Aucun type de mouvement n'est encore enregistrée.
+                                    Veuillez en créer dans <em onClick={() => redirectToParameter()} style={{ color: '#3498db', cursor: 'pointer' }}>paramétrage caisse</em>
+                                </li>
+                            }
+                            {(options.cash_registers.length === 0) &&
+                                <li>
+                                    Aucune caisse n'est encore enregistrée.
+                                    Veuillez en créer dans <em onClick={() => redirectToParameter()} style={{ color: '#3498db', cursor: 'pointer' }}>paramétrage caisse</em>
+                                </li>
+                            }
+                        </ul>
+                        <div className="cash-movement__table-wrapper">
+                            <Table bordered striped className="cash-movement__table">
+                                <thead>
+                                    <tr>
+                                        <th className="movement_date">Date</th>
+                                        <th className="responsable">Responsable</th>
+                                        <th className="cash_register">Caisse</th>
+                                        <th className="type">Type</th>
+                                        <th className={`product ${isFormationProject ? 'product-wide' : ''}`}>Désignation</th>
+                                        {!hideSupplierColumn && <th>Fournisseur</th>}
+                                        <th className="quantity">Qte</th>
+                                        <th className="unit_price">PU</th>
+                                        <th className="total_inflow">Entrée totale</th>
+                                        <th className="total_outflow">Sortie totale</th>
+                                        {admin &&
+                                            <th>Action</th>
+                                        }
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {admin &&
+                                        <>
+                                            <tr className="input-line">
+                                                <AddCashMovementLine
+                                                    options={options}
+                                                    loadData={loadData}
+                                                    hideSupplierColumn={hideSupplierColumn}
+                                                />
+                                            </tr>
+                                            {cashMovements.length === 0 && (
+                                                <tr>
+                                                    <td colSpan={hideSupplierColumn ? 10 : 11} style={{ textAlign: 'center' }}>
+                                                        Aucun mouvement
+                                                    </td>
+                                                </tr>
+                                            )}
+                                        </>
+                                    }
+                                    {cashMovements.map((cashMovement) => (
+                                        <CashMovementLine
+                                            key={cashMovement.id}
+                                            cashMovement={cashMovement}
                                             options={options}
                                             loadData={loadData}
                                             hideSupplierColumn={hideSupplierColumn}
                                         />
-                                    </tr>
-                                    {cashMovements.length === 0 && (
-                                        <tr>
-                                            <td colSpan={hideSupplierColumn ? 10 : 11} style={{ textAlign: 'center' }}>
-                                                Aucun mouvement
-                                            </td>
-                                        </tr>
-                                    )}
-                                </>
-                            }
-                            {cashMovements.map((cashMovement) => (
-                                <CashMovementLine
-                                    key={cashMovement.id}
-                                    cashMovement={cashMovement}
-                                    options={options}
-                                    loadData={loadData}
-                                    hideSupplierColumn={hideSupplierColumn}
-                                />
-                            ))}
-                        </tbody>
-                    </Table>
-                    <AsakoPagination page={page} setPage={setPage} pagination={pagination} />
-                </Card.Body>
-            </Card>
+                                    ))}
+                                </tbody>
+                            </Table>
+                        </div>
+                        <AsakoPagination page={page} setPage={setPage} pagination={pagination} />
+                    </Card.Body>
+                </Card>
+            </div>
             <CashMovementModalBilletage
                 show={showBilletageModal}
                 handleClose={() => setShowBilletageModal(false)}

@@ -1,9 +1,104 @@
+@import "../../../styles/_breakpoints.scss";
+
+.page-title-header {
+    margin-bottom: 1.5rem;
+    margin-left: 1 rem;
+    margin-right: 30px;
+
+    @include respond-to("sm") {
+        margin-left: 1 rem;
+        margin-right: 30px;
+    }
+
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .buttons-space {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+
+      button {
+        white-space: nowrap;
+        padding: 0.6rem 1.2rem;
+        font-size: 0.95rem;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+    }
+  }
+
+  /* --- TABLETTES --- */
+  @include respond-to("md") {
+    margin-left: 0.8rem;
+
+    .page-header {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1rem;
+
+      h1 {
+        font-size: 1.6rem;
+      }
+
+      .buttons-space {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+
+        button {
+          width: auto;
+          font-size: 0.9rem;
+          padding: 0.55rem 1rem;
+        }
+      }
+    }
+  }
+
+  /* --- MOBILES --- */
+  @include respond-to("sm") {
+
+    margin-left: 0.5rem;
+    .page-header {
+      h1 {
+        font-size: 1.4rem;
+      }
+
+      .buttons-space {
+        flex-direction: column;
+        width: 100%;
+
+        button {
+          width: 100%;
+          text-align: center;
+        }
+      }
+    }
+  }
+}
+
+
 .cash-movement-widget__card {
     .body {
         height: 150px;
 
         h5 {
             font-size: 2rem;
+
+            @include respond-to("sm") {
+                font-size: 1.5rem;
+            }
         }
     }
 }
@@ -29,6 +124,19 @@
         opacity: 0;
         padding: 0;
     }
+
+    form {
+        @include respond-to("sm") {
+            .row {
+                flex-direction: column;
+
+                .col-md-3,
+                .col-md-12 {
+                    width: 100%;
+                }
+            }
+        }
+    }
 }
 
 .cash-register-flow__card {
@@ -45,16 +153,37 @@
 
 .cash-movement__card {
     .body {
-        .cash-movement__table {
-            table-layout: fixed;
 
+        .cash-movement__table-wrapper {
+            overflow-x: auto;
+            width: 100%;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .cash-movement__table {
+
+            width: 100%;
+            border-collapse: collapse;
+
+            @include respond-to("lg") {
+                min-width: 1000px;
+            }
+      
             tr {
                 width: inherit;
             }
 
             td,
             th {
-                overflow: hidden;
+                padding: 10px 15px;
+                text-align: center;
+                vertical-align: middle;
+                font-size: 0.95rem;
+                
+                @include respond-to("sm") {
+                    font-size: 0.85rem;
+                    padding: 8px 10px;
+                }
             }
 
             td {
@@ -79,21 +208,33 @@
             .movement_date {
                 width: 8%;
                 text-align: center;
+                @include respond-to("lg") {
+                    width: 90px;
+                }
             }
 
             .responsable {
                 width: 125px;
                 text-wrap: wrap;
+                @include respond-to("lg") {
+                    width: 130px;
+                }
             }
 
             .cash_register {
                 width: 100px;
                 text-align: center;
+                @include respond-to("lg") {
+                    width: 110px;
+                }
             }
 
             .type {
                 width: 80px;
                 text-align: center;
+                @include respond-to("lg") {
+                    width: 85px;
+                }
 
                 .type_badge {
                     padding: 5px 10px;
@@ -103,41 +244,69 @@
 
             .product {
                 width: 250px;
-                text-wrap: wrap;
+                
+                @include respond-to("md") {
+                    width: 180px;
+                }
+
+                @include respond-to("sm") {
+                    width: 140px;
+                }
             }
 
             .product-wide {
                 width: 27%;
+                @include respond-to("lg") {
+                    width: 280px;
+                }
             }
 
             .supplier {
                 width: 110px;
                 text-wrap: wrap;
+                @include respond-to("lg") {
+                    width: 120px;
+                }
             }
 
             .quantity {
                 width: 70px;
                 text-align: end;
+                @include respond-to("lg") {
+                    width: 75px;
+                }
             }
 
             .unit_price {
                 width: 100px;
                 text-align: end;
+                @include respond-to("lg") {
+                    width: 105px;
+                }
             }
 
             .total_inflow {
                 width: 115px;
                 text-align: end;
+                @include respond-to("lg") {
+                    width: 120px;
+                }
             }
 
             .total_outflow {
                 width: 115px;
                 text-align: end;
+                @include respond-to("lg") {
+                    width: 120px;
+                }
             }
 
             .action {
-                width: 5%;
-                padding: 12px 15px !important;
+                width: 60px;
+                
+                @include respond-to("sm") {
+                    width: 45px;
+                }
             }
         }
     }
@@ -147,15 +316,42 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
     width: 100%;
 
     h1 {
         margin: 0;
+        font-size: 1.8rem;
+
+        @include respond-to("sm") {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            width: 100%;
+            text-align: center;
+        }
     }
 }
 
 .buttons-space {
+    display: flex;
+    flex-wrap: wrap;
     gap: 1rem;
+
+    @include respond-to("md") {
+        gap: 0.75rem;
+    }
+
+    @include respond-to("sm") {
+        flex-direction: column;
+        gap: 0.5rem;
+        width: 100%;
+
+        button {
+            width: 100%;
+            padding:  0.5rem;
+            font-size: 0.9rem;
+        }
+    }
 }
 
 .btn-billetage {
@@ -176,5 +372,29 @@
     &:disabled {
         opacity: 0.7;
         background-color: (var(--primary-color-disabled));
+    }
+}
+
+.cash-register-flow__card {
+  height: auto;
+
+  @include respond-to("md") {
+    height: auto;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    tr {
+      .balance {
+        text-align: end;
+      }
+    }
+  }
+}
+
+@include respond-to("sm") {
+    .card-caisse-projet{
+        margin-right: 30px !important;
     }
 }
