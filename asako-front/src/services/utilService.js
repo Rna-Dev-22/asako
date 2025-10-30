@@ -50,8 +50,8 @@ const utilService = {
     },
 
     validatePhoneNumberInput: (value) => {
-    const regex = /^[0-9+]*$/; 
-    return regex.test(value);
+        const regex = /^[0-9+]*$/; 
+        return regex.test(value);
     }
     
 }
