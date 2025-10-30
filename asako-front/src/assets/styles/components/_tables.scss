@@ -69,6 +69,8 @@
 
 @media (max-width: 992px) {
   .table {
+    display: block;
+    width: 100%;
     overflow-x: auto;
     border-collapse: collapse;
     -webkit-overflow-scrolling: touch;
