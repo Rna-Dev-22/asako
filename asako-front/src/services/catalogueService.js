@@ -31,6 +31,7 @@ const CataLogueService = {
     logout: async (redirectFonction) => {
         try {
             const response = await getAxiosInstanceCustom(redirectFonction).post(`/logout`);
+            localStorage.removeItem("asakoCustomTokenId");
             return response;
         } catch (error) {
             localStorage.removeItem("asakoCustomTokenId");

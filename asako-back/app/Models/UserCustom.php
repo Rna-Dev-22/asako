@@ -21,6 +21,7 @@ class UserCustom extends Model
         'last_name',
         'mail',
         'contact',
+        'adresse',
         'password',
         'custom_token',
         'custom_token_expires_at',
