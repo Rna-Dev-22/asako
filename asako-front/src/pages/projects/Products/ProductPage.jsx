@@ -171,6 +171,10 @@ export default function ProductPage() {
         fetchFiltered();
     };
 
+    const simpleCloseModal = () => {
+        setModal(false);
+    }
+
     const handelCatalogue = () => {
         const baseUrl = window.location.origin;
         const url = `${baseUrl}/catalogue/${catalogueName}`;
@@ -323,6 +327,8 @@ export default function ProductPage() {
                     onHide={closeProjectModal}
                     projectId={projectId}
                     NameProject={projectName}
+                    simpleOneHide={simpleCloseModal}
+                    simpleOneShow={() => setModal(true)}
                 />
 
 
