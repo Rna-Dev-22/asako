@@ -1,15 +1,15 @@
 :root {
   --primary-color: #4709c2;
-  --secondary-color: #475252; 
-  --warning-color: #FFC107; 
-  --danger-color: #DC3545; 
-  --danger-color-disabled: #d56873; 
-  --success-color: green; 
-  --danger-color-disabled: #d56873; 
+  --secondary-color: #475252;
+  --warning-color: #FFC107;
+  --danger-color: #DC3545;
+  --danger-color-disabled: #d56873;
+  --success-color: green;
+  --danger-color-disabled: #d56873;
   --primary-color-darker: #499e89;
   --font-color: #172b4D;
-  --font-color-gray: rgb(134, 125, 125); 
-  --font-color-light: white; 
+  --font-color-gray: rgb(134, 125, 125);
+  --font-color-light: white;
   --neutral-color: #F8F9FA;
   --bs-primary: var(var(--primary-color));
   --border-color: #e4d8d8;
@@ -60,9 +60,12 @@ code {
 }
 
 .asako-btn-icon {
+  width: 32px;
+  height: 32px;
   padding: 5px 15px;
   border: 1px solid;
   border-radius: 5px;
+  font-size: 0.9rem;
 }
 
 .asako-btn-primary {
@@ -137,7 +140,7 @@ code {
   overflow: hidden;
   width: min-content;
   height: min-content;
-  
+
   .asako-btn-icon:hover {
     border: -2px;
   }
@@ -154,29 +157,35 @@ code {
     background: var(--primary-color);
     color: var(--font-color-light);
     box-shadow: none;
+
     i {
-        position: absolute;
-        right: 20px;
-        top: 10px;
-        font-size: x-large;
-        color: var(--font-color-light);
+      position: absolute;
+      right: 20px;
+      top: 10px;
+      font-size: x-large;
+      color: var(--font-color-light);
     }
+
     i:hover {
-        color: var(--font-color-gray);
+      color: var(--font-color-gray);
     }
-}
+  }
+
   .modal-body {
     background-color: white;
     position: relative;
+
     span {
       color: var(--primary-color);
     }
+
     i {
       position: absolute;
       right: 2px;
       top: 0px;
       font-size: x-large;
     }
+
     i:hover {
       color: var(--font-color-gray);
     }
@@ -184,24 +193,30 @@ code {
 }
 
 .asako__modal {
-  .header, .modal-header {
-      background: var(--primary-color);
+
+  .header,
+  .modal-header {
+    background: var(--primary-color);
+    color: var(--font-color-light);
+    box-shadow: none;
+
+    i {
+      position: absolute;
+      right: 20px;
+      top: 10px;
+      font-size: x-large;
       color: var(--font-color-light);
-      box-shadow: none;
-      i {
-          position: absolute;
-          right: 20px;
-          top: 10px;
-          font-size: x-large;
-          color: var(--font-color-light);
-      }
-      i:hover {
-          color: var(--font-color-gray);
-      }
+    }
+
+    i:hover {
+      color: var(--font-color-gray);
+    }
   }
 
-  .body, .modal-body {
+  .body,
+  .modal-body {
     background-color: white;
+
     span {
       color: var(--primary-color);
     }
@@ -211,6 +226,7 @@ code {
 .pagination {
   display: flex;
   justify-content: flex-end;
+
   .visually-hidden {
     position: absolute;
     width: 1px;
@@ -221,16 +237,22 @@ code {
     clip: rect(0, 0, 0, 0);
     border: 0;
   }
+
   .page-item.active .page-link {
-    background-color: var(--primary-color) !important; /* Couleur de l'élément actif */
+    background-color: var(--primary-color) !important;
+    /* Couleur de l'élément actif */
     border-color: var(--primary-color) !important;
     color: white;
   }
+
   .page-link {
-    color: var(--primary-color); /* Couleur des liens de pagination */
+    color: var(--primary-color);
+    /* Couleur des liens de pagination */
   }
+
   .page-link:hover {
-    background-color: var(--primary-color-darker) !important; /* Couleur au survol */
+    background-color: var(--primary-color-darker) !important;
+    /* Couleur au survol */
     color: white;
   }
 }
@@ -242,10 +264,11 @@ code {
 // animation
 @keyframes fadeIn {
   0% {
-      opacity: 0;
+    opacity: 0;
   }
+
   100% {
-      opacity: 1;
+    opacity: 1;
   }
 }
 
@@ -253,4 +276,7 @@ code {
   cursor: pointer;
   color: var(--primary-color);
 }
-.clickable-name:hover { opacity: .85; }
+
+.clickable-name:hover {
+  opacity: .85;
+}

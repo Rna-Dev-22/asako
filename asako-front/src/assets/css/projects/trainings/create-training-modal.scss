@@ -6,6 +6,10 @@
     color: var(--font-color-gray);
   }
 
+  .mb-3 {
+    margin-bottom: 1.2rem !important;
+  }
+
   .card {
     border-radius: 12px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
@@ -44,8 +48,8 @@
     .form-label {
       font-weight: 500;
       font-size: 0.95rem;
-      color: var(--font-color);
     }
+
 
     .form-control,
     .form-select {
@@ -57,7 +61,6 @@
     }
 
     .invalid-feedback {
-      display: block;
       font-size: 0.85rem;
       color: var(--danger-color);
     }
@@ -127,5 +130,9 @@
   .ql-container {
     min-height: 216px !important;
     font-size: 1.1rem;
+
+    .ql-editor.ql-blank::before {
+      font-size: 0.85rem;
+    }
   }
 }

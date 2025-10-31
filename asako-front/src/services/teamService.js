@@ -15,10 +15,10 @@ const teamService = {
   },
 
   resendMemberEmail: async (memberId, projectId) => {
-      const response = await getAxiosInstance().post(
-        `v1/projects/${projectId}/members/${memberId}/resend-email`
-      );
-      return response.data;
+    const response = await getAxiosInstance().post(
+      `v1/projects/${projectId}/members/${memberId}/resend-email`
+    );
+    return response.data;
   },
 
 
@@ -274,10 +274,20 @@ const teamService = {
     return response.data;
   },
 
-  getStudentById: async (projectId, studentId) => {
-    const response = await getAxiosInstance().get(
-      `/v1/projects/${projectId}/students/${studentId}`
-    );
+  getMembersByProjectId: async (projectId) => {
+    const response = await getAxiosInstance().get(`/v1/projects/${projectId}/members`);
+    return response.data;
+  },
+
+  searchUsers: async (query) => {
+    const response = await getAxiosInstance().get("/v1/trainings/users/search", {
+      params: { query },
+    });
+    return response.data;
+  },
+
+  getAllRole: async () => {
+    const response = await getAxiosInstance().get("/v1/roles");
     return response.data;
   },
 
@@ -299,10 +309,8 @@ const teamService = {
     }
     if (filters.year) params.set("year", Number(filters.year));
     if (filters.month) params.set("month", Number(filters.month));
-
     params.set("page", page);
     params.set("per_page", perPage);
-
     const axios = getAxiosInstance();
     const response = await axios.get(
       `/v1/projects/${projectId}/members-filtered?${params.toString()}`,
@@ -319,6 +327,7 @@ const teamService = {
       }
     );
   },
+
 };
 
 export default teamService;

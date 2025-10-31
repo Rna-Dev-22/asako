@@ -286,9 +286,10 @@ const TrainingsPage = () => {
         </div>
 
         <div className="card mb-4">
-          <div className="card-header">
+          <div className="card-header d-flex justify-content-between align-items-center">
             <strong>Filtrer les formations</strong>
           </div>
+
           <div className="card-body">
             <form
               onSubmit={(e) => {
@@ -297,42 +298,53 @@ const TrainingsPage = () => {
               }}
             >
               <div className="row">
+                {/* Nom ou description */}
                 <div className="col-md-3 mb-2">
                   <label htmlFor="nom">Nom ou Description</label>
                   <input
                     type="text"
-                    placeholder="Rechercher par nom ou par description"
+                    placeholder="Rechercher par nom ou description"
                     className="form-control"
+                    id="nom"
                     name="nom"
                     value={filters.nom}
                     onChange={handleChangeFilter}
                   />
                 </div>
+
+                {/* Date après le */}
                 <div className="col-md-3 mb-2">
                   <label htmlFor="start_date">Date après le</label>
                   <input
                     type="date"
                     className="form-control"
+                    id="start_date"
                     name="start_date"
                     value={filters.start_date}
                     onChange={handleChangeFilter}
                   />
                 </div>
+
+                {/* Date avant le */}
                 <div className="col-md-3 mb-2">
                   <label htmlFor="end_date">Date avant le</label>
                   <input
                     type="date"
                     className="form-control"
+                    id="end_date"
                     name="end_date"
                     value={filters.end_date}
                     onChange={handleChangeFilter}
                   />
                 </div>
-                <div className="col-md-3">
+
+                {/* Type de formation */}
+                <div className="col-md-3 mb-2">
+                  <label htmlFor="training_type_id">Type</label>
                   <Form.Group className="mb-3">
-                    <Form.Label>Type</Form.Label>
                     <FormSelect
                       name="training_type_id"
+                      id="training_type_id"
                       placeholder="Sélectionner un type"
                       value={filters.training_type_id}
                       error={null}
@@ -346,42 +358,51 @@ const TrainingsPage = () => {
                     />
                   </Form.Group>
                 </div>
+
+                {/* Prix minimum */}
                 <div className="col-md-3 mb-2">
                   <label htmlFor="prix_min">Prix min</label>
                   <input
                     type="number"
                     placeholder="Prix minimum"
                     className="form-control"
+                    id="prix_min"
                     name="prix_min"
                     value={filters.prix_min}
                     onChange={handleChangeFilter}
                   />
                 </div>
+
+                {/* Prix maximum */}
                 <div className="col-md-3 mb-2">
                   <label htmlFor="prix_max">Prix max</label>
                   <input
                     type="number"
                     placeholder="Prix maximum"
                     className="form-control"
+                    id="prix_max"
                     name="prix_max"
                     value={filters.prix_max}
                     onChange={handleChangeFilter}
                   />
                 </div>
-                <div className="col-md-4 mb-2"></div>
-                <div className="col-md-2 mb-2 d-flex align-items-end ms-auto">
+                <div className="col-md-3 mb-2"></div>
+                <div className="col-md-3 mb-2 d-flex align-items-end">
                   <button
                     type="button"
-                    className="btn btn-secondary w-100 py-2"
+                    className="btn btn-secondary w-100"
                     onClick={resetFilters}
                   >
                     Effacer les filtres
                   </button>
                 </div>
+
               </div>
             </form>
           </div>
         </div>
+
+
 
         <TrainingsListPage
           trainings={trainings}
