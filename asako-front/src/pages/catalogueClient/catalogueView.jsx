@@ -81,6 +81,7 @@ export default function CatalogueView({ idProjet, catalogueName }) {
         });
     }, [query, minPrice, maxPrice, selectedTypes]);
 
+    // Dans CatalogueView.jsx, ajoutez un nouvel useEffect
 
     const fetchProfil = async () => {
         try {
@@ -104,27 +105,33 @@ export default function CatalogueView({ idProjet, catalogueName }) {
             setUserData(null);
         }
     };
+    
+    useEffect(() => {
+        // 1. Vérifier si un panier en attente existe
+        const pendingCart = localStorage.getItem("pendingCart");
 
-    const fetchProfilPanier = async () => {
-        try {
-            const token = localStorage.getItem("asakoCustomTokenId");
-            if (token == "" ) {
-                notifyService.error("veillez connecter pour passer commande.");
-                await new Promise(resolve => setTimeout(resolve, 2000));
+        if (pendingCart) {
+            try {
+                const parsedCart = JSON.parse(pendingCart);
+                setProductCommande(parsedCart);
+
+                setCartCount(parsedCart.length);
+
+                localStorage.removeItem("pendingCart");
+
+                if (parsedCart.length > 0) {
+                    const token = localStorage.getItem("asakoCustomTokenId");
+                    if (token) {
+                        handleShowPanierModal();
+                    }
+                }
+
+            } catch (e) {
+                console.error("Erreur lors de la récupération du panier en attente:", e);
+                localStorage.removeItem("pendingCart");
             }
-            if (!token) {
-                notifyService.error("veillez connecter pour passer commander.");
-                await new Promise(resolve => setTimeout(resolve, 2000));
-            }
-            let response = await CataLogueService.profil(history.push);
-            setUserData(response.data.user);
-            seGetProfil(true);
-        } catch (err) {
-            console.error("Erreur fetchProfil:", err);
-            seGetProfil(false);
-            setUserData(null);
         }
-    };
+    }, []);
 
     const fetchProducts = async () => {
         setLoading(true);
@@ -235,10 +242,50 @@ export default function CatalogueView({ idProjet, catalogueName }) {
         fetchFilteredProducts();
     };
 
-    const handelPanier = () => {
-        fetchProfilPanier();
-        console.log("chjefjqdhf",productCommande);
-        handleShowPanierModal();
+    const fetchProfilPanier = async () => {
+        try {
+            const token = localStorage.getItem("asakoCustomTokenId");
+            if (token == "") {
+                notifyService.error("veillez connecter pour passer commande.");
+                localStorage.setItem(
+                    "pendingCart",
+                    JSON.stringify(productCommande)
+                );
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                history.push(`/catalogue-profil/Login`);
+                return false;
+            }
+            if (!token) {
+                notifyService.error("veillez connecter pour passer commande.");
+                localStorage.setItem(
+                    "pendingCart",
+                    JSON.stringify(productCommande)
+                );
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                history.push(`/catalogue-profil/Login`);
+                return false;
+            }
+            let response = await CataLogueService.profil(history.push);
+            setUserData(response.data.user);
+            seGetProfil(true);
+            return true;
+        } catch (err) {
+            console.error("Erreur fetchProfil:", err);
+            localStorage.setItem("pendingCart", JSON.stringify(productCommande));
+            seGetProfil(false);
+            setUserData(null);
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            history.push(`/catalogue-profil/Login`);
+            return false;
+        }
+    };
+
+    const handelPanier = async () => {
+        const isAuthenticated = await fetchProfilPanier(); 
+        console.log("panier est :",productCommande);
+        if (isAuthenticated) {
+            handleShowPanierModal();
+        }
     };
 
 
