@@ -178,9 +178,9 @@ const CashMovement = () => {
                 <div className="col-12">
                     <div className="page-header d-flex justify-content-between align-items-center">
                         <h1>Caisses</h1>
-                        <div className="d-flex gap-2">
+                        <div className="d-flex buttons-space">
                             <button
-                                className="btn-billetage"
+                                className="asako-btn-primary-reverse "
                                 onClick={() => history.push(`/projects/${projectId}/cash-movements/parameters`)}
                             >
                                 Paramètre de caisse
