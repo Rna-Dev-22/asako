@@ -12,7 +12,8 @@ const CataLogueService = {
 
     register: async (data) => {
         try {
-            await axiosNotAuthentified.post(`/auth-custom/register`, data);
+            const response = await axiosNotAuthentified.post(`/auth-custom/register`, data);
+            localStorage.setItem("asakoCustomTokenId", response.data.token);
             return true;
         } catch (error) {
             throw error;
