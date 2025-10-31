@@ -22,34 +22,35 @@ export default function PanierModal({
 }) {
     const [quantities, setQuantities] = useState({});
     const [nomProduits, setNomProduits] = useState({});
-    const [loading,setLoading] = useState(false);
+    const [loadingAll, setLoadingAll] = useState(false);
+    const [loadingOne, setLoadingOne] = useState({});
 
     // PanierModal.jsx
 
-// ... autres imports et fonctions ...
+    // ... autres imports et fonctions ...
 
-useEffect(() => {
-    if (show && productCommande.length > 0) {
-        // 1️⃣ Simplification : On suppose que ProductCardCustom a déjà mis à jour `nombre`.
-        // On initialise seulement l'état local des quantités pour les champs de formulaire.
-        const initialQuantities = productCommande.reduce((acc, p) => {
-            // Assure que la quantité par défaut est 1 si jamais elle manque (sécurité)
-            acc[p.id] = p.nombre && p.nombre > 0 ? p.nombre : 1; 
-            return acc;
-        }, {});
+    useEffect(() => {
+        if (show && productCommande.length > 0) {
+            // 1️⃣ Simplification : On suppose que ProductCardCustom a déjà mis à jour `nombre`.
+            // On initialise seulement l'état local des quantités pour les champs de formulaire.
+            const initialQuantities = productCommande.reduce((acc, p) => {
+                // Assure que la quantité par défaut est 1 si jamais elle manque (sécurité)
+                acc[p.id] = p.nombre && p.nombre > 0 ? p.nombre : 1;
+                return acc;
+            }, {});
 
-        setQuantities(initialQuantities);
-    } else if (show && productCommande.length === 0) {
-        // Optionnel : Réinitialiser si le panier est vide à l'ouverture
-        setQuantities({});
-    }
-    // Retirer 'productCommande' de la dépendance si possible, 
-    // ou s'assurer que sa structure est stable à l'ouverture.
-    // Pour l'instant, on le garde pour réagir aux changements externes.
-}, [show, productCommande]); // Garder 'productCommande' ici est nécessaire pour réagir aux ajouts externes.
+            setQuantities(initialQuantities);
+        } else if (show && productCommande.length === 0) {
+            // Optionnel : Réinitialiser si le panier est vide à l'ouverture
+            setQuantities({});
+        }
+        // Retirer 'productCommande' de la dépendance si possible, 
+        // ou s'assurer que sa structure est stable à l'ouverture.
+        // Pour l'instant, on le garde pour réagir aux changements externes.
+    }, [show, productCommande]); // Garder 'productCommande' ici est nécessaire pour réagir aux ajouts externes.
 
 
-// ... reste des fonctions et du JSX de PanierModal ...
+    // ... reste des fonctions et du JSX de PanierModal ...
 
 
     useEffect(() => {
@@ -109,36 +110,44 @@ useEffect(() => {
         }
     };
 
+    const handleCommanderUnProduit = async (product) => {
+        setLoadingOne(prev => ({ ...prev, [product.id]: true }));
 
-        const handleCommanderUnProduit = (product) => {
-            setLoading(true);
-            // product est l'objet produit avec la quantité 'nombre' à jour
+        try {
             console.log(`Commande d'un produit: ID ${product.id}, Quantité: ${product.nombre}`);
-            // 🚨 Mettez ici votre appel API pour créer une commande pour ce produit.
-            // N'oubliez pas de retirer le produit du panier après une commande réussie.
-            // Exemple de retrait :
+            // 🔥 ici ton appel API, ex:
+            // await commandeService.create(product);
+
+            // Si succès → retirer du panier
             setProductCommande(prev => {
                 const updated = prev.filter(p => p.id !== product.id);
-                setCartCount(updated.length); 
+                setCartCount(updated.length);
                 return updated;
             });
-            setLoading(false);
-        };
-    
-        // ⭐️ Fonction pour commander TOUS les produits
-        const handleCommanderTout = (products) => {
-            setLoading(true);
-            // products est le tableau complet productCommande avec les quantités à jour
-            console.log(`Commande de tous les produits:`, products);
-            // 🚨 Mettez ici votre appel API pour créer les commandes (une ligne par produit)
-            // Vous devez probablement boucler sur le tableau 'products' et faire une commande pour chaque ligne.
-            // N'oubliez pas de vider le panier après une commande réussie.
-            setLoading(false);
+        } catch (err) {
+            console.error("Erreur lors de la commande :", err);
+        } finally {
+            setLoadingOne(prev => ({ ...prev, [product.id]: false }));
+        }
+    };
+
+    const handleCommanderTout = async () => {
+        setLoadingAll(true);
+
+        try {
+            console.log("Commande de tous les produits :", productCommande);
+            // 🔥 Appel API global ici (par exemple une commande groupée)
+            // await commandeService.commanderTout(productCommande);
+
             setProductCommande([]);
             setCartCount(0);
             handleClose();
-        };
-
+        } catch (err) {
+            console.error("Erreur commande tout :", err);
+        } finally {
+            setLoadingAll(false);
+        }
+    };
 
     return (
         <Modal show={show} onHide={handleClose} size="lg" centered>
@@ -148,7 +157,7 @@ useEffect(() => {
             </Modal.Header>
             <Modal.Body>
                 {productCommande.length === 0 ? (
-                    <p className="text-center">Votre panier est vide. 😥</p>
+                    <p className="text-center">Votre panier est vide.</p>
                 ) : (
                     <Table striped bordered hover responsive>
                         <thead>
@@ -200,9 +209,9 @@ useEffect(() => {
                                     <td className="text-end fw-bold">
                                         {((parseFloat(
                                             (
-                                            (parseFloat(product.prix_vente) || 0) +
-                                            ((parseFloat(product.tva) || 0) / 100) * (parseFloat(product.prix_vente) || 0)
-                                        )
+                                                (parseFloat(product.prix_vente) || 0) +
+                                                ((parseFloat(product.tva) || 0) / 100) * (parseFloat(product.prix_vente) || 0)
+                                            )
                                         ) || 0) * (parseInt(product.nombre, 10) || 1)).toFixed(2)} Ar
                                     </td>
                                     <td className="text-center">
@@ -212,9 +221,15 @@ useEffect(() => {
                                             size="sm"
                                             onClick={() => handleCommanderUnProduit(product)}
                                             title="Commander ce seul produit"
-                                            disabled={loading}
+                                            disabled={loadingOne[product.id] || loadingAll}
                                         >
-                                            {loading ? (<><Spinner animation="border" size="sm" /> Commande...</>) : "Commander"}
+                                            {loadingOne[product.id] || loadingAll ? (
+                                                <>
+                                                    <Spinner animation="border" size="sm" /> Commande...
+                                                </>
+                                            ) : (
+                                                "Commander"
+                                            )}
                                         </Button>
                                     </td>
                                 </tr>
@@ -235,8 +250,8 @@ useEffect(() => {
                     Fermer
                 </Button>
                 {productCommande.length > 0 && (
-                    <Button variant="primary" onClick={handleCommanderTout} className="asako-btn asako-btn-primary" disabled={loading}>
-                        {loading ?
+                    <Button variant="primary" onClick={handleCommanderTout} className="asako-btn asako-btn-primary" disabled={loadingAll}>
+                        {loadingAll ?
                             (<><Spinner
                                 animation="border"
                                 size="sm" /> commander...
