@@ -11,12 +11,14 @@ import "../../assets/styles/components/_searchproduct.scss"
 import ProductCardCustom from "components/product/ProductCardCustom";
 import "../../assets/styles/components/_catalogueView.scss";
 import { useHistory } from 'react-router-dom';
-import { useCatalogue } from "routes/CatalogueContext";
 import CataLogueService from "services/catalogueService";
+import notifyService from "services/notifyService";
+import { useCatalogue } from "routes/CatalogueContext";
 
 export default function CatalogueView({ idProjet, catalogueName }) {
     const [minPrice, setMinPrice] = useState("");
     const [maxPrice, setMaxPrice] = useState("");
+
     const { catalogueGlobal, setCatalogueGlobal } = useCatalogue();
 
     const [products, setProducts] = useState([]);
@@ -57,6 +59,7 @@ export default function CatalogueView({ idProjet, catalogueName }) {
         fetchProductTypes();
         setCatalogueGlobal(catalogueName);
         fetchProfil();
+        fetchProfilfirst();
     }, [idProjet]);
 
     
@@ -127,6 +130,25 @@ export default function CatalogueView({ idProjet, catalogueName }) {
             console.error("Erreur fetchFilteredProducts:", err);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const fetchProfilfirst = async () => {
+        try {
+            const token = localStorage.getItem("asakoCustomTokenId");
+            if (token == "" ) {
+                return;
+            }
+            if (!token) {
+                return;
+            }
+            let response = await CataLogueService.profil(history.push);
+            setUserData(response.data.user);
+            seGetProfil(true);
+        } catch (err) {
+            console.error("Erreur fetchProfil:", err);
+            seGetProfil(false);
+            setUserData(null);
         }
     };
 
