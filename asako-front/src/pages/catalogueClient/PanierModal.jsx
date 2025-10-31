@@ -163,7 +163,7 @@ export default function PanierModal({
                         <thead>
                             <tr>
                                 <th>Produit</th>
-                                <th>Description</th>
+                                <th>Designation</th>
                                 <th className="text-end">Prix </th>
                                 <th className="text-end">Tva</th>
                                 <th className="text-center">Prix unitaire</th>

@@ -237,7 +237,6 @@ export default function CatalogueView({ idProjet, catalogueName }) {
             seGetProfil(false);
             setUserData(null);
             await new Promise(resolve => setTimeout(resolve, 1500));
-            history.push(`/catalogue-profil/Login`);
             return false;
         }
     };
@@ -249,7 +248,6 @@ export default function CatalogueView({ idProjet, catalogueName }) {
             handleShowPanierModal();
         }
     };
-
 
     const handleSearch = (value) => {
         setQueryTypeProduct(value);
