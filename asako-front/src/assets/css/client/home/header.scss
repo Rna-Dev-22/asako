@@ -61,40 +61,39 @@
         }
     }
 }
+// // pour mobile
+// @include respond-to("md") {
+//     .menu-right {
 
-// pour mobile
-@include respond-to("md") {
-    .menu-right {
+//         .menu-right-item {
+//             flex-direction: column !important;
+//             text-align: center;
+//             margin-top: 10px;
 
-        .menu-right-item {
-            flex-direction: column !important;
-            text-align: center;
-            margin-top: 10px;
+//             .nav-link,
+//             .btn-connect {
+//                 padding: 10px 0;
+//                 width: 100%;
+//             }
+//         }
+//     }
+// }
 
-            .nav-link,
-            .btn-connect {
-                padding: 10px 0;
-                width: 100%;
-            }
-        }
-    }
-}
+// @media(max-width: 900px){
+//     .menu-container {
+//         display: flex;
+//         flex-direction: row;
+//         justify-content: space-between;
+//         text-align: center;
+//         padding-right: 15px !important;
 
-@include respond-to("sm") {
-    .menu-container {
-        display: flex;
-        flex-direction: row;
-        justify-content: space-between;
-        text-align: center;
-        padding-right: 15px !important;
+//         .img{
+//             width: 60px;
+//             margin-bottom: 0px;
+//         }
+//     }
 
-        .img{
-            width: 60px;
-            margin-bottom: 0px;
-        }
-    }
-
-    .menu-right {
-        width: 100%;
-    }
-}
+//     .menu-right {
+//         width: 100%;
+//     }
+// }
