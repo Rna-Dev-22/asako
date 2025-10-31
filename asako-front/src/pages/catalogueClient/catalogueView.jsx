@@ -10,8 +10,9 @@ import ProductLoader from "components/product/ProductLoader";
 import "../../assets/styles/components/_searchproduct.scss"
 import ProductCardCustom from "components/product/ProductCardCustom";
 import "../../assets/styles/components/_catalogueView.scss";
+import { useHistory } from 'react-router-dom';
 
-export default function CatalogueView({ idProjet }) {
+export default function CatalogueView({ idProjet ,catalogueName }) {
     const [minPrice, setMinPrice] = useState("");
     const [maxPrice, setMaxPrice] = useState("");
 
@@ -34,6 +35,8 @@ export default function CatalogueView({ idProjet }) {
 
     const [showFilters, setShowFilters] = useState(true);
 
+    const history = useHistory();
+
     useEffect(() => {
         const handleScroll = () => {
             const scrollY = window.scrollY;
@@ -50,6 +53,7 @@ export default function CatalogueView({ idProjet }) {
         fetchProductTypes();
     }, [idProjet]);
 
+    
     useEffect(() => {
         fetchFilteredProducts({
             texte: query,
@@ -81,15 +85,18 @@ export default function CatalogueView({ idProjet }) {
         }
     };
 
-    const fetchFilteredProducts = async () => {
+
+    const fetchFilteredProducts = async (filtersOverride = {}) => {
         setLoading(true);
         try {
-            const data = await productService.getProductItemFilter(idProjet, {
-                texte: query || '',
-                prix_min: minPrice || 0,
-                prix_max: maxPrice || 100000000,
-                type_produits: selectedTypes || []
-            });
+            const filtersToUse = {
+                texte: filtersOverride.texte !== undefined ? filtersOverride.texte : query || '',
+                prix_min: filtersOverride.prix_min !== undefined ? filtersOverride.prix_min : minPrice || 0,
+                prix_max: filtersOverride.prix_max !== undefined ? filtersOverride.prix_max : maxPrice || 100000000,
+                type_produits: filtersOverride.type_produits !== undefined ? filtersOverride.type_produits : selectedTypes || []
+            };
+
+            const data = await productService.getProductItemFilter(idProjet, filtersToUse);
             setProducts(Array.isArray(data) ? data : []);
         } catch (err) {
             console.error("Erreur fetchFilteredProducts:", err);
@@ -100,10 +107,14 @@ export default function CatalogueView({ idProjet }) {
 
     const totalCount = products.length;
 
-
     const handleSearchChange = async (value) => {
         setQuery(value);
-        await fetchFilteredProducts();
+        await fetchFilteredProducts({
+            texte: value,
+            prix_min: minPrice,
+            prix_max: maxPrice,
+            type_produits: selectedTypes
+        });
     };
 
     const handleApplyFilters = async (filters) => {
@@ -115,21 +126,18 @@ export default function CatalogueView({ idProjet }) {
         await fetchFilteredProducts();
     };
 
-    const handleCheckboxChange = async (id) => {
+    const handleCheckboxChange = (id) => {
         const newSelected = selectedTypes.includes(id)
             ? selectedTypes.filter((t) => t !== id)
             : [...selectedTypes, id];
 
         setSelectedTypes(newSelected);
         setFilters((prev) => ({ ...prev, types: newSelected }));
-        await fetchFilteredProducts();
     };
-
-
 
     const clearSearch = () => {
         setQuery("");
-        fetchProducts();
+        fetchFilteredProducts();
     };
 
     const handleSearch = (value) => {
@@ -163,6 +171,64 @@ export default function CatalogueView({ idProjet }) {
         await fetchProducts();
         sethasActiveFilters(false);
     };
+
+    const Tologin = () => {
+        history.push(`/catalogue/${catalogueName}/Profil`);
+    }
+
+
+    const renderProductTypeFilters = () => (
+        <div className={`product-type-sidebar p-3 mb-3 bg-light rounded shadow-sm ${showFilters ? 'sidebar-visible' : 'sidebar-hidden'}`}>
+            <h5 className="mb-3">Types de produits</h5>
+            <div className="products-search-box w-100">
+                <div className="products-search-wrapper w-100">
+                    <input
+                        type="text"
+                        className="form-control"
+                        placeholder="Type de produit..."
+                        value={queryTypeProduct}
+                        onChange={(e) => {
+                            handleSearch(e.target.value);
+                        }}
+                    />
+
+                    {queryTypeProduct.length === 0 && (
+                        <i className="bi bi-search search-icon" />
+                    )}
+
+                    {queryTypeProduct.length > 0 && (
+                        <button
+                            className="clear-search-btn"
+                        >
+                            <i className="bi bi-x clear-icon" onClick={clearSearchTypeProduct} />
+                        </button>
+                    )}
+                </div>
+            </div>
+
+            <div className="product-types-list">
+                {productTypes.map((type) => (
+                    <Form.Check
+                        key={type.id}
+                        type="checkbox"
+                        id={`type-${type.id}`}
+                        label={type.name}
+                        checked={selectedTypes.includes(type.id)}
+                        onChange={() => handleCheckboxChange(type.id)}
+                        className="mb-2"
+                    />
+                ))}
+                {loading && (
+                    <div className="text-center py-2">
+                        <FontAwesomeIcon icon={faSpinner} spin />
+                    </div>
+                )}
+                {productTypes.length === 0 && !loading && (
+                    <p className="text-muted small">Aucun type trouvé.</p>
+                )}
+            </div>
+        </div>
+    );
 
     return (
         <div className={`catalogue-container mx-3 ${showFilters ? "filters-visible" : "filters-hidden"}`}>
@@ -202,50 +268,6 @@ export default function CatalogueView({ idProjet }) {
 
                 {showFilters && (
                     <>
-                        <div className="bg-white pt-3 mb-2 px-3 border border-2 rounded ">
-                            <div className="d-flex align-items-center justify-content-between flex-wrap gap-2">
-                                <strong>Types de produit :</strong>
-                                <div className="products-search-box">
-                                    <div className="products-search-wrapper">
-                                        <input
-                                            type="text"
-                                            className="form-control"
-                                            placeholder="Rechercher un type de produit ..."
-                                            value={queryTypeProduct}
-                                            onChange={(e) => handleSearch(e.target.value)}
-                                        />
-
-                                        {queryTypeProduct.length === 0 && (
-                                            <i className="bi bi-search search-icon" />
-                                        )}
-
-                                        {queryTypeProduct.length > 0 && (
-                                            <button
-                                                className="clear-search-btn"
-                                            >
-                                                <i className="bi bi-x clear-icon" onClick={clearSearchTypeProduct} />
-                                            </button>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="product-type-scroll align-items-center">
-                                <div className="product-type-row">
-                                    {productTypes.map((type) => (
-                                        <div key={type.id} className="product-type-col">
-                                            <Form.Check
-                                                type="checkbox"
-                                                id={`type-${type.id}`}
-                                                label={type.name}
-                                                checked={selectedTypes.includes(type.id)}
-                                                onChange={() => handleCheckboxChange(type.id)}
-                                                className="custom-type-checkbox"
-                                            />
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
                         <div className="d-flex justify-content-between align-items-center mb-3">
                             <div className="products-search-box">
                                 <div className="products-search-wrapper">
@@ -296,28 +318,37 @@ export default function CatalogueView({ idProjet }) {
                 )}
 
             </div>
-
-            {loading ? (
+            <Container fluid className="mt-3">
                 <Row>
-                    <Col md={3}><ProductLoader /></Col>
-                    <Col md={3}><ProductLoader /></Col>
-                    <Col md={3}><ProductLoader /></Col>
+                    <Col lg={2} className="d-none d-lg-block">
+                        {renderProductTypeFilters()}
+                    </Col>
+
+                    <Col xs={12} lg={{ span: 10, offset: 2 }}>
+                        {loading ? (
+                            <Row>
+                                <Col md={4}><ProductLoader /></Col>
+                                <Col md={4}><ProductLoader /></Col>
+                                <Col md={4}><ProductLoader /></Col>
+                            </Row>
+                        ) : (
+                            <>
+                                {totalCount === 0 ? (
+                                    <div className="alert alert-info no-product-message">Aucun produit trouvé.</div>
+                                ) : (
+                                    <div className="product-list-container">
+                                        {products.map((prod) => (
+                                            <div className="product-item" key={prod.id}>
+                                                <ProductCardCustom product={prod} />
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </>
+                        )}
+                    </Col>
                 </Row>
-            ) : (
-                <>
-                    {totalCount === 0 ? (
-                        <div className="alert alert-info">Aucun produit trouvé.</div>
-                    ) : (
-                        <div className="product-list-container">
-                            {products.map((prod) => (
-                                <div className="product-item" key={prod.id}>
-                                    <ProductCardCustom product={prod} />
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </>
-            )}
+            </Container>
             <AdvancedFilterModal
                 show={showAdvanced}
                 onHide={() => setShowAdvanced(false)}
@@ -328,6 +359,5 @@ export default function CatalogueView({ idProjet }) {
         </div>
     );
 }
-
 
 
