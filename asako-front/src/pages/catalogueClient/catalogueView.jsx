@@ -10,6 +10,7 @@ import ProductLoader from "components/product/ProductLoader";
 import "../../assets/styles/components/_searchproduct.scss"
 import ProductCardCustom from "components/product/ProductCardCustom";
 import "../../assets/styles/components/_catalogueView.scss";
+import { useHistory } from 'react-router-dom';
 import notifyService from "services/notifyService";
 import CataLogueService from "services/catalogueService";
 import { useCatalogue } from "routes/CatalogueContext";

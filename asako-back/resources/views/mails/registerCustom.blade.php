@@ -103,7 +103,7 @@
             <h2>Félicitations, {{ $userInfo->first_name ?? 'Cher Client' }} !</h2>
             
             <p style="margin-bottom: 20px;">
-                Votre compte a été créé avec succès sur Asa'ko. Nous sommes ravis de vous accueillir dans notre communauté. Vous pouvez dès à présent découvrir toutes nos offres et gérer votre profil.
+                Votre compte a été créé avec succès sur Asa'ko. Nous sommes ravis de vous accueillir. Vous pouvez dès à présent découvrir toutes nos produits et gérer votre profil.
             </p>
 
             <p style="font-weight: bold; color: #475252;">Détails de votre compte :</p>
@@ -117,6 +117,14 @@
                     <tr>
                         <td class="label" style="padding: 10px 15px; border-bottom: 1px solid #e0e0e0; font-weight: bold; color: #475252; width: 35%;">Adresse Email</td>
                         <td class="data" style="padding: 10px 15px; border-bottom: 1px solid #e0e0e0; color: #4709c2; font-weight: 500;">{{ $userInfo->mail ?? 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label" style="padding: 10px 15px; font-weight: bold; color: #475252; width: 35%;">Contacte</td>
+                        <td class="data" style="padding: 10px 15px; color: #475252; font-weight: 500;">{{ $userInfo->contact ?? 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label" style="padding: 10px 15px; font-weight: bold; color: #475252; width: 35%;">Adresse</td>
+                        <td class="data" style="padding: 10px 15px; color: #475252; font-weight: 500;">{{ $userInfo->adresse ?? 'N/A' }}</td>
                     </tr>
                     <tr>
                         <td class="label" style="padding: 10px 15px; font-weight: bold; color: #475252; width: 35%;">Date de création</td>
