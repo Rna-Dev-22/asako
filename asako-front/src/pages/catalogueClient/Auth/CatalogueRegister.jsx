@@ -171,7 +171,7 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
                     type="tel"
                     id="register-contact"
                     className="form-control"
-                    placeholder="Numéro de contact"
+                    placeholder="03..."
                     value={formData.contact}
                     onChange={handleChange}
                     required
