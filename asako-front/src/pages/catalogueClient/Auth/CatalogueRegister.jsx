@@ -27,6 +27,9 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
     const [loading, setLoading] = useState(false);
     const maxPassWord = 6;
 
+    const maxContact = 13;
+    const minContact = 10;
+
     const togglePasswordVisibility = () => {
         setPasswordVisible(!passwordVisible);
     };
@@ -58,6 +61,14 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
 
         if ((formData.password.length) < maxPassWord) {
             setErrorMessage('le mot de passe doit contenir au moins 6 caractères.')
+            return;
+        }
+
+        if (
+            (formData.contact.startsWith('+') && formData.contact.length !== maxContact) ||
+            (!formData.contact.startsWith('+') && formData.contact.length !== minContact)
+        ) {
+            setErrorMessage('Veuillez introduire soit 03... (10 chiffres) soit +261... (13 caractères) pour votre contact.');
             return;
         }
 
