@@ -203,7 +203,8 @@ const CashMovement = () => {
                     <Col xs={12} xl={4}>
                         <CashMovementDashboard loadData={loadData} />
                     </Col>
-                </Row>           
+                </Row> 
+            </div>      
                 <Card className="mb-4 cash-movement-filter__card">
                     <Card.Header>
                         <h4 className="semi-bold" onClick={toggleFilter}>Filtre</h4>
@@ -211,7 +212,7 @@ const CashMovement = () => {
                     <Card.Body className={`body ${showFilter ? 'show' : 'hide'}`}>
                         <Form onSubmit={handleFilter}>
                             <Row>
-                                <Col md={3}>
+                                <Col xs={12} md={6} lg={3}>
                                     <FormText
                                         type="date"
                                         label={"Avant le:"}
@@ -220,7 +221,7 @@ const CashMovement = () => {
                                         handleChange={handleChangeFilter}
                                     />
                                 </Col>
-                                <Col md={3}>
+                                <Col xs={12} md={6} lg={3}>
                                     <FormText
                                         type="date"
                                         label={"Après le:"}
@@ -229,7 +230,7 @@ const CashMovement = () => {
                                         handleChange={handleChangeFilter}
                                     />
                                 </Col>
-                                <Col md={3}>
+                                <Col xs={12} md={6} lg={3}>
                                     <FormMultiSelect
                                         name={"cash_registers"}
                                         label={"Caisse"}
@@ -240,7 +241,7 @@ const CashMovement = () => {
                                         value={selectedFilters.cash_registers}
                                     />
                                 </Col>
-                                <Col md={3}>
+                                <Col xs={12} md={6} lg={3}>
                                     <FormMultiSelect
                                         name={"cash_movements_types"}
                                         label={"Type de Mouvement"}
@@ -364,7 +365,7 @@ const CashMovement = () => {
                         <AsakoPagination page={page} setPage={setPage} pagination={pagination} />
                     </Card.Body>
                 </Card>
-            </div>
+            {/* </div> */}
             <CashMovementModalBilletage
                 show={showBilletageModal}
                 handleClose={() => setShowBilletageModal(false)}
