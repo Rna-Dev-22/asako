@@ -65,8 +65,8 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
         }
 
         if (
-            (formData.contact.startsWith('+') && formData.contact.length !== 13) ||
-            (!formData.contact.startsWith('+') && formData.contact.length !== 10)
+            (formData.contact.startsWith('+') && formData.contact.length !== maxContact) ||
+            (!formData.contact.startsWith('+') && formData.contact.length !== minContact)
         ) {
             setErrorMessage('Veuillez introduire soit 03... (10 chiffres) soit +261... (13 caractères) pour votre contact.');
             return;
@@ -171,7 +171,7 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
                     type="tel"
                     id="register-contact"
                     className="form-control"
-                    placeholder="03..."
+                    placeholder="Numéro de contact"
                     value={formData.contact}
                     onChange={handleChange}
                     required
