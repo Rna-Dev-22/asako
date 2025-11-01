@@ -2,38 +2,37 @@
 
 namespace App\Repositories;
 
-use App\Models\OrderCustom;
-use Exception;
+use Illuminate\Support\Facades\DB;
 
 class OrderCustomRepository
 {
-    /**
-     * Crée un nouvel ordre de commande dans la table task_card_orders.
-     *
-     * @param array $data Les données validées pour la création.
-     * @return OrderCustom
-     * @throws Exception
-     */
-    public function createOrder(array $data): OrderCustom
+    // 🔍 Récupérer toutes les commandes d’un projet
+    public function getOrdersByProject($projectId)
     {
-        try {
-            // La méthode create utilise les attributs $fillable du modèle OrderCustom
-            $order = OrderCustom::create($data);
-            return $order;
-        } catch (Exception $e) {
-            // Gérer l'erreur, par exemple, si une clé étrangère n'est pas valide
-            throw new Exception("Erreur lors de la création de la commande : " . $e->getMessage());
-        }
+        return DB::table('task_card_orders')
+            ->where('project_id', $projectId)
+            ->orderBy('created_at', 'desc')
+            ->get();
     }
 
-    /**
-     * Récupère toutes les commandes de la table task_card_orders.
-     *
-     * @return \Illuminate\Database\Eloquent\Collection
-     */
-    public function listOrders()
+    // ➕ Créer une nouvelle commande
+    public function createOrder(array $data)
     {
-        // On pourrait ajouter ici des filtres ou une pagination si nécessaire
-        return OrderCustom::all();
+        return DB::table('task_card_orders')->insert([
+            'task_card_id' => $data['task_card_id'] ?? null,
+            'task_column_id' => $data['task_column_id'] ?? null,
+            'project_id' => $data['project_id'] ?? null,
+            'client_name' => $data['client_name'] ?? 'Non renseigné',
+            'contact_number' => $data['contact_number'] ?? 'Non renseigné',
+            'delivery_date' => $data['delivery_date'] ?? null,
+            'delivery_location' => $data['delivery_location'] ?? 'Non renseigné',
+            'product_type' => $data['product_type'] ?? 'Non renseigné',
+            'price' => $data['price'] ?? null,
+            'quantite' => $data['quantite'] ?? null,
+            'is_paid' => $data['is_paid'] ?? 0,
+            'client_id' => $data['client_id'] ?? null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
     }
 }
