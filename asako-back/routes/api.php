@@ -32,6 +32,7 @@ use App\Http\Controllers\ShopClientController;
 use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\TaskCardOrderController;
 use App\Http\Controllers\UserCustomAuthController;
+use App\Http\Controllers\OrderCustomController;
 
 /*
 |--------------------------------------------------------------------------
@@ -58,6 +59,10 @@ Route::middleware('auth:api')->prefix('v1/projects/{project}')->group(function (
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
+
+Route::get('/projects/{projectId}/orders', [OrderCustomController::class, 'index']);
+Route::post('/orders', [OrderCustomController::class, 'store']);
+
 
 Route::group([
     'prefix' => 'v1/remunerations'
