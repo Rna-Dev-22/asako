@@ -71,6 +71,8 @@ Route::middleware('auth:api')->prefix('v1/projects/{projectId}')->group(function
     Route::delete('/invoices/{invoiceId}', [InvoiceController::class, 'destroy']);
     Route::get('/invoices/{invoiceId}/pdf', [InvoiceController::class, 'downloadPDF']); 
 });
+Route::get('/projects/{projectId}/orders', [OrderCustomController::class, 'index']);
+Route::post('/orders', [OrderCustomController::class, 'store']);
 
 
 Route::group([
