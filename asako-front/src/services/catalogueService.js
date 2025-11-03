@@ -42,9 +42,6 @@ const CataLogueService = {
     },
 
     commanderTout: async (idProjet, commandes, userData) => {
-        console.log("produit",commandes);
-        console.log("utilisateur id",userData.id);
-        console.log("utilisateur contact",userData.contact);
 
         const responses = [];
         for (const product of commandes) {
