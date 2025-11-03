@@ -223,4 +223,28 @@ class TrainingController extends Controller
             ], 500);
         }
     }
+
+    public function searchUsers(Request $request)
+    {
+        try {
+            $query = trim($request->input('query'));
+            if (empty($query)) {
+                $users = $this->userRepository->getAllUsers();
+            } else {
+                $users = $this->userRepository->searchUsers($query);
+            }
+            return response()->json([
+                'ok' => true,
+                'count' => $users->count(),
+                'data' => $users
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Une erreur est survenue lors de la recherche des utilisateurs.',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
 }
