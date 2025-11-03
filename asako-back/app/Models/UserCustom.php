@@ -36,6 +36,13 @@ class UserCustom extends Model
         'custom_token_expires_at' => 'datetime',
     ];
 
+    protected $appends = ['contact_clean'];
+
+    public function getContactCleanAttribute()
+    {
+        return json_decode($this->contact, true) ?? $this->contact;
+    }
+
     public static function generateToken()
     {
         return hash('sha256', Str::random(60));
