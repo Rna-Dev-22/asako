@@ -162,7 +162,7 @@ const ParametreRemuneration = () => {
             <p className="text-danger">{error}</p>
           ) : (
             <>
-              <div className="mb-3">
+              <div className="mb-4">
                 Comment <span className="fw-bold">{projectName}</span> rémunèrera-t-il ses employés&nbsp;?
               </div>
               <div className="d-flex flex-column mt-3 gap-2">
