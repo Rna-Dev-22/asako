@@ -1,6 +1,7 @@
 /* Cards */
 
 .card {
+  width: 100% !important;
   border: none;
   box-shadow: $card-shadow-color;
   .card-body {
