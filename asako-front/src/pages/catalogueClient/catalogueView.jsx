@@ -81,7 +81,6 @@ export default function CatalogueView({ idProjet, catalogueName }) {
         });
     }, [query, minPrice, maxPrice, selectedTypes]);
 
-    // Dans CatalogueView.jsx, ajoutez un nouvel useEffect
 
     const fetchProfil = async () => {
         try {
@@ -107,7 +106,6 @@ export default function CatalogueView({ idProjet, catalogueName }) {
     };
     
     useEffect(() => {
-        // 1. Vérifier si un panier en attente existe
         const pendingCart = localStorage.getItem("pendingCart");
 
         if (pendingCart) {
@@ -131,7 +129,7 @@ export default function CatalogueView({ idProjet, catalogueName }) {
                 localStorage.removeItem("pendingCart");
             }
         }
-    }, []);
+    }, []); 
 
     const fetchProducts = async () => {
         setLoading(true);
@@ -280,8 +278,7 @@ export default function CatalogueView({ idProjet, catalogueName }) {
     };
 
     const handelPanier = async () => {
-        const isAuthenticated = await fetchProfilPanier(); 
-        console.log("panier est :",productCommande);
+        const isAuthenticated = await fetchProfilPanier();
         if (isAuthenticated) {
             handleShowPanierModal();
         }
@@ -553,6 +550,7 @@ export default function CatalogueView({ idProjet, catalogueName }) {
                 loading={loading}
                 setLoading={setLoading}
                 setCartCount={setCartCount}
+                idProjet={idProjet}
             />
 
         </div>

@@ -1,5 +1,6 @@
 import axiosNotAuthentified from "config/axiosNotAuthentified";
 import getAxiosInstanceCustom from "config/axiosConfigCustom";
+import productService from "./productService";
 
 const CataLogueService = {
 
@@ -38,7 +39,52 @@ const CataLogueService = {
             localStorage.removeItem("asakoCustomTokenId");
             throw error;
         }
-    }
+    },
+
+    commanderTout: async (idProjet, commandes, userData) => {
+        console.log("produit",commandes);
+        console.log("utilisateur id",userData.id);
+        console.log("utilisateur contact",userData.contact);
+
+        const responses = [];
+        for (const product of commandes) {
+
+            const prixUnitaireTTC = (
+                (parseFloat(product.prix_vente) || 0) +
+                ((parseFloat(product.tva) || 0) / 100) * (parseFloat(product.prix_vente) || 0)
+            );
+
+            const productData = await productService.getProductById(product.type_produit);
+            const nameTypeProduct = productData?.name || "Non renseigné";
+
+            const body = {
+                project_id: idProjet,
+                client_name: userData ? `${userData.first_name} ${userData.last_name}` : product.client_name || "Client inconnu",
+                contact_number: String(
+                    userData.contact?.phone ||
+                    (typeof userData.contact === "object"
+                        ? userData.contact.phone
+                        : userData.contact) ||
+                    "Non renseigné"
+                ).replace(/"/g, ""),
+                delivery_date: null,
+                delivery_location: userData?.adresse || "Non renseigné",
+                product_type: nameTypeProduct,
+                price: parseFloat(prixUnitaireTTC.toFixed(2)) || 0,
+                quantite: parseInt(product.nombre, 10) || 1,
+                is_paid: false,
+                custom_id: userData.id,
+            };
+            try {
+                const res = await getAxiosInstanceCustom().post(`/${idProjet}/orders`, body);
+                responses.push({ success: true, product_id: product.id, data: res.data });
+            } catch (error) {
+                console.error(`Erreur lors de la commande du produit ${product.id}:`, error.response?.data || error);
+                responses.push({ success: false, product_id: product.id, error: error.response?.data || error });
+            }
+        }
+        return responses;
+    },
 
 }
 export default CataLogueService;

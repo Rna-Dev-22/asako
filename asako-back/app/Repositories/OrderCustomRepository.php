@@ -6,7 +6,6 @@ use Illuminate\Support\Facades\DB;
 
 class OrderCustomRepository
 {
-    // 🔍 Récupérer toutes les commandes d’un projet
     public function getOrdersByProject($projectId)
     {
         return DB::table('task_card_orders')
@@ -15,7 +14,6 @@ class OrderCustomRepository
             ->get();
     }
 
-    // ➕ Créer une nouvelle commande
     public function createOrder(array $data)
     {
         return DB::table('task_card_orders')->insert([
@@ -31,6 +29,7 @@ class OrderCustomRepository
             'quantite' => $data['quantite'] ?? null,
             'is_paid' => $data['is_paid'] ?? 0,
             'client_id' => $data['client_id'] ?? null,
+            'custom_id' => $data['custom_id'] ?? null, 
             'created_at' => now(),
             'updated_at' => now(),
         ]);
