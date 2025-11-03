@@ -541,4 +541,9 @@ class UserRepository
             ->orWhere('contact', 'like', "%{$query}%")
             ->get();
     }
+
+    public function getAllUsers()
+    {
+        return User::all();
+    }
 }
