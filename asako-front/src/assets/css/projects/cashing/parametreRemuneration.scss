@@ -38,6 +38,10 @@
   color: var(--primary-color);
   font-weight: bold;
   font-size: 1.9rem;
+
+  @media (max-width: 576px){
+    font-size: 1.5rem;
+  }
 }
 
 .text-purple-valeur {

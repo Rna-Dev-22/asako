@@ -103,7 +103,7 @@ const CatalogueForm = () => {
     return (
         <>
             <div className="bg-white rounded shadow-sm p-4 mt-3 d-flex justify-content-between align-items-center">
-                <div>
+                <div style={{flexGrow: 1, minWidth: 0}}>
                     <h4>Catalogue pour le client</h4>
                     <p className="mb-4 wrap">
                         Activez cette fonctionnalité afin que l’application génère automatiquement une
@@ -120,7 +120,7 @@ const CatalogueForm = () => {
                             </p>
                             <div className="h4 mb-1">Modification du nom de catalogue</div>
                             <p className="form-error">{errorname}</p>
-                            <div className="bg-white rounded d-flex ">
+                            <div className="bg-white rounded d-flex flex-wrap gap-2 ">
                                 <input
                                     type="text"
                                     placeholder="Nouveau nom de votre catalogue"
@@ -131,7 +131,7 @@ const CatalogueForm = () => {
                                     required
                                 />
                                 <Button
-                                    className="asako-btn asako-btn-primary"
+                                    className="asako-btn asako-btn-primary w-100 w-sm-auto mt-2"
                                     onClick={() => handleValidate(false)}
                                 >
                                     {loading ? (<><Spinner animation="border" size="sm" /> Modification...</>) : "Modifier"}
