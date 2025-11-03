@@ -78,28 +78,16 @@ export default function CatalogueView({ idProjet, catalogueName }) {
         });
     }, [query, minPrice, maxPrice, selectedTypes]);
 
-    // Dans CatalogueView.jsx, ajoutez un nouvel useEffect
-
     useEffect(() => {
-        // 1. Vérifier si un panier en attente existe
         const pendingCart = localStorage.getItem("pendingCart");
 
         if (pendingCart) {
             try {
                 const parsedCart = JSON.parse(pendingCart);
-
-                // 2. Charger les produits dans l'état
                 setProductCommande(parsedCart);
-
-                // 3. Mettre à jour le badge du panier
                 setCartCount(parsedCart.length);
-
-                // 4. Nettoyer le localStorage
                 localStorage.removeItem("pendingCart");
-
-                // Optionnel : Ouvrir le modal Panier directement après le chargement
                 if (parsedCart.length > 0) {
-                    // S'assurer que l'utilisateur est connecté avant d'ouvrir
                     const token = localStorage.getItem("asakoCustomTokenId");
                     if (token) {
                         handleShowPanierModal();
@@ -111,27 +99,27 @@ export default function CatalogueView({ idProjet, catalogueName }) {
                 localStorage.removeItem("pendingCart");
             }
         }
-    }, []); // S'exécute uniquement au montage du composant
+    }, []); 
 
 
     const fetchProfilfirst = async () => {
         try {
             const token = localStorage.getItem("asakoCustomTokenId");
-            if (token == "" ) {
-                return;
-            }
-            if (!token) {
-                return;
-            }
-            let response = await CataLogueService.profil(history.push);
+            if (!token || token === "") return;
+
+            let response = await CataLogueService.profil(() => { });
             setUserData(response.data.user);
             seGetProfil(true);
         } catch (err) {
-            console.error("Erreur fetchProfil:", err);
-            seGetProfil(false);
-            setUserData(null);
+            if (err.response?.status === 401) {
+                localStorage.removeItem("asakoCustomTokenId");
+                seGetProfil(false);
+            } else {
+                console.error("Erreur fetchProfil:", err);
+            }
         }
     };
+
 
     const fetchProducts = async () => {
         setLoading(true);
@@ -254,8 +242,7 @@ export default function CatalogueView({ idProjet, catalogueName }) {
     };
 
     const handelPanier = async () => {
-        const isAuthenticated = await fetchProfilPanier(); 
-        console.log("panier est :",productCommande);
+        const isAuthenticated = await fetchProfilPanier();
         if (isAuthenticated) {
             handleShowPanierModal();
         }
@@ -496,6 +483,7 @@ export default function CatalogueView({ idProjet, catalogueName }) {
                 loading={loading}
                 setLoading={setLoading}
                 setCartCount={setCartCount}
+                idProjet={idProjet}
             />
 
         </div>

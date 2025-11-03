@@ -3,88 +3,57 @@ import { Modal, Button, Table, Form, InputGroup } from 'react-bootstrap';
 import productService from 'services/productService';
 import utilService from 'services/utilService';
 import { Spinner } from 'react-bootstrap';
+import CataLogueService from 'services/catalogueService';
+import { useHistory } from 'react-router-dom/cjs/react-router-dom.min';
+import notifyService from 'services/notifyService';
 
-/**
- * Composant Modal pour afficher et gérer le panier.
- * @param {boolean} show - État d'ouverture/fermeture du modal.
- * @param {function} handleClose - Fonction pour fermer le modal.
- * @param {Array<Object>} productCommande - Liste des produits dans le panier (avec quantité 'nombre').
- * @param {function} setProductCommande - Fonction pour mettre à jour la liste des produits du panier.
- * @param {function} onCommanderProduit - Fonction à appeler pour commander un seul produit.
- * @param {function} onCommanderTout - Fonction à appeler pour commander tous les produits.
- */
 export default function PanierModal({
     show,
     handleClose,
     productCommande,
     setProductCommande,
-    setCartCount
+    setCartCount,
+    idProjet
 }) {
     const [quantities, setQuantities] = useState({});
     const [nomProduits, setNomProduits] = useState({});
     const [loadingAll, setLoadingAll] = useState(false);
     const [loadingOne, setLoadingOne] = useState({});
-
-    // PanierModal.jsx
-
-    // ... autres imports et fonctions ...
+    const [userData, setUserData] = useState(null);
+    const history = useHistory();
 
     useEffect(() => {
         if (show && productCommande.length > 0) {
-            // 1️⃣ Simplification : On suppose que ProductCardCustom a déjà mis à jour `nombre`.
-            // On initialise seulement l'état local des quantités pour les champs de formulaire.
             const initialQuantities = productCommande.reduce((acc, p) => {
-                // Assure que la quantité par défaut est 1 si jamais elle manque (sécurité)
                 acc[p.id] = p.nombre && p.nombre > 0 ? p.nombre : 1;
                 return acc;
             }, {});
-
             setQuantities(initialQuantities);
         } else if (show && productCommande.length === 0) {
-            // Optionnel : Réinitialiser si le panier est vide à l'ouverture
             setQuantities({});
         }
-        // Retirer 'productCommande' de la dépendance si possible, 
-        // ou s'assurer que sa structure est stable à l'ouverture.
-        // Pour l'instant, on le garde pour réagir aux changements externes.
-    }, [show, productCommande]); // Garder 'productCommande' ici est nécessaire pour réagir aux ajouts externes.
-
-
-    // ... reste des fonctions et du JSX de PanierModal ...
-
+    }, [show, productCommande]); 
 
     useEffect(() => {
         if (show && productCommande.length > 0) {
             fetchNomsProduits();
+            fetchProfil();
         }
-    }, [show, productCommande]);
+    }, [show, productCommande, userData]);
 
-    /**
-     * Gère le changement de quantité pour un produit spécifique.
-     * @param {number} productId - L'ID du produit.
-     * @param {string} value - La nouvelle valeur de la quantité (sous forme de chaîne).
-     */
     const handleQuantityChange = (productId, value) => {
-        const newQuantity = Math.max(1, parseInt(value, 10) || 1); // Min 1
-
-        // 1. Mettre à jour l'état local des quantités pour l'affichage dans le formulaire
+        const newQuantity = Math.max(1, parseInt(value, 10) || 1);
         setQuantities(prev => ({
             ...prev,
             [productId]: newQuantity
         }));
 
-        // 2. Mettre à jour l'état global du panier (productCommande)
         setProductCommande(prevPanier =>
             prevPanier.map(product =>
                 product.id === productId ? { ...product, nombre: newQuantity } : product
             )
         );
     };
-
-    /**
-     * Prépare les données pour la commande d'un seul produit.
-     * @param {Object} product - Le produit à commander.
-     */
 
     const totalPrix = productCommande.reduce((sum, product) => {
         const prix = parseFloat(
@@ -102,7 +71,7 @@ export default function PanierModal({
             const noms = {};
             for (const product of productCommande) {
                 const res = await productService.getProductById(product.type_produit);
-                noms[product.id] = res.name; // Associe l'id du produit du panier à son nom
+                noms[product.id] = res.name; 
             }
             setNomProduits(noms);
         } catch (err) {
@@ -110,15 +79,19 @@ export default function PanierModal({
         }
     };
 
+    const fetchProfil = async () => {
+        try {
+            let response = await CataLogueService.profil(history.push);
+            setUserData(response.data.user);
+        } catch (err) {
+            console.error("Erreur fetchProfil:", err);
+        }
+    };
+
     const handleCommanderUnProduit = async (product) => {
         setLoadingOne(prev => ({ ...prev, [product.id]: true }));
 
         try {
-            console.log(`Commande d'un produit: ID ${product.id}, Quantité: ${product.nombre}`);
-            // 🔥 ici ton appel API, ex:
-            // await commandeService.create(product);
-
-            // Si succès → retirer du panier
             setProductCommande(prev => {
                 const updated = prev.filter(p => p.id !== product.id);
                 setCartCount(updated.length);
@@ -133,15 +106,12 @@ export default function PanierModal({
 
     const handleCommanderTout = async () => {
         setLoadingAll(true);
-
         try {
-            console.log("Commande de tous les produits :", productCommande);
-            // 🔥 Appel API global ici (par exemple une commande groupée)
-            // await commandeService.commanderTout(productCommande);
-
+            const result = await CataLogueService.commanderTout(idProjet, productCommande, userData);
             setProductCommande([]);
             setCartCount(0);
             handleClose();
+            notifyService.success("commande effectué avec succes");
         } catch (err) {
             console.error("Erreur commande tout :", err);
         } finally {
@@ -202,7 +172,7 @@ export default function PanierModal({
                                                 min="1"
                                                 value={quantities[product.id] || 1}
                                                 onChange={(e) => handleQuantityChange(product.id, e.target.value)}
-                                                className="text-center"
+                                                className="text-center qty-input"
                                             />
                                         </InputGroup>
                                     </td>
@@ -216,19 +186,19 @@ export default function PanierModal({
                                     </td>
                                     <td className="text-center">
                                         <Button
-                                            className="asako-btn asako-btn-primary"
+                                            className="asako-btn asako-btn-danger"
                                             variant="success"
                                             size="sm"
                                             onClick={() => handleCommanderUnProduit(product)}
-                                            title="Commander ce seul produit"
+                                            title="Enlever ce produit du panier"
                                             disabled={loadingOne[product.id] || loadingAll}
                                         >
                                             {loadingOne[product.id] || loadingAll ? (
                                                 <>
-                                                    <Spinner animation="border" size="sm" /> Commande...
+                                                    <Spinner animation="border" size="sm" /> En cours...
                                                 </>
                                             ) : (
-                                                "Commander"
+                                                "Enlever du panier"
                                             )}
                                         </Button>
                                     </td>

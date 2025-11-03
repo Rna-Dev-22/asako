@@ -14,7 +14,6 @@ class OrderCustomController extends Controller
         $this->orderRepository = $orderRepository;
     }
 
-    // 🔍 Lister toutes les commandes d’un projet
     public function index($projectId)
     {
         $orders = $this->orderRepository->getOrdersByProject($projectId);
@@ -25,7 +24,6 @@ class OrderCustomController extends Controller
         ]);
     }
 
-    // ➕ Créer une commande
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -41,6 +39,7 @@ class OrderCustomController extends Controller
             'quantite' => 'nullable|integer',
             'is_paid' => 'boolean',
             'client_id' => 'nullable|exists:shop_clients,id',
+            'custom_id' => 'nullable|exists:users,id',
         ]);
 
         $this->orderRepository->createOrder($validated);
