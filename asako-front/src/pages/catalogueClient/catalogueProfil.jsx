@@ -19,8 +19,6 @@ export default function CatalogueProfil() {
             let response = await CataLogueService.profil(history.push);
             setProfilData(response.data.user);
             setIsLoading(false);
-
-            console.log("Données du profil stockées:", response.data.user);
         } catch (err) {
             console.error("Erreur fetchProfil:", err);
             setIsLoading(false);
