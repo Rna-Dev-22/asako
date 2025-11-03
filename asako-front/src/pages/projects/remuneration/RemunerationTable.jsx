@@ -366,7 +366,7 @@ const RemunerationTable = () => {
                   </h4>
                 </div>
 
-                <div className="col-md-8 ">
+                <div className="col-md-12 ">
                   <div className="row align-items-center">
                     <div className="blocfiltre col-md-4 d-flex align-items-center gap-2 justify-content-start mb-2 mb-md-0">
                       {/* Mois */}
@@ -406,9 +406,9 @@ const RemunerationTable = () => {
                       </select>
                     </div>
 
-                    <div className="col-md-8 d-flex justify-content-end align-items-center gap-3">
+                    <div className="col-12 col-md-8 d-flex flex-column flex-md-row justify-content-md-end align-items-center">
                       <button
-                        className="btn px-4 btn-calcul w-auto"
+                        className="btn px-4 btn-calcul w-100 w-md-auto"
                         type="button"
                         onClick={() => setShowCalcModal(true)}
                       >
@@ -416,7 +416,7 @@ const RemunerationTable = () => {
                         Calculer les salaires
                       </button>
                       <button
-                        className="btn px-4 w-auto btn-innactif"
+                        className="btn px-4 w-100 w-md-auto btn-innactif mt-2"
                         onClick={() => setShowModalInactifs(true)}
                       >
                         <i className="bi bi-eye me-2"></i>

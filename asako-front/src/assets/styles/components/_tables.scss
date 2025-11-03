@@ -71,7 +71,7 @@
   .table {
     display: block;
     width: 100%;
-    overflow-x: auto;
+    overflow-x: auto !important;
     border-collapse: collapse;
     -webkit-overflow-scrolling: touch;
 
