@@ -111,24 +111,28 @@
             <table class="details-table" role="presentation" cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; margin: 20px 0; border: 1px solid #e0e0e0; border-radius: 4px; overflow: hidden;">
                 <tbody>
                     <tr>
-                        <td class="label" style="padding: 10px 15px; border-bottom: 1px solid #e0e0e0; font-weight: bold; color: #475252; width: 35%;">Nom Prénom</td>
-                        <td class="data" style="padding: 10px 15px; border-bottom: 1px solid #e0e0e0; color: #4709c2; font-weight: 500;">{{ $userInfo->first_name ?? '' }} {{ $userInfo->last_name ?? '' }}</td>
+                        <td class="label" style="padding: 10px 15px; border-bottom: 1px solid #e0e0e0; font-weight: bold; color: #475252; width: 35%;">Nom </td>
+                        <td class="data" style="padding: 10px 15px; border-bottom: 1px solid #e0e0e0; color: #4709c2; font-weight: 500;">{{ $userInfo->first_name ?? '' }}</td>
                     </tr>
                     <tr>
-                        <td class="label" style="padding: 10px 15px; border-bottom: 1px solid #e0e0e0; font-weight: bold; color: #475252; width: 35%;">Adresse Email</td>
+                        <td class="label" style="padding: 10px 15px; border-bottom: 1px solid #e0e0e0; font-weight: bold; color: #475252; width: 35%;">Prénom </td>
+                        <td class="data" style="padding: 10px 15px; border-bottom: 1px solid #e0e0e0; color: #4709c2; font-weight: 500;"> {{ $userInfo->last_name ?? '' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label" style="padding: 10px 15px; border-bottom: 1px solid #e0e0e0; font-weight: bold; color: #475252; width: 35%;"> email</td>
                         <td class="data" style="padding: 10px 15px; border-bottom: 1px solid #e0e0e0; color: #4709c2; font-weight: 500;">{{ $userInfo->mail ?? 'N/A' }}</td>
                     </tr>
                     <tr>
-                        <td class="label" style="padding: 10px 15px; font-weight: bold; color: #475252; width: 35%;">Contacte</td>
-                        <td class="data" style="padding: 10px 15px; color: #475252; font-weight: 500;">{{ $userInfo->contact ?? 'N/A' }}</td>
+                        <td class="label" style="padding: 10px 15px; border-bottom: 1px solid #e0e0e0; font-weight: bold; color: #475252; width: 35%;">Contact</td>
+                        <td class="data" style="padding: 10px 15px; border-bottom: 1px solid #e0e0e0; color: #4709c2; font-weight: 500;">{{ $userInfo->contact_clean ?? 'N/A' }}</td>
                     </tr>
                     <tr>
-                        <td class="label" style="padding: 10px 15px; font-weight: bold; color: #475252; width: 35%;">Adresse</td>
-                        <td class="data" style="padding: 10px 15px; color: #475252; font-weight: 500;">{{ $userInfo->adresse ?? 'N/A' }}</td>
+                        <td class="label" style="padding: 10px 15px; border-bottom: 1px solid #e0e0e0; font-weight: bold; color: #475252; width: 35%;">Adresse</td>
+                        <td class="data" style="padding: 10px 15px; border-bottom: 1px solid #e0e0e0; color: #4709c2; font-weight: 500;">{{ $userInfo->adresse ?? 'N/A' }}</td>
                     </tr>
                     <tr>
-                        <td class="label" style="padding: 10px 15px; font-weight: bold; color: #475252; width: 35%;">Date de création</td>
-                        <td class="data" style="padding: 10px 15px; color: #475252; font-weight: 500;">{{ \Carbon\Carbon::parse($userInfo->created_at)->locale('fr')->isoFormat('LL') ?? 'N/A' }}</td>
+                        <td class="label" style="padding: 10px 15px; border-bottom: 1px solid #e0e0e0; font-weight: bold; color: #475252; width: 35%;">Date de création</td>
+                        <td class="data" style="padding: 10px 15px; border-bottom: 1px solid #e0e0e0; color: #4709c2; font-weight: 500;">{{ \Carbon\Carbon::parse($userInfo->created_at)->locale('fr')->isoFormat('LL') ?? 'N/A' }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -145,6 +149,8 @@
         </div>
         
     </div>
+
+    @include('mails.footer')
 
 </body>
 </html>

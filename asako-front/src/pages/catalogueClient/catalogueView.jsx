@@ -136,21 +136,21 @@ export default function CatalogueView({ idProjet, catalogueName }) {
     const fetchProfilfirst = async () => {
         try {
             const token = localStorage.getItem("asakoCustomTokenId");
-            if (token == "" ) {
-                return;
-            }
-            if (!token) {
-                return;
-            }
-            let response = await CataLogueService.profil(history.push);
+            if (!token || token === "") return;
+
+            let response = await CataLogueService.profil(() => { });
             setUserData(response.data.user);
             seGetProfil(true);
         } catch (err) {
-            console.error("Erreur fetchProfil:", err);
-            seGetProfil(false);
-            setUserData(null);
+            if (err.response?.status === 401) {
+                localStorage.removeItem("asakoCustomTokenId");
+                seGetProfil(false);
+            } else {
+                console.error("Erreur fetchProfil:", err);
+            }
         }
     };
+
 
     const totalCount = products.length;
 
