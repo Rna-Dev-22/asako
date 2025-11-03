@@ -36,7 +36,7 @@ class MailCustomRegister extends Mailable
      */
     public function build()
     {
-        return $this->subject('ASAKO - Compte Créé')
+        return $this->subject("Asa'ko - Compte Créé")
                     ->view('mails.registerCustom');
     }
 }
