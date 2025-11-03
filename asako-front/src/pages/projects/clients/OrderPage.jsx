@@ -60,7 +60,6 @@ const OrderPage = () => {
     const fetchOrderCustom = useCallback(async () => {
         try {
             const result = await orderService.getFilteredOrderByProject(projectId);
-            console.log("result", result);
             setCustomOrders(result.data || []);
         } catch (error) {
             console.error("Erreur lors de la récupération des commandes custom :", error);

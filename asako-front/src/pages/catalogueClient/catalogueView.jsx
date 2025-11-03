@@ -13,6 +13,8 @@ import "../../assets/styles/components/_catalogueView.scss";
 import { useHistory } from 'react-router-dom';
 import { useCatalogue } from "routes/CatalogueContext";
 import PanierModal from "./PanierModal";
+import CataLogueService from "services/catalogueService";
+import notifyService from "services/notifyService";
 
 export default function CatalogueView({ idProjet, catalogueName }) {
     const [minPrice, setMinPrice] = useState("");
