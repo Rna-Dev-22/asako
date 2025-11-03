@@ -21,11 +21,16 @@ class OrderCustom extends Model
         'quantite',
         'is_paid',
         'client_id',
+        'custom_id',
     ];
 
-    // Relation : une commande appartient à un projet
     public function project()
     {
         return $this->belongsTo(Project::class, 'project_id');
+    }
+
+    public function customUser()
+    {
+        return $this->belongsTo(User::class, 'custom_id');
     }
 }

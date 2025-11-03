@@ -179,6 +179,17 @@ const orderService = {
             throw error;
         }
     },
+    
+    getOrderCustomByIdProject : async (projectId)=>{
+        try{
+            const response = await getAxiosInstance().get(`v1/projects/${projectId}/orders`);
+            return response.data;
+        }catch(error){
+            console.error("erreur los de la recuperation de commande client");
+            throw error;
+        }
+    }
+
 };
 
 export default orderService;
