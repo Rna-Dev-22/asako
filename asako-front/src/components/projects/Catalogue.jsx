@@ -104,8 +104,8 @@ const CatalogueForm = () => {
         <>
             <div className="bg-white rounded shadow-sm p-4 mt-3 d-flex justify-content-between align-items-center">
                 <div>
-                    <div className="h4 mb-1">Catalogue pour le client</div>
-                    <p className="mb-0">
+                    <h4>Catalogue pour le client</h4>
+                    <p className="mb-4 wrap">
                         Activez cette fonctionnalité afin que l’application génère automatiquement une
                         interface dédiée, permettant à vos clients de consulter vos produits et de passer
                         commande

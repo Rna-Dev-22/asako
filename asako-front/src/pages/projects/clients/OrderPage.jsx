@@ -78,12 +78,12 @@ const OrderPage = () => {
         return (
             <Card className="order-card mb-4 task-order-list-card">
                <Card.Header className="d-flex flex-wrap justify-content-between align-items-center gap-3">
-                    <h4 className="mb-0">
+                    <h4 className="mb-0 w-100 w-sm-auto">
                         Liste des commandes 
                         <span className="task-link-header-text"> liées aux Tâches</span>
                     </h4>
 
-                    <div className="task-column-filter-control">
+                    <div className="task-column-filter-control w-100 w-md-auto">
                             <label className="filter-label">Filtrer par Colonne :</label>
                         <Form.Select
                             size="sm"
@@ -269,13 +269,14 @@ const OrderPage = () => {
                 <div className="col-12 d-flex justify-content-between align-items-center">
                     <div className="page-header">
                         <h1>Commandes</h1>
-                    </div>
+                    
                     <button 
                         className="asako-btn asako-btn-primary-reverse d-flex align-items-center text-nowrap btn-align-tasks"
                         onClick={() => history.push(`/projects/${projectId}/tasks`)} 
                     >
                         <i className="bi bi-list-task btn-icon-spacer"></i> Voir les tâches 
                     </button>
+                    </div>
                 </div>
             </div>
 
@@ -294,10 +295,12 @@ const OrderPage = () => {
                     <OrderFilter filtered={handleFilter} />
                     <Card className="order-card legacy-order-card">
                         <Card.Header className="legacy-card-header">
-                            <h4>Listes des commandes (Ancienne version)</h4>
-                            <button onClick={() => newCommand()} className="asako-btn asako-btn-primary">
-                                Nouvelle commande
-                            </button>
+                            {/* <div className="row"> */}
+                                <h4>Listes des commandes (Ancienne version)</h4>
+                                <button onClick={() => newCommand()} className="asako-btn asako-btn-primary">
+                                    Nouvelle commande
+                                </button>
+                            {/* </div> */}
                         </Card.Header>
                         <Card.Body>
                             <Form.Select
@@ -310,8 +313,8 @@ const OrderPage = () => {
                                 <option value="3">Tri par date de livraison croissant</option>
                                 <option value="4">Tri par date de livraison décroissant</option>
                             </Form.Select>
-
-                            <Table hover className="legacy-order-table">
+                            <div className="table-responsive mt-1">
+                            <Table hover className="task-order-table table table-hover">
                                 <thead>
                                     <tr>
                                         <th>Client</th>
@@ -326,7 +329,7 @@ const OrderPage = () => {
                                         <th>Payé</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody className="scroll">
                                     {orders.length === 0 ? (
                                         <tr>
                                             <td colSpan={10} className="text-center no-data-message"> Aucune commande enregistré</td>
@@ -386,7 +389,7 @@ const OrderPage = () => {
                                     )}
                                 </tbody>
                             </Table>
-
+</div>
                             <AsakoPagination pagination={pagination} page={page} setPage={handleChangePage} />
                             <UnPaidModal show={show.unPaid} close={() => setShow({ unPaid: false })} index={1} markAsPaid={markAsPaid} />
 
