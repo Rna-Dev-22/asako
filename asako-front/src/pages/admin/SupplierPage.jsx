@@ -135,7 +135,7 @@ const SupplierPage = () => {
                             {admin && 
                             <Col md={3}>
                                 <Link to={`/projects/${projectId}/add-suppliers`}>
-                                    <button className="asako-btn asako-btn-primary">Nouveau fournisseur</button>
+                                    <button className="asako-btn asako-btn-primary mt-2">Nouveau fournisseur</button>
                                 </Link>
                             </Col>
                             }
@@ -168,7 +168,7 @@ const SupplierPage = () => {
                         {admin && 
                         <Col md={3}>
                             <Link to={`/projects/${projectId}/add-suppliers`}>
-                                <button className="asako-btn asako-btn-primary">Nouveau fournisseur</button>
+                                <button className="asako-btn asako-btn-primary mt-2">Nouveau fournisseur</button>
                             </Link>
                         </Col>
                         }
