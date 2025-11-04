@@ -164,10 +164,6 @@
 
             width: 100%;
             border-collapse: collapse;
-
-            @include respond-to("lg") {
-                min-width: 1000px;
-            }
       
             tr {
                 width: inherit;
