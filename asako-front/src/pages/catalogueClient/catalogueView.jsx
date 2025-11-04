@@ -164,7 +164,6 @@ export default function CatalogueView({ idProjet, catalogueName }) {
         }
     };
 
-
     const totalCount = products.length;
 
     const handleSearchChange = async (value) => {
@@ -205,7 +204,7 @@ export default function CatalogueView({ idProjet, catalogueName }) {
         try {
             const token = localStorage.getItem("asakoCustomTokenId");
             if (token == "") {
-                notifyService.error("veillez connecter pour passer commande.");
+                notifyService.error("Pour passer une commande, veuillez vous connecter");
                 localStorage.setItem(
                     "pendingCart",
                     JSON.stringify(productCommande)
@@ -215,7 +214,7 @@ export default function CatalogueView({ idProjet, catalogueName }) {
                 return false;
             }
             if (!token) {
-                notifyService.error("veillez connecter pour passer commande.");
+                notifyService.error("Pour passer une commande, veuillez vous connecter");
                 localStorage.setItem(
                     "pendingCart",
                     JSON.stringify(productCommande)
