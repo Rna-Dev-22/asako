@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use App\Mail\MailCustomRegister;
+use App\Models\UserCustom;
 
 class UserCustomAuthController extends Controller
 {
@@ -68,7 +69,7 @@ class UserCustomAuthController extends Controller
             return response()->json(['message' => 'Veilliez verifier votre mot de passe'], 401);
         }
 
-        if ($user->role !== 'custom') {
+        if ($user->role !== UserCustom::ROLE_CUSTOMER) {
         return response()->json(['message' => 'Veillez en tant que client'], 403);
         }
 

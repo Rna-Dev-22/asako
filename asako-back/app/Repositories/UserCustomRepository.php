@@ -20,7 +20,7 @@ class UserCustomRepository
             'contact'      => isset($data['contact']) ? json_encode($data['contact']) : null,
             'adresse'      => $data['adresse'] ?? null,
             'custom_token' => $tokenData['token'],
-            'role'=> 'custom',
+            'role'=> UserCustom::ROLE_CUSTOMER,
             'custom_token_expires_at' => $tokenData['expires_at'],
         ]);
     }

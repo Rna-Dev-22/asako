@@ -21,6 +21,9 @@ class User extends Authenticatable implements JWTSubject
     public const USER_PAGINATION = 10;
     public $timestamps = false;
 
+    const ROLE_ADMIN = 'admin';
+    const ROLE_CUSTOMER = 'customer';
+
     /**
      * The attributes that are mass assignable.
      *

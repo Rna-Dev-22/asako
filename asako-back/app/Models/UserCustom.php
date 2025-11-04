@@ -14,6 +14,9 @@ class UserCustom extends Model
 
     public $timestamps = false;
 
+    const ROLE_ADMIN = 'admin';
+    const ROLE_CUSTOMER = 'customer';
+
     protected $table = 'users';
 
     protected $fillable = [
