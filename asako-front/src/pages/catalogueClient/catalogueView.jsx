@@ -60,6 +60,7 @@ export default function CatalogueView({ idProjet, catalogueName }) {
         setCatalogueGlobal(catalogueName);
         fetchProfil();
         fetchProfilfirst();
+        setSelectedTypes(["tous"]);
     }, [idProjet]);
 
     
@@ -121,7 +122,10 @@ export default function CatalogueView({ idProjet, catalogueName }) {
                 texte: filtersOverride.texte !== undefined ? filtersOverride.texte : query || '',
                 prix_min: filtersOverride.prix_min !== undefined ? filtersOverride.prix_min : minPrice || 0,
                 prix_max: filtersOverride.prix_max !== undefined ? filtersOverride.prix_max : maxPrice || 100000000,
-                type_produits: filtersOverride.type_produits !== undefined ? filtersOverride.type_produits : selectedTypes || []
+                type_produits: (filtersOverride.type_produits !== undefined ? filtersOverride.type_produits : selectedTypes)
+                    .includes("tous")
+                    ? []
+                    : selectedTypes
             };
 
             const data = await productService.getProductItemFilter(idProjet, filtersToUse);
@@ -174,12 +178,15 @@ export default function CatalogueView({ idProjet, catalogueName }) {
     };
 
     const handleCheckboxChange = (id) => {
-        const newSelected = selectedTypes.includes(id)
-            ? selectedTypes.filter((t) => t !== id)
-            : [...selectedTypes, id];
-
-        setSelectedTypes(newSelected);
-        setFilters((prev) => ({ ...prev, types: newSelected }));
+        if (id === "tous") {
+            setSelectedTypes(["tous"]);
+        } else {
+            let newSelected = selectedTypes.includes(id)
+                ? selectedTypes.filter((t) => t !== id)
+                : [...selectedTypes.filter((t) => t !== "tous"), id];
+            setSelectedTypes(newSelected);
+        }
+        setFilters((prev) => ({ ...prev, types: selectedTypes }));
     };
 
     const clearSearch = () => {
@@ -215,6 +222,7 @@ export default function CatalogueView({ idProjet, catalogueName }) {
         setMaxPrice("");
         setSelectedTypes([]);
         setFilters(null);
+        setSelectedTypes(["tous"]);
         await fetchProducts();
         sethasActiveFilters(false);
     };
@@ -256,19 +264,28 @@ export default function CatalogueView({ idProjet, catalogueName }) {
                     )}
                 </div>
             </div>
-
             <div className="product-types-list">
+                <Form.Check
+                    type="checkbox"
+                    id="type-tous"
+                    label="Tous"
+                    checked={selectedTypes.includes("tous")}
+                    onChange={() => handleCheckboxChange("tous")}
+                    className="mb-2 fw-bold"
+                />
+
                 {productTypes.map((type) => (
                     <Form.Check
                         key={type.id}
                         type="checkbox"
                         id={`type-${type.id}`}
                         label={type.name}
-                        checked={selectedTypes.includes(type.id)}
+                        checked={selectedTypes.includes(type.id) && !selectedTypes.includes("tous")}
                         onChange={() => handleCheckboxChange(type.id)}
                         className="mb-2"
                     />
                 ))}
+
                 {loading && (
                     <div className="text-center py-2">
                         <FontAwesomeIcon icon={faSpinner} spin />
@@ -278,6 +295,7 @@ export default function CatalogueView({ idProjet, catalogueName }) {
                     <p className="text-muted small">Aucun type trouvé.</p>
                 )}
             </div>
+
         </div>
     );
     
@@ -415,6 +433,7 @@ export default function CatalogueView({ idProjet, catalogueName }) {
                     </Col>
                 </Row>
             </Container>
+            
             <AdvancedFilterModal
                 show={showAdvanced}
                 onHide={() => setShowAdvanced(false)}
