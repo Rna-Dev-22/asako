@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Models\UserCustom;
 use Illuminate\Support\Facades\Hash;
 use Carbon\Carbon;
+use App\Models\User;
 
 class UserCustomRepository
 {
@@ -20,6 +21,7 @@ class UserCustomRepository
             'contact'      => isset($data['contact']) ? json_encode($data['contact']) : null,
             'adresse'      => $data['adresse'] ?? null,
             'custom_token' => $tokenData['token'],
+            'role'=> User::ROLE_CUSTOMER,
             'custom_token_expires_at' => $tokenData['expires_at'],
         ]);
     }
