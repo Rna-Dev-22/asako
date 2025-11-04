@@ -98,7 +98,8 @@ export default function ProductPage() {
         setLoading(true);
         try {
             let data = [];
-            if (!debouncedQuery) {
+            const q = debouncedQuery.trim();
+            if (!q) {
                 data = await productService.getProductitembyidproject(projectId);
             } else {
                 data = await productService.getProductItemFilterByprojectId(projectId, debouncedQuery);
@@ -221,9 +222,12 @@ export default function ProductPage() {
                                 placeholder="Rechercher par désignation ou description..."
                                 value={query}
                                 onChange={(e) => {
-                                    setLoading(true);
-                                    setQuery(e.target.value);
+                                    const value = e.target.value;
+                                    setQuery(value);
                                     setPage(1);
+                                    if (value.trim() !== "") {
+                                        setLoading(true);
+                                    }
                                 }}
                             />
 
