@@ -24,7 +24,7 @@ class MailCustomRegister extends Mailable
     {
         $this->userInfo = $user;
         $baseUrl = env('APP_FRONTEND_URL');
-        $profileRoute = '/catalogue-profil';
+        $profileRoute = 'catalogue-profil';
         $this->profileUrl = $baseUrl . $profileRoute . '?token=' . $user->custom_token; 
     }
     
