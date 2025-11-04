@@ -5,6 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
 use App\Models\UserCustom;
+use App\Models\User;
 
 class UpdateCustomToCustomer extends Migration
 {
@@ -17,7 +18,7 @@ class UpdateCustomToCustomer extends Migration
     {
         DB::table('users')
             ->where('role', 'custom')
-            ->update(['role' => UserCustom::ROLE_CUSTOMER]);
+            ->update(['role' => User::ROLE_CUSTOMER]);
     }
 
     /**
@@ -28,7 +29,7 @@ class UpdateCustomToCustomer extends Migration
     public function down()
     {
         DB::table('users')
-            ->where('role', UserCustom::ROLE_CUSTOMER)
+            ->where('role', User::ROLE_CUSTOMER)
             ->update(['role' => 'custome']);
     }
 }
