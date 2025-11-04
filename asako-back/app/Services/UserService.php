@@ -79,6 +79,10 @@ class UserService
         return Client::find($id);
     }
 
+    public function getUserByMail($mail){
+        return $this->userRepository->findByMail($mail);
+    }
+
     /**
      * Enregistre le nouveau client dans la base de donnée.
      *

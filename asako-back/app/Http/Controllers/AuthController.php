@@ -64,8 +64,18 @@ class AuthController extends Controller
     public function login() : JsonResponse
     {
         $credentials = request(['mail', 'password']);
+
+        $user = $this->userService->getUserByMail($credentials['mail']);
+        if (!$user) {
+            return response()->json(['error' => 'Ce mail ne possède pas encore de compte'], 402);
+        }
+        
         if (! $token = auth()->attempt($credentials)) {
             return response()->json(['error' => 'Information de connection erronée'], 401);
+        }
+
+        if ($user->role !== 'admin') {
+            return response()->json(['error' => 'Accès refusé : vous devez être administrateur'], 403);
         }
         return $this->respondWithToken($token);
     }
