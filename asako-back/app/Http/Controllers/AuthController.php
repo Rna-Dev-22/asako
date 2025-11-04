@@ -8,6 +8,7 @@ use App\Services\UserService;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
+use App\Models\User;
 
 class AuthController extends Controller
 {
@@ -74,7 +75,7 @@ class AuthController extends Controller
             return response()->json(['error' => 'Information de connection erronée'], 401);
         }
 
-        if ($user->role !== 'admin') {
+        if ($user->role !== User::ROLE_ADMIN) {
             return response()->json(['error' => 'Accès refusé : vous devez être administrateur'], 403);
         }
         return $this->respondWithToken($token);
