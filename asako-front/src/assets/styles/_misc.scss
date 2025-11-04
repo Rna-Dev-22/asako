@@ -61,7 +61,7 @@ body {
   width: 100%;
   @include flex-grow(1);
   @media (max-width: 991px) {
-    padding: 2rem 2rem 0 2rem;
+    padding: 2rem 3rem 0 2rem;
   }
 }
 
@@ -189,6 +189,7 @@ code {
 }
 .page-title-header {
   margin-bottom: 20px;
+  margin-right: 30px;
 }
 
 .page-header-toolbar {

@@ -1,15 +1,26 @@
 /* Pagination */
 
 .pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+
   .page-item {
     .page-link {
       border-color: $border-color;
       color: color(black);
-      font-size: .875rem;
+      font-size: 0.875rem;
+      padding: 0.5rem 0.75rem;
+      min-width: 38px;
+      text-align: center;
       @include transition-duration(0.3s);
+
       &:focus{
         background: inherit;
       }
+
       i {
         &:before {
           font-size: inherit;
@@ -54,11 +65,8 @@
   }
   &.rounded {
     .page-item {
-      .page-link {}
-      &:first-child {
-        .page-link {
+      &:first-child .page-link{
           @include border-radius(25px 0 0 25px);
-        }
       }
       &:last-child {
         .page-link {
@@ -94,5 +102,45 @@
 @each $color, $value in $theme-colors {
   .pagination-#{$color} {
     @include pagination-variants($value);
+  }
+}
+
+/* ----------- Responsive Design ----------- */
+
+@media (max-width: 576px) {
+  .pagination {
+    gap: 4px;
+
+    .page-item {
+      .page-link {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.6rem;
+        min-width: 30px;
+      }
+    }
+  }
+}
+
+@media (min-width: 577px) and (max-width: 991px) {
+  .pagination {
+    justify-content: center;
+    .page-item {
+      .page-link {
+        font-size: 0.8rem;
+        padding: 0.45rem 0.7rem;
+      }
+    }
+  }
+}
+
+@media (min-width: 992px) {
+  .pagination {
+    justify-content: flex-end; 
+    .page-item {
+      .page-link {
+        font-size: 0.875rem;
+        padding: 0.5rem 0.75rem;
+      }
+    }
   }
 }

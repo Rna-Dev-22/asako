@@ -1,5 +1,6 @@
 import React from "react";
 import Feature from "./Feature.jsx";
+import "../../assets/css/client/home/feature.scss";
 
 const FeatureList = () => {
     const features = [

@@ -4,6 +4,7 @@ import OfferBox from "./OfferBox.jsx"
 import offerService from "services/offerService"
 import UserInfoModal from "./UserInfoModal"
 import OrderSendedModal from "./OrderSendedModal"
+import "../../assets/css/client/home/offer.scss"
 
 const Offer = () => {
 

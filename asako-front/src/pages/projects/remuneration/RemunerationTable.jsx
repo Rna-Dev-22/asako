@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import taskService from 'services/taskService';
+import { Col, Row} from "react-bootstrap";
 import remunerationService from 'services/remunerationService';
 import remunerationFixeService from 'services/remunerationFixeService';
 import { useProfil } from "contexts/ProfilContext.jsx";
@@ -279,9 +280,9 @@ const RemunerationTable = () => {
       {/* Filtres */}
       <div className="card mb-4 p-3 shadow-sm border-0">
         <h4 className="semi-bold mb-4">Filtres</h4>
-        <div className="row g-3">
+        <Row className=" g-3">
           {/* Recherche par nom */}
-          <div className="col-md-3">
+          <Col xs={12} md={6} lg={3}>
             <div className="form-group">
               <label htmlFor="nameFilter" className="form-label fw-bold text-dark">Recherche par nom</label>
               <input
@@ -295,9 +296,9 @@ const RemunerationTable = () => {
                 autoComplete="off"
               />
             </div>
-          </div>
+          </Col>
           {/* Rôle */}
-          <div className="col-md-3">
+          <Col xs={12} md={6} lg={3}>
             <div className="form-group">
               <label htmlFor="roleFilter" className="form-label">Rôle</label>
               <select
@@ -313,9 +314,9 @@ const RemunerationTable = () => {
                 ))}
               </select>
             </div>
-          </div>
+          </Col>
           {/* Profil */}
-          <div className="col-md-3">
+          <Col xs={12} md={6} lg={3}>
             <div className="form-group">
               <label htmlFor="profilFilter" className="form-label">Profil</label>
               <select
@@ -331,9 +332,9 @@ const RemunerationTable = () => {
                 ))}
               </select>
             </div>
-          </div>
+          </Col>
           {/* Effacer les filtres */}
-          <div className="col-md-3 d-flex pt-3 reset-button-container">
+          <Col xs={12} md={6} lg={3} className="d-flex pt-3 reset-button-container">
             <button
               className="btn btn-secondary px-2 py-6 w-100 mt-1 pt-10 reset align-self-start"
               onClick={handleResetFilters}
@@ -347,8 +348,8 @@ const RemunerationTable = () => {
             >
               Effacer les filtres
             </button>
-          </div>
-        </div>
+        </Col>
+        </Row>
       </div>
 
       {/* Tableau */}
@@ -365,7 +366,7 @@ const RemunerationTable = () => {
                   </h4>
                 </div>
 
-                <div className="col-md-8 ">
+                <div className="col-md-12 ">
                   <div className="row align-items-center">
                     <div className="blocfiltre col-md-4 d-flex align-items-center gap-2 justify-content-start mb-2 mb-md-0">
                       {/* Mois */}
@@ -405,9 +406,9 @@ const RemunerationTable = () => {
                       </select>
                     </div>
 
-                    <div className="col-md-8 d-flex justify-content-end align-items-center gap-3">
+                    <div className="col-12 col-md-8 d-flex flex-column flex-md-row justify-content-md-end align-items-center">
                       <button
-                        className="btn px-4 btn-calcul w-auto"
+                        className="btn px-4 btn-calcul w-100 w-md-auto"
                         type="button"
                         onClick={() => setShowCalcModal(true)}
                       >
@@ -415,7 +416,7 @@ const RemunerationTable = () => {
                         Calculer les salaires
                       </button>
                       <button
-                        className="btn px-4 w-auto btn-innactif"
+                        className="btn px-4 w-100 w-md-auto btn-innactif mt-2"
                         onClick={() => setShowModalInactifs(true)}
                       >
                         <i className="bi bi-eye me-2"></i>

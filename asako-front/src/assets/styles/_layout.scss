@@ -93,7 +93,7 @@
 
 // Sidebar Icon Only
 .sidebar-icon-only {
-  @media (min-width: 992px) {
+  @media (min-width: 200px) {
     .navbar {
       left: $sidebar-width-icon;
       .rtl & {
@@ -109,10 +109,12 @@
       .sidebar-brand-wrapper {
         width: $sidebar-width-icon;
         .brand-logo {
-          display: none;
+          display: block;
+          max-width: 80%;
+          height: auto;
         }
         .brand-logo-mini {
-          display: inline-block;
+          display:none;
         }
       }
       .nav {
@@ -262,7 +264,8 @@
       -ms-transition: all $action-transition-duration $action-transition-timing-function;
     }
     .main-panel {
-      width: 100%;
+      width: 90%;
+      margin-left: 70px !important;
     }
   }
 }
@@ -286,7 +289,7 @@
       width: 100%;
     }
     .main-panel {
-      width: 100%;
+      width: 90%;
     }
   }
 }
@@ -313,7 +316,7 @@
     }
 
     .main-panel {
-      width: 100%;
+      // width: 100%;
       transition: none;
     }
   }
@@ -430,6 +433,104 @@
               .menu-icon {
                 margin-left: 0;
               }
+            }
+          }
+        }
+      }
+    }
+  }
+  
+}
+
+@media (max-width: 991px) {
+  .main-panel{
+    margin-left: 0;
+    width: 70%;
+  }
+
+  .navbar {
+    left: 0 !important; 
+    width: 100% !important; 
+  }
+
+  .sidebar {
+    position: fixed; 
+    height: 100vh;
+    // width: 100vw;
+    z-index: 1030;
+  }
+
+  .sidebar-icon-only {
+    
+    .navbar {
+      left: 0 !important;
+    }
+    
+    .nav{
+      .nav-item {
+        .nav-link {
+          i.menu-icon {
+            font-size: 1.2rem;
+            display: block;
+          }
+          padding: 10px 10px;
+        }
+      }
+    }
+
+    &:not(.sidebar-icon-only) {
+      .nav{
+        .nav-item {
+          .nav-link {
+            i.menu-icon {
+              font-size: 1.25rem;
+              margin-right: 0.5rem;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+  @media (max-width: 470px) {
+
+    .navbar {
+      left: 0 !important; 
+      width: 100% !important; 
+    }
+
+    .sidebar {
+      position: fixed; 
+      height: 100vh;
+      width: 100vw;
+      z-index: 1030;
+    }
+
+    .sidebar-icon-only {
+      
+      .navbar {
+        left: 0 !important;
+      }
+      
+      .nav{
+        .nav-item {
+          .nav-link {
+            i.menu-icon {
+              font-size: 1.2rem;
+              display: block;
+            }
+            padding: 10px 10px;
+          }
+        }
+      }
+
+    &:not(.sidebar-icon-only) {
+      .nav{
+        .nav-item {
+          .nav-link {
+            i.menu-icon {
+              font-size: 1.25rem;
+              margin-right: 0.5rem;
             }
           }
         }
