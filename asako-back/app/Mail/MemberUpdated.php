@@ -38,7 +38,7 @@ class MemberUpdated extends Mailable
      */
     public function build()
     {
-        return $this->subject('Modification de votre compte')
+        return $this->subject("Asa'ko - Modification de votre compte")
             ->view('mails.member_updated')
             ->with([
                 'user' => $this->user,
