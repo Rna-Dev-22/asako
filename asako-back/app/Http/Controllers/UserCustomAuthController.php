@@ -68,6 +68,10 @@ class UserCustomAuthController extends Controller
             return response()->json(['message' => 'Veilliez verifier votre mot de passe'], 401);
         }
 
+        if ($user->role !== 'custom') {
+        return response()->json(['message' => 'Veillez en tant que client'], 403);
+        }
+
         return response()->json([
             'message' => 'Connexion réussie',
             'user'    => $loginResult['user'],
