@@ -15,6 +15,7 @@ export default function AdvancedFilterModal({ show, onHide, onApply, idProjet, s
     useEffect(() => {
         if (show) {
             fetchProductTypes();
+            setSelectedTypes(["tous"]);
         }
     }, [show, idProjet]);
 
@@ -51,9 +52,19 @@ export default function AdvancedFilterModal({ show, onHide, onApply, idProjet, s
     };
 
     const handleCheckboxChange = (id) => {
-        setSelectedTypes((prev) =>
-            prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id]
-        );
+        if (id === "tous") {
+            setSelectedTypes(["tous"]);
+        } else {
+            setSelectedTypes((prev) => {
+                if (prev.includes(id)) {
+                    const updated = prev.filter((t) => t !== id);
+                    return updated.length === 0 ? ["tous"] : updated;
+                } else {
+                    const updated = [...prev.filter((t) => t !== "tous"), id];
+                    return updated;
+                }
+            });
+        }
     };
 
     const clearSearch = () => {
@@ -130,21 +141,46 @@ export default function AdvancedFilterModal({ show, onHide, onApply, idProjet, s
                                 </div>
                             </div>
                         </div>
-                        <div className="mx-3 overflow-auto product-types-wrapper ">
-                            <div className="d-flex flex-nowrap ">
-                                {Array.from({ length: Math.ceil(productTypes.length / 3) }).map((_, colIndex) => (
+
+                        <div className="mx-3 overflow-auto product-types-wrapper">
+                            <div className="d-flex flex-nowrap">
+                                <div className="d-flex flex-column flex-shrink-0 w-50">
+                                    
+                                    <Form.Check
+                                        type="checkbox"
+                                        id="type-tous"
+                                        label="Tous"
+                                        checked={selectedTypes.includes("tous")}
+                                        onChange={() => handleCheckboxChange("tous")}
+                                        className="mb-2 fw-bold"
+                                    />
+
+                                    {productTypes.slice(0, 2).map((type) => (
+                                        <Form.Check
+                                            key={type.id}
+                                            type="checkbox"
+                                            id={`type-${type.id}`}
+                                            label={type.name}
+                                            checked={selectedTypes.includes(type.id) && !selectedTypes.includes("tous")}
+                                            onChange={() => handleCheckboxChange(type.id)}
+                                            className="mb-2"
+                                        />
+                                    ))}
+                                </div>
+
+                                {Array.from({ length: Math.ceil((productTypes.length - 2) / 3) }).map((_, colIndex) => (
                                     <div key={colIndex} className="d-flex flex-column flex-shrink-0 w-50">
                                         {productTypes
-                                            .slice(colIndex * 3, colIndex * 3 + 3)
+                                            .slice(2 + colIndex * 3, 2 + colIndex * 3 + 3)
                                             .map((type) => (
                                                 <Form.Check
                                                     key={type.id}
                                                     type="checkbox"
                                                     id={`type-${type.id}`}
                                                     label={type.name}
-                                                    checked={selectedTypes.includes(type.id)}
+                                                    checked={selectedTypes.includes(type.id) && !selectedTypes.includes("tous")}
                                                     onChange={() => handleCheckboxChange(type.id)}
-                                                    className="mb-2 w-100"
+                                                    className="mb-2"
                                                 />
                                             ))}
                                     </div>
