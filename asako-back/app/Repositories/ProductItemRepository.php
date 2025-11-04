@@ -48,17 +48,29 @@ class productItemRepository
         })->whereNull('delete_at')->get();
     }
 
+    private function applyHtmlFreeSearch($query, $q)
+    {
+        $q = strtolower($q);
+
+        return $query->where(function ($sub) use ($q) {
+            $sub->whereRaw("LOWER(REGEXP_REPLACE(designation, '<[^>]*>', '')) LIKE ?", ["%{$q}%"])
+                ->orWhereRaw("LOWER(REGEXP_REPLACE(description, '<[^>]*>', '')) LIKE ?", ["%{$q}%"]);
+        });
+    }
+
     public function searchByProject($projectId, $q)
     {
+        if (is_null($q) || trim($q) === '') {
+        return $this->getByProject($projectId);
+        }
         return ProductItem::whereHas('product', function($query) use ($projectId) {
             $query->where('project_id', $projectId)
                     ->whereNull('delete_at');
         })
-        ->where(function($query) use ($q) {
-            $query->where('designation', 'LIKE', "%$q%")
-                    ->orWhere('description', 'LIKE', "%$q%");
-        })
         ->whereNull('delete_at')
+        ->tap(function ($query) use ($q) {
+                $this->applyHtmlFreeSearch($query, $q);
+            })
         ->get();
     }
 
@@ -84,10 +96,7 @@ class productItemRepository
             });
 
         if (!empty($texte)) {
-            $query->where(function ($q) use ($texte) {
-                $q->where('designation', 'LIKE', "%{$texte}%")
-                ->orWhere('description', 'LIKE', "%{$texte}%");
-            });
+            $this->applyHtmlFreeSearch($query, $texte);
         }
 
         if (!is_null($prixMin) && !is_null($prixMax)) {
