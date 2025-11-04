@@ -23,6 +23,7 @@ class UserCustom extends Model
         'contact',
         'adresse',
         'password',
+        'role',
         'custom_token',
         'custom_token_expires_at',
     ];
