@@ -47,7 +47,6 @@ const CatalogueLogin = ({ toggleForm, mailDefault, passwordDefautl }) => {
         try {
             setLoading(true);
             const success = await CataLogueService.login(formData.email, formData.password);
-            console.log(success);
             if (success) {
                 notifyService.success("Connexion réussie");
                 handleBack();

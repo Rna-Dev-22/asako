@@ -11,9 +11,10 @@ import "../../assets/styles/components/_searchproduct.scss"
 import ProductCardCustom from "components/product/ProductCardCustom";
 import "../../assets/styles/components/_catalogueView.scss";
 import { useHistory } from 'react-router-dom';
-import notifyService from "services/notifyService";
-import CataLogueService from "services/catalogueService";
 import { useCatalogue } from "routes/CatalogueContext";
+import PanierModal from "./PanierModal";
+import CataLogueService from "services/catalogueService";
+import notifyService from "services/notifyService";
 
 export default function CatalogueView({ idProjet, catalogueName }) {
     const [minPrice, setMinPrice] = useState("");
@@ -36,13 +37,19 @@ export default function CatalogueView({ idProjet, catalogueName }) {
     const [queryTypeProduct, setQueryTypeProduct] = useState("");
     let searchTimeout;
 
-    const [cartCount, setCartCount] = useState(3);
+    const [cartCount, setCartCount] = useState(0);
+    const [productCommande, setProductCommande] = useState([]);
 
     const [showFilters, setShowFilters] = useState(true);
     const [getProfil, seGetProfil] = useState(false);
     const [userData, setUserData] = useState(null);
 
     const history = useHistory();
+    const [showPanierModal, setShowPanierModal] = useState(false);
+
+    const handleClosePanierModal = () => setShowPanierModal(false);
+    const handleShowPanierModal = () => setShowPanierModal(true);
+
 
     useEffect(() => {
         const handleScroll = () => {
@@ -72,6 +79,31 @@ export default function CatalogueView({ idProjet, catalogueName }) {
         });
     }, [query, minPrice, maxPrice, selectedTypes]);
 
+    useEffect(() => {
+        const pendingCart = localStorage.getItem("pendingCart");
+
+        if (pendingCart) {
+            try {
+                const parsedCart = JSON.parse(pendingCart);
+                setProductCommande(parsedCart);
+
+                setCartCount(parsedCart.length);
+
+                localStorage.removeItem("pendingCart");
+
+                if (parsedCart.length > 0) {
+                    const token = localStorage.getItem("asakoCustomTokenId");
+                    if (token) {
+                        handleShowPanierModal();
+                    }
+                }
+
+            } catch (e) {
+                console.error("Erreur lors de la récupération du panier en attente:", e);
+                localStorage.removeItem("pendingCart");
+            }
+        }
+    }, []); 
 
     const fetchProducts = async () => {
         setLoading(true);
@@ -167,6 +199,50 @@ export default function CatalogueView({ idProjet, catalogueName }) {
     const clearSearch = () => {
         setQuery("");
         fetchFilteredProducts();
+    };
+
+    const fetchProfilPanier = async () => {
+        try {
+            const token = localStorage.getItem("asakoCustomTokenId");
+            if (token == "") {
+                notifyService.error("veillez connecter pour passer commande.");
+                localStorage.setItem(
+                    "pendingCart",
+                    JSON.stringify(productCommande)
+                );
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                history.push(`/catalogue-profil/Login`);
+                return false;
+            }
+            if (!token) {
+                notifyService.error("veillez connecter pour passer commande.");
+                localStorage.setItem(
+                    "pendingCart",
+                    JSON.stringify(productCommande)
+                );
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                history.push(`/catalogue-profil/Login`);
+                return false;
+            }
+            let response = await CataLogueService.profil(history.push);
+            setUserData(response.data.user);
+            seGetProfil(true);
+            return true;
+        } catch (err) {
+            console.error("Erreur fetchProfil:", err);
+            localStorage.setItem("pendingCart", JSON.stringify(productCommande));
+            seGetProfil(false);
+            setUserData(null);
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            return false;
+        }
+    };
+
+    const handelPanier = async () => {
+        const isAuthenticated = await fetchProfilPanier();
+        if (isAuthenticated) {
+            handleShowPanierModal();
+        }
     };
 
     const handleSearch = (value) => {
@@ -306,7 +382,10 @@ export default function CatalogueView({ idProjet, catalogueName }) {
                         </Button>
                     )}
 
-                    <Button className="asako-btn asako-btn-primary d-flex align-items-center justify-content-center position-relative btn-panier">
+                    <Button 
+                        className="asako-btn asako-btn-primary d-flex align-items-center justify-content-center position-relative btn-panier"
+                        onClick={handelPanier}
+                    >
                         <i className="bi bi-cart3 me-2" />
                         <span>Panier</span>
                         {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
@@ -384,13 +463,20 @@ export default function CatalogueView({ idProjet, catalogueName }) {
                                 {totalCount === 0 ? (
                                     <div className="alert alert-info no-product-message">Aucun produit trouvé.</div>
                                 ) : (
-                                    <div className="product-list-container">
-                                        {products.map((prod) => (
-                                            <div className="product-item" key={prod.id}>
-                                                <ProductCardCustom product={prod} />
-                                            </div>
-                                        ))}
-                                    </div>
+                        <div className="product-list-container">
+                            {products.map((prod) => (
+                                <div className="product-item" key={prod.id}>
+                                    <ProductCardCustom 
+                                        product={prod} 
+                                        setCartCount={setCartCount}
+                                        cartCount={cartCount}
+                                        setProductCommande={setProductCommande}
+                                        productCommande={productCommande}
+                                        key={prod.id}
+                                    />
+                                </div>
+                            ))}
+                        </div>
                                 )}
                             </>
                         )}
@@ -404,6 +490,18 @@ export default function CatalogueView({ idProjet, catalogueName }) {
                 idProjet={idProjet}
                 sethasActiveFilters={sethasActiveFilters}
             />
+
+            <PanierModal
+                show={showPanierModal}
+                handleClose={handleClosePanierModal}
+                productCommande={productCommande}
+                setProductCommande={setProductCommande}
+                loading={loading}
+                setLoading={setLoading}
+                setCartCount={setCartCount}
+                idProjet={idProjet}
+            />
+
         </div>
     );
 }

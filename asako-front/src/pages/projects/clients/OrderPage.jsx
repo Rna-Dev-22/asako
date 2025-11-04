@@ -29,6 +29,8 @@ const OrderPage = () => {
     const [taskPagination, setTaskPagination] = useState({});
     const [taskFilters, setTaskFilters] = useState({ page: 1, per_page: 10, search: '' });
     const [columnFilterOptions, setColumnFilterOptions] = useState([]);
+    const [customOrders, setCustomOrders] = useState([]);
+    const [allOrders, setAllOrders] = useState([]);
 
 
     // Fonctions d'aide (pour les deux tables)
@@ -55,6 +57,17 @@ const OrderPage = () => {
         fetchColumns();
     }, [projectId]);
 
+    const fetchOrderCustom = useCallback(async () => {
+        try {
+            const result = await orderService.getFilteredOrderByProject(projectId);
+            setCustomOrders(result.data || []);
+        } catch (error) {
+            console.error("Erreur lors de la récupération des commandes custom :", error);
+            setCustomOrders([]);
+        }
+    }, [projectId]);
+
+
 
    const fetchTaskCardOrders = useCallback(async () => {
         setIsLoading(true); 
@@ -71,8 +84,41 @@ const OrderPage = () => {
     }, [projectId, taskFilters]); 
 
     useEffect(() => {
-        fetchTaskCardOrders();
-    }, [projectId, taskFilters, fetchTaskCardOrders]);
+        const fetchAllOrders = async () => {
+            setIsLoading(true);
+            try {
+                const [taskResult, customResult] = await Promise.all([
+                    orderService.getFilteredTaskCardOrders(projectId, taskFilters),
+                    orderService.getFilteredOrderByProject(projectId),
+                ]);
+
+                const taskOrders = (taskResult?.data || []).map(o => ({
+                    ...o,
+                    quantite: o.quantite ?? '-',
+                    source: "task",
+                }));
+
+                const customOrders = (customResult?.data || []).map(o => ({
+                    ...o,
+                    task_column_title: "Non liée à une tâche",
+                    task_card_id: null,
+                    source: "custom",
+                }));
+
+                const combined = [...taskOrders, ...customOrders];
+                setAllOrders(combined);
+                setTaskPagination(taskResult);
+            } catch (err) {
+                console.error("Erreur lors du chargement combiné :", err);
+                setAllOrders([]);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchAllOrders();
+    }, [projectId, taskFilters]);
+
     
     const goToTaskCard = (cardId) => {
         history.push(`/projects/${projectId}/tasks#card-${cardId}`);
@@ -132,7 +178,7 @@ const OrderPage = () => {
                 </Card.Header>
                 <Card.Body>
                     <Table hover responsive className="task-order-table">
-                           <thead>
+                        <thead>
                             <tr>
                                 <th>Client</th>
                                 <th>Numéro</th>
@@ -142,31 +188,25 @@ const OrderPage = () => {
                                 <th>Colonne tâche</th>
                                 <th>Lien tâche</th>
                                 <th className="text-end">Prix (Ar)</th>
+                                <th className="text-center">Quantité</th>
                                 <th className="text-center">Payé</th>
-                                <th>Actions</th> 
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             {isLoading ? (
                                 <tr>
-                                    <td colSpan={9} className="text-center">
-                                        <div className="d-flex justify-content-center align-items-center py-4">
-                                            <div className="spinner-border text-primary" role="status">
-                                                <span className="visually-hidden"></span>
-                                            </div>
-                                        </div>
-                                    </td>
+                                    <td colSpan={11} className="text-center">Chargement...</td>
                                 </tr>
-                            ) : taskCardOrders.length === 0 ? (
+                            ) : allOrders.length === 0 ? (
                                 <tr>
-                                    <td colSpan={9} className="text-center text-muted no-data-message">
-                                        Aucune commande liée à une tâche trouvée.
-                                    </td>
+                                    <td colSpan={11} className="text-center text-muted">Aucune commande trouvée.</td>
                                 </tr>
                             ) : (
-                                taskCardOrders.map((order) => (
+                                allOrders.map((order) => (
                                     <tr key={order.id}>
                                         <td>
+                                            
                                             <OverlayTrigger
                                                 placement="bottom"
                                                 delay={{ show: 250, hide: 400 }}
@@ -184,56 +224,29 @@ const OrderPage = () => {
                                                 </span>
                                             </OverlayTrigger>
                                         </td>
-                                        <td className="contact-number-cell text-dark">
-                                            {order.contact_number || 'N/A'}
-                                        </td>
-                                        <td>
-                                            {order.delivery_date
-                                                ? (() => {
-                                                    const date = new Date(order.delivery_date);
-                                                    const day = date.getDate();
-                                                    const month = date.toLocaleString('fr-FR', { month: 'long' });
-                                                    const year = date.getFullYear();
-                                                    const monthCapitalized = month.charAt(0).toUpperCase() + month.slice(1);
-                                                    return `${day} ${monthCapitalized} ${year}`;
-                                                })()
-                                            : 'N/A'}
-                                        </td>
+                                        <td>{order.contact_number || 'N/A'}</td>
+                                        <td>{order.delivery_date || 'N/A'}</td>
                                         <td>{order.delivery_location || 'N/A'}</td>
                                         <td>{order.product_type || 'N/A'}</td>
-                                        <td>
-                                            <OverlayTrigger
-                                                placement="bottom"
-                                                delay={{ show: 250, hide: 100 }}
-                                                overlay={<Tooltip>{order.task_column_title || 'Non renseigné'}</Tooltip>}
-                                            >
-                                            <div className="task-column-value-container">
-                                            <Badge bg="secondary" className="task-column-badge">
-                                                {order.task_column_title || 'Non renseigné'}
-                                            </Badge>
-                                            </div>
-                                            </OverlayTrigger>
-                                        </td>
-                                        <td>
-                                            <Badge
-                                                onClick={() => goToTaskCard(order.task_card_id)}
-                                                className="task-link-badge pointer"
-                                            >
-                                                Voir Tâche #{order.task_card_id} 
-                                            </Badge>
-                                        </td>
-                                        <td className="text-end fw-bold">{formatMGA(order.price || 0)}</td> 
+                                        <td>{order.task_column_title || 'Non liée'}</td>
                                         <td className="text-center">
-                                            <Badge
-                                                pill
-                                                bg={order.is_paid ? 'success' : 'warning'}
-                                                className="paid-status-badge pointer"
-                                            >
+                                            {order.task_card_id ? (
+                                                <Badge onClick={() => goToTaskCard(order.task_card_id)} className="pointer">
+                                                    Voir tâche #{order.task_card_id}
+                                                </Badge>
+                                            ) : (
+                                                <span className="text-muted">-</span>
+                                            )}
+                                        </td>
+                                        <td className="text-end fw-bold">{formatMGA(order.price || 0)}</td>
+                                        <td className="text-center">{order.quantite || '-'}</td>
+                                        <td className="text-center">
+                                            <Badge pill bg={order.is_paid ? 'success' : 'warning'}>
                                                 {order.is_paid ? 'Payé' : 'Non Payé'}
                                             </Badge>
                                         </td>
                                         <td className="text-center">
-                                           <i
+                                            <i
                                                 className="bi bi-pencil-square edit-icon"
                                                 title="Modifier la commande"
                                                 onClick={() => handleEditOrder(order)}
@@ -245,7 +258,7 @@ const OrderPage = () => {
                         </tbody>
                     </Table>
                     {taskCardOrders.length > 0 && (
-                         <AsakoPagination 
+                        <AsakoPagination 
                             pagination={taskPagination} 
                             page={taskFilters.page} 
                             setPage={(p) => setTaskFilters({ ...taskFilters, page: p })} 

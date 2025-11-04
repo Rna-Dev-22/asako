@@ -32,6 +32,7 @@ use App\Http\Controllers\ShopClientController;
 use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\TaskCardOrderController;
 use App\Http\Controllers\UserCustomAuthController;
+use App\Http\Controllers\OrderCustomController;
 
 /*
 |--------------------------------------------------------------------------
@@ -53,6 +54,7 @@ Route::middleware('auth:api')->prefix('v1/projects/{project}')->group(function (
     Route::patch('task-card-orders/{taskCardOrder}', [TaskCardOrderController::class, 'update']);
     Route::get('task-card-orders/by-card/{taskCardId}', [TaskCardOrderController::class, 'showByTaskCardId']);
     Route::delete('task-card-orders/{taskCardId}', [TaskCardOrderController::class, 'destroy']); 
+    Route::get('/orders', [OrderCustomController::class, 'index']);
 });
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
@@ -91,6 +93,7 @@ Route::prefix('/auth-custom')->group(function () {
 Route::middleware(['auth.custom'])->group(function () {
     Route::post('/logout', [UserCustomAuthController::class, 'logout']); 
     Route::get('/profile', [UserCustomAuthController::class, 'profile']); 
+    Route::post('/{projectId}/orders', [OrderCustomController::class, 'store']);
 });
 
 Route::group([

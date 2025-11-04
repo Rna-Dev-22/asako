@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class OrderCustom extends Model
+{
+    protected $table = 'task_card_orders';
+
+    protected $fillable = [
+        'task_card_id',
+        'task_column_id',
+        'project_id',
+        'client_name',
+        'contact_number',
+        'delivery_date',
+        'delivery_location',
+        'product_type',
+        'price',
+        'quantite',
+        'is_paid',
+        'client_id',
+        'custom_id',
+    ];
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
+    public function customUser()
+    {
+        return $this->belongsTo(User::class, 'custom_id');
+    }
+}
