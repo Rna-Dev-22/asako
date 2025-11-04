@@ -6,6 +6,8 @@ import { Spinner } from 'react-bootstrap';
 import CataLogueService from 'services/catalogueService';
 import { useHistory } from 'react-router-dom/cjs/react-router-dom.min';
 import notifyService from 'services/notifyService';
+import "../../assets/styles/components/_paniermodal.scss";
+import { formatMGA2 } from 'utils/formatMGA2';
 
 export default function PanierModal({
     show,
@@ -18,6 +20,7 @@ export default function PanierModal({
     const [quantities, setQuantities] = useState({});
     const [nomProduits, setNomProduits] = useState({});
     const [loadingAll, setLoadingAll] = useState(false);
+    const [loadingDelete, setLoadingDelete] = useState(false);
     const [loadingOne, setLoadingOne] = useState({});
     const [userData, setUserData] = useState(null);
     const history = useHistory();
@@ -119,6 +122,14 @@ export default function PanierModal({
         }
     };
 
+    const viderPanier = () => {
+        setLoadingDelete(true);
+        setProductCommande([]);
+        setCartCount(0);
+        notifyService.success("Panier vidé avec succès");
+        setLoadingDelete(false);
+    };
+
     return (
         <Modal show={show} onHide={handleClose} size="lg" centered>
             <Modal.Header className="text-white">
@@ -129,17 +140,17 @@ export default function PanierModal({
                 {productCommande.length === 0 ? (
                     <p className="text-center">Votre panier est vide.</p>
                 ) : (
-                    <Table striped bordered hover responsive>
+                    <Table striped bordered hover responsive className='table-numbers-panier'>
                         <thead>
                             <tr>
                                 <th>Produit</th>
                                 <th>Designation</th>
-                                <th className="text-end">Prix </th>
-                                <th className="text-end">Tva</th>
-                                <th className="text-center">Prix unitaire</th>
-                                <th className="text-center">Quantité</th>
-                                <th className="text-end">Sous-Total</th>
-                                <th className="text-center">Action</th>
+                                <th className="text-end">Prix(Ar)</th>
+                                <th className="text-end">TVA(%)</th>
+                                <th className="text-end">Prix unitaire(Ar)</th>
+                                <th >Quantité</th>
+                                <th className="text-end">Sous-Total(Ar)</th>
+                                <th className="text-end">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -150,19 +161,17 @@ export default function PanierModal({
                                         {utilService.stripHTML(product.designation)}
                                     </td>
                                     <td className="text-end">
-                                        {(parseFloat(product.prix_vente) || 0).toFixed(2)} Ar
+                                        {formatMGA2((parseFloat(product.prix_vente) || 0).toFixed(2))} 
                                     </td>
                                     <td className="text-end">
-                                        {(
-                                            ((parseFloat(product.tva) || 0) / 100) * (parseFloat(product.prix_vente) || 0)
-                                        ).toFixed(2)} Ar
+                                        {parseFloat(product.tva).toFixed(2)} 
                                     </td>
 
                                     <td className="text-end">
-                                        {(
+                                        {formatMGA2((
                                             (parseFloat(product.prix_vente) || 0) +
                                             ((parseFloat(product.tva) || 0) / 100) * (parseFloat(product.prix_vente) || 0)
-                                        ).toFixed(2)} Ar
+                                        ).toFixed(2))} 
                                     </td>
 
                                     <td>
@@ -176,13 +185,13 @@ export default function PanierModal({
                                             />
                                         </InputGroup>
                                     </td>
-                                    <td className="text-end fw-bold">
-                                        {((parseFloat(
+                                    <td className="text-end">
+                                        {formatMGA2(((parseFloat(
                                             (
                                                 (parseFloat(product.prix_vente) || 0) +
                                                 ((parseFloat(product.tva) || 0) / 100) * (parseFloat(product.prix_vente) || 0)
                                             )
-                                        ) || 0) * (parseInt(product.nombre, 10) || 1)).toFixed(2)} Ar
+                                        ) || 0) * (parseInt(product.nombre, 10) || 1)).toFixed(2))} 
                                     </td>
                                     <td className="text-center">
                                         <Button
@@ -198,7 +207,7 @@ export default function PanierModal({
                                                     <Spinner animation="border" size="sm" /> En cours...
                                                 </>
                                             ) : (
-                                                "Enlever du panier"
+                                                <i className="bi bi-trash-fill"></i>
                                             )}
                                         </Button>
                                     </td>
@@ -207,9 +216,26 @@ export default function PanierModal({
                         </tbody>
                         <tfoot>
                             <tr>
-                                <th colSpan="6" className="text-end">Total Global:</th>
-                                <th className="text-end">{totalPrix} Ar</th>
-                                <th></th>
+                                <th colSpan="6" className="text-end">Total (Ar):</th>
+                                <th className="text-end">{formatMGA2(totalPrix)} </th>
+                                    <th>
+                                        <Button
+                                            className="asako-btn asako-btn-danger"
+                                            variant="success"
+                                            size="sm"
+                                            onClick={() => viderPanier()}
+                                            title="Vider le panier"
+                                            disabled={loadingDelete||loadingAll}
+                                        >
+                                            { loadingDelete || loadingAll ? (
+                                                <>
+                                                    <Spinner animation="border" size="sm" /> En cours...
+                                                </>
+                                            ) : (
+                                                "Vider le panier"
+                                            )}
+                                        </Button>
+                                </th>
                             </tr>
                         </tfoot>
                     </Table>
