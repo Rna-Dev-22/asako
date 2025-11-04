@@ -94,6 +94,8 @@ class UserRepository
             throw new UserExistException();
         }
         $data['password'] = isset($data['password']) ? Hash::make($data['password']) : null;
+        $role = 'admin';
+        $data['role'] = $role;
         return $this->model->create($data);
     }
 
