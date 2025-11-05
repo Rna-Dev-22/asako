@@ -30,6 +30,6 @@ class UpdateCustomToCustomer extends Migration
     {
         DB::table('users')
             ->where('role', User::ROLE_CUSTOMER)
-            ->update(['role' => 'custome']);
+            ->update(['role' => 'custom']);
     }
 }
