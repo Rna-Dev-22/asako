@@ -14,7 +14,6 @@
     td:nth-child(1),
     td:nth-child(2),
     td:nth-child(8),
-    th:nth-child(1),
     th:nth-child(3),
     th:nth-child(8) {
         text-align: center !important;
@@ -22,5 +21,21 @@
 
     td:nth-child(6) {
         text-align: center !important;
+    }
+
+
+    th:nth-child(1){
+        text-align:right !important;
+    }
+}
+
+.icon-trash-panier {
+    font-size: 1.8rem; 
+    cursor: pointer;
+    transition: transform 0.2s ease, color 0.2s ease;
+
+    &:hover {
+        transform: scale(1.2);
+        color: var(--danger-color); 
     }
 }
