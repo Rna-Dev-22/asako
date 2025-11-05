@@ -10,6 +10,8 @@ import CashMovementDashboard from "components/projects/cashing/CashMovementDashb
 import CashRegisterFlow from "components/projects/cashing/CashRegisterFlow.jsx";
 import CashMovementModalBilletage from "./CashMovementModalBilletage.jsx";
 import CashMovementModalFilter from "./CashMovementModalFilter.jsx";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faTimes, faSearch } from "@fortawesome/free-solid-svg-icons";
 import "../../../assets/css/projects/cashing/cash-movement-page.scss";
 
 const CashMovement = () => {
@@ -21,10 +23,10 @@ const CashMovement = () => {
     const [showBilletageModal, setShowBilletageModal] = useState(false);
     const [showFilterModal, setShowFilterModal] = useState(false);
     const { projectType, getProjectType } = useProfil();
-    const [designsearch, setdesignsearch] = useState("");
     const FORMATION = 1;
     const debounceRef = useRef(null);
     const [loadingspinner, setLoadingspinner] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
     const [pagination, setPagination] = useState({
         per_page: 1,
         total: 0,
@@ -37,21 +39,40 @@ const CashMovement = () => {
         cash_registers: [],
         cash_movements_types: []
     });
-    const [filterOptions, setFilterOptions] = useState({});
+    const [filterOptions, setFilterOptions] = useState({
+        cash_registers: [],
+        cash_movements_types: []
+    });
+    // DÉFINI L'ÉTAT INITIAL DES FILTRES 
+    const initialFiltersState = {
+        start_date: "",
+        end_date: "",
+        cash_registers: [],
+        cash_movements_types: [],
+        product: ""
+    };
+
+    const initialSelectedFiltersState = {
+        cash_registers: [],
+        cash_movements_types: [],
+    };
     const [filters, setFilters] = useState({
         start_date: "",
         end_date: "",
         cash_registers: [],
         cash_movements_types: [],
-        product: designsearch
+        product: "",
+        initialFiltersState
     });
 
     const [selectedFilters, setSelectedFilters] = useState({
         cash_registers: [],
         cash_movements_types: [],
+        initialSelectedFiltersState
     });
-    const [admin, setAdmin] = useState(false);
 
+    const [admin, setAdmin] = useState(false);
+    const [products, setProducts] = useState([]);
     useEffect(() => {
         isAdmin(projectId)
             .then(result => setAdmin(result))
@@ -79,15 +100,18 @@ const CashMovement = () => {
     }, []);
 
     const loadData = useCallback(() => {
+        setIsLoading(true);
         cashingService.getCashMovementFilteredByProject(projectId, filters, page)
             .then(result => {
                 setCashMovements(result.data);
                 setPagination(result);
             })
-            .catch(error => console.error('Error fetching cash movements:', error));
+            .catch(error => console.error('Error fetching cash movements:', error))
+            .finally(() => setIsLoading(false));
     }, [projectId, filters, page]);
 
-    const loadOptions = useCallback(() => {
+    // Chargement initial des options - UNE SEULE FOIS
+    useEffect(() => {
         cashingService.getCashMovementsOptionsByProject(projectId)
             .then(result => {
                 setOptions({
@@ -97,16 +121,21 @@ const CashMovement = () => {
                     cash_movements_types: result.cash_movements_types,
                 });
                 setFilterOptions({
-                    cash_registers: result.cash_registers.map(cashRegister => ({ label: cashRegister.name, value: cashRegister.id })),
-                    cash_movements_types: result.cash_movements_types.map(cashMovementType => ({ label: cashMovementType.name, value: cashMovementType.id }))
+                    cash_registers: result.cash_registers.map(cashRegister => ({ 
+                        label: cashRegister.name, 
+                        value: cashRegister.id 
+                    })),
+                    cash_movements_types: result.cash_movements_types.map(cashMovementType => ({ 
+                        label: cashMovementType.name, 
+                        value: cashMovementType.id 
+                    }))
                 });
             })
             .catch(error => console.error(error));
     }, [projectId]);
 
-    const [products, setProducts] = useState([]);
-
-    const loadProducts = useCallback(() => {
+    // Chargement initial des produits - UNE SEULE FOIS
+    useEffect(() => {
         cashingService.getAllDesignation(projectId)
             .then(result => {
                 setProducts(result);
@@ -114,45 +143,49 @@ const CashMovement = () => {
             .catch(error => console.error(error));
     }, [projectId]);
 
-    useEffect(() => {
-        loadOptions();
-        loadProducts();
-    }, [projectId, loadOptions, loadProducts]);
-
+    // Chargement des données quand filters ou page changent
     useEffect(() => {
         loadData();
-    }, [projectId, page, loadData]);
+    }, [projectId, filters, page]);
 
     const handleDesignationChange = useCallback((e) => {
         const value = e.target.value;
         setFilters(prev => ({ ...prev, product: value }));
-        setdesignsearch(value);
+        
         if (debounceRef.current) {
             clearTimeout(debounceRef.current);
-            setLoadingspinner(true);
         }
+        setLoadingspinner(true);
+        
         debounceRef.current = setTimeout(() => {
-            loadData();
             setLoadingspinner(false);
-        }, 800);
-    }, [loadData]);
+        }, 500);
+    }, []);
 
     const handleResetdesign = useCallback(() => {
         setFilters(prev => ({ ...prev, product: "" }));
-        setdesignsearch("");
         setLoadingspinner(false);
-        if (debounceRef.current) clearTimeout(debounceRef.current);
-        loadData();
-    }, [loadData]);
+        if (debounceRef.current) {
+            clearTimeout(debounceRef.current);
+        }
+    }, []);
 
     const handleFilter = useCallback((event) => {
         event.preventDefault();
-        loadData();
-    }, [loadData]);
+        setPage(1);
+    }, []);
 
-    const redirectToParameter = () => {
+    // POUR EFFACER LES FILTRES
+    const handleClearFilters = useCallback(() => {
+        setFilters(initialFiltersState);
+        setSelectedFilters(initialSelectedFiltersState);
+        setPage(1); 
+        setShowFilterModal(false);
+    }, []);
+
+    const redirectToParameter = useCallback(() => {
         history.push('parameters');
-    }
+    }, [history]);
 
     useEffect(() => {
         if (!projectType) {
@@ -160,15 +193,15 @@ const CashMovement = () => {
         }
     }, [projectType, getProjectType]);
 
-    const redirectToCashParameters = () => {
+    const redirectToCashParameters = useCallback(() => {
         history.push(`/projects/${projectId}/cash-movements/parameters`);
-    };
+    }, [history, projectId]);
 
-    // Mémorisation des options de filtre
-    const memorizedFilterOptions = useMemo(() => filterOptions, [filterOptions]);
-
-    // Limitation des produits à 200 pour améliorer les performances
-    const limitedProducts = useMemo(() => products.slice(0, 200), [products]);
+    // Mémorisation stricte des options
+    const memorizedFilterOptions = useMemo(() => ({
+        cash_registers: filterOptions.cash_registers || [],
+        cash_movements_types: filterOptions.cash_movements_types || []
+    }), [filterOptions.cash_registers, filterOptions.cash_movements_types]);
 
     const hideSupplierColumn = projectType === FORMATION;
     const isFormationProject = projectType === FORMATION;
@@ -208,84 +241,126 @@ const CashMovement = () => {
             <Card className="cash-movement__card">
                 <Card.Body className="body">
                     <Card.Title>
-                        <h4 className="semi-bold">Mouvement de Caisse</h4>
+                        <Row className="justify-content-between align-items-center">
+                            <Col md="auto">
+                                <h4 className="semi-bold">Mouvement de Caisse</h4>
+                            </Col>
+                            <Col md="5">
+                                <div className="input-group">
+                                    <input
+                                        list="designationList"
+                                        id="designation"
+                                        name="product"
+                                        placeholder="Chercher une désignation..."
+                                        value={filters.product || ""}
+                                        onChange={handleDesignationChange}
+                                        className="form-control filter-search-input"
+                                    />
+
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-secondary filter-search-button"
+                                        onClick={filters.product ? handleResetdesign : undefined}
+                                    >
+                                        {loadingspinner ? (
+                                            <Spinner animation="border" size="sm" />
+                                        ) : filters.product ? (
+                                            <FontAwesomeIcon icon={faTimes} />
+                                        ) : (
+                                            <FontAwesomeIcon icon={faSearch} />
+                                        )}
+                                    </button>
+
+                                    <datalist id="designationList">
+                                        {products.map((p, idx) => (
+                                            <option key={idx} value={p} />
+                                        ))}
+                                    </datalist>
+                                </div>
+                            </Col>
+                            <Col md="auto">
+                                <button
+                                    className="asako-btn asako-btn-primary"
+                                    onClick={() => setShowFilterModal(true)}
+                                >
+                                    <i className="bi bi-funnel-fill mr-2"></i>
+                                    Filtres avancés
+                                </button>
+                            </Col>
+                        </Row>
                     </Card.Title>
-                    <div className="d-flex justify-content-between align-items-center">
-                        <ul>
-                            <li><strong>Qte: </strong>Quantité</li>
-                            <li><strong>PU: </strong>Prix Unitaire ( en Ariary )</li>
-                            {(options.cash_movements_types.length === 0) &&
-                                <li>
-                                    Aucun type de mouvement n'est encore enregistrée.
-                                    Veuillez en créer dans <em onClick={() => redirectToParameter()}>paramétrage caisse</em>
-                                </li>
-                            }
-                            {(options.cash_registers.length === 0) &&
-                                <li>
-                                    Aucune caisse n'est encore enregistrée.
-                                    Veuillez en créer dans <em onClick={() => redirectToParameter()}>paramétrage caisse</em>
-                                </li>
-                            }
-                        </ul>
-                        <div className="mb-4">
-                            <button
-                                className="asako-btn asako-btn-primary"
-                                onClick={() => setShowFilterModal(true)}
-                            >
-                                <i className="bi bi-funnel-fill me-2"></i>
-                                Filtres avancés
-                            </button>
+                    <ul>
+                        <li><strong>Qte: </strong>Quantité</li>
+                        <li><strong>PU: </strong>Prix Unitaire ( en Ariary )</li>
+                        {(options.cash_movements_types.length === 0) &&
+                            <li>
+                                Aucun type de mouvement n'est encore enregistrée.
+                                Veuillez en créer dans <em onClick={redirectToParameter} style={{ color: '#3498db', cursor: 'pointer' }}>paramétrage caisse</em>
+                            </li>
+                        }
+                        {(options.cash_registers.length === 0) &&
+                            <li>
+                                Aucune caisse n'est encore enregistrée.
+                                Veuillez en créer dans <em onClick={redirectToParameter} style={{ color: '#3498db', cursor: 'pointer' }}>paramétrage caisse</em>
+                            </li>
+                        }
+                    </ul>
+
+                    {isLoading ? (
+                        <div className="text-center py-5">
+                            <Spinner animation="border" variant="primary" size="lg" />
+                            <p className="mt-3">Chargement en cours...</p>
                         </div>
-                    </div>
-                    <Table bordered striped className="cash-movement__table">
-                        <thead>
-                            <tr>
-                                <th className="movement_date">Date</th>
-                                <th className="responsable">Responsable</th>
-                                <th className="cash_register">Caisse</th>
-                                <th className="type">Type</th>
-                                <th className={`product ${isFormationProject ? 'product-wide' : ''}`}>Désignation</th>
-                                {!hideSupplierColumn && <th>Fournisseur</th>}
-                                <th className="quantity">Qte</th>
-                                <th className="unit_price">PU</th>
-                                <th className="total_inflow">Entrée totale</th>
-                                <th className="total_outflow">Sortie totale</th>
-                                {admin &&
-                                    <th>Action</th>
-                                }
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {admin &&
-                                <>
-                                    <tr className="input-line">
-                                        <AddCashMovementLine
-                                            options={options}
-                                            loadData={loadData}
-                                            hideSupplierColumn={hideSupplierColumn}
-                                        />
+                    ) : (
+                        <>
+                            <Table bordered striped className="cash-movement__table">
+                                <thead>
+                                    <tr>
+                                        <th className="movement_date">Date</th>
+                                        <th className="responsable">Responsable</th>
+                                        <th className="cash_register">Caisse</th>
+                                        <th className="type">Type</th>
+                                        <th className={`product ${isFormationProject ? 'product-wide' : ''}`}>Désignation</th>
+                                        {!hideSupplierColumn && <th>Fournisseur</th>}
+                                        <th className="quantity">Qte</th>
+                                        <th className="unit_price">PU</th>
+                                        <th className="total_inflow">Entrée totale</th>
+                                        <th className="total_outflow">Sortie totale</th>
+                                        {admin && <th>Action</th>}
                                     </tr>
-                                    {cashMovements.length === 0 && (
+                                </thead>
+                                <tbody>
+                                    {admin &&
+                                        <tr className="input-line">
+                                            <AddCashMovementLine
+                                                options={options}
+                                                loadData={loadData}
+                                                hideSupplierColumn={hideSupplierColumn}
+                                            />
+                                        </tr>
+                                    }
+                                    {cashMovements.length === 0 ? (
                                         <tr>
-                                            <td colSpan={hideSupplierColumn ? 10 : 11}>
+                                            <td colSpan={hideSupplierColumn ? 10 : 11} style={{ textAlign: 'center' }}>
                                                 Aucun mouvement
                                             </td>
                                         </tr>
+                                    ) : (
+                                        cashMovements.map((cashMovement) => (
+                                            <CashMovementLine
+                                                key={cashMovement.id}
+                                                cashMovement={cashMovement}
+                                                options={options}
+                                                loadData={loadData}
+                                                hideSupplierColumn={hideSupplierColumn}
+                                            />
+                                        ))
                                     )}
-                                </>
-                            }
-                            {cashMovements.map((cashMovement) => (
-                                <CashMovementLine
-                                    key={cashMovement.id}
-                                    cashMovement={cashMovement}
-                                    options={options}
-                                    loadData={loadData}
-                                    hideSupplierColumn={hideSupplierColumn}
-                                />
-                            ))}
-                        </tbody>
-                    </Table>
-                    <AsakoPagination page={page} setPage={setPage} pagination={pagination} />
+                                </tbody>
+                            </Table>
+                            <AsakoPagination page={page} setPage={setPage} pagination={pagination} />
+                        </>
+                    )}
                 </Card.Body>
             </Card>
 
@@ -302,13 +377,10 @@ const CashMovement = () => {
                 filters={filters}
                 selectedFilters={selectedFilters}
                 filterOptions={memorizedFilterOptions}
-                products={limitedProducts}
-                loadingspinner={loadingspinner}
                 handleChangeFilter={handleChangeFilter}
                 handleChangeMultipleFilter={handleChangeMultipleFilter}
-                handleDesignationChange={handleDesignationChange}
-                handleResetdesign={handleResetdesign}
                 handleFilter={handleFilter}
+                handleClearFilters={handleClearFilters}
             />
         </>
     );

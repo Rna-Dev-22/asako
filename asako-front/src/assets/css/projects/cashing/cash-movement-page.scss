@@ -178,3 +178,13 @@
         background-color: (var(--primary-color-disabled));
     }
 }
+
+.filter-search-input{
+    border-right: unset !important;
+    border-radius: 25px 0 0 25px !important;
+}
+
+.filter-search-button{
+    border-left: unset !important;
+    border-radius: 0 25px 25px 0 !important;
+}
