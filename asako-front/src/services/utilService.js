@@ -58,8 +58,12 @@ const utilService = {
         const parser = new DOMParser();
         const doc = parser.parseFromString(htmlString, 'text/html');
         return doc.body.textContent || "";
+    },
+
+    pluralize : (array, word) => {
+        if (!Array.isArray(array)) return word;
+        return array.length > 1 ? `${word}s` : word;
     }
-    
 }
 
 export default utilService;
