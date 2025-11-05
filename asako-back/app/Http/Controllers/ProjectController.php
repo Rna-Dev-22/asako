@@ -11,6 +11,7 @@ use App\Services\ProjectService;
 use Illuminate\Http\JsonResponse;
 use App\Models\Project;
 use Illuminate\Validation\Rule;
+use App\Exceptions\UserExistException;
 
 class ProjectController extends ConnectedController
 {
@@ -176,6 +177,14 @@ class ProjectController extends ConnectedController
             $this->projectService->addMember($member, $projectId, $sendEmail);
 
             return response()->json();
+
+        } catch (UserExistException $e) {
+            return response()->json([
+                'errors' => [
+                    'general' => $e->getMessage()
+                ]
+            ], 409);
+
         } catch (\Exception $e) {
             return response()->json([$e->getMessage()], 500);
         }
