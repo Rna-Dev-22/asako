@@ -1,4 +1,4 @@
-export function formatMGA2 (number) {
+export function formatMgaFloat (number) {
     const data = Number(number) || 0;
 
     const formattedPrice = data
