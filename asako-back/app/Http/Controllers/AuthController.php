@@ -72,7 +72,7 @@ class AuthController extends Controller
         }
         
         if (! $token = auth()->attempt($credentials)) {
-            return response()->json(['error' => 'Information de connection erronée'], 401);
+            return response()->json(['error' => 'Veuillez verifier votre mot de passe'], 401);
         }
 
         if ($user->role !== User::ROLE_ADMIN) {
