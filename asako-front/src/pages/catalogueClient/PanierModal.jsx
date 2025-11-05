@@ -7,7 +7,7 @@ import CataLogueService from 'services/catalogueService';
 import { useHistory } from 'react-router-dom/cjs/react-router-dom.min';
 import notifyService from 'services/notifyService';
 import "../../assets/styles/components/_paniermodal.scss";
-import { formatMGA2 } from 'utils/formatMGA2';
+import { formatMgaFloat } from 'utils/formatMGA2';
 
 export default function PanierModal({
     show,
@@ -145,11 +145,11 @@ export default function PanierModal({
                             <tr>
                                 <th>Produit</th>
                                 <th>Designation</th>
-                                <th className="text-end">Prix(Ar)</th>
-                                <th className="text-end">TVA(%)</th>
-                                <th className="text-end">Prix unitaire(Ar)</th>
+                                <th className="text-end">Prix (Ar)</th>
+                                <th className="text-end">TVA (%)</th>
+                                <th className="text-end">Prix unitaire (Ar)</th>
                                 <th >Quantité</th>
-                                <th className="text-end">Sous-Total(Ar)</th>
+                                <th className="text-end">Sous-Total (Ar)</th>
                                 <th className="text-end">Action</th>
                             </tr>
                         </thead>
@@ -161,14 +161,14 @@ export default function PanierModal({
                                         {utilService.stripHTML(product.designation)}
                                     </td>
                                     <td className="text-end">
-                                        {formatMGA2((parseFloat(product.prix_vente) || 0).toFixed(2))} 
+                                        {formatMgaFloat((parseFloat(product.prix_vente) || 0).toFixed(2))} 
                                     </td>
                                     <td className="text-end">
                                         {parseFloat(product.tva).toFixed(2)} 
                                     </td>
 
                                     <td className="text-end">
-                                        {formatMGA2((
+                                        {formatMgaFloat((
                                             (parseFloat(product.prix_vente) || 0) +
                                             ((parseFloat(product.tva) || 0) / 100) * (parseFloat(product.prix_vente) || 0)
                                         ).toFixed(2))} 
@@ -186,7 +186,7 @@ export default function PanierModal({
                                         </InputGroup>
                                     </td>
                                     <td className="text-end">
-                                        {formatMGA2(((parseFloat(
+                                        {formatMgaFloat(((parseFloat(
                                             (
                                                 (parseFloat(product.prix_vente) || 0) +
                                                 ((parseFloat(product.tva) || 0) / 100) * (parseFloat(product.prix_vente) || 0)
@@ -217,7 +217,7 @@ export default function PanierModal({
                         <tfoot>
                             <tr>
                                 <th colSpan="6" className="text-end">Total (Ar):</th>
-                                <th className="text-end">{formatMGA2(totalPrix)} </th>
+                                <th className="text-end">{formatMgaFloat(totalPrix)} </th>
                                     <th>
                                         <Button
                                             className="asako-btn asako-btn-danger"
