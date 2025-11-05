@@ -68,11 +68,11 @@ class AuthController extends Controller
 
         $user = $this->userService->getUserByMail($credentials['mail']);
         if (!$user) {
-            return response()->json(['error' => 'Ce mail ne possède pas encore de compte'], 402);
+            return response()->json(['error' => 'Cet email ne possède pas encore de compte'], 402);
         }
         
         if (! $token = auth()->attempt($credentials)) {
-            return response()->json(['error' => 'Information de connection erronée'], 401);
+            return response()->json(['error' => 'Veuillez vérifier votre mot de passe'], 401);
         }
 
         if ($user->role !== User::ROLE_ADMIN) {

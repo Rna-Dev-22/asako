@@ -39,7 +39,7 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
         const key = id.replace('register-', '');
         if (key === 'contact') {
             if (!utilService.validatePhoneNumberInput(value)) {
-                setErrorMessage("veiller introduire du contact valide.");
+                setErrorMessage("Veuillez introduire un contact valide.");
                 return;
             }
         }
@@ -60,7 +60,7 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
         }
 
         if ((formData.password.length) < maxPassWord) {
-            setErrorMessage('le mot de passe doit contenir au moins 6 caractères.')
+            setErrorMessage('Le mot de passe doit contenir au moins 6 caractères.')
             return;
         }
 
@@ -108,7 +108,7 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
 
         } catch (error) {
             console.error("❌ Erreur API :", error);
-            const message = error.response?.data?.message || "Ce mail possède déjà un compte.";
+            const message = error.response?.data?.message || "Cet email possède déjà un compte.";
             setErrorMessage(message);
         } finally {
             setLoading(false)
