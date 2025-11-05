@@ -39,7 +39,7 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
         const key = id.replace('register-', '');
         if (key === 'contact') {
             if (!utilService.validatePhoneNumberInput(value)) {
-                setErrorMessage("Veuillez introduire du contact valide.");
+                setErrorMessage("Veuillez introduire un contact valide.");
                 return;
             }
         }
@@ -108,7 +108,7 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
 
         } catch (error) {
             console.error("❌ Erreur API :", error);
-            const message = error.response?.data?.message || "Ce mail possède déjà un compte.";
+            const message = error.response?.data?.message || "Cet mail possède déjà un compte.";
             setErrorMessage(message);
         } finally {
             setLoading(false)
