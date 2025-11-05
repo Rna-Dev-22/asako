@@ -108,7 +108,7 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
 
         } catch (error) {
             console.error("❌ Erreur API :", error);
-            const message = error.response?.data?.message || "Cet mail possède déjà un compte.";
+            const message = error.response?.data?.message || "Cet email possède déjà un compte.";
             setErrorMessage(message);
         } finally {
             setLoading(false)
