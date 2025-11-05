@@ -59,7 +59,7 @@ class UserCustomRepository
         return false;
     }
 
-        public function invalidateToken(UserCustom $user): void
+    public function invalidateToken(UserCustom $user): void
     {
         $user->custom_token = null;
         $user->custom_token_expires_at = null; 

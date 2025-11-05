@@ -67,7 +67,7 @@ const CatalogueLogin = ({ toggleForm, mailDefault, passwordDefautl }) => {
         <form onSubmit={handleSubmit} className="auth-form login-form">
 
             {error && (
-                <div className="alert alert-danger mt-3 mb-4" role="alert">
+                <div className="text-center alert alert-danger mt-3 mb-4" role="alert">
                     {error}
                 </div>
             )}
