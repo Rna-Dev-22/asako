@@ -33,11 +33,16 @@ const teamService = {
   addNewMemberToProject: async (data, projectId) => {
     const response = await getAxiosInstance().post(
       `v1/projects/${projectId}/members`,
-      data
+    data,
+      {
+        validateStatus: (status) => {
+            return status >= 200 && status < 300 || status === 409; 
+        },
+      }
     );
-    return response.data;
+    return response;
   },
-
+  
   getAllRole: async () => {
     const response = await getAxiosInstance().get(`/v1/roles`);
     return response.data;
