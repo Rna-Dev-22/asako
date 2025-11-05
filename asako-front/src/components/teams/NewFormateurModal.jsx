@@ -168,6 +168,17 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
                 projectId
             );
 
+            if (createRes.status === 409){
+                const errorData = createRes.data;
+                const userExistMessage = errorData?.errors?.general || "Cet email est déjà utilisé dans le projet."; 
+                
+                setErrors({  'contact.mail': [userExistMessage] });
+                toast.error(userExistMessage);
+                onLoad && onLoad(false);
+                setLoadSubmit(false);
+                return
+            }
+
             const userId = await resolveCreatedUserId(
                 createRes,
                 formData.mail,
@@ -198,12 +209,15 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
                 "Error adding formateur:",
                 error?.response?.data || error?.message
             );
+            const backendErrors = error?.response?.data?.errors;
+            const generalMessage = error?.message || "Une erreur est survenue.";
+
             setErrors(
-                error?.response?.data?.errors || {
-                    general: error?.message || "Une erreur est survenue.",
+                backendErrors || {
+                    general: generalMessage,
                 }
             );
-            toast.error("Erreur lors de l'ajout du formateur");
+            toast.error("Erreur lors de l'ajout du formateur"); 
         } finally {
             onLoad && onLoad(false);
             setLoadSubmit(false);

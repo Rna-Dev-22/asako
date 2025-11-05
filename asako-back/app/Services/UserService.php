@@ -114,7 +114,7 @@ class UserService
                 $this->upsertSalaireFixe($user->id, $projectId, $member['salaire']);
             }
 
-            return $user;
+            throw $e;
         }
     }
 
