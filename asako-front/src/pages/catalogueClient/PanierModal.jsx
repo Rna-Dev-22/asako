@@ -126,6 +126,7 @@ export default function PanierModal({
         setLoadingDelete(true);
         setProductCommande([]);
         setCartCount(0);
+        handleClose();
         notifyService.success("Panier vidé avec succès");
         setLoadingDelete(false);
     };
@@ -133,7 +134,7 @@ export default function PanierModal({
     return (
         <Modal show={show} onHide={handleClose} size="lg" centered>
             <Modal.Header className="text-white">
-                <Modal.Title>Panier</Modal.Title>
+                <Modal.Title>Panier ({productCommande.length} {utilService.pluralize(productCommande, "produit")})</Modal.Title>
                 <i className="bi bi-x-lg fs-4 ms-auto close-button-custom" onClick={handleClose}></i>
             </Modal.Header>
             <Modal.Body>
@@ -173,7 +174,6 @@ export default function PanierModal({
                                             ((parseFloat(product.tva) || 0) / 100) * (parseFloat(product.prix_vente) || 0)
                                         ).toFixed(2))} 
                                     </td>
-
                                     <td>
                                         <InputGroup >
                                             <Form.Control
@@ -191,25 +191,18 @@ export default function PanierModal({
                                                 (parseFloat(product.prix_vente) || 0) +
                                                 ((parseFloat(product.tva) || 0) / 100) * (parseFloat(product.prix_vente) || 0)
                                             )
-                                        ) || 0) * (parseInt(product.nombre, 10) || 1)).toFixed(2))} 
+                                        ) || 0) * (parseInt(product.nombre, 10) || 1)).toFixed(2))}
                                     </td>
                                     <td className="text-center">
-                                        <Button
-                                            className="asako-btn asako-btn-danger"
-                                            variant="success"
-                                            size="sm"
-                                            onClick={() => handleCommanderUnProduit(product)}
-                                            title="Enlever ce produit du panier"
-                                            disabled={loadingOne[product.id] || loadingAll}
-                                        >
-                                            {loadingOne[product.id] || loadingAll ? (
-                                                <>
-                                                    <Spinner animation="border" size="sm" /> En cours...
-                                                </>
-                                            ) : (
-                                                <i className="bi bi-trash-fill"></i>
-                                            )}
-                                        </Button>
+                                        {loadingOne[product.id] || loadingAll ? (
+                                            <Spinner animation="border" size="sm" />
+                                        ) : (
+                                            <i
+                                                className="bi bi-trash-fill text-danger icon-trash-panier"
+                                                title="Enlever ce produit du panier"
+                                                onClick={() => handleCommanderUnProduit(product)}
+                                            ></i>
+                                        )}
                                     </td>
                                 </tr>
                             ))}
@@ -218,43 +211,46 @@ export default function PanierModal({
                             <tr>
                                 <th colSpan="6" className="text-end">Total (Ar):</th>
                                 <th className="text-end">{formatMgaFloat(totalPrix)} </th>
-                                    <th>
-                                        <Button
-                                            className="asako-btn asako-btn-danger"
-                                            variant="success"
-                                            size="sm"
-                                            onClick={() => viderPanier()}
-                                            title="Vider le panier"
-                                            disabled={loadingDelete||loadingAll}
-                                        >
-                                            { loadingDelete || loadingAll ? (
-                                                <>
-                                                    <Spinner animation="border" size="sm" /> En cours...
-                                                </>
-                                            ) : (
-                                                "Vider le panier"
-                                            )}
-                                        </Button>
-                                </th>
+                                <th></th>
                             </tr>
                         </tfoot>
                     </Table>
                 )}
             </Modal.Body>
             <Modal.Footer>
+                {productCommande.length == 0 && (
                 <Button variant="secondary" onClick={handleClose}>
                     Fermer
                 </Button>
+                )}
                 {productCommande.length > 0 && (
-                    <Button variant="primary" onClick={handleCommanderTout} className="asako-btn asako-btn-primary" disabled={loadingAll}>
-                        {loadingAll ?
-                            (<><Spinner
-                                animation="border"
-                                size="sm" /> commander...
-                            </>) :
-                            `Commander Tous Les Produits (${productCommande.length})`
-                        }
-                    </Button>
+                    <>
+                        <Button
+                            className="asako-btn asako-btn-danger"
+                            variant="success"
+                            size="sm"
+                            onClick={() => viderPanier()}
+                            title="Vider le panier"
+                            disabled={loadingDelete || loadingAll}
+                        >
+                            {loadingDelete || loadingAll ? (
+                                <>
+                                    <Spinner animation="border" size="sm" /> En cours...
+                                </>
+                            ) : (
+                                "Vider le panier"
+                            )}
+                        </Button>
+                        <Button variant="primary" onClick={handleCommanderTout} className="asako-btn asako-btn-primary" disabled={loadingAll}>
+                            {loadingAll ?
+                                (<><Spinner
+                                    animation="border"
+                                    size="sm" /> Validation...
+                                </>) :
+                                `Valider mon panier`
+                            }
+                        </Button>
+                    </>
                 )}
             </Modal.Footer>
         </Modal>
