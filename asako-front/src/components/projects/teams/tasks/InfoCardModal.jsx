@@ -423,7 +423,7 @@ const InfoCardModal = ({
           <Row>
             {/* === SECTION GAUCHE : détails de la carte === */}
             <Col md={5} className="info-card__details">
-            <p>Dans la liste <u>{cardCompleteInfo.column_title}</u> </p>
+              <p>Dans la liste <u>{cardCompleteInfo.column_title}</u> </p>
                 {showNameInput ? (
                   <Form onSubmit={handleSubmitUpdateName}>
                     <FormText
