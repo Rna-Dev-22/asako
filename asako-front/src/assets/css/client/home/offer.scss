@@ -1,5 +1,10 @@
 @import "../../../styles/_breakpoints.scss";
 
+.offer{
+    background: 'inherit';
+    width: '100%';
+}
+
 .offer-container {
     position: relative;
     height: 100vh;
@@ -21,6 +26,10 @@
             img {
                 width: 100vw;
                 height: 100vh;
+
+                @include respond-to('sm') {
+                    object-fit: cover;
+                }
             }
         }
         
@@ -33,39 +42,39 @@
 }
 
 .offers {
-    padding-top: 50px 0;
-    padding-left: 20px;
-    padding-right: 20px;
+    padding-top: 50px;
+    padding-bottom: 50px;
     display: flex;
-    gap: 30px;
-    justify-content:center;
-    overflow-x: auto;
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-    scrollbar-color: var(--primary-color) transparent;
+    justify-content: center;
+    gap: 50px;
 
-    &::-webkit-scrollbar {
-        height: 6px;
-    }
-
-    &::-webkit-scrollbar-thumb {
-        background: var(--primary-color);
-        border-radius: 10px;
-    }
-
-    &::-webkit-scrollbar-track {
-        background: transparent;
+    @include respond-to('md') {
+        flex-direction: column; 
+        align-items: center; 
+        gap: 30px; 
     }
 
     .offer__card {
-        flex: 0 0 320px;
+        width: 25vw;
         height: 600px;
+        max-width: 350px;
+        min-width: 250px;
         background-color: white;
         opacity: 0.90;
         overflow: hidden;
         border-radius: 10px;
         position: relative;
+
+        @include respond-to('md') {
+            width: 80vw; 
+            max-width: 400px; 
+            min-width: unset;
+            height: auto; 
+        }
+
+        @include respond-to('sm') {
+            width: 90vw;
+        }
 
         .header {
             background-color: var(--primary-color);
@@ -84,7 +93,7 @@
 
             ul {
                 list-style: none;
-
+                
                 li {
                     margin-bottom: 6px;
                 }
@@ -107,82 +116,6 @@
             button {
                 padding: 10px 40px;
             }
-        }
-    }
-    
-    @include respond-to("lg") {
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-        justify-content: flex-start;
-        gap: 30px;
-        scroll-snap-type:  x mandatory;
-        overflow-x: auto;
-
-        .offer__card {
-            flex: 0 0 300px;
-            height: auto;
-            scroll-snap-align: start;
-        }
-
-        &::before{
-            content: "";
-            flex: 0 0 calc(50% - 165px);
-            min-width: calc(50% - 165px);
-        }
-        &::after {
-            content: "";
-            flex: 0 0 10px; 
-        }
-    }
-
-    @include respond-to("md") {
-        padding-left: 0 !important;
-        padding-right: 0!important;
-        justify-content: flex-start;
-        gap: 20px;
-        scroll-snap-type:  x mandatory;
-        overflow-x: auto;
-
-        .offer__card {
-            flex: 0 0 350px;
-            height: auto;
-            scroll-snap-align: start;
-        }
-
-        &::before {
-            content: "";
-            flex: 0 0 calc(50% - 185px);
-            min-width: calc(50% - 185px); 
-        }
-        &::after {
-            content: "";
-            flex: 0 0 10px; 
-        }
-    }
-
-    @include respond-to("sm") {
-        padding-left: 0 !important;
-        padding-right: 0!important;
-        justify-content: flex-start;
-        gap: 15px;
-        scroll-snap-type:  x mandatory;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-
-        .offer__card {
-            flex: 0 0 250px;
-            height: auto;
-            scroll-snap-align: center;
-        }
-
-        &::before {
-            content: "";
-            flex: 0 0 calc(50% - 132.5px);
-            min-width: calc(50% - 132.5px); 
-        }
-        &::after {
-            content: "";
-            flex: 0 0 10px; 
         }
     }
 }

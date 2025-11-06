@@ -36,7 +36,7 @@ const Offer = () => {
 
     return (
         <>
-            <div id="offer" style={{background: 'inherit', height: '100px', width: '100%'}}/>
+            <div className="offer"/>
             <div className="offers">
                 {offers.map(offer => 
                     <OfferBox data={offer} key={offer.id} choose={() => handleChooseOffer(offer.id)}/>
