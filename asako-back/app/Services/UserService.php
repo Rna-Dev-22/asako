@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use App\Models\SalaireFixe;
 use App\Models\Project;
+
 class UserService
 {
     protected $userRepository;
@@ -30,8 +31,6 @@ class UserService
         $this->trainingRepository = $trainingRepository;
         $this->projectRepository = $projectRepository;
     }
-    
-
 
     public function getUserInProjectButNotInCardByName(string $name, int $cardId) : Collection {
         return $this->userRepository->findUserInProjectButNotInCardByName($name, $cardId);
