@@ -150,7 +150,20 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                 return;
             }
 
-            await teamService.addNewMemberToProject(payload, projectId);
+            const response = await teamService.addNewMemberToProject(payload, projectId);
+
+            if (response.status === 409) {
+                const errorData = response.data;
+                const userExistMessage = errorData?.errors?.general || "L'utilisateur est déjà inscrit."; 
+                
+                setErrors({ 
+                    'contact.mail': [userExistMessage]
+                });
+
+                onLoad(false);
+                setLoadSubmit(false);
+                return; 
+            }
 
             notifyService.success(
                 <div>
@@ -160,8 +173,17 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
 
             loadData();
             handleClose();
+            
         } catch (error) {
-            setErrors(error.response?.data?.errors || { general: "Une erreur est survenue." });
+            const backendErrors = error.response?.data?.errors;
+            const generalMessage = error.response?.data?.[0] || "Une erreur est survenue.";
+
+            setErrors(backendErrors || { general: generalMessage });
+
+            if (backendErrors?.general || !backendErrors) {
+                notifyService.error("Erreur du serveur: " + (backendErrors?.general || generalMessage));
+            }
+
         } finally {
             onLoad(false);
             setLoadSubmit(false);
