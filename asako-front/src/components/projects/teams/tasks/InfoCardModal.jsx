@@ -150,6 +150,7 @@ const InfoCardModal = ({
         column_title: result.task_column?.title || "", 
       }));
       setFormData({ description: result.description, name: result.name });
+      setLinkToOrderMenu(result.is_linked_to_order || false); 
       setDone(result.done || 0);
     
         if (result.is_linked_to_order) {
@@ -164,6 +165,14 @@ const InfoCardModal = ({
         }
     })
     .catch(console.error);
+
+  loadMembersNotInCard();
+  loadAttachments();
+  loadComments();
+  loadResponsibleMembers(1, '');
+  setPage(1);
+  setSearchValue('');
+  loadResponsiblesTotal();
 }, [showInfo, projectId, taskColumnId, taskCardId]);
 
 
