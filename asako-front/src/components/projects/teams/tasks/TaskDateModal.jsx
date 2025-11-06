@@ -200,8 +200,9 @@ const TaskDateModal = ({ card, close, update, cardIndex, onSave}) => {
                         </div>
                     </div>
 
+                    <button type="button" onClick={close} className="asako-btn asako-btn-secondary">Annuler</button>
                     <button type="submit" className="asako-btn asako-btn-primary">Enregistrer</button>
-                    <button type="reset" className="asako-btn asako-btn-secondary">Annuler</button>
+                   
                 </Form>
             </div>
 
