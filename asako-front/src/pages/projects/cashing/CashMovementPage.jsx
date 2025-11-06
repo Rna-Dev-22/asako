@@ -297,13 +297,13 @@ const CashMovement = () => {
                         {(options.cash_movements_types.length === 0) &&
                             <li>
                                 Aucun type de mouvement n'est encore enregistrée.
-                                Veuillez en créer dans <em onClick={redirectToParameter} style={{ color: '#3498db', cursor: 'pointer' }}>paramétrage caisse</em>
+                                Veuillez en créer dans <em onClick={redirectToParameter} className="cash-parameter-link">paramétrage caisse</em>
                             </li>
                         }
                         {(options.cash_registers.length === 0) &&
                             <li>
                                 Aucune caisse n'est encore enregistrée.
-                                Veuillez en créer dans <em onClick={redirectToParameter} style={{ color: '#3498db', cursor: 'pointer' }}>paramétrage caisse</em>
+                                Veuillez en créer dans <em onClick={redirectToParameter} className="cash-parameter-link">paramétrage caisse</em>
                             </li>
                         }
                     </ul>
@@ -343,7 +343,7 @@ const CashMovement = () => {
                                     }
                                     {cashMovements.length === 0 ? (
                                         <tr>
-                                            <td colSpan={hideSupplierColumn ? 10 : 11} style={{ textAlign: 'center' }}>
+                                            <td colSpan={hideSupplierColumn ? 10 : 11}>
                                                 Aucun mouvement
                                             </td>
                                         </tr>
