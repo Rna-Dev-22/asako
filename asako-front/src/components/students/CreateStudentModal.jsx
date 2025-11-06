@@ -74,13 +74,21 @@ const CreateStudentModal = ({ show, setShow, onSave, projectId }) => {
       setForm(defaultForm);
       setShow(false);
     } catch (error) {
-      setErrors({ general: "Erreur lors de l’ajout de l’apprenant." });
+        if (error.response && error.response.status ===422){
+          setErrors(f => ({ 
+                ...f,
+                email: ["Cette adresse e-mail est déjà utilisée par un autre apprenant."] 
+            }));
+
+        } else{
+          setErrors({ general: "Erreur lors de l’ajout de l’apprenant." });
+        }
     } finally {
       setLoading(false);
     }
   };
 
-  const showError = (field) => errors[field];
+  const showError = (field) => errors[field] && errors[field][0];
 
   return (
     <Modal show={show} onHide={() => setShow(false)} centered dialogClassName="asako__modal new-member__modal" size="xl">
