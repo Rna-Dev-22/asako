@@ -1,5 +1,9 @@
 @import "../../../styles/_breakpoints.scss";
 
+.feature{
+    background: 'inherit';
+    width: '100%';
+}
 .features-container {
     background-color: white;
     display: flex;
