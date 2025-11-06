@@ -54,6 +54,11 @@ const utilService = {
         return regex.test(value);
     },
 
+    validateEmail: (email) => {
+        const regex = /\S+@\S+\.\S+/;
+        return regex.test(email);
+    },
+
     stripHTML : (htmlString) => {
         const parser = new DOMParser();
         const doc = parser.parseFromString(htmlString, 'text/html');

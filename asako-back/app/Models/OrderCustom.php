@@ -20,6 +20,7 @@ class OrderCustom extends Model
         'price',
         'quantite',
         'is_paid',
+        'product_item_id',
         'client_id',
         'custom_id',
     ];
@@ -32,5 +33,10 @@ class OrderCustom extends Model
     public function customUser()
     {
         return $this->belongsTo(User::class, 'custom_id');
+    }
+
+    public function productItem()
+    {
+        return $this->belongsTo(ProductItem::class, 'product_item_id');
     }
 }
