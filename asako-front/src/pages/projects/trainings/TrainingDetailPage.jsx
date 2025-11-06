@@ -956,7 +956,7 @@ const TrainingDetailPage = () => {
             </button>
           </Card.Header>
 
-          <Card.Body className="pb-0">
+          <Card.Body className="">
             {trainerLoading ? (
               <div className="text-center py-4">
                 <Spinner animation="border" size="sm" className="me-2" />
