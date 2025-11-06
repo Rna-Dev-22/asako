@@ -1,0 +1,404 @@
+import React, { useState, useEffect } from "react";
+import { Card, Row, Col, Button, Form, Spinner } from "react-bootstrap";
+import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
+import CataLogueService from "services/catalogueService";
+import utilService from "services/utilService";
+import CustomAlertModal from "components/CustomAlertModal";
+import "../../../assets/css/clients/clients-list.scss";
+import "../../../assets/styles/components/_profilClient.scss";
+import LaodingPersonnalInfo from "./LaodingPersonnalInfo";
+
+const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
+    const [isEditing, setIsEditing] = useState(false);
+    const [profilData, setProfilData] = useState(null);
+    const [tempData, setTempData] = useState({});
+    const [isLoading, setIsLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
+    const history = useHistory();
+    const [errors, setErrors] = useState({});
+    const [showAlert, setShowAlert] = useState(false); 
+    const [pendingSave, setPendingSave] = useState(false);
+
+    const maxContact = 13;
+    const minContact = 10;
+
+    useEffect(() => {
+        fetchProfil();
+    }, []);
+
+    const fetchProfil = async () => {
+        setIsLoading(true);
+        try {
+            let response = await CataLogueService.profil(history.push);
+            let user = response.data.user;
+            if (typeof user.contact === "string") {
+                try {
+                    user.contact = JSON.parse(user.contact);
+                } catch {
+                    user.contact = user.contact.replace(/^"|"$/g, "");
+                }
+            }
+            setProfilData(response.data.user);
+            setTempData(response.data.user);
+        } catch (err) {
+            console.error("Erreur fetchProfil:", err);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleEdit = () => setIsEditing(true);
+
+    const handleCancel = () => {
+        setTempData({ ...profilData });
+        setIsEditing(false);
+        setErrors({});
+    };
+
+    const validateFields = () => {
+
+        const newErrors = {};
+        const contactStr = String(tempData.contact || "").trim();
+        if (!tempData.last_name?.trim()) newErrors.last_name = "Le nom est obligatoire.";
+        if (!tempData.first_name?.trim()) newErrors.first_name = "Le prénom est obligatoire.";
+        if (!tempData.mail?.trim()) newErrors.mail = "L’adresse e-mail est obligatoire.";
+        if (!utilService.validateEmail(tempData.mail)) { 
+            newErrors.mail = "L’adresse e-mail n’est pas valide.";
+        }
+
+        if (!contactStr) newErrors.contact = "Le contact est obligatoire.";
+        if (!tempData.adresse?.trim()) newErrors.adresse = "L’adresse est obligatoire.";
+        if (
+            (contactStr.startsWith('+') && contactStr.length !== maxContact) ||
+            (!contactStr.startsWith('+') && contactStr.length !== minContact)
+        ) {
+            newErrors.contact = "Veuillez introduire soit 03... (10 chiffres) soit +261... (13 caractères) pour votre contact.";
+        }
+
+        return newErrors;
+    };
+
+
+    const handleSave = async () => {
+        try{
+        const validationErrors = validateFields();
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return;
+        }
+        if (tempData.mail != profilData.mail) {
+            setShowAlert(true);
+            setPendingSave(true);
+            return;
+        }
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return;
+        }
+        await saveProfile();
+        } catch(error) {
+            console.error("erruer de handelSave:",error)
+        }
+
+    }
+
+    const saveProfile = async () => {
+        try {
+            setLoading(true);
+            setIsLoadingProfil(true)
+            const response = await CataLogueService.updateProfileInfo(tempData);
+            await fetchProfil();
+            setIsEditing(false);
+            setErrors({});
+        } catch (error) {
+            console.error("❌ Erreur lors de la mise à jour :", error);
+            alert("Erreur lors de la mise à jour du profil !");
+        } finally {
+            setLoading(false);
+            setShowAlert(false);
+            setPendingSave(false);
+        }
+    }
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        if (name === 'contact') {
+        const isValid = utilService.validatePhoneNumberInput(value);
+        if (!isValid) {
+            setErrors(prevErrors => ({
+                ...prevErrors,
+                [name]: "Veuillez introduire un numéro de contact valide."
+            }));
+            return; 
+        }}
+        setTempData((prevData) => ({ ...prevData, [name]: value }));
+    };
+
+    if (isLoading) {
+        return (
+            <LaodingPersonnalInfo/>
+        );
+    }
+
+    if (!profilData) {
+        return (
+            <div className="alert alert-warning text-center my-4">
+                Impossible de charger les informations du profil.
+            </div>
+        );
+    }
+
+    return (
+        <Card className="shadow-sm mb-4">
+            <Card.Header className="h5 d-flex justify-content-between align-items-center">
+                <span className="mb-0 fw-bold">Informations personnelles</span>
+                {!isEditing ? (
+                    <i
+                        className="bi bi-pencil-square fs-4 text-primary update-catalogue"
+                        onClick={handleEdit}
+                        title="Modifier"
+                    ></i>
+                ) : (
+                    <div className="d-flex justify-content-end button-group-profil">
+                        <Button variant="secondary" onClick={handleCancel} disabled={loading}>
+                            <i className="bi bi-x-circle me-1"></i> Annuler
+                        </Button>
+                        <Button className="asako-btn asako-btn-primary" onClick={handleSave} disabled={loading}>
+                            {loading ? (<><Spinner animation="border" size="sm" /> modification...</>) : 
+                            (<><i className="bi bi-check-circle me-1"></i> Sauvegarder</>)}
+                            
+                        </Button>
+                    </div>
+                )}
+            </Card.Header>
+            <Card.Body>
+                <Row>
+                    <Col md={6}>
+                        {isEditing ? (
+                            <>
+                                <Form.Group as={Row} className="mb-1 align-items-center">
+                                    <Form.Label column sm={3} className="fw-semibold">
+                                        Nom :
+                                    </Form.Label>
+                                    <Col sm={9}>
+                                        <Form.Control
+                                            type="text"
+                                            placeholder="Votre nom"
+                                            name="last_name"
+                                            value={tempData.last_name || ""}
+                                            onChange={handleChange}
+                                            required
+                                            isInvalid={!!errors.last_name}
+                                        />
+                                        {errors.last_name && (
+                                            <Form.Text className="text-danger">{errors.last_name}</Form.Text>
+                                        )}
+                                    </Col>
+                                </Form.Group>
+
+                                <Form.Group as={Row} className="mb-1 align-items-center">
+                                    <Form.Label column sm={3} className="fw-semibold">
+                                        Prénom :
+                                    </Form.Label>
+                                    <Col sm={9}>
+                                        <Form.Control
+                                            type="text"
+                                            placeholder="Votre prenom"
+                                            name="first_name"
+                                            value={tempData.first_name || ""}
+                                            onChange={handleChange}
+                                            required
+                                            isInvalid={!!errors.first_name}
+                                        />
+                                        {errors.first_name && (
+                                            <Form.Text className="text-danger">{errors.first_name}</Form.Text>
+                                        )}
+                                    </Col>
+                                </Form.Group>
+
+                                <Form.Group as={Row} className="mb-1 align-items-center">
+                                    <Form.Label column sm={3} className="fw-semibold">
+                                        Mail :
+                                    </Form.Label>
+                                    <Col sm={9}>
+                                        <Form.Control
+                                            type="email"
+                                            placeholder="Votre email"
+                                            name="mail"
+                                            value={tempData.mail || ""}
+                                            onChange={handleChange}
+                                            required
+                                            isInvalid={!!errors.mail}
+                                        />
+                                        {errors.mail && (
+                                            <Form.Text className="text-danger">{errors.mail}</Form.Text>
+                                        )}
+                                    </Col>
+                                </Form.Group>
+                            </>
+                        ) : (
+                            <>
+                                <Form.Group as={Row} className="mb-1 align-items-center">
+                                    <Form.Label column sm={3} className="fw-semibold">
+                                        Nom :
+                                    </Form.Label>
+                                    <Col sm={9}>
+                                        <Form.Control
+                                            type="text"
+                                            placeholder="Votre nom"
+                                            name="last_name"
+                                            value={tempData.last_name || ""}
+                                            onChange={handleChange}
+                                            disabled={!isEditing}
+                                            required
+                                        />
+                                    </Col>
+                                </Form.Group>
+
+                                <Form.Group as={Row} className="mb-1 align-items-center">
+                                    <Form.Label column sm={3} className="fw-semibold">
+                                        Prénom :
+                                    </Form.Label>
+                                    <Col sm={9}>
+                                        <Form.Control
+                                            type="text"
+                                            placeholder="Votre prenom"
+                                            name="first_name"
+                                            value={tempData.first_name || ""}
+                                            onChange={handleChange}
+                                            disabled={!isEditing}
+                                            required
+                                        />
+                                    </Col>
+                                </Form.Group>
+
+                                <Form.Group as={Row} className="mb-1 align-items-center">
+                                    <Form.Label column sm={3} className="fw-semibold">
+                                        Mail :
+                                    </Form.Label>
+                                    <Col sm={9}>
+                                        <Form.Control
+                                            type="email"
+                                            placeholder="Votre email"
+                                            name="mail"
+                                            value={tempData.mail || ""}
+                                            onChange={handleChange}
+                                            disabled={!isEditing}
+                                            required
+                                        />
+                                    </Col>
+                                </Form.Group>
+                            </>
+                        )}
+                    </Col>
+
+                    <Col md={6}>
+                        {isEditing ? (
+                            <>
+                                <Form.Group as={Row} className="mb-1 align-items-center">
+                                    <Form.Label column sm={3} className="fw-semibold">
+                                        Contact :
+                                    </Form.Label>
+                                    <Col sm={9}>
+                                        <Form.Control
+                                            type="text"
+                                            placeholder="Votre contact"
+                                            name="contact"
+                                            value={tempData.contact || ""}
+                                            onChange={handleChange}
+                                            required
+                                            isInvalid={!!errors.contact}
+                                        />
+                                        {errors.contact && (
+                                            <Form.Text className="text-danger">{errors.contact}</Form.Text>
+                                        )}
+                                    </Col>
+                                </Form.Group>
+
+                                <Form.Group as={Row} className="mb-1 align-items-center">
+                                    <Form.Label column sm={3} className="fw-semibold">
+                                        Adresse :
+                                    </Form.Label>
+                                    <Col sm={9}>
+                                        <Form.Control
+                                            type="text"
+                                            placeholder="Votre adresse"
+                                            name="adresse"
+                                            value={tempData.adresse || ""}
+                                            onChange={handleChange}
+                                            required
+                                            isInvalid={!!errors.adresse}
+                                        />
+                                        {errors.adresse && (
+                                            <Form.Text className="text-danger">{errors.adresse}</Form.Text>
+                                        )}
+                                    </Col>
+                                </Form.Group>
+                            </>
+                        ) : (
+                            <>
+                                <Form.Group as={Row} className="mb-1 align-items-center">
+                                    <Form.Label column sm={3} className="fw-semibold">
+                                        Contact :
+                                    </Form.Label>
+                                    <Col sm={9}>
+                                        <Form.Control
+                                            type="text"
+                                            placeholder="Votre contact"
+                                            name="contact"
+                                            value={tempData.contact || ""}
+                                            onChange={handleChange}
+                                            disabled={!isEditing}
+                                            required
+                                        />
+                                    </Col>
+                                </Form.Group>
+
+                                <Form.Group as={Row} className="mb-1 align-items-center">
+                                    <Form.Label column sm={3} className="fw-semibold">
+                                        Adresse :
+                                    </Form.Label>
+                                    <Col sm={9}>
+                                        <Form.Control
+                                            type="text"
+                                            placeholder="Votre adresse"
+                                            name="adresse"
+                                            value={tempData.adresse || ""}
+                                            onChange={handleChange}
+                                            disabled={!isEditing}
+                                            required
+                                        />
+                                    </Col>
+                                </Form.Group>
+                            </>
+                        )}
+                    </Col>
+                </Row>
+            </Card.Body>
+            <CustomAlertModal
+                show={showAlert}
+                onCancel={() => setShowAlert(false)}
+                onConfirm={saveProfile}
+                title="Changement d’adresse e-mail"
+                message={
+                    <>
+                        En changeant votre e-mail, vos informations de connexion seront également modifiées.
+                        <br />
+                        Ancien e-mail :<strong> {profilData.mail}</strong>
+                        <br />
+                        Nouveau e-mail : <strong>{tempData.mail}</strong>
+                        <br />
+                        Êtes-vous sûr de vouloir continuer ?
+                    </>
+                }
+                confirmText="Oui, continuer"
+                cancelText="Annuler"
+                loading={isLoading}
+                laodingText="Mise à jour"
+            />
+        </Card>
+    );
+};
+
+export default ProfilInfos;

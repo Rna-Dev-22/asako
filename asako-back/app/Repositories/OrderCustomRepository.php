@@ -30,8 +30,18 @@ class OrderCustomRepository
             'is_paid' => $data['is_paid'] ?? 0,
             'client_id' => $data['client_id'] ?? null,
             'custom_id' => $data['custom_id'] ?? null, 
+            'product_item_id' => $data['product_item_id'] ?? null,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
     }
+
+    public function getOrdersByCustomId($customId)
+    {
+        return DB::table('task_card_orders')
+            ->where('custom_id', $customId)
+            ->orderBy('created_at', 'desc')
+            ->get();
+    }
+
 }
