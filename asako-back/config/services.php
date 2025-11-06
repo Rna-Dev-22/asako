@@ -30,4 +30,18 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'facebook' => [
+    'client_id' => env('FB_LOGIN_APP_ID'),
+    'client_secret' => env('FB_LOGIN_APP_SECRET'),
+    'redirect' => env('FB_REDIRECT_URI'),
+    'webhook_verify_token' => env('FB_WEBHOOK_VERIFY_TOKEN'),
+    'api_version' => env('FB_API_VERSION', 'v21.0'),
+    ],
+
+    'facebook_login' => [
+    'client_id' => env('FB_LOGIN_APP_ID'),
+    'client_secret' => env('FB_LOGIN_APP_SECRET'),
+    'redirect' => env('FB_REDIRECT_URI'),
+    'api_version' => env('FB_API_VERSION', 'v21.0'),
+    ],
 ];

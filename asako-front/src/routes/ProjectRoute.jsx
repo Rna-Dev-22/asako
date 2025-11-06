@@ -23,6 +23,7 @@ import MemberDetailsPage from 'components/teams/MemberDetailsPage.jsx';
 import ClientsListPage from 'pages/clients/ClientsListPage.jsx';
 import ClientDetailsPage from 'components/clients/ClientDetailsPage.jsx'; 
 import ProductPage from 'pages/projects/Products/ProductPage.jsx';
+import MessengerPage from '../pages/projects/facebook/MessengerPage';
 
 const ProjectRoute = () => {
   const { path } = useRouteMatch();
@@ -51,7 +52,8 @@ const ProjectRoute = () => {
         <Route exact path={`${path}/clients`} component={ClientsListPage} />
         <Route exact path={`${path}/parametre`} component={ParametreRemuneration} />   
         <Route exact path={`${path}/products`} component={ProductPage} />    
-        <Route exact path={`${path}/clients/:clientId`} component={ClientDetailsPage} />          
+        <Route exact path={`${path}/clients/:clientId`} component={ClientDetailsPage} /> 
+        <Route exact path={`${path}/messenger`} component={MessengerPage} />         
         <TaskProvider>
           <Route exact path={`${path}/teams/tasks`} component={TaskPage} />
           <Route exact path={`${path}/tasks`} component={TaskPage} />

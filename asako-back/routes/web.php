@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\FacebookWebhookController;
+use App\Http\Controllers\FacebookController;
 
 /*
 |--------------------------------------------------------------------------
@@ -25,4 +27,11 @@ Route::get('/', function () {
 Route::get('/hello-world', function () {
     return '<h1>Hello World</h1>';
 });
+
+Route::get('/facebook/webhook', [FacebookWebhookController::class, 'verify']);
+Route::post('/facebook/webhook', [FacebookWebhookController::class, 'receive']);
+
+
+Route::get('/facebook/connect', [FacebookController::class, 'redirectToFacebook']);
+Route::get('/facebook/callback', [FacebookController::class, 'handleFacebookCallback']);
 

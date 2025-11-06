@@ -32,6 +32,10 @@ use App\Http\Controllers\ShopClientController;
 use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\TaskCardOrderController;
 use App\Http\Controllers\UserCustomAuthController;
+use App\Http\Controllers\FacebookController;
+use App\Http\Controllers\FacebookUserController;
+use App\Http\Controllers\FacebookWebhookController;
+use App\Http\Controllers\FacebookActivityController;
 
 /*
 |--------------------------------------------------------------------------
@@ -53,6 +57,24 @@ Route::middleware('auth:api')->prefix('v1/projects/{project}')->group(function (
     Route::patch('task-card-orders/{taskCardOrder}', [TaskCardOrderController::class, 'update']);
     Route::get('task-card-orders/by-card/{taskCardId}', [TaskCardOrderController::class, 'showByTaskCardId']);
     Route::delete('task-card-orders/{taskCardId}', [TaskCardOrderController::class, 'destroy']); 
+
+    // Synchronisation Facebook
+    Route::get('facebook/{pageId}/sync', [FacebookController::class, 'syncConversations']);
+});
+
+Route::prefix('v1/projects/{project}')->group(function () {
+    Route::post('facebook/users/{id}/add-to-client', [FacebookUserController::class, 'addToClient']);
+    Route::get('shop-clients/{clientId}/facebook-activities', [FacebookActivityController::class, 'getByClient'])
+        ->name('client.facebook-activities');
+});
+Route::get('/facebook/webhook', [FacebookWebhookController::class, 'verify']);
+Route::post('/facebook/webhook', [FacebookWebhookController::class, 'receive']);
+
+// Routes Facebook users
+Route::prefix('facebook')->group(function () {
+    Route::get('users', [FacebookUserController::class, 'index']);
+    Route::get('users/{id}', [FacebookUserController::class, 'show']);
+    Route::post('users/{id}/send', [FacebookUserController::class, 'sendMessage']);
 });
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {

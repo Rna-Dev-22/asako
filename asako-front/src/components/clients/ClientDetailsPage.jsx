@@ -10,6 +10,7 @@ import {
   Spinner
 } from "react-bootstrap";
 import { Pie } from "react-chartjs-2";
+import axios from "axios";
 import clientsService from "services/clientsService";
 import notifyService from "services/notifyService";
 import "../../assets/css/clients/clients-list.scss"; 
@@ -64,7 +65,7 @@ const ClientOrderHistory = ({ orders, loading }) => {
   );
 };
 
-  const ClientStatistics = ({ orders }) => {
+const ClientStatistics = ({ orders }) => {
   if (!orders || orders.length === 0) {
     return <p className="text-center py-4 text-muted">Statistiques non disponibles sans historique de commande.</p>;
   }
@@ -145,6 +146,10 @@ const ClientDetailsPage = () => {
   const [loading, setLoading] = useState(true);
   const [loadingOrders, setLoadingOrders] = useState(true); 
 
+  // Pour Facebook Activities
+  const [fbActivities, setFbActivities] = useState([]);
+  const [loadingFb, setLoadingFb] = useState(true);
+
   const loadClientData = async (pId, cId) => {
     try {
       const clientResult = await clientsService.getClientById(pId, cId);
@@ -163,14 +168,31 @@ const ClientDetailsPage = () => {
     }
   };
 
- useEffect(() => {
+  // Charger les activités Facebook
+  const loadFbActivities = async () => {
+  setLoadingFb(true);
+  try {
+    console.log("CHARGEMENT FB →", `/api/v1/projects/${projectId}/shop-clients/${clientId}/facebook-activities`);
+    const res = await axios.get(`/api/v1/projects/${projectId}/shop-clients/${clientId}/facebook-activities`);
+    console.log("RÉPONSE FB", res.data);
+    setFbActivities(res.data);
+  } catch (err) {
+    console.error("ERREUR FB", err.response?.status, err.message);
+  } finally {
+    setLoadingFb(false);
+  }
+};
+
+  useEffect(() => {
     if (projectId && clientId) {
       setLoading(true);
-      loadClientData(projectId, clientId); 
+      loadClientData(projectId, clientId);
+      loadFbActivities();
     } else if (location.state?.client) {
       setClient(location.state.client);
       if (projectId) {
-          loadClientData(projectId, clientId);
+        loadClientData(projectId, clientId);
+        loadFbActivities();
       }
       setLoading(false);
     }
@@ -200,7 +222,8 @@ const ClientDetailsPage = () => {
       <h2 className="client-page-title mb-4">
         Fiche Client : <span className="client-name-title">{client.nom}</span>
       </h2>    
-      {/* 1. Informations Personnelles */}
+
+      {/* Informations Personnelles */}
       <Card className="mb-4">
         <Card.Header className="h5 card-header-visible">Informations Personnelles</Card.Header>
         <Card.Body>
@@ -217,7 +240,7 @@ const ClientDetailsPage = () => {
         </Card.Body>
       </Card>
 
-      {/* 2. Onglets Historique et Statistiques */}
+      {/* Onglets Historique, Statistiques et Activité Facebook */}
       <Tabs defaultActiveKey="history" id="client-tabs" className="mb-3">
         <Tab eventKey="history" title="Historique de Commandes">
           <Card>
@@ -230,6 +253,39 @@ const ClientDetailsPage = () => {
           <Card>
             <Card.Body>
               <ClientStatistics orders={orders} /> 
+            </Card.Body>
+          </Card>
+        </Tab>
+
+        <Tab eventKey="fb" title="Activité Facebook">
+          <Card>
+            <Card.Body>
+              {loadingFb ? (
+                <div className="text-center py-4"><Spinner animation="border" size="sm" /> Chargement des activités...</div>
+              ) : fbActivities.length === 0 ? (
+                <p className="text-muted text-center">Aucune activité sur la page Facebook</p>
+              ) : (
+                <Table striped bordered hover responsive size="sm">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Action</th>
+                      <th>Détail</th>
+                      <th>Post</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {fbActivities.map((a, i) => (
+                      <tr key={i}>
+                        <td>{a.date}</td>
+                        <td>{a.type === 'reaction' ? 'Réaction' : 'Commentaire'}</td>
+                        <td>{a.reaction_label || a.comment}</td>
+                        <td><a href={a.post_url} target="_blank" rel="noopener noreferrer">Voir ↗</a></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              )}
             </Card.Body>
           </Card>
         </Tab>
