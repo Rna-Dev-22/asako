@@ -41,6 +41,16 @@ const CataLogueService = {
         }
     },
 
+    updateProfileInfo: async (data) => {
+        try {
+            const response = await getAxiosInstanceCustom().post("/profile/update-info", data);
+            return response;
+        }
+        catch (error) {
+            throw error;
+        }
+    },
+
     commanderTout: async (idProjet, commandes, userData) => {
 
         const responses = [];
@@ -79,6 +89,7 @@ const CataLogueService = {
                 quantite: parseInt(product.nombre, 10) || 1,
                 is_paid: false,
                 custom_id: userData.id,
+                product_item_id:product.id,
             };
             try {
                 const res = await getAxiosInstanceCustom().post(`/${idProjet}/orders`, body);
@@ -89,6 +100,25 @@ const CataLogueService = {
             }
         }
         return responses;
+    },
+
+    getOrderByIdCustom: async (idClient) => {
+        try {
+            const response = await getAxiosInstanceCustom().get(`/orders/custom/${idClient}`);
+            return response;
+        } catch (error) {
+            throw error;
+        }
+    },
+
+
+    updateTaskCardOrder: async (projectId, taskCardOrderId, data) => {
+        try {
+            const response = await getAxiosInstanceCustom().patch(`/${projectId}/task-card-orders/${taskCardOrderId}`, data);
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
     },
 
 }

@@ -72,4 +72,22 @@ class UserCustomRepository
             'custom_token_expires_at' => Carbon::now()->addSeconds(3600),
         ]);
     }
+
+    public function updateProfile(UserCustom $user, array $data): bool
+    {
+        if (isset($data['contact']) && !is_string($data['contact'])) {
+            $data['contact'] = json_encode($data['contact']);
+        } elseif (isset($data['contact']) && is_string($data['contact'])) {
+            $data['contact'] = json_encode($data['contact']);
+        }
+        
+        return $user->update($data);
+    }
+
+    public function updatePassword(UserCustom $user, string $newPassword): bool
+    {
+        return $user->update([
+            'password' => Hash::make($newPassword),
+        ]);
+    }
 }

@@ -108,8 +108,13 @@ Route::prefix('/auth-custom')->group(function () {
 Route::middleware(['auth.custom'])->group(function () {
     Route::post('/logout', [UserCustomAuthController::class, 'logout']); 
     Route::get('/profile', [UserCustomAuthController::class, 'profile']); 
+    Route::get('/orders/custom/{customId}', [OrderCustomController::class, 'getByCustomId']);
     Route::post('/{projectId}/orders', [OrderCustomController::class, 'store']);
+    Route::post('/profile/update-info', [UserCustomController::class, 'updatePersonalInfo']);
+    Route::post('/profile/update-password', [UserCustomAuthController::class, 'updatePassword']);
 });
+
+    Route::patch('/{project}/task-card-orders/{taskCardOrder}', [TaskCardOrderController::class, 'update']);
 
 Route::group([
     'prefix' => 'v1/projects'

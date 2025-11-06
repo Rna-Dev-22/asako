@@ -99,4 +99,33 @@ class UserCustomAuthController extends Controller
             'user' => $user,
         ]);
     }
+
+
+    public function updatePassword(Request $request)
+    {
+        $user = $request->get('auth_user_custom');
+
+        $validator = Validator::make($request->all(), [
+            'current_password' => 'required|string',
+            'new_password'     => 'required|string|min:6|confirmed',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        if (!Hash::check($request->current_password, $user->password)) {
+            return response()->json(['message' => 'Le mot de passe actuel est incorrect.'], 401);
+        }
+
+        $updated = $this->userRepository->updatePassword($user, $request->new_password);
+        
+        if (!$updated) {
+            return response()->json(['message' => 'Erreur lors de la mise à jour du mot de passe.'], 500);
+        }
+
+        $this->userRepository->invalidateToken($user);
+
+        return response()->json(['message' => 'Mot de passe mis à jour avec succès. Veuillez vous reconnecter.']);
+    }
 }
