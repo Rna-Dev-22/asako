@@ -30,9 +30,10 @@
             </p>
 
             <!-- Liste des modifications -->
+            @if(count($changes) > 0)
             <div style="background-color: #f8f9fa; border-radius: 8px; padding: 20px; margin-bottom: 30px;">
-                    <div style="margin-bottom: 18px; padding: 15px; background-color: #ffffff; border-left: 4px solid #4709c2; border-radius: 6px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);">
-                        @foreach($changes as $change)
+                <div style="margin-bottom: 18px; padding: 15px; background-color: #ffffff; border-left: 4px solid #4709c2; border-radius: 6px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);">
+                    @foreach($changes as $change)   
                             <div style="font-weight: 600; color: #333; margin-bottom: 8px; font-size: 14px;">
                                 {{ $change['label'] }} :
                             </div>
@@ -52,9 +53,14 @@
                                     {{ $change['value'] }}
                                 </div>
                             @endif
-                        @endforeach
-                    </div>
+                    @endforeach
+                </div>
             </div>
+            @else
+            <p style="font-size: 14px; color: #666; font-style: italic;">
+                Aucune modification détectée.
+            </p>
+            @endif
 
             <!-- Avertissement -->
             <div style="background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; border-radius: 6px; margin-bottom: 25px;">
