@@ -127,5 +127,13 @@ class ProjectRepository
             ->first();
     }
 
+    public function isUserMember(int $projectId, int $userId): bool
+    {
+        return $this->model->where('id', $projectId)
+                           ->whereHas('users', function ($query) use ($userId) {
+                               $query->where('user_id', $userId);
+                           })
+                           ->exists();
+    }
 
 }

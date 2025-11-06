@@ -8,6 +8,7 @@ use App\Models\Client;
 use App\Models\User;
 use App\Repositories\UserRepository;
 use App\Repositories\TrainingRepository;
+use App\Repositories\ProjectRepository;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -15,19 +16,21 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use App\Models\SalaireFixe;
 use App\Models\Project;
-
 class UserService
 {
     protected $userRepository;
     protected $passwordResetService;
     protected $trainingRepository;
+    protected $projectRepository;
 
-    public function __construct(UserRepository $userRepository, PasswordResetService $passwordResetService, TrainingRepository $trainingRepository)
+    public function __construct(UserRepository $userRepository, PasswordResetService $passwordResetService, TrainingRepository $trainingRepository, ProjectRepository $projectRepository)
     {
         $this->userRepository = $userRepository;
         $this->passwordResetService = $passwordResetService;
         $this->trainingRepository = $trainingRepository;
+        $this->projectRepository = $projectRepository;
     }
+    
 
 
     public function getUserInProjectButNotInCardByName(string $name, int $cardId) : Collection {
@@ -107,17 +110,23 @@ class UserService
             return $user;
 
         } catch (\App\Exceptions\UserExistException $e) {
-            // Si l'utilisateur existe déjà : récupérer l'existant + upsert salaire éventuel
-            $user = $this->userRepository->findByMail($member['mail']);
 
-            if ($user && isset($member['salaire']) && $member['salaire'] !== null && $member['salaire'] !== '') {
-                $this->upsertSalaireFixe($user->id, $projectId, $member['salaire']);
+            $user = $this->userRepository->findByMail($member['mail']); 
+
+            if ($user && $this->projectRepository->isUserMember($projectId, $user->id) === false) {
+
+                if (isset($member['salaire']) && $member['salaire'] !== null && $member['salaire'] !== '') {
+                    $this->upsertSalaireFixe($user->id, $projectId, $member['salaire']);
+                }
+
+                 return $user;
+                 
+            } else {
+                 throw $e; 
             }
-
-            throw $e;
         }
     }
-
+    
     /**
      * Upsert dans `salaire_fixes` (clé unique user_id + project_id).
      */
