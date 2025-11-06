@@ -14,7 +14,7 @@ const FeatureList = () => {
 
     return (
         <>
-            <div id="feature" style={{background: 'inherit', width: '100%'}}/>
+            <div id="feature"/>
             <div className="features-container">
                 <div className="title-container">
                     <div>
