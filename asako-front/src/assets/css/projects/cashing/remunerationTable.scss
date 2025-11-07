@@ -99,3 +99,20 @@
   display: flex !important;
   padding-right: 12px !important;
 }
+
+@media (max-width: 575.98px) { 
+    .blocfiltre .select-compact {
+        min-width: 0; 
+        flex-basis: 50%;
+    }
+}
+
+.table-responsive{
+  @media (max-width: 900px){
+    overflow-x: auto;
+  }
+}
+
+.table-light{
+  overflow-x: auto;
+}

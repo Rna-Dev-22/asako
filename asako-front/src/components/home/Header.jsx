@@ -4,7 +4,7 @@ import "../../assets/css/client/home/header.scss"
 
 const Header = () => {
     return (
-        <Navbar variant="default" bg="light" expand="lg" className="home-header fixed-top">
+        <Navbar variant="default" bg="light" expand="md" className="home-header fixed-top">
             <Container className="menu-container">
                 <img src="/assets/img/Asako.png" alt="logo" width="75"/>
                 <Navbar.Toggle aria-controls="basic-navbar-nav" className="toggler"/>

@@ -23,14 +23,14 @@ const CashMovementParameterPage = () => {
                 </Button>
             </Link>
             <Row className="cash-movement-parameter">
-                <Col md={6}>
+                <Col xs={12} md={6} className="mb-4 mb-md-0">
                     <Card className="card">
                         <Card.Body className="body">
                             <CashRegisterCRUD />
                         </Card.Body>
                     </Card>
                 </Col>
-                <Col md={6}>
+                <Col xs={12} md={6}>
                     <Card className="card">
                         <Card.Body className="body">
                             <CashMovementTypeCRUD />

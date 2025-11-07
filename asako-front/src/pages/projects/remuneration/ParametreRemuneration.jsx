@@ -96,7 +96,7 @@ const ParametreRemuneration = () => {
       <div className="col-12">
         <div className=" rounded p-0 mb-3">
           <div className="row text-right">
-            <div className="col-md-4 mb-3 mb-md-0">
+            <div className="col-md-4 mb-4 mb-md-0">
               <div className="bg-white p-3 border rounded shadow-sm">
                 <h5 className="mb-2">Nombre de personnes dans l'équipe</h5>
                 <p className="fw-bold mb-0 text-end text-purple">
@@ -105,7 +105,7 @@ const ParametreRemuneration = () => {
               </div>
             </div>
 
-            <div className="col-md-4 mb-3 mb-md-0">
+            <div className="col-md-4 mb-4 mb-md-0">
               <div className="bg-white p-3 border rounded shadow-sm">
                 <h5 className="mb-2">Nombre de commandes</h5>
                 <p className="fw-bold mb-0 text-end text-purple">
@@ -114,7 +114,7 @@ const ParametreRemuneration = () => {
               </div>
             </div>
 
-            <div className="col-md-4">
+            <div className="col-md-4 mb-4 mb-md-0">
               <div className="bg-white p-3 border rounded shadow-sm">
                 <h5 className="mb-2">Caisse total (en Ar)</h5>
                 <p className="fw-bold mb-0 text-end text-purple">
@@ -131,7 +131,7 @@ const ParametreRemuneration = () => {
           <Card className="project">
             <Card.Header>
               <div className="d-flex justify-content-between align-items-center">
-                <h4 className="mb-0">
+                <h4 className="mb-0 text-truncate style={{flexGrow: 1, minWidth">
                   <span>Nom :</span>{" "}
                   <span className="text-purple-valeur">{filteredProject.name}</span>
                 </h4>
@@ -162,7 +162,7 @@ const ParametreRemuneration = () => {
             <p className="text-danger">{error}</p>
           ) : (
             <>
-              <div className="mb-3">
+              <div className="mb-4">
                 Comment <span className="fw-bold">{projectName}</span> rémunèrera-t-il ses employés&nbsp;?
               </div>
               <div className="d-flex flex-column mt-3 gap-2">

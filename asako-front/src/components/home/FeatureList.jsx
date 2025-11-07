@@ -1,5 +1,6 @@
 import React from "react";
 import Feature from "./Feature.jsx";
+import "../../assets/css/client/home/feature.scss";
 
 const FeatureList = () => {
     const features = [
@@ -13,7 +14,7 @@ const FeatureList = () => {
 
     return (
         <>
-            <div id="feature" style={{background: 'inherit', height: '100px', width: '100%'}}/>
+            <div className="feature"/>
             <div className="features-container">
                 <div className="title-container">
                     <div>

@@ -4,6 +4,7 @@ import OfferBox from "./OfferBox.jsx"
 import offerService from "services/offerService"
 import UserInfoModal from "./UserInfoModal"
 import OrderSendedModal from "./OrderSendedModal"
+import "../../assets/css/client/home/offer.scss"
 
 const Offer = () => {
 
@@ -35,7 +36,7 @@ const Offer = () => {
 
     return (
         <>
-            <div id="offer" style={{background: 'inherit', height: '100px', width: '100%'}}/>
+            <div className="offer"/>
             <div className="offers">
                 {offers.map(offer => 
                     <OfferBox data={offer} key={offer.id} choose={() => handleChooseOffer(offer.id)}/>

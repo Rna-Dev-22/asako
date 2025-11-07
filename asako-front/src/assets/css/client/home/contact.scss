@@ -1,13 +1,19 @@
+@import "../../../styles/_breakpoints.scss";
+
 .contact-container {
     height: calc(100vh - 50px);
     padding-top: 50px;
     position: relative;
-    display: grid;
+    display: flex;
     justify-content: center;
     background-color: var(--primary-color);
     color: var(--font-color-light);
 
-    display: flex;
+    @include respond-to("lg") {
+        height: auto;
+        min-height: calc(100vh - 50px);
+        padding-bottom: 50px;
+    }
 
     .card {
         position: absolute;
@@ -18,18 +24,42 @@
         min-width: 200px;
         width: 80vw;
         height: fit-content;
+
+        @include respond-to("lg") {
+            position: relative;
+            top: 0;
+            margin: 30px auto;
+            padding: 30px;
+            width: 90vw;
+        }
+
+        @include respond-to("sm") {
+            padding: 20px 15px;
+            width: 95vw;
+        }
+
         .title {
             text-align: center;
+
             h3 {
                 span {
                     color: var(--primary-color);
                 }
                 margin-bottom: 50px;
+
+                @include respond-to("md") {
+                    font-size: 1.5rem;
+                    margin-bottom: 30px;
+                }
             }
         }
 
         .nav-tabs {
             justify-content: flex-start;
+
+            @include respond-to("sm") {
+                justify-content: center;
+            }
 
             .nav-link.active {
                 text-decoration: underline;
@@ -42,10 +72,25 @@
 .tab-container {
     display: flex;
     justify-content: flex-start;
-    align-items: center;
+    align-items: flex-start;
     gap: 10px;
+
+    @include respond-to("md") {
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+    }
+
     .caption {
         height: 370px;
+        min-height: 300px;
+
+        @include respond-to("md") {
+            height: auto;
+            min-width: 100%;
+            max-width: 300px;
+        }
+
         img {
             width: 100%; 
             height: 100%;
@@ -56,6 +101,8 @@
 
     .mail {
         flex: 1;
+        width: 100%;
+     
         .question-editor {
             &.invalid {
                 .ql-container, .ql-toolbar {
@@ -79,8 +126,17 @@
             display: flex;
             justify-content: center;
         }
+
         button[type="submit"] {
             padding: 5px 100px;
+
+            @include respond-to("md") {
+                padding: 5px 50px;
+            }
+            @include respond-to("sm") {
+                width: 100%;
+                padding: 10px 0;
+            }
         }
     }
 
@@ -88,14 +144,33 @@
         display: grid;
         justify-content: center;
         flex: 1;
+        width: 100%;
+
+        @include respond-to("md") {
+            justify-content: flex-start;
+        }
+
         p{
             font-size: 19px;
+
+            @include respond-to("sm") {
+                font-size: 16px;
+            }
         }
         ul {
             list-style: none;
             padding-left: 25px;
+
+            @include respond-to("md") {
+                padding-left: 0;
+            }
+            
             li {
                 font-size: 18px;
+
+                @include respond-to("sm") {
+                    font-size: 16px;
+                }
                 .bi{
                     margin-right: 15px;
                 }
@@ -103,7 +178,7 @@
                     color: blue;
                 }
                 .bi-envelope-at-fill{
-                    color: #e63030;
+                    color: red;
                 }
             }
         }
