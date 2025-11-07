@@ -47,7 +47,13 @@ const utilService = {
         }
         const truncatedLength = maxLength - 3; 
         return text.substring(0, truncatedLength) + '...';
+    },
+
+    validatePhoneNumberInput: (value) => {
+        const regex = /^\+?[0-9]*$/; 
+        return regex.test(value);
     }
+    
 }
 
 export default utilService;

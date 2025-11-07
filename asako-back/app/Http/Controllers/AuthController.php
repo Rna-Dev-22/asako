@@ -8,6 +8,7 @@ use App\Services\UserService;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
+use App\Models\User;
 
 class AuthController extends Controller
 {
@@ -64,8 +65,18 @@ class AuthController extends Controller
     public function login() : JsonResponse
     {
         $credentials = request(['mail', 'password']);
+
+        $user = $this->userService->getUserByMail($credentials['mail']);
+        if (!$user) {
+            return response()->json(['error' => 'Cet email ne possède pas encore de compte'], 402);
+        }
+        
         if (! $token = auth()->attempt($credentials)) {
-            return response()->json(['error' => 'Information de connection erronée'], 401);
+            return response()->json(['error' => 'Veuillez vérifier votre mot de passe'], 401);
+        }
+
+        if ($user->role !== User::ROLE_ADMIN) {
+            return response()->json(['error' => 'Accès refusé : vous devez être administrateur'], 403);
         }
         return $this->respondWithToken($token);
     }

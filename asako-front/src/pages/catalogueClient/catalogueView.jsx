@@ -11,10 +11,15 @@ import "../../assets/styles/components/_searchproduct.scss"
 import ProductCardCustom from "components/product/ProductCardCustom";
 import "../../assets/styles/components/_catalogueView.scss";
 import { useHistory } from 'react-router-dom';
+import CataLogueService from "services/catalogueService";
+import notifyService from "services/notifyService";
+import { useCatalogue } from "routes/CatalogueContext";
 
-export default function CatalogueView({ idProjet ,catalogueName }) {
+export default function CatalogueView({ idProjet, catalogueName }) {
     const [minPrice, setMinPrice] = useState("");
     const [maxPrice, setMaxPrice] = useState("");
+
+    const { catalogueGlobal, setCatalogueGlobal } = useCatalogue();
 
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -30,12 +35,13 @@ export default function CatalogueView({ idProjet ,catalogueName }) {
 
     const [queryTypeProduct, setQueryTypeProduct] = useState("");
     let searchTimeout;
-
     const [cartCount, setCartCount] = useState(3);
 
     const [showFilters, setShowFilters] = useState(true);
-
     const history = useHistory();
+
+    const [getProfil, seGetProfil] = useState(false);
+    const [userData, setUserData] = useState(null);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -51,6 +57,10 @@ export default function CatalogueView({ idProjet ,catalogueName }) {
     useEffect(() => {
         fetchProducts();
         fetchProductTypes();
+        setCatalogueGlobal(catalogueName);
+        fetchProfil();
+        fetchProfilfirst();
+        setSelectedTypes(["tous"]);
     }, [idProjet]);
 
     
@@ -63,6 +73,25 @@ export default function CatalogueView({ idProjet ,catalogueName }) {
         });
     }, [query, minPrice, maxPrice, selectedTypes]);
 
+
+    const fetchProfil = async () => {
+        try {
+            const token = localStorage.getItem("asakoCustomTokenId");
+            if (!token) {
+                throw new Error("Token introuvable dans le localStorage");
+            }
+            if (token == "" ) {
+                throw new Error("Token introuvable dans le localStorage");
+            }
+            let response = await CataLogueService.profil(history.push);
+            setUserData(response.data.user);
+            seGetProfil(true);
+        } catch (err) {
+            console.error("Erreur fetchProfil:", err);
+            seGetProfil(false);
+            setUserData(null);
+        }
+    };
 
     const fetchProducts = async () => {
         setLoading(true);
@@ -93,7 +122,10 @@ export default function CatalogueView({ idProjet ,catalogueName }) {
                 texte: filtersOverride.texte !== undefined ? filtersOverride.texte : query || '',
                 prix_min: filtersOverride.prix_min !== undefined ? filtersOverride.prix_min : minPrice || 0,
                 prix_max: filtersOverride.prix_max !== undefined ? filtersOverride.prix_max : maxPrice || 100000000,
-                type_produits: filtersOverride.type_produits !== undefined ? filtersOverride.type_produits : selectedTypes || []
+                type_produits: (filtersOverride.type_produits !== undefined ? filtersOverride.type_produits : selectedTypes)
+                    .includes("tous")
+                    ? []
+                    : selectedTypes
             };
 
             const data = await productService.getProductItemFilter(idProjet, filtersToUse);
@@ -104,6 +136,25 @@ export default function CatalogueView({ idProjet ,catalogueName }) {
             setLoading(false);
         }
     };
+
+    const fetchProfilfirst = async () => {
+        try {
+            const token = localStorage.getItem("asakoCustomTokenId");
+            if (!token || token === "") return;
+
+            let response = await CataLogueService.profil(() => { });
+            setUserData(response.data.user);
+            seGetProfil(true);
+        } catch (err) {
+            if (err.response?.status === 401) {
+                localStorage.removeItem("asakoCustomTokenId");
+                seGetProfil(false);
+            } else {
+                console.error("Erreur fetchProfil:", err);
+            }
+        }
+    };
+
 
     const totalCount = products.length;
 
@@ -127,12 +178,15 @@ export default function CatalogueView({ idProjet ,catalogueName }) {
     };
 
     const handleCheckboxChange = (id) => {
-        const newSelected = selectedTypes.includes(id)
-            ? selectedTypes.filter((t) => t !== id)
-            : [...selectedTypes, id];
-
-        setSelectedTypes(newSelected);
-        setFilters((prev) => ({ ...prev, types: newSelected }));
+        if (id === "tous") {
+            setSelectedTypes(["tous"]);
+        } else {
+            let newSelected = selectedTypes.includes(id)
+                ? selectedTypes.filter((t) => t !== id)
+                : [...selectedTypes.filter((t) => t !== "tous"), id];
+            setSelectedTypes(newSelected);
+        }
+        setFilters((prev) => ({ ...prev, types: selectedTypes }));
     };
 
     const clearSearch = () => {
@@ -168,12 +222,17 @@ export default function CatalogueView({ idProjet ,catalogueName }) {
         setMaxPrice("");
         setSelectedTypes([]);
         setFilters(null);
+        setSelectedTypes(["tous"]);
         await fetchProducts();
         sethasActiveFilters(false);
     };
 
-    const Tologin = () => {
-        history.push(`/catalogue/${catalogueName}/Profil`);
+    const toLogin = () => {
+        history.push(`/catalogue-profil/Login`);
+    }
+
+    const toProfil = () => {
+        history.push(`/catalogue-profil`);
     }
 
 
@@ -205,19 +264,28 @@ export default function CatalogueView({ idProjet ,catalogueName }) {
                     )}
                 </div>
             </div>
-
             <div className="product-types-list">
+                <Form.Check
+                    type="checkbox"
+                    id="type-tous"
+                    label="Tous"
+                    checked={selectedTypes.includes("tous")}
+                    onChange={() => handleCheckboxChange("tous")}
+                    className="mb-2 fw-bold"
+                />
+
                 {productTypes.map((type) => (
                     <Form.Check
                         key={type.id}
                         type="checkbox"
                         id={`type-${type.id}`}
                         label={type.name}
-                        checked={selectedTypes.includes(type.id)}
+                        checked={selectedTypes.includes(type.id) && !selectedTypes.includes("tous")}
                         onChange={() => handleCheckboxChange(type.id)}
                         className="mb-2"
                     />
                 ))}
+
                 {loading && (
                     <div className="text-center py-2">
                         <FontAwesomeIcon icon={faSpinner} spin />
@@ -227,9 +295,10 @@ export default function CatalogueView({ idProjet ,catalogueName }) {
                     <p className="text-muted small">Aucun type trouvé.</p>
                 )}
             </div>
+
         </div>
     );
-
+    
     return (
         <div className={`catalogue-container mx-3 ${showFilters ? "filters-visible" : "filters-hidden"}`}>
             <div
@@ -253,10 +322,25 @@ export default function CatalogueView({ idProjet ,catalogueName }) {
                         )}
                     </Button>
 
-                    <Button className="asako-btn asako-btn-primary-reverse d-flex align-items-center justify-content-center btn-connexion">
-                        <i className="bi bi-person me-2" />
-                        <span>Connexion</span>
-                    </Button>
+                    {getProfil && userData ? (
+                        <Button
+                            className="asako-btn asako-btn-primary-reverse d-flex align-items-center justify-content-center btn-connexion"
+                            onClick={toProfil}
+                        >
+                            <i className="bi bi-person me-2" />
+                            <span>
+                                {userData.first_name || 'Profil'}
+                            </span>
+                        </Button>
+                    ) : (
+                        <Button
+                            className="asako-btn asako-btn-primary-reverse d-flex align-items-center justify-content-center btn-connexion"
+                            onClick={toLogin}
+                        >
+                            <i className="bi bi-person me-2" />
+                            <span>Connexion</span>
+                        </Button>
+                    )}
 
                     <Button className="asako-btn asako-btn-primary d-flex align-items-center justify-content-center position-relative btn-panier">
                         <i className="bi bi-cart3 me-2" />
@@ -349,6 +433,7 @@ export default function CatalogueView({ idProjet ,catalogueName }) {
                     </Col>
                 </Row>
             </Container>
+            
             <AdvancedFilterModal
                 show={showAdvanced}
                 onHide={() => setShowAdvanced(false)}
