@@ -34,7 +34,6 @@ export default function CommandeHistorique({ profilData }) {
             setLoading(true)
             let response = await CataLogueService.getOrderByIdCustom(profilData.id);
             setOrders(response.data.data);
-            console.log(response.data.data);
             await fetchDesignations(response.data.data);
             setLoading(false);
         } catch (err) {
