@@ -80,10 +80,12 @@ class ShopClientController extends Controller
     public function checkEmail(Request $request): JsonResponse
     {
         $email = $request->input('email');
-        $exists = $this->shopClientRepository->emailExists($email);
+        $client = $this->shopClientRepository->findByEmail($email);
 
         return response()->json([
-            'exists' => $exists,
+            'exists' => (bool) $client,
+            'client' => $client, 
         ]);
     }
+
 }
