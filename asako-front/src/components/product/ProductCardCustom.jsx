@@ -5,10 +5,13 @@ import { useState } from "react";
 import { useEffect } from "react";
 import "../../assets/styles/components/_productCardCustom.scss"
 import { formatMGA } from "utils/NumberFormatter";
+import notifyService from "services/notifyService";
+import utilService from "services/utilService";
 
 export default function ProductCardCustom({ product , setCartCount ,cartCount ,setProductCommande , productCommande}) {
     const [nomTypeProduit, setNomTypeProduit] = useState("");
     const isProductInCart = productCommande.some(item => item.id === product.id);
+    const minStockNumber = 1 ;
 
     useEffect(() => {
         const fetchNom = async () => {
@@ -27,6 +30,13 @@ export default function ProductCardCustom({ product , setCartCount ,cartCount ,s
     }, [product]);
 
     const handelaClickAdd = () => {
+        const available = Number(product.nombre );
+
+        if (available < minStockNumber) {
+            notifyService.error("Le stock est épuisé pour le moment. Veuillez réessayer ultérieurement");
+            return;
+        }
+        
         if (isProductInCart) {
             setProductCommande((prevCommande) => {
                 const itemInCart = prevCommande.find(item => item.id === product.id);
@@ -95,7 +105,8 @@ export default function ProductCardCustom({ product , setCartCount ,cartCount ,s
                         <Button
                             className="asako-btn asako-btn-primary d-flex align-items-center product-commander"
                             onClick={handelaClickAdd}
-                        >
+                            title={`${Number(product.nombre )} ${utilService.pluralizeInt(Number(product.nombre), "produit")} ${utilService.pluralizeInt(Number(product.nombre),"disponible")}`}
+                            >
                             <i className="bi bi-cart3" />
                             <span>Ajouter au panier</span>
                         </Button>

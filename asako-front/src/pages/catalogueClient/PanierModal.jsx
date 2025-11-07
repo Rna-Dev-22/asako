@@ -19,11 +19,14 @@ export default function PanierModal({
 }) {
     const [quantities, setQuantities] = useState({});
     const [nomProduits, setNomProduits] = useState({});
+    const [numberSock, setNumberStock] = useState({});
     const [loadingAll, setLoadingAll] = useState(false);
     const [loadingDelete, setLoadingDelete] = useState(false);
     const [loadingOne, setLoadingOne] = useState({});
     const [userData, setUserData] = useState(null);
     const history = useHistory();
+    const [quantityErrors, setQuantityErrors] = useState({});
+
 
     useEffect(() => {
         if (show && productCommande.length > 0) {
@@ -41,11 +44,26 @@ export default function PanierModal({
         if (show && productCommande.length > 0) {
             fetchNomsProduits();
             fetchProfil();
+            fetchStockNumber();
         }
-    }, [show, productCommande, userData]);
+    }, [show, productCommande]);
 
     const handleQuantityChange = (productId, value) => {
         const newQuantity = Math.max(1, parseInt(value, 10) || 1);
+
+        if (newQuantity > (numberSock[productId] || 0)) {
+            setQuantityErrors(prev => ({
+                ...prev,
+                [productId]: `Quantité maximale disponible : ${numberSock[productId]}`
+            }));
+            return; 
+        } else {
+            setQuantityErrors(prev => ({
+                ...prev,
+                [productId]: null
+            }));
+        }
+
         setQuantities(prev => ({
             ...prev,
             [productId]: newQuantity
@@ -82,6 +100,19 @@ export default function PanierModal({
         }
     };
 
+    const fetchStockNumber = async () => {
+        try {
+            const number = {};
+            for (const product of productCommande) {
+                const res = await productService.getProductItemByID(product.id);
+                number[product.id] = res.nombre;
+            }
+            setNumberStock(number);
+        } catch (err) {
+            console.error("Erreur lors de la récupération des noms de produits :", err);
+        }
+    };
+
     const fetchProfil = async () => {
         try {
             let response = await CataLogueService.profil(history.push);
@@ -108,9 +139,26 @@ export default function PanierModal({
     };
 
     const handleCommanderTout = async () => {
+        const invalidProducts = productCommande.filter(p =>
+            (quantities[p.id] || 0) > (numberSock[p.id] || 0)
+        );
+
+        if (invalidProducts.length > 0) {
+            const noms = invalidProducts.map(p => nomProduits[p.id] || "Produit inconnu").join(", ");
+            notifyService.error(`Quantité trop élevée pour : ${noms}`);
+            return;
+        }
+
+        const commandesDetails = productCommande.map(p => ({
+            ...p,
+            nom: nomProduits[p.id],
+            quantite: quantities[p.id],
+            stock: numberSock[p.id]
+        }));
+
         setLoadingAll(true);
         try {
-            const result = await CataLogueService.commanderTout(idProjet, productCommande, userData);
+            const result = await CataLogueService.commanderTout(idProjet, commandesDetails, userData);
             setProductCommande([]);
             setCartCount(0);
             handleClose();
@@ -149,6 +197,7 @@ export default function PanierModal({
                                 <th className="text-end">Prix (Ar)</th>
                                 <th className="text-end">TVA (%)</th>
                                 <th className="text-end">Prix unitaire (Ar)</th>
+                                <th >Nombre Stock</th>
                                 <th >Quantité</th>
                                 <th className="text-end">Sous-Total (Ar)</th>
                                 <th className="text-end">Action</th>
@@ -174,6 +223,7 @@ export default function PanierModal({
                                             ((parseFloat(product.tva) || 0) / 100) * (parseFloat(product.prix_vente) || 0)
                                         ).toFixed(2))} 
                                     </td>
+                                    <td>{numberSock[product.id]}</td>
                                     <td>
                                         <InputGroup >
                                             <Form.Control
@@ -182,7 +232,11 @@ export default function PanierModal({
                                                 value={quantities[product.id] || 1}
                                                 onChange={(e) => handleQuantityChange(product.id, e.target.value)}
                                                 className="text-center qty-input"
+                                                isInvalid={!!quantityErrors[product.id]} 
                                             />
+                                            <Form.Control.Feedback type="invalid">
+                                                {quantityErrors[product.id]}
+                                            </Form.Control.Feedback>
                                         </InputGroup>
                                     </td>
                                     <td className="text-end">
@@ -209,7 +263,7 @@ export default function PanierModal({
                         </tbody>
                         <tfoot>
                             <tr>
-                                <th colSpan="6" className="text-end">Total (Ar):</th>
+                                <th colSpan="7" className="text-end">Total (Ar):</th>
                                 <th className="text-end">{formatMgaFloat(totalPrix)} </th>
                                 <th></th>
                             </tr>

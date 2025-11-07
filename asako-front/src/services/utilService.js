@@ -68,7 +68,13 @@ const utilService = {
     pluralize : (array, word) => {
         if (!Array.isArray(array)) return word;
         return array.length > 1 ? `${word}s` : word;
+    },
+
+    pluralizeInt : (number, word) => {
+        if (!number) return word;
+        return number > 1 ? `${word}s` : word;
     }
+    
 }
 
 export default utilService;
