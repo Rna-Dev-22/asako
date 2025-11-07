@@ -64,12 +64,13 @@ class ShopClientRepository
         return $client;
     }
 
-    public function emailExists(string $email): bool
+    public function findByEmail(string $email): ?ShopClient
     {
         return ShopClient::where('email', $email)
                         ->whereNotNull('email')
                         ->whereNull('deleted_at')
-                        ->exists();
+                        ->first();
     }
+
 }
 
