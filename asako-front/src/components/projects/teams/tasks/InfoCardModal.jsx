@@ -140,32 +140,40 @@ const InfoCardModal = ({
   };
   
   useEffect(() => {
-  if (!showInfo || !projectId || taskColumnId <= 0 || taskCardId <= 0) return;
+    if (!showInfo || !projectId || taskColumnId <= 0 || taskCardId <= 0) return;
 
-  taskService.getCardById(projectId, taskColumnId, taskCardId)
-    .then(result => {
-      setCardCompleteInfo(prev => ({ 
-        ...prev, 
-        ...result,
-        column_title: result.task_column?.title || "", 
-      }));
-      setFormData({ description: result.description, name: result.name });
-      setDone(result.done || 0);
-    
-        if (result.is_linked_to_order) {
-            loadTaskCardOrder(taskCardId).then(() => {
-                setLinkToOrderMenu(true); 
-                setCardCompleteInfo(prev => ({ ...prev, isLinkedToOrder: true }));
-            });
-        } else {
-            setTaskCardOrder(null);
-            setLinkToOrderMenu(false);
-            setCardCompleteInfo(prev => ({ ...prev, isLinkedToOrder: false }));
-        }
-    })
-    .catch(console.error);
-}, [showInfo, projectId, taskColumnId, taskCardId]);
+    taskService.getCardById(projectId, taskColumnId, taskCardId)
+      .then(result => {
+        setCardCompleteInfo(prev => ({ 
+          ...prev, 
+          ...result,
+          column_title: result.task_column?.title || "", 
+        }));
+        setFormData({ description: result.description, name: result.name });
+        setLinkToOrderMenu(result.is_linked_to_order || false); 
+        setDone(result.done || 0);
+      
+          if (result.is_linked_to_order) {
+              loadTaskCardOrder(taskCardId).then(() => {
+                  setLinkToOrderMenu(true); 
+                  setCardCompleteInfo(prev => ({ ...prev, isLinkedToOrder: true }));
+              });
+          } else {
+              setTaskCardOrder(null);
+              setLinkToOrderMenu(false);
+              setCardCompleteInfo(prev => ({ ...prev, isLinkedToOrder: false }));
+          }
+      })
+      .catch(console.error);
 
+    loadMembersNotInCard();
+    loadAttachments();
+    loadComments();
+    loadResponsibleMembers(1, '');
+    setPage(1);
+    setSearchValue('');
+    loadResponsiblesTotal();
+  }, [showInfo, projectId, taskColumnId, taskCardId]);
 
   // Pagination et recherche responsables
   useEffect(() => {
