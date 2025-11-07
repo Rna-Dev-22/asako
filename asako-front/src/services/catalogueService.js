@@ -59,15 +59,16 @@ const CataLogueService = {
         }
         )
         const nom = userData.first_name + " " + userData.last_name;
+        let client = null;
         if (!mailExiste.data.exists) {
-            const res = await CataLogueService.addNewClient({
+            client = await CataLogueService.addNewClient({
                 "nom": nom,
                 "email": userData.mail,
                 "telephone": userData.contact_clean,
                 "adresse": userData.adresse,
             }, idProjet);
         }
-
+        const clientId=client.data.id;
         const responses = [];
         for (const product of commandes) {
 
@@ -104,6 +105,7 @@ const CataLogueService = {
                 quantite: parseInt(product.nombre, 10) || 1,
                 is_paid: false,
                 custom_id: userData.id,
+                client_id:clientId,
                 product_item_id: product.id,
             };
             try {
