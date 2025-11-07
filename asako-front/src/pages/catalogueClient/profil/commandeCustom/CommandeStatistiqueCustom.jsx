@@ -17,7 +17,6 @@ export default function CommandeStatistiques({ profilData }) {
     const fetchOrderClient = async () => {
         try {
             let response = await CataLogueService.getOrderByIdCustom(profilData.id);
-            console.log(response.data.data);
             setOrders(response.data.data);
         } catch (err) {
             console.error("erreur fetchOrderClient :", err)
