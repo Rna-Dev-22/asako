@@ -40,6 +40,7 @@ class OrderCustomController extends Controller
             'is_paid' => 'boolean',
             'client_id' => 'nullable|exists:shop_clients,id',
             'custom_id' => 'nullable|exists:users,id',
+            'product_item_id' => 'nullable|exists:product_items,id',
         ]);
 
         $this->orderRepository->createOrder($validated);
@@ -49,4 +50,15 @@ class OrderCustomController extends Controller
             'message' => 'Commande créée avec succès.',
         ]);
     }
+
+    public function getByCustomId($customId)
+    {
+        $orders = $this->orderRepository->getOrdersByCustomId($customId);
+
+        return response()->json([
+            'success' => true,
+            'data' => $orders,
+        ]);
+    }
+
 }
