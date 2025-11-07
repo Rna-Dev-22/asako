@@ -159,7 +159,18 @@ const CataLogueService = {
             payload
         );
         return response.data;
-    }
+    },
+
+    confirmOtp: async (otpCode) => {
+        try {
+            const response = await getAxiosInstanceCustom().post("/profile/confirm-email-otp", { 
+                otp_code: otpCode 
+            });
+            return response;
+        } catch (error) {
+            throw error; 
+        }
+    },
 
 }
 export default CataLogueService;

@@ -26,15 +26,20 @@ class UserCustom extends Model
         'role',
         'custom_token',
         'custom_token_expires_at',
+        'new_mail',                
+        'email_otp_code',          
+        'email_otp_expires_at',
     ];
 
     protected $hidden = [
         'password',
         'custom_token',
+        'email_otp_code',
     ];
 
     protected $casts = [
         'custom_token_expires_at' => 'datetime',
+        'email_otp_expires_at'    => 'datetime',
     ];
 
     protected $appends = ['contact_clean'];

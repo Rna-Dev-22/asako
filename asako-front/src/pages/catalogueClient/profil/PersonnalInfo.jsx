@@ -3,10 +3,10 @@ import { Card, Row, Col, Button, Form, Spinner } from "react-bootstrap";
 import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 import CataLogueService from "services/catalogueService";
 import utilService from "services/utilService";
-import CustomAlertModal from "components/CustomAlertModal";
 import "../../../assets/css/clients/clients-list.scss";
 import "../../../assets/styles/components/_profilClient.scss";
 import LaodingPersonnalInfo from "./LaodingPersonnalInfo";
+import OtpValidationModal from "./OtpValidationModal";
 
 const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
     const [isEditing, setIsEditing] = useState(false);
@@ -16,8 +16,12 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
     const [loading, setLoading] = useState(false);
     const history = useHistory();
     const [errors, setErrors] = useState({});
-    const [showAlert, setShowAlert] = useState(false); 
-    const [pendingSave, setPendingSave] = useState(false);
+    const [otpRequired, setOtpRequired] = useState(false); 
+    const [otpCode, setOtpCode] = useState(""); 
+    const [otpError, setOtpError] = useState(null);
+    const [resendTimer, setResendTimer] = useState(0); 
+    const [canResend, setCanResend] = useState(false);
+    const [successMessage, setSuccessMessage] = useState(null);
 
     const maxContact = 13;
     const minContact = 10;
@@ -46,6 +50,17 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
             setIsLoading(false);
         }
     };
+
+    useEffect(() => {
+        let timer;
+
+        if (otpRequired && resendTimer > 0) {
+            timer = setTimeout(() => setResendTimer(resendTimer - 1), 1000);
+        } else if (otpRequired && resendTimer === 0 && !canResend) {
+            setCanResend(true);
+        }
+        return () => clearTimeout(timer);
+    }, [otpRequired, resendTimer, canResend]);
 
     const handleEdit = () => setIsEditing(true);
 
@@ -86,11 +101,6 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
             setErrors(validationErrors);
             return;
         }
-        if (tempData.mail != profilData.mail) {
-            setShowAlert(true);
-            setPendingSave(true);
-            return;
-        }
 
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
@@ -108,16 +118,31 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
             setLoading(true);
             setIsLoadingProfil(true)
             const response = await CataLogueService.updateProfileInfo(tempData);
-            await fetchProfil();
-            setIsEditing(false);
+            console.log("response.data = ", response);
+
+            if (response.data.otp_verification_required){
+                setOtpRequired(true);
+                alert(response.data.message);
+                startResendTimer();
+            } else{
+                alert(response.data.message);
+                await fetchProfil();
+                setIsEditing(false);
+            }
             setErrors({});
+
         } catch (error) {
             console.error("❌ Erreur lors de la mise à jour :", error);
-            alert("Erreur lors de la mise à jour du profil !");
+            const backendErrors = error("");
+            if (backendErrors) {
+                setErrors(backendErrors);
+            } else {
+                alert("Erreur lors de la mise à jour du profil !");
+            }
+            
         } finally {
             setLoading(false);
-            setShowAlert(false);
-            setPendingSave(false);
+            setIsLoading(false);
         }
     }
 
@@ -149,6 +174,57 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
         );
     }
 
+    const handleConfirmOtp = async () => {
+        setOtpError(null);
+        if (!otpCode || otpCode.length !== 6 || isNaN(otpCode)) {
+            setOtpError("Le code doit comporter 6 chiffres.");
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const response = await CataLogueService.confirmOtp(otpCode); 
+
+            alert(response.data.message); 
+            setOtpRequired(false); 
+            setOtpCode(""); 
+
+            await fetchProfil(); 
+            setIsEditing(false); 
+
+        } catch (error) {
+            const errorMessage = error.response?.data?.message || "Erreur lors de la vérification du code.";
+            setOtpError(errorMessage);
+        } finally {
+            setLoading(false);
+            setIsLoadingProfil(false);
+        }
+    }
+
+    const startResendTimer = (initialTime = 60) => {
+        setResendTimer(initialTime);
+        setCanResend(false);
+    }
+
+    const handleResendOtp = async () => {
+    setCanResend(false);
+    setResendTimer(60); 
+    setOtpError(null);
+
+    try {
+        setLoading(true);
+        const response = await CataLogueService.updateProfileInfo(tempData);
+        
+        if (response.data.otp_verification_required) {
+             setSuccessMessage("Un nouveau code a été envoyé à votre nouveau courriel !");
+        }
+        
+    } catch (error) {
+        setOtpError("Erreur lors du renvoi du code.");
+    } finally {
+        setLoading(false);
+    }
+};
     return (
         <Card className="shadow-sm mb-4">
             <Card.Header className="h5 d-flex justify-content-between align-items-center">
@@ -376,27 +452,24 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
                     </Col>
                 </Row>
             </Card.Body>
-            <CustomAlertModal
-                show={showAlert}
-                onCancel={() => setShowAlert(false)}
-                onConfirm={saveProfile}
-                title="Changement d’adresse e-mail"
-                message={
-                    <>
-                        En changeant votre e-mail, vos informations de connexion seront également modifiées.
-                        <br />
-                        Ancien e-mail :<strong> {profilData.mail}</strong>
-                        <br />
-                        Nouveau e-mail : <strong>{tempData.mail}</strong>
-                        <br />
-                        Êtes-vous sûr de vouloir continuer ?
-                    </>
-                }
-                confirmText="Oui, continuer"
-                cancelText="Annuler"
-                loading={isLoading}
-                laodingText="Mise à jour"
-            />
+                <OtpValidationModal
+                    show={otpRequired}
+                    onCancel={() => {
+                        setOtpRequired(false);
+                        setOtpError(null);
+                        setOtpCode("");
+                        setResendTimer(0);
+                    }}
+                    onConfirm={handleConfirmOtp}
+                    otpCode={otpCode}
+                    setOtpCode={setOtpCode}
+                    otpError={otpError}
+                    loading={loading}
+                    targetMail={tempData.mail}
+                    resendTimer={resendTimer}
+                    canResend={canResend}
+                    handleResendOtp={handleResendOtp}
+                />
         </Card>
     );
 };
