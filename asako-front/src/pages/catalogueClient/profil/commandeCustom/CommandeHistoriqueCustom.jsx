@@ -22,6 +22,8 @@ export default function CommandeHistorique({ profilData }) {
     const [editingOrderId, setEditingOrderId] = useState(null);
     const [newDeliveryLocation, setNewDeliveryLocation] = useState("");
     const [editError, setEditError] = useState("");
+    const [loadingEditId, setLoadingEditId] = useState(null);
+
 
     useEffect(() => {
         fetchOrderClient();
@@ -86,6 +88,7 @@ const handleSaveClick = async (project_id, orderId) => {
     setEditError(""); 
     
     try {
+        setLoadingEditId(orderId);
         await CataLogueService.updateTaskCardOrder( project_id, orderId, {
             "delivery_location": newDeliveryLocation,
         });
@@ -97,6 +100,8 @@ const handleSaveClick = async (project_id, orderId) => {
     } catch(error) {
         console.error("Erreur de sauvegarde :", error);
         notifyService.error("Échec de la modification du lieu de livraison.");
+    } finally {
+        setLoadingEditId(null); 
     }
 };
     
@@ -175,27 +180,39 @@ const handleSaveClick = async (project_id, orderId) => {
                         <td className="text-center">
                             {editingOrderId === order.id ? (
                                 <>
-                                    <Button className="asako-btn asako-btn-primary" size="xs">
-                                        <i
-                                            className="bi bi-check-lg fs-4 me-2"
-                                            title="Sauvegarder"
-                                            onClick={() => handleSaveClick(order.project_id,order.id)}
-                                        ></i>
+                                    <Button
+                                        className="asako-btn asako-btn-primary"
+                                        size="xs"
+                                        disabled={loadingEditId === order.id} 
+                                    >
+                                        {loadingEditId === order.id ? (
+                                            <Spinner animation="border" size="sm" />
+                                        ) : (
+                                            <i
+                                                className="bi bi-check-lg fs-4 me-2 close-button-custom"
+                                                title="Sauvegarder"
+                                                onClick={() => handleSaveClick(order.project_id, order.id)}
+                                            ></i>
+                                        )}
                                     </Button>
                                     <Button className="asako-btn asako-btn-danger" size="xs">
                                         <i
-                                            className="bi bi-x-lg fs-4"
+                                            className="bi bi-x-lg fs-4 close-button-custom"
                                             title="Annuler"
                                             onClick={handleCancelClick}
                                         ></i>
                                     </Button>
                                 </>
                             ) : (
-                                <i
-                                    className="bi bi-pencil-square fs-4 text-primary update-catalogue"
-                                    title="Modifier le lieu de livraison"
-                                    onClick={() => handleEditClick(order)} 
-                                ></i>
+                                !order.is_paid ? (
+                                    <i
+                                        className="bi bi-pencil-square fs-4 text-primary update-catalogue close-button-custom"
+                                        title="Modifier le lieu de livraison"
+                                        onClick={() => handleEditClick(order)}
+                                    ></i>
+                                ) : (
+                                    <span>—</span>
+                                )
                             )}
                         </td>
                     </tr>
