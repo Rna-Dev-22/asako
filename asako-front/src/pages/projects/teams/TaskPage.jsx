@@ -19,6 +19,7 @@ const TaskPage = () => {
     const [onInitLoad, setonInitLoad] = useState(true);
     const [cardToOpen, setCardToOpen] = useState(null);
     const [showInfoModal, setShowInfoModal] = useState(false);
+    const [search, setSearch] = useState("");
 
     const handleToggleInputList = () => setShowInput(!showInput);
 
@@ -196,7 +197,28 @@ const TaskPage = () => {
             <div className="row page-title-header">
                 <div className="col-12 d-flex justify-content-between align-items-center">
                     <div className="page-header">
-                        <h1>Tâches</h1>                
+                        <h1>Tâches</h1>  
+
+                        <div className="search-wrapper">
+                            <i className="bi bi-search search-icon"></i>
+                            <input
+                                type="text"
+                                className="form-control"
+                                placeholder="Rechercher par nom"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                            />
+                            {search && (
+                                <button
+                                className="clear-btn"
+                                onClick={() => setSearch("")}
+                                type="button"
+                                >
+                                <i className="bi bi-x clear-icon" />
+                                </button>
+                            )}
+                        </div>    
+
                         <div className="d-flex buttons-space">
                             <button
                                 className="asako-btn-primary-reverse"
@@ -224,7 +246,16 @@ const TaskPage = () => {
                     </>
                 }
 
-                {tasks.map((task, index) =>
+                {tasks
+                .filter(task =>{
+                    if (search.trim() === ""){
+                        return true;
+                    }
+
+                    const lowerCaseSearch = search.trim().toLocaleLowerCase();
+                    return task.title && String(task.title).toLowerCase().includes(lowerCaseSearch)
+                })
+                .map((task, index) =>
                     <TaskColumn
                         key={task.id}
                         columnIndex={index}
