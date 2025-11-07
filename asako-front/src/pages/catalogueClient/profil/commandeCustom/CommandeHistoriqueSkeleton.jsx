@@ -3,6 +3,7 @@ import { Table } from "react-bootstrap";
 
 export default function CommandeHistoriqueSkeleton() {
     const rows = Array.from({ length: 5 });
+    const numberColonne = 10;
 
     return (
         <Table className="tablecustom-orders" striped bordered hover responsive size="sm">
@@ -21,40 +22,18 @@ export default function CommandeHistoriqueSkeleton() {
                 </tr>
             </thead>
             <tbody>
-                {rows.map((_, index) => (
-                    <tr key={index}>
-                        <td className="text-center">
-                            <div className="personalInfo-icon me-2 w-100 skeleton-line"></div>
-                        </td>
-                        <td className="text-center">
-                            <div className="personalInfo-icon me-2 w-100 skeleton-line"></div>
-                        </td>
-                        <td className="text-center">
-                            <div className="personalInfo-icon me-2 w-100 skeleton-line"></div>
-                        </td>
-                        <td className="text-center">
-                            <div className="personalInfo-icon me-2 w-100 skeleton-line"></div>
-                        </td>
-                        <td className="text-center">
-                            <div className="personalInfo-icon me-2 w-100 skeleton-line"></div>
-                        </td>
-                        <td className="text-end">
-                            <div className="personalInfo-icon me-2 w-100 skeleton-line"></div>
-                        </td>
-                        <td className="text-end">
-                            <div className="personalInfo-icon me-2 w-100 skeleton-line"></div>
-                        </td>
-                        <td className="text-end">
-                            <div className="personalInfo-icon me-2 w-100 skeleton-line"></div>
-                        </td>
-                        <td className="text-center">
-                            <div className="personalInfo-icon me-2 w-100 skeleton-line"></div>
-                        </td>
-                        <td className="text-center">
-                            <div className="personalInfo-icon me-2 w-100 skeleton-line"></div>
-                        </td>
+                {rows.map((_, rowIndex) => (
+                    <tr key={rowIndex}>
+                        {Array.from({ length: numberColonne}).map((_, colIndex) => (
+                            <td
+                                key={colIndex}
+                            >
+                                <div className="personalInfo-icon me-2 w-100 skeleton-line"></div>
+                            </td>
+                        ))}
                     </tr>
                 ))}
+
             </tbody>
         </Table>
     );
