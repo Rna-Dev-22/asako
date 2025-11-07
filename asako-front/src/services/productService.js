@@ -129,6 +129,11 @@ const productService = {
         return response.data;
     },
 
+    getProductItemByID: async (productItemId) => {
+        const response = await getAxiosInstance().get(`v1/product-items/${productItemId}`)
+        return response.data;
+    },
+
 }
 
 
