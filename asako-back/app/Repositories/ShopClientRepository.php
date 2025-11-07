@@ -63,5 +63,13 @@ class ShopClientRepository
         $client->restore(); 
         return $client;
     }
+
+    public function emailExists(string $email): bool
+    {
+        return ShopClient::where('email', $email)
+                        ->whereNotNull('email')
+                        ->whereNull('deleted_at')
+                        ->exists();
+    }
 }
 

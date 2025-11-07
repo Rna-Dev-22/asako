@@ -1,6 +1,7 @@
 import axiosNotAuthentified from "config/axiosNotAuthentified";
 import getAxiosInstanceCustom from "config/axiosConfigCustom";
 import productService from "./productService";
+import clientsService from "./clientsService";
 
 const CataLogueService = {
 
@@ -53,6 +54,20 @@ const CataLogueService = {
 
     commanderTout: async (idProjet, commandes, userData) => {
 
+        const mailExiste = await CataLogueService.checkMail(idProjet, {
+            "email": userData.mail
+        }
+        )
+        const nom = userData.first_name + " " + userData.last_name;
+        if (!mailExiste.data.exists) {
+            const res = await CataLogueService.addNewClient({
+                "nom": nom,
+                "email": userData.mail,
+                "telephone": userData.contact_clean,
+                "adresse": userData.adresse,
+            }, idProjet);
+        }
+
         const responses = [];
         for (const product of commandes) {
 
@@ -64,10 +79,10 @@ const CataLogueService = {
             const remaind = product.stock - product.quantite;
 
             const productData = await productService.getProductById(product.type_produit);
-            const updateProductItems = await productService.updateProductItems(product.id,{
-            'nombre' : remaind,
+            const updateProductItems = await productService.updateProductItems(product.id, {
+                'nombre': remaind,
             })
-            if(!updateProductItems){
+            if (!updateProductItems) {
                 return;
             }
             const nameTypeProduct = productData?.name || "Non renseigné";
@@ -89,7 +104,7 @@ const CataLogueService = {
                 quantite: parseInt(product.nombre, 10) || 1,
                 is_paid: false,
                 custom_id: userData.id,
-                product_item_id:product.id,
+                product_item_id: product.id,
             };
             try {
                 const res = await getAxiosInstanceCustom().post(`/${idProjet}/orders`, body);
@@ -120,6 +135,25 @@ const CataLogueService = {
             throw error;
         }
     },
+
+    checkMail: async (projectId, data) => {
+        const response = await getAxiosInstanceCustom().post(
+            `/${projectId}/shop-clients/check-email`, data
+        );
+        return response;
+    },
+
+    addNewClient: async (data, projectId) => {
+        const payload = {
+            ...data,
+            project_id: projectId,
+        };
+        const response = await getAxiosInstanceCustom().post(
+            `/${projectId}/shop-clients`,
+            payload
+        );
+        return response.data;
+    }
 
 }
 export default CataLogueService;
