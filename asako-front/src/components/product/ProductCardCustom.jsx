@@ -33,7 +33,7 @@ export default function ProductCardCustom({ product , setCartCount ,cartCount ,s
         const available = Number(product.nombre );
 
         if (available < minStockNumber) {
-            notifyService.error("Le stock est épuisé pour le moment, reviens plus tard");
+            notifyService.error("Le stock est épuisé pour le moment. Veuillez réessayer ultérieurement");
             return;
         }
         
