@@ -139,9 +139,26 @@ export default function PanierModal({
     };
 
     const handleCommanderTout = async () => {
+        const invalidProducts = productCommande.filter(p =>
+            (quantities[p.id] || 0) > (numberSock[p.id] || 0)
+        );
+
+        if (invalidProducts.length > 0) {
+            const noms = invalidProducts.map(p => nomProduits[p.id] || "Produit inconnu").join(", ");
+            notifyService.error(`Quantité trop élevée pour : ${noms}`);
+            return;
+        }
+
+        const commandesDetails = productCommande.map(p => ({
+            ...p,
+            nom: nomProduits[p.id],
+            quantite: quantities[p.id],
+            stock: numberSock[p.id]
+        }));
+
         setLoadingAll(true);
         try {
-            const result = await CataLogueService.commanderTout(idProjet, productCommande, userData);
+            const result = await CataLogueService.commanderTout(idProjet, commandesDetails, userData);
             setProductCommande([]);
             setCartCount(0);
             handleClose();

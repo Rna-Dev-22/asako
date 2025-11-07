@@ -42,13 +42,13 @@ class ProductItemController extends Controller
     public function update(Request $request, $id)
     {
         $validated = $request->validate([
-            'designation' => 'required|string|max:255',
+            'designation' => 'nullable|string|max:255',
             'description' => 'nullable|string',
-            'prix_achat' => 'required|numeric',
-            'prix_vente' => 'required|numeric',
-            'tva' => 'numeric|min:0',
+            'prix_achat' => 'nullable|numeric',
+            'prix_vente' => 'nullable|numeric',
+            'tva' => 'nullable|numeric|min:0',
             'type_produit' => 'nullable|integer',
-            'nombre' => 'integer|min:0',
+            'nombre' => 'nullable|integer|min:0',
         ]);
 
         return response()->json($this->repo->update($id, $validated), 200);

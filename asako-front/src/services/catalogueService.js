@@ -51,7 +51,15 @@ const CataLogueService = {
                 ((parseFloat(product.tva) || 0) / 100) * (parseFloat(product.prix_vente) || 0)
             );
 
+            const remaind = product.stock - product.quantite;
+
             const productData = await productService.getProductById(product.type_produit);
+            const updateProductItems = await productService.updateProductItems(product.id,{
+            'nombre' : remaind,
+            })
+            if(!updateProductItems){
+                return;
+            }
             const nameTypeProduct = productData?.name || "Non renseigné";
 
             const body = {
