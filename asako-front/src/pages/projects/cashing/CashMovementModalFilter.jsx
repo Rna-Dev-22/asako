@@ -1,23 +1,18 @@
 import React from "react";
-import { Modal, Button, Form, Row, Col, Spinner } from "react-bootstrap";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTimes, faSearch } from "@fortawesome/free-solid-svg-icons";
+import { Modal, Button, Form, Row, Col} from "react-bootstrap";
 import FormMultiSelect from "components/FormMultiSelect.jsx";
 import FormText from "components/FormText.jsx";
 
 const CashMovementModalFilter = ({
   show,
-  handleClose,
   filters,
   selectedFilters,
   filterOptions,
-  products,
-  loadingspinner,
+  handleClose,
   handleChangeFilter,
   handleChangeMultipleFilter,
-  handleDesignationChange,
-  handleResetdesign,
-  handleFilter
+  handleFilter,
+  handleClearFilters
 }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -28,7 +23,7 @@ const CashMovementModalFilter = ({
   return (
     <Modal
       show={show}
-      onHide={handleClose}
+      onHide={handleClearFilters}
       size="lg"
       centered
       className=".asako__modal"
@@ -88,56 +83,17 @@ const CashMovementModalFilter = ({
               />
             </Col>
           </Row>
-
-          <Row>
-            <Col md={12}>
-              <label htmlFor="designation">
-                <strong>Désignation</strong>
-              </label>
-              <div className="input-group">
-                <input
-                  list="designationList"
-                  id="designation"
-                  name="product"
-                  placeholder="Chercher une désignation..."
-                  value={filters.product || ""}
-                  onChange={handleDesignationChange}
-                  className="form-control"
-                />
-
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary"
-                  onClick={filters.product ? handleResetdesign : undefined}
-                >
-                  {loadingspinner ? (
-                    <Spinner animation="border" size="sm" />
-                  ) : filters.product ? (
-                    <FontAwesomeIcon icon={faTimes} />
-                  ) : (
-                    <FontAwesomeIcon icon={faSearch} />
-                  )}
-                </button>
-
-                <datalist id="designationList">
-                  {products.map((p, idx) => (
-                    <option key={idx} value={p} />
-                  ))}
-                </datalist>
-              </div>
-            </Col>
-          </Row>
         </Form>
       </Modal.Body>
 
       <Modal.Footer className="py-2 px-3">
         <Button
           variant="asako-btn"
-          onClick={handleClose}
+          onClick={handleClearFilters}
           size="sm"
           className=" asako-btn-secondary"
         >
-          Annuler
+          Effacer les filtres
         </Button>
         <Button
           variant="asako-btn-primary"
