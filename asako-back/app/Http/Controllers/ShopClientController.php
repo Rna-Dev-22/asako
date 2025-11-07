@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateShopClientRequest;
 use App\Http\Resources\ShopClientResource;
 use App\Repositories\ShopClientRepository;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class ShopClientController extends Controller
 {
@@ -73,6 +74,16 @@ class ShopClientController extends Controller
         return response()->json([
             'message' => 'Client restauré avec succès.',
             'client' => new ShopClientResource($client),
+        ]);
+    }
+
+    public function checkEmail(Request $request): JsonResponse
+    {
+        $email = $request->input('email');
+        $exists = $this->shopClientRepository->emailExists($email);
+
+        return response()->json([
+            'exists' => $exists,
         ]);
     }
 }
