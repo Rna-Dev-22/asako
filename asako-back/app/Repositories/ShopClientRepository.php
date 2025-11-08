@@ -63,5 +63,14 @@ class ShopClientRepository
         $client->restore(); 
         return $client;
     }
+
+    public function findByEmail(string $email): ?ShopClient
+    {
+        return ShopClient::where('email', $email)
+                        ->whereNotNull('email')
+                        ->whereNull('deleted_at')
+                        ->first();
+    }
+
 }
 

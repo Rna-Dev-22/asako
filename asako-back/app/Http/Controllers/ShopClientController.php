@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateShopClientRequest;
 use App\Http\Resources\ShopClientResource;
 use App\Repositories\ShopClientRepository;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class ShopClientController extends Controller
 {
@@ -75,4 +76,16 @@ class ShopClientController extends Controller
             'client' => new ShopClientResource($client),
         ]);
     }
+
+    public function checkEmail(Request $request): JsonResponse
+    {
+        $email = $request->input('email');
+        $client = $this->shopClientRepository->findByEmail($email);
+
+        return response()->json([
+            'exists' => (bool) $client,
+            'client' => $client, 
+        ]);
+    }
+
 }

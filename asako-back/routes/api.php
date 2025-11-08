@@ -98,9 +98,10 @@ Route::middleware(['auth.custom'])->group(function () {
     Route::post('/{projectId}/orders', [OrderCustomController::class, 'store']);
     Route::post('/profile/update-info', [UserCustomController::class, 'updatePersonalInfo']);
     Route::post('/profile/update-password', [UserCustomAuthController::class, 'updatePassword']);
-});
-
     Route::patch('/{project}/task-card-orders/{taskCardOrder}', [TaskCardOrderController::class, 'update']);
+    Route::post('/{project}/shop-clients/check-email', [ShopClientController::class, 'checkEmail']);
+    Route::post('/{project}/shop-clients', [ShopClientController::class, 'store']);
+});
 
 Route::group([
     'prefix' => 'v1/projects'
