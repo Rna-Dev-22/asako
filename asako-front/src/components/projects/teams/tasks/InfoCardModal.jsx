@@ -22,6 +22,7 @@ import notifyService from "services/notifyService";
 import "assets/css/projects/teams/infoCardModal.scss";
 import 'react-quill/dist/quill.snow.css';
 import { getDueDateStatus } from "utils/dateStatus"; 
+import TaskFilterPanel from "./TaskFilterPanel"
 
 const InfoCardModal = ({
   card, showInfo, close, update, cardIndex, moveCard, columnIndex, remove, fromOrderList = false
@@ -102,6 +103,11 @@ const InfoCardModal = ({
       }
   };
 
+  const [showFilterPanel, setShowFilterPanel] = useState(false);
+  const [filterResponsibleId, setFilterResponsibleId] = useState('');
+  const [filterColumnId, setFilterColumnId] = useState('');
+  const [filterMinPoints, setFilterMinPoints] = useState('');
+
   // Récupération responsable (paginated)
   const loadResponsibleMembers = (newPage = page, newSearch = searchValue) => {
     // Utilisation des IDs castés
@@ -138,6 +144,26 @@ const InfoCardModal = ({
       .then(setResponsiblesTotal)
       .catch(console.error);  
   };
+
+  const filteredMembers = responsibleMembers.filter(m => {
+
+    const matchesResponsible = !filterResponsibleId || m.user_id === parseInt(filterResponsibleId);
+    const matchesColumn = !filterColumnId || m.task_column_id === parseInt(filterColumnId);
+
+    const matchesSearch = !searchValue || 
+      m.first_name.toLowerCase().includes(searchValue.toLowerCase()) || 
+      m.last_name.toLowerCase().includes(searchValue.toLowerCase()) || 
+      m.column_title?.toLowerCase().includes(searchValue.toLowerCase());
+
+    const rawMinPoints = filterMinPoints.trim();
+    const taskPoints = Number(m.point) || 0; 
+    const matchesMinPoints = !rawMinPoints || (taskPoints >= Number(rawMinPoints));
+
+    return matchesResponsible 
+        && matchesColumn 
+        && matchesSearch 
+        && matchesMinPoints
+  });
   
   useEffect(() => {
     if (!showInfo || !projectId || taskColumnId <= 0 || taskCardId <= 0) return;
@@ -630,20 +656,40 @@ const InfoCardModal = ({
               </div>
               )}
               <div className="d-flex align-items-center justify-content-between mb-4">
-              <h4 className="m-0">Responsables assignés</h4>
-              {responsiblesTotal.length > 0 && (
-                <Form.Control
-                  type="text"
-                  placeholder="Rechercher par nom, prénom ou colonne"
-                  value={searchValue}
-                  className="search-input"
-                  onChange={e => {
-                    setSearchValue(e.target.value);
-                    setPage(1);
-                  }}
-                />
-              )}
-            </div>
+                <h4 className="m-0">Responsables assignés</h4>
+                {responsiblesTotal.length > 0 && (
+                  <Form.Control
+                    type="text"
+                    placeholder="Rechercher par nom, prénom ou colonne"
+                    value={searchValue}
+                    className="search-input"
+                    onChange={e => {
+                      setSearchValue(e.target.value);
+                      setPage(1);
+                    }}
+                  />
+                )}
+                <button 
+                  className="btn-filter ml-2 asako-btn asako-btn-primary"
+                  title="Filtres taches"
+                  onClick={() => setShowFilterPanel(!showFilterPanel)}
+                >
+                    <i className="bi bi-funnel-fill mr-2"></i>
+                </button>
+              </div>
+
+              <TaskFilterPanel
+                showFilterPanel={showFilterPanel}
+                responsiblesTotal={responsiblesTotal}
+                responsibleMembers={responsibleMembers}
+                filterResponsibleId={filterResponsibleId}
+                setFilterResponsibleId={setFilterResponsibleId}
+                filterColumnId={filterColumnId}
+                setFilterColumnId={setFilterColumnId}
+                filterMinPoints={filterMinPoints}
+                setFilterMinPoints={setFilterMinPoints} 
+                setPage={setPage}
+              />
 
               <div className="table-responsive">
                 <table className="table table-striped table-hover w-100 table-fixed">
@@ -671,7 +717,7 @@ const InfoCardModal = ({
                         <td colSpan={admin ? 5 : 4} className="text-center py-3">Aucun responsable</td>
                       </tr>
                     ) : (
-                      responsibleMembers.map((m, idx) => (
+                      filteredMembers.map((m, idx) => (
                         <tr key={idx}  className="my-2 bg-white">
                           <td className="text-wrap p-3">
                             <div>                            
