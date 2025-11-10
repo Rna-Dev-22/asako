@@ -4,6 +4,7 @@ import { useParams, useHistory } from "react-router-dom";
 import invoiceService from "services/invoiceService";
 import notifyService from "services/notifyService";
 import FormRequired from "components/FormRequired";
+import { formatMGA } from "utils/NumberFormatter";
 
 export default function NewInvoicePage({ onSuccess, onClose }) {
     const history = useHistory();
@@ -33,10 +34,6 @@ export default function NewInvoicePage({ onSuccess, onClose }) {
         const remaining = total - paid;
         return remaining > 0 ? remaining.toFixed(2) : 0.00;
     }, [form.total_amount, form.paid_amount]);
-
-    const formatMGA = (price) => {
-        return new Intl.NumberFormat("fr-FR").format(price) + " Ar";
-    };
 
     const handleCloseForm = () => {
         if (onClose) {

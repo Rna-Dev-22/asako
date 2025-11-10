@@ -4,6 +4,7 @@ import { useHistory, useParams } from "react-router-dom";
 import invoiceService from "services/invoiceService";
 import AsakoPagination from "components/AsakoPagination.jsx";
 import { changeDateFormat } from "utils/DateFormatter";
+import { formatMGA } from "utils/NumberFormatter";
 import ModifyInvoiceModal from "components/invoices/ModifyInvoiceModal";
 import RemoveInvoiceModal from "components/invoices/RemoveInvoiceModal"; 
 import "../../../src/assets/css/projects/clients/invoice.scss";
@@ -19,8 +20,6 @@ const InvoiceListPage = () => {
 
   const [showModifyModal, setShowModifyModal] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState(null);
-
-  const formatMGA = (price) => new Intl.NumberFormat("fr-FR").format(price) + " Ar";
 
   const fetchInvoices = useCallback(async () => {
     setIsLoading(true);
@@ -106,7 +105,7 @@ const InvoiceListPage = () => {
                 <th>Client</th>
                 <th>Date</th>
                 <th className="text-center">Statut</th>
-                <th className="text-end">Montant Total</th>
+                <th className="text-end">Montant Total(Ar)</th>
                 <th className="text-center action-column">Actions</th>
               </tr>
             </thead>
@@ -179,7 +178,11 @@ const InvoiceListPage = () => {
                           <RemoveInvoiceModal
                             invoice={invoice}
                             onDeleted={fetchInvoices} 
-                          />
+                          >
+                            <button className="asako-btn-icon asako-btn-danger">
+                              <i className="bi bi-trash-fill"></i>
+                            </button>
+                         </RemoveInvoiceModal>
                         </span>
                       </OverlayTrigger>
                     </td>
