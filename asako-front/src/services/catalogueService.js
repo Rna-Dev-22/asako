@@ -1,7 +1,6 @@
 import axiosNotAuthentified from "config/axiosNotAuthentified";
 import getAxiosInstanceCustom from "config/axiosConfigCustom";
 import productService from "./productService";
-import clientsService from "./clientsService";
 
 const CataLogueService = {
 
@@ -105,7 +104,7 @@ const CataLogueService = {
                 price: parseFloat(prixUnitaireTTC.toFixed(2)) || 0,
                 quantite: parseInt(product.nombre, 10) || 1,
                 is_paid: false,
-                custom_id: userData.id,
+                customer_id: userData.id,
                 client_id:clientId,
                 product_item_id: product.id,
             };

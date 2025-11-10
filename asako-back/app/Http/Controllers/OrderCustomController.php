@@ -39,7 +39,7 @@ class OrderCustomController extends Controller
             'quantite' => 'nullable|integer',
             'is_paid' => 'boolean',
             'client_id' => 'nullable|exists:shop_clients,id',
-            'custom_id' => 'nullable|exists:users,id',
+            'customer_id' => 'nullable|exists:users,id',
             'product_item_id' => 'nullable|exists:product_items,id',
         ]);
 
