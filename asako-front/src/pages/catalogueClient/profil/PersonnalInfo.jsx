@@ -7,6 +7,7 @@ import "../../../assets/css/clients/clients-list.scss";
 import "../../../assets/styles/components/_profilClient.scss";
 import LaodingPersonnalInfo from "./LaodingPersonnalInfo";
 import OtpValidationModal from "./OtpValidationModal";
+import notifyService from "services/notifyService";
 
 const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
     const [isEditing, setIsEditing] = useState(false);
@@ -128,6 +129,7 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
                 await fetchProfil();
                 setIsEditing(false);
             }
+            notifyService.success("Information personnelle modifié avec succès");
             setErrors({});
 
         } catch (error) {

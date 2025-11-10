@@ -8,6 +8,7 @@ import utilService from "services/utilService";
 import {Button} from "react-bootstrap";
 import notifyService from "services/notifyService";
 import CommandeHistoriqueSkeleton from "./CommandeHistoriqueSkeleton";
+import { formatMgaFloat } from "utils/formatMGA2";
 
 export default function CommandeHistorique({ profilData }) {
     const [orders, setOrders] = useState([]);
@@ -168,9 +169,9 @@ const handleSaveClick = async (project_id, orderId) => {
                                 order.delivery_location
                             )}
                         </td>
-                        <td className="text-end">{order.price}</td>
+                        <td className="text-end">{formatMgaFloat(order.price)}</td>
                         <td className="text-end">{order.quantite}</td>
-                        <td className="text-end">{order.quantite * order.price}</td>
+                        <td className="text-end">{formatMgaFloat(order.quantite * order.price)}</td>
                         <td className="text-center">
                             <span className={`badge bg-${order.is_paid ? "success" : "danger"}`}>
                                 {order.is_paid ? "Payée" : "Impayée"}

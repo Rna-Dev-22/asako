@@ -393,7 +393,7 @@ export default function CatalogueView({ idProjet, catalogueName }) {
                         >
                             <i className="bi bi-person me-2" />
                             <span>
-                                {userData.first_name || 'Profil'}
+                                {userData.last_name || 'Profil'}
                             </span>
                         </Button>
                     ) : (
