@@ -3,6 +3,7 @@ import { Card, Badge, Button, Row, Col, Table, OverlayTrigger, Tooltip, Spinner,
 import { useHistory, useParams } from "react-router-dom";
 import invoiceService from "services/invoiceService";
 import { changeDateFormat } from "utils/DateFormatter";
+import { formatMGA } from "utils/NumberFormatter";
 import ModifyInvoiceModal from "components/invoices/ModifyInvoiceModal";
 import RemoveInvoiceModal from "components/invoices/RemoveInvoiceModal";
 import "../../assets/css/projects/clients/invoice-detail.scss";
@@ -15,9 +16,6 @@ const InvoiceDetailPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [showModifyModal, setShowModifyModal] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState(null);
-
-  const formatMGA = (price) =>
-    new Intl.NumberFormat("fr-FR").format(price) + " Ar";
 
   const fetchInvoiceDetail = useCallback(async () => {
     setIsLoading(true);
