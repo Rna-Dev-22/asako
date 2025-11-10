@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class CreateProjectRequest extends FormRequest
 {
@@ -23,11 +24,59 @@ class CreateProjectRequest extends FormRequest
      */
     public function rules()
     {
+        $userId = $this->user()->id;
         return [
             'name' => 'required',
             'description' => 'required',
             'project_type_id' => 'required',
             'remuneration_type_id' => 'required','integer','exists:remuneration_types,id',
+            'nif' => [
+            'nullable',
+            'string',
+            'max:50',
+            Rule::unique('projects')
+                ->where(function ($query) use ($userId) {
+                    return $query->where('client_id', '!=', $userId);
+                })
+            ],
+            'stat' => [
+            'nullable',
+            'string',
+            'max:50',
+            Rule::unique('projects')
+                ->where(function ($query) use ($userId) {
+                    return $query->where('client_id', '!=', $userId);
+                })
+            ],
+            'rcs' => [
+            'nullable',
+            'string',
+            'max:50',
+            Rule::unique('projects')
+                ->where(function ($query) use ($userId) {
+                    return $query->where('client_id', '!=', $userId);
+                })
+            ],
+            'adress'=> 'required|string|max:250',
+            'phone_number' => [
+            'required',
+            'string',
+            'max:20',
+            'regex:/^(\+?\d[\d\s-]{4,24})?$/',
+            Rule::unique('projects')
+                ->where(function ($query) use ($userId) {
+                    return $query->where('client_id', '!=', $userId);
+                })
+            ],
+            'email' => [
+            'required',
+            'string',
+            'max:250',
+            Rule::unique('projects')
+                ->where(function ($query) use ($userId) {
+                    return $query->where('client_id', '!=', $userId);
+                })
+            ],
         ];
     }
 
@@ -37,6 +86,14 @@ class CreateProjectRequest extends FormRequest
             'name.required' => 'Nom du projet manquant',
             'description.required' => 'Description du projet nécessaire',
             'project_type_id.required' => 'Le type du projet est nécessaire',
+            'nif.unique' => "Ce NIF est déjà utilisé par un autre compte.",
+            'stat.unique' => "Ce STAT est déjà utilisé par un autre compte.",
+            'rcs.unique' => "Ce RCS est déjà utilisé par un autre compte.",
+            'adress.required'=> "L'adresse est requis",
+            'phone_number.required'=> 'Le numero de téléphone est requis',
+            'phone_number.regex' => 'Le numéro de téléphone ne doit contenir que des chiffres, des espaces, des tirets et un "+" au début (ex: +261 33 12 345 67).',
+            'email.unique' => "L'email à dejà été attribué à une autre personne",
+            'email.required' => "L'email est requis",
         ];
     }
 
