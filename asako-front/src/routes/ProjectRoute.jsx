@@ -23,6 +23,9 @@ import ClientsListPage from 'pages/clients/ClientsListPage.jsx';
 import MemberDetailsPage from 'components/teams/MemberDetailsPage.jsx';
 import ClientDetailsPage from 'components/clients/ClientDetailsPage.jsx'; 
 import ProductPage from 'pages/projects/Products/ProductPage.jsx';
+import InvoiceListPage from 'pages/invoices/InvoiceListPage.jsx';
+import NewInvoicePage from "components/invoices/NewInvoicePage.jsx";
+import InvoiceDetailPage from "components/invoices/InvoiceDetailPage.jsx";
 
 const ProjectRoute = () => {
   const { path } = useRouteMatch();
@@ -51,8 +54,10 @@ const ProjectRoute = () => {
         <Route exact path={`${path}/members/:memberId`} component={MemberDetailsPage} />
         <Route exact path={`${path}/parametre`} component={ParametreRemuneration} />   
         <Route exact path={`${path}/products`} component={ProductPage} />    
-        <Route exact path={`${path}/clients/:clientId`} component={ClientDetailsPage} />          
-        <Route exact path={`${path}/products`} component={ProductPage} />              
+        <Route exact path={`${path}/clients/:clientId`} component={ClientDetailsPage} />
+        <Route exact path={`${path}/invoices`} component={InvoiceListPage} /> 
+        <Route exact path={`${path}/invoices/new`} component={NewInvoicePage} />  
+        <Route exact path={`${path}/invoices/:invoiceId`} component={InvoiceDetailPage} />  
         <TaskProvider>
           <Route exact path={`${path}/teams/tasks`} component={TaskPage} />
           <Route exact path={`${path}/tasks`} component={TaskPage} />
