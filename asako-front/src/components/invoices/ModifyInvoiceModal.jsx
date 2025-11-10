@@ -3,6 +3,7 @@ import { Modal, Button, Form, Spinner, Alert, Card } from "react-bootstrap";
 import invoiceService from "services/invoiceService";
 import notifyService from "services/notifyService";
 import FormRequired from "components/FormRequired";
+import { formatMGA } from "utils/NumberFormatter";
 
 const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }) => {
   const [formData, setFormData] = useState({
@@ -15,11 +16,6 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
-  const formatMGA = (price) => {
-    const numericPrice = parseFloat(price);
-    return isNaN(numericPrice) ? '0 Ar' : new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2 }).format(numericPrice) + " Ar";
-  };
 
   useEffect(() => {
     if (invoice && show) {
