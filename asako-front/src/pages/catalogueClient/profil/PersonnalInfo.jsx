@@ -129,7 +129,6 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
                 await fetchProfil();
                 setIsEditing(false);
             }
-            notifyService.success("Information personnelle modifié avec succès");
             setErrors({});
 
         } catch (error) {
