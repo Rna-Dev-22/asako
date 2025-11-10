@@ -26,7 +26,7 @@ const projectService = {
   /** Mise à jour projet */
   updateProject: async (data, id) => {
     const response = await getAxiosInstance().put(`/v1/projects/${id}`, data);
-    return response.data[0];
+    return response.data;
   },
 
   /** Suppression projet */
