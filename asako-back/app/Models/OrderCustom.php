@@ -22,7 +22,7 @@ class OrderCustom extends Model
         'is_paid',
         'product_item_id',
         'client_id',
-        'custom_id',
+        'customer_id',
     ];
 
     public function project()
@@ -32,7 +32,7 @@ class OrderCustom extends Model
 
     public function customUser()
     {
-        return $this->belongsTo(User::class, 'custom_id');
+        return $this->belongsTo(User::class, 'customer_id');
     }
 
     public function productItem()
