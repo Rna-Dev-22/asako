@@ -118,7 +118,6 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
             setLoading(true);
             setIsLoadingProfil(true)
             const response = await CataLogueService.updateProfileInfo(tempData);
-            console.log("response.data = ", response);
 
             if (response.data.otp_verification_required){
                 setOtpRequired(true);
@@ -184,8 +183,6 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
         setLoading(true);
         try {
             const response = await CataLogueService.confirmOtp(otpCode); 
-
-            alert(response.data.message); 
             setOtpRequired(false); 
             setOtpCode(""); 
 

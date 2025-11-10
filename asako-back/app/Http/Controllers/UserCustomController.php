@@ -48,9 +48,7 @@ class UserCustomController extends Controller
         }
 
         if (!empty($newMail) && $newMail !== $oldMail) {
-            $existingPendingUser = UserCustom::where('new_mail', $newMail)
-                ->where('id', '!=', $user->id)
-                ->first();
+            $existingPendingUser = $this->userRepository->findUserWithPendingMail($newMail, $user->id);
 
             if ($existingPendingUser) {
                  return response()->json([
@@ -58,18 +56,14 @@ class UserCustomController extends Controller
                 ], 422);
             }
             
-            $otp = random_int(100000, 999999);
-            $expirationMinutes = 10;
-            $expiresAt = now()->addMinutes($expirationMinutes);
-
-            $user->update([
-                'new_mail' => $newMail,
-                'email_otp_code' => (string) $otp,
-                'email_otp_expires_at' => $expiresAt,
-            ]);
-
+            $otpData = $this->userRepository->initiateEmailChange($user, $newMail);
             $userName = $user->first_name . ' ' . $user->last_name;
-            Mail::to($newMail)->send(new NewEmailOtp((string) $otp, $userName, $expirationMinutes));
+
+            Mail::to($newMail)->send(new NewEmailOtp(
+                $otpData['otp'],
+                $userName,
+                $otpData['expirationMinutes']
+            ));
 
             return response()->json([
                 'message' => "Un code de confirmation a été envoyé à {$newMail}. Veuillez le saisir pour valider le changement.",

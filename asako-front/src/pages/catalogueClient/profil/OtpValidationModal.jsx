@@ -73,7 +73,6 @@ const OtpValidationModal = ({
                         isInvalid={!!otpError}
                         placeholder="______" 
                         className="text-center h3"
-                        style={{ letterSpacing: '8px' }} 
                         autoFocus 
                     />
                     {otpError && <Form.Text className="text-danger">{otpError}</Form.Text>}
