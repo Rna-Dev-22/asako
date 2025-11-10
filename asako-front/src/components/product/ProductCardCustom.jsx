@@ -95,7 +95,7 @@ export default function ProductCardCustom({ product , setCartCount ,cartCount ,s
                     </span>
                     {(isProductInCart) ? (
                         <Button
-                            className="asako-btn asako-btn-danger d-flex align-items-center product-commander"
+                            className="btn btn-danger d-flex align-items-center product-commander"
                             onClick={handelaClickAdd}
                         >
                             <i className="bi bi-cart3" />
