@@ -18,7 +18,8 @@ class Project extends Model
         'client_id', 'name', 'project_type_id', 'description',
         'an_bolean_catalogue',
         'catalogue_name',      
-        'remuneration_type_id', 'deleted_at'
+        'remuneration_type_id', 'deleted_at',
+        'nif', 'stat', 'rcs', 'adress','phone_number', 'email',
     ];
 
     protected $casts = [
