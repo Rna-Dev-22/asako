@@ -90,4 +90,30 @@ class UserCustomRepository
             'password' => Hash::make($newPassword),
         ]);
     }
+
+    public function findUserWithPendingMail(string $newMail, int $currentUserId): ?UserCustom
+    {
+        return UserCustom::where('new_mail', $newMail)
+            ->where('id', '!=', $currentUserId)
+            ->first();
+    }
+
+    public function initiateEmailChange(UserCustom $user, string $newMail, int $expirationMinutes = 10): array
+    {
+        $otp = (string) random_int(100000, 999999);
+        $expiresAt = now()->addMinutes($expirationMinutes);
+
+        $user->update([
+            'new_mail' => $newMail,
+            'email_otp_code' => $otp,
+            'email_otp_expires_at' => $expiresAt,
+        ]);
+
+        return [
+            'otp' => $otp,
+            'expirationMinutes' => $expirationMinutes,
+            'expiresAt' => $expiresAt,
+        ];
+    }
+
 }
