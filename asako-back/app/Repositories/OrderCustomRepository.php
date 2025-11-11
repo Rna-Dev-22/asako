@@ -2,13 +2,19 @@
 
 namespace App\Repositories;
 
+use App\Models\ShopClient;
+use App\Models\OrderCustom;
+
 use Illuminate\Support\Facades\DB;
 
 class OrderCustomRepository
 {
     public function getOrdersByProject($projectId)
     {
-        return DB::table('task_card_orders')
+        return OrderCustom::where('project_id', $projectId)
+            ->with(['client'])
+            ->orderBy('created_at', 'desc')
+            ->get();return DB::table('task_card_orders')
             ->where('project_id', $projectId)
             ->orderBy('created_at', 'desc')
             ->get();

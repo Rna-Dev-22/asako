@@ -39,4 +39,9 @@ class OrderCustom extends Model
     {
         return $this->belongsTo(ProductItem::class, 'product_item_id');
     }
+
+    public function client()
+    {
+        return $this->belongsTo(ShopClient::class, 'client_id');
+    }
 }

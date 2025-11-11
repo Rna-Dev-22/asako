@@ -69,6 +69,10 @@
   border-radius: 10px;
 }
 
+.task-order-table td.text-end {
+  text-align: right !important;
+}
+
 // Styles spécifiques à l'Ancienne Table (Legacy)
 .legacy-order-card {
     .legacy-order-table {
