@@ -7,6 +7,7 @@ import "../../../assets/css/clients/clients-list.scss";
 import "../../../assets/styles/components/_profilClient.scss";
 import LaodingPersonnalInfo from "./LaodingPersonnalInfo";
 import OtpValidationModal from "./OtpValidationModal";
+import notifyService from "services/notifyService";
 
 const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
     const [isEditing, setIsEditing] = useState(false);
