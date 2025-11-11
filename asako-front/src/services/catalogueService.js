@@ -1,7 +1,6 @@
 import axiosNotAuthentified from "config/axiosNotAuthentified";
 import getAxiosInstanceCustom from "config/axiosConfigCustom";
 import productService from "./productService";
-import clientsService from "./clientsService";
 
 const CataLogueService = {
 
@@ -54,21 +53,22 @@ const CataLogueService = {
 
     commanderTout: async (idProjet, commandes, userData) => {
 
-        const mailExiste = await CataLogueService.checkMail(idProjet, {
-            "email": userData.mail
-        }
-        )
+        const commandeCustomer = await CataLogueService.getOrderByIdCustom(userData.id);
         const nom = userData.first_name + " " + userData.last_name;
-        let client = null;
-        if (!mailExiste.data.exists) {
+        let client=null;
+        let clientId=null;
+        const orders = commandeCustomer?.data?.data || [];
+        if (orders.length < 1) {
             client = await CataLogueService.addNewClient({
                 "nom": nom,
                 "email": userData.mail,
                 "telephone": userData.contact_clean,
                 "adresse": userData.adresse,
             }, idProjet);
+        clientId=client.data.id;
+        }else {
+            clientId = commandeCustomer.data.data[0].client_id;
         }
-        const clientId=client.data.id;
         const responses = [];
         for (const product of commandes) {
 
@@ -104,7 +104,7 @@ const CataLogueService = {
                 price: parseFloat(prixUnitaireTTC.toFixed(2)) || 0,
                 quantite: parseInt(product.nombre, 10) || 1,
                 is_paid: false,
-                custom_id: userData.id,
+                customer_id: userData.id,
                 client_id:clientId,
                 product_item_id: product.id,
             };

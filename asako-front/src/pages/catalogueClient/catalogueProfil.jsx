@@ -64,8 +64,7 @@ export default function CatalogueProfil() {
 
     const handleLogout = async () => {
         try {
-            await CataLogueService.logout(history.push); 
-            setProfilData(null);
+            await CataLogueService.logout(history.push);
             notifyService.success("deconnexion réussie")
 
             if (catalogueGlobal != "") {
