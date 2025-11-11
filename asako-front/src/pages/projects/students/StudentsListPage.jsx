@@ -73,6 +73,7 @@ const StudentsListPage = () => {
             toast.error("Erreur lors de la suppression.");
         }
     };
+
     const handleAdd = async (data) => {
         try {
             await teamService.createStudent(projectId, data);
@@ -80,22 +81,29 @@ const StudentsListPage = () => {
             loadData();
             setShowCreate(false);
         } catch (error) {
-            toast.error("Erreur lors de l'ajout.");
+            if (error.response?.status !== 422) {
+                toast.error("Erreur lors de l'ajout.");
+            }
+            throw error;
         }
     };
+
     const handleEditSuccess = () => {
         toast.success("Apprenant modifié !");
         loadData();
         setShowEdit(false);
         setEditStudent(null);
     };
+
     const handleEditError = () => {
         toast.error("Erreur lors de la modification.");
     };
+
     const handleShowRemove = (student) => {
         setRemoveStudent(student);
         setShowRemove(true);
     };
+    
     const handleShowEdit = (student) => {
         setEditStudent(student);
         setShowEdit(true);
