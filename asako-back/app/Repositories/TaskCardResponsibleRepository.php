@@ -190,7 +190,7 @@ class TaskCardResponsibleRepository
         }
 
         if (!empty($filters['responsible_id'])) {
-        $query->where('user_id', $filters['responsible_id']);
+            $query->where('user_id', $filters['responsible_id']);
         }
 
         if (!empty($filters['column_id'])) {

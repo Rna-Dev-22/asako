@@ -3,6 +3,7 @@ $text-color: var(--font-color);
 $border-color: var(--border-color);
 $background-white: var(--bg-task-card);
 $shadow-color: rgba(23, 43, 77, 0.15);
+$focus-shadow: var(--primary-color-shadow);
 
 .filter-panel {
   background-color: $background-white; 
@@ -35,7 +36,7 @@ $shadow-color: rgba(23, 43, 77, 0.15);
     
     &:focus {
       border-color: $primary-color; 
-      box-shadow: 0 0 0 3px rgba(71, 9, 194, 0.3);
+      box-shadow: 0 0 0 3px $focus-shadow;
     }
   }
 

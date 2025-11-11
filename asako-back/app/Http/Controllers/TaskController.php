@@ -389,9 +389,9 @@ class TaskController extends ConnectedController
             $search = $request->get('search', '');
 
             $filters = [
-            'responsible_id' => $request->get('responsible_id'),
-            'column_id'      => $request->get('column_id'),
-            'min_points'     => $request->get('min_points'),
+                'responsible_id' => $request->get('responsible_id'),
+                'column_id'      => $request->get('column_id'),
+                'min_points'     => $request->get('min_points'),
             ];
 
             $result = $this->taskService->getResponsibleMembersPaginated(
