@@ -110,16 +110,25 @@ const InfoCardModal = ({
 
   // Récupération responsable (paginated)
   const loadResponsibleMembers = (newPage = page, newSearch = searchValue) => {
-    // Utilisation des IDs castés
-    if (!projectId || taskColumnId <= 0 || taskCardId <= 0) return; 
 
+    if (!projectId || taskColumnId <= 0 || taskCardId <= 0) return; 
     setLoadingResponsibles(true);
+
+    const filters = {
+        search: newSearch,
+        page: newPage,
+        perPage,
+        responsible_id: filterResponsibleId,
+        column_id: filterColumnId,
+        min_points: filterMinPoints,
+    };
+    
     taskService
       .getResponsibleMembersPaginated(
         projectId,
         taskColumnId,
         taskCardId,
-        { search: newSearch, page: newPage, perPage }
+        filters,
       )
       .then(res => {
         setResponsibleMembers(res.data);
@@ -144,26 +153,6 @@ const InfoCardModal = ({
       .then(setResponsiblesTotal)
       .catch(console.error);  
   };
-
-  const filteredMembers = responsibleMembers.filter(m => {
-
-    const matchesResponsible = !filterResponsibleId || m.user_id === parseInt(filterResponsibleId);
-    const matchesColumn = !filterColumnId || m.task_column_id === parseInt(filterColumnId);
-
-    const matchesSearch = !searchValue || 
-      m.first_name.toLowerCase().includes(searchValue.toLowerCase()) || 
-      m.last_name.toLowerCase().includes(searchValue.toLowerCase()) || 
-      m.column_title?.toLowerCase().includes(searchValue.toLowerCase());
-
-    const rawMinPoints = filterMinPoints.trim();
-    const taskPoints = Number(m.point) || 0; 
-    const matchesMinPoints = !rawMinPoints || (taskPoints >= Number(rawMinPoints));
-
-    return matchesResponsible 
-        && matchesColumn 
-        && matchesSearch 
-        && matchesMinPoints
-  });
   
   useEffect(() => {
     if (!showInfo || !projectId || taskColumnId <= 0 || taskCardId <= 0) return;
@@ -196,9 +185,16 @@ const InfoCardModal = ({
 
   // Pagination et recherche responsables
   useEffect(() => {
+    if (!showInfo) return; 
+    setPage(1); 
+    loadResponsibleMembers(1, searchValue); 
+
+  }, [filterResponsibleId, filterColumnId, filterMinPoints]); 
+  
+  useEffect(() => {
     if (!showInfo) return;
     loadResponsibleMembers(page, searchValue);
-  }, [page, searchValue]);
+  }, [page, searchValue, showInfo]);
 
   useEffect(() => {
     isAdmin(projectId)
@@ -710,7 +706,7 @@ const InfoCardModal = ({
                         <td colSpan={admin ? 5 : 4} className="text-center py-3">Aucun responsable</td>
                       </tr>
                     ) : (
-                      filteredMembers.map((m, idx) => (
+                      responsibleMembers.map((m, idx) => (
                         <tr key={idx}  className="my-2 bg-white">
                           <td className="text-wrap p-3">
                             <div>                            
