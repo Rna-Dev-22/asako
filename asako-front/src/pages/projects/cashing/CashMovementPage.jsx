@@ -282,7 +282,7 @@ const CashMovement = () => {
                             </Col>
                             <Col md="auto">
                                 <button
-                                    className="asako-btn asako-btn-primary"
+                                    className="asako-btn asako-btn-primary btn-filtre"
                                     onClick={() => setShowFilterModal(true)}
                                 >
                                     <i className="bi bi-funnel-fill mr-2"></i>
