@@ -293,6 +293,14 @@ const Sidebar = ({ setSidebarWidth }) => {
             </li>
           </>
         )}
+          {true && ( 
+              <li className={isPathActive(`/projects/${projectId}/invoices`) ? 'nav-item active' : 'nav-item'}>
+                <Link className="nav-link" to={`/projects/${projectId}/invoices`}>
+                  <i className="bi bi-receipt menu-icon"></i>
+                  <span className="menu-title">Factures</span>
+                </Link>
+              </li>
+        )}
       </ul>
     </nav>
   );

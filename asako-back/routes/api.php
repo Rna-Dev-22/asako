@@ -34,6 +34,7 @@ use App\Http\Controllers\TaskCardOrderController;
 use App\Http\Controllers\UserCustomAuthController;
 use App\Http\Controllers\OrderCustomController;
 use App\Http\Controllers\UserCustomController;
+use App\Http\Controllers\InvoiceController;
 
 /*
 |--------------------------------------------------------------------------
@@ -61,6 +62,17 @@ Route::middleware('auth:api')->prefix('v1/projects/{project}')->group(function (
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
+
+Route::middleware('auth:api')->prefix('v1/projects/{projectId}')->group(function () {
+    // Routes des factures
+    Route::get('/invoices', [InvoiceController::class, 'index']);
+    Route::get('/invoices/{invoiceId}', [InvoiceController::class, 'show']);
+    Route::post('/invoices', [InvoiceController::class, 'store']);
+    Route::put('/invoices/{invoiceId}', [InvoiceController::class, 'update']);
+    Route::delete('/invoices/{invoiceId}', [InvoiceController::class, 'destroy']);
+    Route::get('/invoices/{invoiceId}/pdf', [InvoiceController::class, 'downloadPDF']); 
+});
+
 
 Route::group([
     'prefix' => 'v1/remunerations'
