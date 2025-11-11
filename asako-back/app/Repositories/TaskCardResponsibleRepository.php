@@ -168,7 +168,7 @@ class TaskCardResponsibleRepository
     }
 
     //pagination des responsables par carte
-    public function findByCardPaginated($projectId, $taskColumnId, $taskCardId, $search = '', $perPage = 5)
+    public function findByCardPaginated($projectId, $taskColumnId, $taskCardId, $search = '', $perPage = 5, $filters = [])
     {
         $query = $this->model
             ->with(['user', 'taskColumn'])
@@ -189,7 +189,19 @@ class TaskCardResponsibleRepository
             });
         }
 
-            return $query->orderByDesc('created_at')->paginate($perPage);
+        if (!empty($filters['responsible_id'])) {
+        $query->where('user_id', $filters['responsible_id']);
+        }
+
+        if (!empty($filters['column_id'])) {
+            $query->where('task_column_id', $filters['column_id']);
+        }
+
+        if (!empty($filters['min_points'])) {
+            $query->where('point', '>=', $filters['min_points']);
+        }
+
+        return $query->orderByDesc('created_at')->paginate($perPage);
     }
 
     public function getRemunerationsByProjectPaginated(
