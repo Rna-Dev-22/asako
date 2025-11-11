@@ -97,6 +97,7 @@ const ModifyStudentModal = ({
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setErrors({})
 
     let validationErrors = {};
     if (!form.last_name.trim()) validationErrors.last_name = "Veuillez remplir ce champ";
@@ -114,9 +115,17 @@ const ModifyStudentModal = ({
       setShow(false);
       if (typeof onSuccess === "function") onSuccess();
       if (typeof loadData === "function") loadData();
-    } catch {
-      setErrors({ general: "Erreur lors de la modification." });
-      if (typeof onError === "function") onError();
+
+    } catch (error) {
+        if (error.response && error.response.status ===422){
+          setErrors(f => ({ 
+                ...f,
+                email: ["Cette adresse e-mail est déjà utilisée par un autre apprenant."] 
+            }));
+
+        } else{
+          setErrors({ general: "Erreur lors de l’ajout de l’apprenant." });
+        }
     } finally {
       setLoading(false);
     }
