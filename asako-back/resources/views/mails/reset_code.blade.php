@@ -3,43 +3,55 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Réinitialisation de mot de passe</title>
-    <style>
-        body { margin: 0; padding: 0; font-family: Arial, sans-serif; line-height: 1.6; background-color: lightgray; }
-        .container { max-width: 600px; margin: 40px auto; padding: 30px; background-color: white; border-radius: 8px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); border-top: 5px solid darkblue; }
-        h2 { color: darkblue; font-size: 24px; margin-bottom: 20px; border-bottom: 1px solid lightgray; padding-bottom: 10px; }
-        p { color: #333; margin-bottom: 15px; }
-        .code { display: block; width: fit-content; margin: 25px auto; padding: 15px 25px; background-color: whitesmoke; color: darkblue; font-size: 28px; font-weight: bold; text-align: center; border-radius: 5px; border: 1px dashed lightgray; letter-spacing: 2px; }
-        .footer { font-size: 12px; color: gray; margin-top: 30px; text-align: center; padding-top: 15px; border-top: 1px solid lightgray; }
-        strong { color: darkblue; }
-    </style>
+    <title> Asa'ko - Réinitialisation de mot de passe</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: lightgray; font-family: Arial, sans-serif;">
+<body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; color: #333; margin: 0; padding: 0;">
     <table border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
         <tr>
-            <td align="center" style="padding: 20px 0;">
-                <table class="container" border="0" cellpadding="0" cellspacing="0" width="600"
-                       style="max-width: 600px; background-color: white; border-radius: 8px; border-top: 5px solid darkblue; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); padding: 30px; margin: 0 auto;">
+            <td style="padding: 20px 0; align= center">
+                <table border="0" cellpadding="0" cellspacing="0" width="800"
+                       style="max-width: 800px; background-color: white; border-radius: 8px; border-top: 5px solid #4709c2; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); margin: 0 auto; overflow: hidden;">
                     <tr>
-                        <td style="padding: 0 20px;">
-                            <h2 style="color: darkblue; font-size: 24px; margin-top: 0; margin-bottom: 20px; border-bottom: 1px solid lightgray; padding-bottom: 10px;">
-                                Bonjour,
+                        <td style="background-color: #4709c2; padding: 25px 40px; color: #ffffff; text-align: center;">
+                            <h2 style="font-size: 24px; font-weight: 600; letter-spacing: 0.5px; margin: 0;">
+                                Asa'ko - Réinitialisation de mot de passe
                             </h2>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 30px 40px; line-height: 1.6;">
+                            <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px;">
+                                Bonjour,
+                            </p>
 
                             <p style="color: #333; margin-bottom: 15px;">
                                 Vous avez demandé à réinitialiser votre mot de passe. Utilisez le code ci-dessous pour continuer :
                             </p>
 
-                            <div class="code" style="display: block; width: fit-content; margin: 25px auto; padding: 15px 25px; background-color: whitesmoke; color: darkblue; font-size: 28px; font-weight: bold; text-align: center; border-radius: 5px; border: 1px dashed lightgray; letter-spacing: 2px;">
+                            <div style="display: block; width: fit-content; margin: 25px auto; padding: 15px 25px; background-color: #f8f9fa; color: #4709c2; font-size: 28px; font-weight: bold; text-align: center; border-radius: 5px; border: 1px dashed #dee2e6; letter-spacing: 2px;">
                                 {{ $code }}
                             </div>
 
                             <p style="color: #333; margin-bottom: 15px;">
-                                Ce code est valable pendant <strong style="color: darkblue;">15 minutes</strong>. Veuillez ne pas le partager avec qui que ce soit.
+                                Ce code est valable pendant <strong style="color: #4709c2;">15 minutes</strong>. Veuillez ne pas le partager avec qui que ce soit.
                             </p>
-
-                            <p class="footer" style="font-size: 12px; color: gray; margin-top: 30px; text-align: center; padding-top: 15px; border-top: 1px solid lightgray;">
-                                Si vous n'avez pas demandé cette réinitialisation, vous pouvez ignorer cet email.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="font-size: 12px; color: #888888; margin-top: 30px; text-align: center; padding: 15px 40px; border-top: 1px solid #eeeeee;">
+                             Si vous n'avez pas demandé cette réinitialisation, vous pouvez ignorer cet e-mail.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="background-color: #4709c2; padding: 25px 40px; color: #ffffff; text-align: center;">
+                            <p style="margin: 0 0 12px 0; font-size: 14px; font-weight: 600; color: #fff;">
+                                Nous contacter :
+                            </p>
+                            <p style="margin: 0 0 8px 0; font-weight: 300; font-size: 14px;">
+                                📧 <a href="mailto:contact@rna-dev.mg" style="text-decoration: none; color: #fff;">contact@rna-dev.mg</a>
+                            </p>
+                            <p style="margin: 0; font-size: 14px; font-weight: 300; color: #fff;">
+                                📞 +261 34 61 112 63 / +261 32 69 864 11
                             </p>
                         </td>
                     </tr>
