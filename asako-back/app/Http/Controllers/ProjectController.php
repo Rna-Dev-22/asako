@@ -326,6 +326,12 @@ class ProjectController extends ConnectedController
         return response()->json([
             'id' => $project->id,
             'name' => $project->name,
+            'nif'=> $project->nif,
+            'stat' => $project->stat,
+            'rcs'=> $project->rcs,
+            'adress' => $project->adress,
+            'phone_number' => $project->phone_number,
+            'email' => $project->email,
             'project_type_id' => $project->project_type_id,
             'remuneration_type_id' => $project->remuneration_type_id,
         ]);

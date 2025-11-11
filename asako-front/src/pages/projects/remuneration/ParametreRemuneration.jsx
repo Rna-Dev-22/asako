@@ -43,6 +43,7 @@ const ParametreRemuneration = () => {
         projectService.getClientConnectedProject()
       ])
         .then(([project, remunerationType, ordersResult, membersResult, cashingResult, result]) => {
+          
           setProjectName(project.name);
 
           setRemunerationTypeId(
@@ -56,9 +57,16 @@ const ParametreRemuneration = () => {
             ordersnumber: ordersResult,
             totalcaissing: cashingResult?.total_profit ?? 0,
           });
-          const filtered = result.projects.find(p => p.id === Number(projectId)) || {};
-          setFilteredProject(filtered);
-          setthisproject(filtered);
+          
+          const projectFromList = result.projects.find(p => p.id === Number(projectId)) || {};
+          const completeProjectData = { 
+              ...projectFromList,
+              ...project          
+          };
+
+          setFilteredProject(completeProjectData);
+          setthisproject(completeProjectData);
+
         })
         .catch(() => {
           setError("Erreur lors de la récupération du projet ou du type de rémunération.");
@@ -88,9 +96,8 @@ const ParametreRemuneration = () => {
   
   const updateProject = (updatedProject) => {
     setthisproject(prev => ({ ...prev, ...updatedProject }));
-    setFilteredProject({ ...thisproject, ...updatedProject });
+    setFilteredProject(prev =>({ ...prev, ...updatedProject }));
   };
-
   return (
     <div className="row">
       <div className="col-12">
@@ -145,8 +152,14 @@ const ParametreRemuneration = () => {
               <h6>
                 Type de projet : <span className="text-purple-valeur">{filteredProject.project_type || 'N/A'}</span>
               </h6>
-              <h6><span>Description :</span></h6>
-              <div dangerouslySetInnerHTML={{ __html: filteredProject.description }} />
+              <h6 className="mt-3">NIF : {filteredProject.nif || 'N/A'}</h6>
+              <h6>STAT : {filteredProject.stat || 'N/A'}</h6>
+              <h6>RCS : {filteredProject.rcs || 'N/A'}</h6>
+              <h6>Adresse : {filteredProject.adress || 'N/A'}</h6>
+              <h6>Numéro de Téléphone: {filteredProject.phone_number || 'N/A'}</h6>
+              <h6>Email: {filteredProject.email || 'N/A'}</h6>
+              <h6 className="mt-3"><span>Description du projet:</span></h6>
+              <div className="ml-2" dangerouslySetInnerHTML={{ __html: filteredProject.description }} />
             </Card.Body>
           </Card>
           )}
