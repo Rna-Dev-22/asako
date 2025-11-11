@@ -79,6 +79,8 @@ jobs:
           script: |
             cd ${{ env.DEPLOY_TARGET }}/asako-back/
             composer install --no-dev --optimize-autoloader
+            php artisan optimize:clear
             cp -n .env.example .env
             php artisan migrate --force
             php artisan config:clear
+            php artisan config:cache
