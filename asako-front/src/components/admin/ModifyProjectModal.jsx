@@ -3,6 +3,7 @@ import { Form, Modal } from "react-bootstrap";
 import projectService from "services/projectService";
 import ReactQuill from "react-quill";
 import quillConfig from "config/quillConfig";
+import FormRequired from "components/FormRequired";
 import '../../assets/css/admin/project.scss';
 import 'react-quill/dist/quill.snow.css';
 import notifyService from "services/notifyService";
@@ -163,7 +164,7 @@ const ModifyProjectModal = ({data, loadData, update}) => {
                     <Form.Group controlId="UpdateProjectFormName" className="project__form--group mb-3">
                         <Form.Label>
                             <span> <i className="bi bi-house"></i> </span>
-                            Nom du projet
+                            Nom du projet<FormRequired />
                         </Form.Label>
                         <Form.Control
                             type="text"
@@ -241,8 +242,8 @@ const ModifyProjectModal = ({data, loadData, update}) => {
                 <div className="col-md-6">
                     <Form.Group controlId="UpdateProjectFormAdress" className="project__form--group mb-3">
                         <Form.Label>
-                            <span> <i className="bi bi-geo-alt"></i> </span>
-                            Adresse du projet
+                            <span> <i className="bi bi-geo-alt"></i></span>
+                            Adresse du projet<FormRequired />
                         </Form.Label>
                         <Form.Control
                             type="text"
@@ -261,7 +262,7 @@ const ModifyProjectModal = ({data, loadData, update}) => {
                     <Form.Group controlId="UpdateProjectFormPhoneNumber" className="project__form--group mb-3">
                         <Form.Label>
                             <span> <i className="bi bi-telephone"></i> </span>
-                            Numéro de téléphone du projet
+                            Numéro de téléphone du projet<FormRequired />
                         </Form.Label>
                         <Form.Control
                             type="text"
@@ -280,7 +281,7 @@ const ModifyProjectModal = ({data, loadData, update}) => {
                     <Form.Group controlId="UpdateProjectFormEmail" className="project__form--group mb-3">
                         <Form.Label>
                             <span> <i className="bi bi-envelope-at"></i> </span>
-                            Email du projet
+                            Email du projet<FormRequired />
                         </Form.Label>
                         <Form.Control
                             type="email"
@@ -299,7 +300,7 @@ const ModifyProjectModal = ({data, loadData, update}) => {
                     <Form.Group controlId="UpdateProjectFormType" className="project__form--group mb-3">
                         <Form.Label className="project__form--label">
                             <span> <i className="bi bi-tags"></i> </span>
-                            Type de projet
+                            Type de projet<FormRequired />
                         </Form.Label>
                         <Form.Select 
                             className="form-control project__form--input"
@@ -320,7 +321,7 @@ const ModifyProjectModal = ({data, loadData, update}) => {
                     <Form.Group controlId="UpdateProjectFormDescription" className="project__form--group description-form mb-3">
                         <Form.Label>
                             <span> <i className="bi bi-info-circle"></i> </span>
-                            Description du projet:
+                            Description du projet:<FormRequired />
                         </Form.Label> 
                         <ReactQuill
                             theme="snow"
