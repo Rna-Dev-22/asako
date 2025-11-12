@@ -12,9 +12,6 @@ class Invoice extends Model
 
     protected $table = 'invoices';
 
-    /**
-     * Les colonnes qui peuvent être assignées en masse.
-     */
     protected $fillable = [
         'project_id',
         'reference',
@@ -26,9 +23,6 @@ class Invoice extends Model
         'notes',
     ];
 
-    /**
-     * Les colonnes à caster automatiquement.
-     */
     protected $casts = [
         'date' => 'date',
         'total_amount' => 'decimal:2',
@@ -36,35 +30,28 @@ class Invoice extends Model
         'remaining_amount' => 'decimal:2',
     ];
 
-    /**
-     * Relation avec le projet.
-     */
     public function project()
     {
         return $this->belongsTo(Project::class);
     }
 
-    /**
-     * Calculer automatiquement le reste à payer.
-     */
+    public function items()
+    {
+        return $this->hasMany(InvoiceItem::class);
+    }
+
     public function calculateRemaining(): float
     {
         $this->remaining_amount = max($this->total_amount - $this->paid_amount, 0);
         return $this->remaining_amount;
     }
 
-    /**
-     * Mutator pour mettre à jour le montant payé et recalculer le reste.
-     */
     public function setPaidAmountAttribute($value)
     {
         $this->attributes['paid_amount'] = $value;
         $this->attributes['remaining_amount'] = max($this->total_amount - $value, 0);
     }
 
-    /**
-     * Observer automatique lors de la création ou de la mise à jour.
-     */
     protected static function booted()
     {
         static::creating(function ($invoice) {
