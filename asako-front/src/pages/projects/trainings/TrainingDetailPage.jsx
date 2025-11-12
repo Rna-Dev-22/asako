@@ -614,6 +614,27 @@ const BulkAttachStudentsModal = ({ show, onClose, trainingId, projectId, onDone 
     </Modal>
   );
 };
+
+const getPaymentStatus = (student) => {
+  const price = student.training_price || 0;
+  const paid = student.total_paid_amount || 0;
+
+  if (price <= 0) {
+    return { label: "Non défini", color: "text-secondary", icon: "bi-question-circle " };
+  }
+
+  if (paid >= price) {
+    return { label: "Payé", color: "text-success", icon: "bi-check-circle-fill " };
+  }
+  
+  if (paid > 0 && paid < price) {
+    const percentage = ((paid / price) * 100).toFixed(0);
+    return { label: `Partiel (${percentage}%)`, color: "text-warning"};
+  }
+  
+  return { label: "Non payé", color: "text-danger", icon: "bi-x-circle-fill" };
+};
+
 const TrainingDetailPage = () => {
   const { projectId: projectIdParam, trainingId: trainingIdParam } = useParams();
   const projectId = projectIdParam ? Number(projectIdParam) : undefined;
@@ -761,10 +782,10 @@ const TrainingDetailPage = () => {
               </span>
             </div>
 
-            <div className="d-flex gap-2"> {/* Conteneur pour les boutons */}
+            <div className="d-flex gap-2"> 
               <button
-                onClick={() => setShowPaymentModal(true)} // ⭐️ NOUVEAU BOUTON POUR LE PAIEMENT
-                className="btn-formation btn-warning" // Utilisez une couleur différente si possible (ex: btn-warning)
+                onClick={() => setShowPaymentModal(true)} 
+                className="asako-btn"
                 type="button"
               >
                 Enregistrer Paiement
@@ -830,13 +851,14 @@ const TrainingDetailPage = () => {
               </div>
             </form>
 
-            <Table bordered striped className="training-list__table">
+            <Table bordered striped className="training-list__table table-responsive">
               <thead>
                 <tr>
                   <th className="col-nom">Nom & Prénom</th>
                   <th className="col-email">E-mail</th>
                   <th className="col-facebook">Facebook (nom + lien)</th>
                   <th className="col-paiment">Paiment</th>
+                  <th className="col-dernier-paiement">Dernier paiement</th>
                 </tr>
               </thead>
               <tbody>
@@ -854,13 +876,25 @@ const TrainingDetailPage = () => {
                     </td>
                   </tr>
                 ) : (
-                  pageData.map(s => (
-                    <tr key={s.id}>
-                      <td className='td-break-word'>{s.last_name} {s.first_name}</td>
-                      <td>{s.email || <span className="text-muted">Non renseigné</span>}</td>
-                      <td className='td-break-word'>{renderFacebookCell(s)}</td>
-                    </tr>
-                  ))
+                  pageData.map(s => {
+                    const paymentStatus = getPaymentStatus(s);
+                    return(
+                      <tr key={s.id}>
+                        <td className='td-break-word'>{s.last_name} {s.first_name}</td>
+                        <td>{s.email || <span className="text-muted">Non renseigné</span>}</td>
+                        <td className='td-break-word'>{renderFacebookCell(s)}</td>
+                        <td className={`font-weight-bold ${paymentStatus.color}`}>
+                            {paymentStatus.icon && <i className={`bi ${paymentStatus.icon} me-2`}></i>}
+                            {paymentStatus.label}
+                        </td>
+
+                        <td>
+                          {s.last_payment_date ? s.last_payment_date : <span className="text-muted">Aucun paiement</span>}
+                        </td>
+
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </Table>
