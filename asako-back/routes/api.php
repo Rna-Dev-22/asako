@@ -115,8 +115,8 @@ Route::middleware(['auth.custom'])->group(function () {
     Route::post('/shop-clients/check-email', [ShopClientController::class, 'checkEmail']);
     Route::post('/{project}/shop-clients', [ShopClientController::class, 'store']);
     Route::put('/shop-clients/{id}', [ShopClientController::class, 'updateClientShop']);
+    Route::post('/check-mailUser', [UserCustomController::class, 'findActiveByMailUser']);
 });
-
 
 Route::group([
     'prefix' => 'v1/projects'

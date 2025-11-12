@@ -177,5 +177,15 @@ const CataLogueService = {
         }
     },
 
+    checkMailUserExist:async (mail) => {
+        try {
+            const response = await getAxiosInstanceCustom().post(`/check-mailUser`,{
+                "mail": mail ,
+            });
+            return response;
+        } catch (error) {
+            throw error; 
+        }
+    },
 }
 export default CataLogueService;

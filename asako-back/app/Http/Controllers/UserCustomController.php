@@ -114,4 +114,25 @@ class UserCustomController extends Controller
             'user' => $user->fresh()
         ]);
     }
+
+    public function findActiveByMailUser(Request $request)
+    {
+        $request->validate([
+            'mail' => 'required|email',
+        ]);
+
+        $user = $this->userRepository->findActiveByMailUser($request->mail);
+
+        if ($user) {
+            return response()->json([
+                'exists' => true,
+                'user' => $user
+            ], 200);
+        }
+
+        return response()->json([
+            'exists' => false,
+            'message' => 'Aucun utilisateur actif avec ce mail'
+        ], 200);
+    }
 }

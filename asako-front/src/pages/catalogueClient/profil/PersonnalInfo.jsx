@@ -72,7 +72,7 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
         setErrors({});
     };
 
-    const validateFields = () => {
+    const validateFields = async () => {
 
         const newErrors = {};
         const contactStr = String(tempData.contact || "").trim();
@@ -92,13 +92,19 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
             newErrors.contact = "Veuillez introduire soit 03... (10 chiffres) soit +261... (13 caractères) pour votre contact.";
         }
 
+        const cheCkmail = await CataLogueService.checkMailUserExist(tempData.mail);
+        if(cheCkmail.data.exists)
+            {
+                newErrors.mail= "Cette adresse e-mail est déjà utilisée par un autre utilisateur. Veuillez en saisir une autre." ;
+            };
+
         return newErrors;
     };
 
 
     const handleSave = async () => {
         try{
-        const validationErrors = validateFields();
+        const validationErrors = await validateFields();
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
             return;
@@ -125,23 +131,27 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
             }
             )
             const nomclient = tempData.first_name + " " +tempData.last_name;
-            const clientId=mailExiste.data.client.id;
             if (response.data.otp_verification_required){
                 setOtpRequired(true);
                 startResendTimer();
+                if (mailExiste.data.exists){
+                const clientId=mailExiste.data.client.id;
                 await CataLogueService.updateShopClientById(clientId,{
                 "nom": nomclient,
                 "email": tempData.mail,
                 "telephone": tempData.contact,
                 "adresse": tempData.adresse,
             })
-            await fetchProfil();
-            } else{
-                await CataLogueService.updateShopClientById(clientId,{
-                "nom": nomclient,
-                "telephone": tempData.contact,
-                "adresse": tempData.adresse,
-            })
+                }
+            } else {
+                if (mailExiste.data.exists) {
+                    const clientId = mailExiste.data.client.id;
+                    await CataLogueService.updateShopClientById(clientId, {
+                        "nom": nomclient,
+                        "telephone": tempData.contact,
+                        "adresse": tempData.adresse,
+                    })
+                }
                 await fetchProfil();
                 setIsEditing(false);
                 notifyService.success("Les informations personnelles ont été modifiées avec succès");

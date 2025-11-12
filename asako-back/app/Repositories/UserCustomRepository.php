@@ -116,4 +116,11 @@ class UserCustomRepository
         ];
     }
 
+    public function findActiveByMailUser(string $mail): ?UserCustom
+    {
+        return UserCustom::where('mail', $mail)
+                        ->whereNull('deleted_at')
+                        ->first();
+    }
+
 }
