@@ -180,13 +180,21 @@ export default function CatalogueView({ idProjet, catalogueName }) {
     const handleCheckboxChange = (id) => {
         if (id === "tous") {
             setSelectedTypes(["tous"]);
-        } else {
-            let newSelected = selectedTypes.includes(id)
-                ? selectedTypes.filter((t) => t !== id)
-                : [...selectedTypes.filter((t) => t !== "tous"), id];
-            setSelectedTypes(newSelected);
+            setFilters((prev) => ({ ...prev, types: ["tous"] }));
+            return;
         }
-        setFilters((prev) => ({ ...prev, types: selectedTypes }));
+        let newSelected;
+
+        if (selectedTypes.includes(id)) {
+            newSelected = selectedTypes.filter((t) => t !== id);
+        } else {
+            newSelected = [...selectedTypes.filter((t) => t !== "tous"), id];
+        }
+        if (newSelected.length === 0) {
+            newSelected = ["tous"];
+        }
+        setSelectedTypes(newSelected);
+        setFilters((prev) => ({ ...prev, types: newSelected }));
     };
 
     const clearSearch = () => {

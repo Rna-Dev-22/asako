@@ -19,6 +19,7 @@ const TaskPage = () => {
     const [onInitLoad, setonInitLoad] = useState(true);
     const [cardToOpen, setCardToOpen] = useState(null);
     const [showInfoModal, setShowInfoModal] = useState(false);
+    const [search, setSearch] = useState("");
 
     const handleToggleInputList = () => setShowInput(!showInput);
 
@@ -196,7 +197,28 @@ const TaskPage = () => {
             <div className="row page-title-header">
                 <div className="col-12 d-flex justify-content-between align-items-center">
                     <div className="page-header">
-                        <h1>Tâches</h1>                
+                        <h1>Tâches</h1>
+
+                        <div className="search-wrapper">
+                            <i className="bi bi-search search-icon"></i>
+                            <input
+                                type="text"
+                                className="form-control"
+                                placeholder="Rechercher par nom de tache"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                            />
+                            {search && (
+                                <button
+                                className="clear-btn"
+                                onClick={() => setSearch("")}
+                                type="button"
+                                >
+                                <i className="bi bi-x clear-icon" />
+                                </button>
+                            )}
+                        </div>   
+
                         <div className="d-flex buttons-space">
                             <button
                                 className="asako-btn-primary-reverse"
@@ -224,11 +246,31 @@ const TaskPage = () => {
                     </>
                 }
 
-                {tasks.map((task, index) =>
+            {tasks.map((task, index) => {
+                const lowerCaseSearch = search.trim().toLowerCase();
+                const searchIsActive = lowerCaseSearch !== "";
+                let filteredCards = task.cards; 
+                
+                if (searchIsActive) {                   
+                    filteredCards = task.cards.filter(card =>
+                        card.name && String(card.name).toLowerCase().includes(lowerCaseSearch)
+                    );
+                }
+
+                if (searchIsActive && filteredCards.length === 0) {
+                    return null; 
+                }
+
+                const filteredTask = {
+                    ...task,
+                    cards: filteredCards
+                };
+ 
+                return (
                     <TaskColumn
                         key={task.id}
                         columnIndex={index}
-                        column={task}
+                        column={filteredTask}
                         checkCard={handleCheckCard}
                         moveCard={handleMoveCard}
                         moveColumn={handleMoveColumn}
@@ -238,7 +280,10 @@ const TaskPage = () => {
                         updateCard={handleUpdateCard}
                         removed={handleRemoveColumn}
                     />
-                )}
+                );
+            })
+            .filter(Boolean)
+            }              
 
                 {showInput ?
                     <div className="add-column-task-input task-column">
