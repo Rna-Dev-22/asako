@@ -51,28 +51,36 @@ const CataLogueService = {
         }
     },
 
-    commanderTout: async (idProjet, commandes, userData) => {
+    updateProfileInfoForAdmin: async (data) => {
+        try {
+            const response = await getAxiosInstanceCustom().post("/profile/update-info-admin", data);
+            return response;
+        }
+        catch (error) {
+            throw error;
+        }
+    },
 
-        const commandeCustomer = await CataLogueService.getOrderByIdCustom(userData.id);
-        const mailExiste = await CataLogueService.checkMail({
-            "email": userData.mail
-        }
-        )
-        const nom = userData.first_name + " " + userData.last_name;
-        let client=null;
-        let clientId=null;
-        const orders = commandeCustomer?.data?.data || [];
-        if (orders.length < 1) {
-            client = await CataLogueService.addNewClient({
-                "nom": nom,
-                "email": userData.mail,
-                "telephone": userData.contact_clean,
-                "adresse": userData.adresse,
-            }, idProjet);
-        clientId=client.data.id;
-        }else {
-            clientId = commandeCustomer.data.data[0].client_id;
-        }
+    commanderTout: async (idProjet, commandes, userData) => {
+            const mailExiste = await CataLogueService.checkMail({
+                "email": userData.mail
+            }
+            )
+            const nom = userData.first_name + " " + userData.last_name;
+            let client = null;
+            let clientId = null;
+            if (!mailExiste.data.exists) {
+                client = await CataLogueService.addNewClient({
+                    "nom": userData.last_name,
+                    "prenom": userData.first_name,
+                    "email": userData.mail,
+                    "telephone": userData.contact_clean,
+                    "adresse": userData.adresse,
+                }, idProjet);
+                clientId = client.data.id;
+            } else {
+                clientId = mailExiste.data.client.id;
+            }
         const responses = [];
         for (const product of commandes) {
 
@@ -142,9 +150,9 @@ const CataLogueService = {
         }
     },
 
-    checkMail: async (projectId, data) => {
+    checkMail: async (data) => {
         const response = await getAxiosInstanceCustom().post(
-            `/${projectId}/shop-clients/check-email`, data
+            `/shop-clients/check-email`, data
         );
         return response;
     },
@@ -165,6 +173,26 @@ const CataLogueService = {
         try {
             const response = await getAxiosInstanceCustom().post("/profile/confirm-email-otp", { 
                 otp_code: otpCode 
+            });
+            return response;
+        } catch (error) {
+            throw error; 
+        }
+    },
+
+        updateShopClientById:async (clientId,data) => {
+        try {
+            const response = await getAxiosInstanceCustom().put(`/shop-clients/${clientId}`,data);
+            return response;
+        } catch (error) {
+            throw error; 
+        }
+    },
+
+    checkMailUserExist:async (mail) => {
+        try {
+            const response = await getAxiosInstanceCustom().post(`/check-mailUser`,{
+                "mail": mail ,
             });
             return response;
         } catch (error) {
