@@ -16,11 +16,8 @@ class StoreInvoiceRequest extends FormRequest
         return [
             'date' => 'required|date',
             'client_name' => 'nullable|string|max:255',
-            // 'total_amount' => 'required|numeric|min:0',
             'paid_amount' => 'nullable|numeric|min:0',
             'notes' => 'nullable|string',
-
-            // Règles pour les items
             'items' => 'required|array|min:1',
             'items.*.designation' => 'required|string|max:255',
             'items.*.unit_price' => 'required|numeric|min:0',
