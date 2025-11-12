@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\Training;
 use App\Models\TrainingType;
 use App\Models\StudentTraining;
+use App\Models\StudentPayment;
 use App\Models\User;
 use App\Models\TrainerTraining;
 use Illuminate\Database\Eloquent\Collection;
@@ -143,11 +144,32 @@ class TrainingRepository
                      ->orderByDesc('created_at')
                      ->paginate($perPage);
     }
-
+    
     public function findWithStudentsPaginated(int $trainingId, int $perPage = 10)
     {
         $training = Training::with('training_type')->findOrFail($trainingId);
-        $students = $training->students()->orderBy('last_name')->paginate($perPage);
+
+        $students = $training->students()
+            ->orderBy('last_name')
+            ->paginate($perPage);
+
+        $students->getCollection()->transform(function ($student) use ($training) {
+            $student->training_price = $training->prix;
+            
+            $student->total_paid_amount = StudentPayment::where('student_id', $student->id)
+                ->where('training_id', $training->id)
+                ->sum('amount');
+
+            $lastPayment = StudentPayment::where('student_id', $student->id)
+                ->where('training_id', $training->id)
+                ->orderByDesc('payment_date')
+                ->first();
+
+            $student->last_payment_date = $lastPayment ? $lastPayment->payment_date->format('Y-m-d') : null;
+
+            return $student;
+        });
+
         return compact('training', 'students');
     }
 
