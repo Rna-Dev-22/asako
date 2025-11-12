@@ -24,7 +24,7 @@ const OrderPage = () => {
     const [show, setShow] = useState({ unPaid: false });
     const [showOldTable, setShowOldTable] = useState(false);
 
-    const numberPagination = 5;
+    const numberPagination = 30;
     const [currentPage, setCurrentPage] = useState(1);
     const [ordersPerPage, setOrdersPerPage] = useState(numberPagination);
     const [paginatedOrders, setPaginatedOrders] = useState([]);
