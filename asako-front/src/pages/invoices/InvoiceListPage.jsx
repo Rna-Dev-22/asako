@@ -7,6 +7,7 @@ import { changeDateFormat } from "utils/DateFormatter";
 import { formatMGA } from "utils/NumberFormatter";
 import ModifyInvoiceModal from "components/invoices/ModifyInvoiceModal";
 import RemoveInvoiceModal from "components/invoices/RemoveInvoiceModal"; 
+import NewInvoiceModal from "components/invoices/NewInvoiceModal"; 
 import "../../../src/assets/css/projects/clients/invoice.scss";
 
 const InvoiceListPage = () => {
@@ -15,11 +16,12 @@ const InvoiceListPage = () => {
 
   const [invoices, setInvoices] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [filters, setFilters] = useState({ page: 1, per_page: 10 });
+  const [filters, setFilters] = useState({ page: 1, per_page: 6 });
   const [pagination, setPagination] = useState({});
 
   const [showModifyModal, setShowModifyModal] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState(null);
+  const [showCreateModal, setShowCreateModal] = useState(false); 
 
   const fetchInvoices = useCallback(async () => {
     setIsLoading(true);
@@ -44,7 +46,16 @@ const InvoiceListPage = () => {
   };
 
   const handleAddInvoice = () => {
-    history.push(`/projects/${projectId}/invoices/new`);
+    setShowCreateModal(true);
+  };
+  
+  const handleCloseCreateModal = () => {
+    setShowCreateModal(false);
+  };
+  
+  const handleInvoiceCreated = () => {
+    fetchInvoices(); 
+    handleCloseCreateModal();
   };
 
   const handleEditInvoice = (invoice) => {
@@ -85,7 +96,10 @@ const InvoiceListPage = () => {
       <div className="page-title-header row">
          <div className="page-header">
           <h1 className="page-title">Liste des factures</h1>
-          <Button className="asako-btn asako-btn-primary-reverse d-flex align-items-center text-nowrap btn-align-tasks" onClick={handleAddInvoice}>
+          <Button 
+            className="asako-btn asako-btn-primary-reverse d-flex align-items-center text-nowrap btn-align-tasks" 
+            onClick={handleAddInvoice}
+          >
             <i className="bi bi-plus-circle btn-icon-spacer"></i>
             Ajouter facture
           </Button>
@@ -133,8 +147,8 @@ const InvoiceListPage = () => {
                         #{invoice.reference}
                       </span>
                     </td>
-                    <td>{invoice.client?.nom || invoice.client_name || "N/A"}</td>
-                    <td>{changeDateFormat(invoice.date, "DD/MM/YYYY") || "N/A"}</td>
+                    <td>{invoice.client?.nom || invoice.client_name || "Non renseigné"}</td>
+                    <td>{changeDateFormat(invoice.date, "DD/MM/YYYY") || "Non renseigné"}</td>
                     <td className="text-center">
                       {getStatusBadge(invoice.remaining_amount || 0)}
                     </td>
@@ -211,6 +225,14 @@ const InvoiceListPage = () => {
         invoice={selectedInvoice}
         projectId={projectId}
         onSuccess={handleInvoiceUpdated}
+      />
+      
+      {/* Modale de Création */}
+      <NewInvoiceModal
+        show={showCreateModal}
+        onClose={handleCloseCreateModal}
+        projectId={projectId}
+        onSuccess={handleInvoiceCreated}
       />
     </div>
   );

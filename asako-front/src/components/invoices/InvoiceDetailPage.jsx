@@ -11,7 +11,6 @@ import "../../assets/css/projects/clients/invoice-detail.scss";
 const InvoiceDetailPage = () => {
   const history = useHistory();
   const { projectId, invoiceId } = useParams();
-
   const [invoice, setInvoice] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [showModifyModal, setShowModifyModal] = useState(false);
@@ -24,42 +23,29 @@ const InvoiceDetailPage = () => {
       setInvoice(response.data || response);
       setSelectedInvoice(response.data || response);
     } catch (err) {
-      console.error("Erreur :", err);
       setInvoice(null);
     } finally {
       setIsLoading(false);
     }
   }, [projectId, invoiceId]);
 
-  useEffect(() => {
-    fetchInvoiceDetail();
-  }, [fetchInvoiceDetail]);
+  useEffect(() => { fetchInvoiceDetail(); }, [fetchInvoiceDetail]);
 
   const goBack = () => history.push(`/projects/${projectId}/invoices`);
-
   const handleDownloadPDF = async () => {
-    try {
-      await invoiceService.downloadInvoicePDF(projectId, invoiceId);
-    } catch (err) {
-      console.error("Erreur lors du téléchargement du PDF :", err);
-      alert("Impossible de télécharger le PDF.");
-    }
+    try { await invoiceService.downloadInvoicePDF(projectId, invoiceId); }
+    catch (err) { alert("Impossible de télécharger le PDF."); }
   };
-
   const handleEditInvoice = (inv) => {
     setSelectedInvoice(inv);
     setShowModifyModal(true);
   };
-
   const handleCloseModifyModal = () => setShowModifyModal(false);
-
   const handleInvoiceUpdated = () => {
     fetchInvoiceDetail();
     handleCloseModifyModal();
   };
-
   const handleInvoiceDeleted = () => goBack();
-
   if (isLoading) {
     return (
       <div className="invoice-detail-page">
@@ -70,7 +56,6 @@ const InvoiceDetailPage = () => {
       </div>
     );
   }
-
   if (!invoice) {
     return (
       <div className="invoice-detail-page">
@@ -83,7 +68,6 @@ const InvoiceDetailPage = () => {
       </div>
     );
   }
-
   const isPaid = invoice.remaining_amount <= 0;
   const paymentPercentage =
     invoice.total_amount > 0
@@ -92,7 +76,6 @@ const InvoiceDetailPage = () => {
 
   return (
     <div className="invoice-detail-page">
-      {/* Header */}
       <div className="page-header d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <div className="d-flex align-items-center">
           <Button variant="outline-secondary" size="sm" onClick={goBack} className="me-3">
@@ -106,7 +89,6 @@ const InvoiceDetailPage = () => {
           <i className="bi bi-download me-2"></i> Télécharger PDF
         </Button>
       </div>
-
       <Row className="g-4">
         {/* Colonne principale */}
         <Col lg={8}>
@@ -120,21 +102,49 @@ const InvoiceDetailPage = () => {
                 {isPaid ? "PAYÉE" : "IMPAYÉE"}
               </Badge>
             </Card.Header>
-
             <Card.Body>
               {/* Infos client */}
               <section className="mb-4">
                 <h5 className="section-title">Informations Client & Projet</h5>
                 <Row>
                   <Col sm={6}>
-                    <p><strong>Client :</strong> {invoice.client_name || "N/A"}</p>
+                    <p><strong>Client :</strong> {invoice.client_name || "Non renseigné"}</p>
                   </Col>
                   <Col sm={6}>
                     <p><strong>ID Projet :</strong> #{invoice.project_id}</p>
                   </Col>
                 </Row>
               </section>
-
+              {/* Lignes d'items */}
+              <section className="mb-4">
+                <h5 className="section-title">Lignes de Facture</h5>
+                <Table bordered hover size="sm" className="mb-0">
+                  <thead>
+                    <tr>
+                      <th>Désignation</th>
+                      <th>PU (Ar)</th>
+                      <th>Quantité</th>
+                      <th>Total (Ar)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {invoice.items && invoice.items.length > 0 ? (
+                      invoice.items.map((item, idx) => (
+                        <tr key={idx}>
+                          <td>{item.designation}</td>
+                          <td className="text-end">{formatMGA(item.unit_price)}</td>
+                          <td className="text-end">{item.quantity}</td>
+                          <td className="text-end fw-bold">{formatMGA(item.unit_price * item.quantity)}</td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={4} className="text-muted text-center">Aucun item</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </Table>
+              </section>
               {/* Détails financiers */}
               <section className="mb-4">
                 <h5 className="section-title">Détails Financiers</h5>
@@ -146,20 +156,15 @@ const InvoiceDetailPage = () => {
                     </tr>
                     <tr>
                       <td className="text-success">Montant Payé :</td>
-                      <td className="text-end text-success fw-bold">
-                        {formatMGA(invoice.paid_amount)}
-                      </td>
+                      <td className="text-end text-success fw-bold">{formatMGA(invoice.paid_amount)}</td>
                     </tr>
                     <tr>
                       <td className="text-danger fw-bold border-top">Reste à Payer :</td>
-                      <td className="text-end text-danger fw-bold border-top">
-                        {formatMGA(invoice.remaining_amount)}
-                      </td>
+                      <td className="text-end text-danger fw-bold border-top">{formatMGA(invoice.remaining_amount)}</td>
                     </tr>
                   </tbody>
                 </Table>
               </section>
-
               {/* Progression & Notes */}
               <section>
                 <div className="d-flex justify-content-between align-items-center mb-2">
@@ -167,7 +172,6 @@ const InvoiceDetailPage = () => {
                   <span className="fw-bold text-primary">{paymentPercentage}%</span>
                 </div>
                 <ProgressBar now={paymentPercentage} variant="primary" className="mb-3" />
-
                 {invoice.notes && (
                   <div className="notes">
                     <h6 className="fw-semibold mb-2">Notes</h6>
@@ -178,7 +182,6 @@ const InvoiceDetailPage = () => {
             </Card.Body>
           </Card>
         </Col>
-
         {/* Colonne secondaire */}
         <Col lg={4}>
           <Card className="shadow-sm border-0">
@@ -198,23 +201,21 @@ const InvoiceDetailPage = () => {
                   </RemoveInvoiceModal>
                 </OverlayTrigger>
               </div>
-
               <h5 className="section-title mb-3">Historique</h5>
-                <div className="small text-muted">
-                  <p>
-                    <strong>Créée le :</strong><br />
-                      {changeDateFormat(invoice.created_at, "LL")}
-                  </p>
-                  <p>
-                    <strong>Modifiée le :</strong><br />
-                      {changeDateFormat(invoice.updated_at, "LL")}
-                  </p>
-                </div>
+              <div className="small text-muted">
+                <p>
+                  <strong>Créée le :</strong><br />
+                  {changeDateFormat(invoice.created_at, "LL")}
+                </p>
+                <p>
+                  <strong>Modifiée le :</strong><br />
+                  {changeDateFormat(invoice.updated_at, "LL")}
+                </p>
+              </div>
             </Card.Body>
           </Card>
         </Col>
       </Row>
-
       <ModifyInvoiceModal
         show={showModifyModal}
         handleClose={handleCloseModifyModal}
