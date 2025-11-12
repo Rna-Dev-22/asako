@@ -8,6 +8,7 @@ import { toast } from 'react-toastify';
 import MemberCard from 'components/teams/MemberCard';
 import '../../../assets/css/projects/trainings/training-list-page.scss';
 import '../../../assets/css/projects/students/students-list-page.scss';
+import TrainingPaymentModal from './TrainingPaymentModal';
 
 const TABLE_COLS = 3;
 const PAGE_SIZE_LIST = 20;
@@ -631,6 +632,7 @@ const TrainingDetailPage = () => {
   const [rawTrainers, setRawTrainers] = useState([]);
   const [trainerLoading, setTrainerLoading] = useState(true);
   const [showBulkTrainers, setShowBulkTrainers] = useState(false);
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
 
   const loadAllStudentsLinked = useCallback(async () => {
     setLoading(true);
@@ -758,13 +760,25 @@ const TrainingDetailPage = () => {
                 </small>
               </span>
             </div>
-            <button
-              onClick={() => setShowBulk(true)}
-              className="btn-formation"
-              type="button"
-            >
-              Ajouter des apprenants
-            </button>
+
+            <div className="d-flex gap-2"> {/* Conteneur pour les boutons */}
+              <button
+                onClick={() => setShowPaymentModal(true)} // ⭐️ NOUVEAU BOUTON POUR LE PAIEMENT
+                className="btn-formation btn-warning" // Utilisez une couleur différente si possible (ex: btn-warning)
+                type="button"
+              >
+                Enregistrer Paiement
+              </button>
+
+              <button
+                onClick={() => setShowBulk(true)}
+                className="btn-formation"
+                type="button"
+              >
+                Ajouter des apprenants
+              </button>
+            </div>
+
           </Card.Header>
 
           <Card.Body className="pb-0">
@@ -822,6 +836,7 @@ const TrainingDetailPage = () => {
                   <th className="col-nom">Nom & Prénom</th>
                   <th className="col-email">E-mail</th>
                   <th className="col-facebook">Facebook (nom + lien)</th>
+                  <th className="col-paiment">Paiment</th>
                 </tr>
               </thead>
               <tbody>
@@ -1002,6 +1017,14 @@ const TrainingDetailPage = () => {
         projectId={Number(projectId)}
         onDone={() => loadAllTrainersLinked()}
       />
+
+      <TrainingPaymentModal
+      show={showPaymentModal}
+      onClose={() => setShowPaymentModal(false)}
+      trainingId={trainingId}
+      projectId={projectId}
+      onDone={loadAllStudentsLinked} // Recharger les apprenants après paiement (pour mettre à jour le statut)
+    />
     </div>
   );
 };

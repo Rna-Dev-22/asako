@@ -41,7 +41,12 @@ class Training extends Model
     {
         return $this->training_type ? $this->training_type->nom_type : null;
     }
-
+    
+    public function payments()
+    {
+        return $this->hasMany(StudentPayment::class);
+    }
+    
     public function students()
     {
       return $this->belongsToMany(Student::class, 'student_training', 'training_id', 'student_id')
