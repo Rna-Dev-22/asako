@@ -35,6 +35,7 @@ use App\Http\Controllers\UserCustomAuthController;
 use App\Http\Controllers\OrderCustomController;
 use App\Http\Controllers\UserCustomController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\PaymentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -331,10 +332,10 @@ Route::group([
     Route::get('/{id}', [TrainingController::class, 'show']);
     Route::put('/{id}', [TrainingController::class, 'update']);
     Route::delete('/{id}', [TrainingController::class, 'destroy']);
-    Route::get('/users/search', [TrainingController::class, 'searchUsers']);
+    Route::get('/users/search', [TrainingController::class, 'searchUsers']);  
 });
 
-
+Route::post('/payments', [PaymentController::class, 'store']);
 Route::get('v1/files', [FileController::class, 'getFilesUrl']);
 Route::get('v1/files/download', [FileController::class, 'downloadFiles']);
 Route::post('v1/contact', [ContactController::class, 'sendQuestion']);
