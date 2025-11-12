@@ -112,9 +112,11 @@ Route::middleware(['auth.custom'])->group(function () {
     Route::post('/profile/confirm-email-otp', [UserCustomController::class, 'confirmNewEmailOtp']);
     Route::post('/profile/update-password', [UserCustomAuthController::class, 'updatePassword']);
     Route::patch('/{project}/task-card-orders/{taskCardOrder}', [TaskCardOrderController::class, 'update']);
-    Route::post('/{project}/shop-clients/check-email', [ShopClientController::class, 'checkEmail']);
+    Route::post('/shop-clients/check-email', [ShopClientController::class, 'checkEmail']);
     Route::post('/{project}/shop-clients', [ShopClientController::class, 'store']);
+    Route::put('/shop-clients/{id}', [ShopClientController::class, 'updateClientShop']);
 });
+
 
 Route::group([
     'prefix' => 'v1/projects'

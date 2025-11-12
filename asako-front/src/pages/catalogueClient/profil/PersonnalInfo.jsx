@@ -8,6 +8,7 @@ import "../../../assets/styles/components/_profilClient.scss";
 import LaodingPersonnalInfo from "./LaodingPersonnalInfo";
 import OtpValidationModal from "./OtpValidationModal";
 import notifyService from "services/notifyService";
+import clientsService from "services/clientsService";
 
 const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
     const [isEditing, setIsEditing] = useState(false);
@@ -119,15 +120,31 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
             setLoading(true);
             setIsLoadingProfil(true)
             const response = await CataLogueService.updateProfileInfo(tempData);
-
+            const mailExiste = await CataLogueService.checkMail({
+                "email": profilData.mail
+            }
+            )
+            const nomclient = tempData.first_name + " " +tempData.last_name;
+            const clientId=mailExiste.data.client.id;
             if (response.data.otp_verification_required){
                 setOtpRequired(true);
-                alert(response.data.message);
                 startResendTimer();
+                await CataLogueService.updateShopClientById(clientId,{
+                "nom": nomclient,
+                "email": tempData.mail,
+                "telephone": tempData.contact,
+                "adresse": tempData.adresse,
+            })
+            await fetchProfil();
             } else{
-                alert(response.data.message);
+                await CataLogueService.updateShopClientById(clientId,{
+                "nom": nomclient,
+                "telephone": tempData.contact,
+                "adresse": tempData.adresse,
+            })
                 await fetchProfil();
                 setIsEditing(false);
+                notifyService.success("Les informations personnelles ont été modifiées avec succès");
             }
             setErrors({});
 
@@ -189,6 +206,7 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
 
             await fetchProfil(); 
             setIsEditing(false); 
+            notifyService.success("Les informations personnelles, y compris l’adresse e-mail, ont été modifiées avec succès");
 
         } catch (error) {
             const errorMessage = error.response?.data?.message || "Erreur lors de la vérification du code.";

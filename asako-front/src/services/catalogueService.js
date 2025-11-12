@@ -138,9 +138,9 @@ const CataLogueService = {
         }
     },
 
-    checkMail: async (projectId, data) => {
+    checkMail: async (data) => {
         const response = await getAxiosInstanceCustom().post(
-            `/${projectId}/shop-clients/check-email`, data
+            `/shop-clients/check-email`, data
         );
         return response;
     },
@@ -162,6 +162,15 @@ const CataLogueService = {
             const response = await getAxiosInstanceCustom().post("/profile/confirm-email-otp", { 
                 otp_code: otpCode 
             });
+            return response;
+        } catch (error) {
+            throw error; 
+        }
+    },
+
+    updateShopClientById:async (clientId,data) => {
+        try {
+            const response = await getAxiosInstanceCustom().put(`/shop-clients/${clientId}`,data);
             return response;
         } catch (error) {
             throw error; 
