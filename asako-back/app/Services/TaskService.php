@@ -347,10 +347,10 @@ class TaskService {
         return $this->taskCardResponsibleRepository->getPointsByResponsible($cardId);
     }
 
-    public function getResponsibleMembersPaginated($projectId, $taskColumnId, $taskCardId, $search = '', $perPage = 5)
+    public function getResponsibleMembersPaginated($projectId, $taskColumnId, $taskCardId, $search = '', $perPage = 5,$filters=[])
     {
         return $this->taskCardResponsibleRepository->findByCardPaginated(
-            $projectId, $taskColumnId, $taskCardId, $search, $perPage
+            $projectId, $taskColumnId, $taskCardId, $search, $perPage, $filters
         );
     }    
       

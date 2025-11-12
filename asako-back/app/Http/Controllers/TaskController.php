@@ -388,8 +388,14 @@ class TaskController extends ConnectedController
             $perPage = (int) $request->get('per_page', 5);
             $search = $request->get('search', '');
 
+            $filters = [
+                'responsible_id' => $request->get('responsible_id'),
+                'column_id'      => $request->get('column_id'),
+                'min_points'     => $request->get('min_points'),
+            ];
+
             $result = $this->taskService->getResponsibleMembersPaginated(
-                $projectId, $taskColumnId, $taskCardId, $search, $perPage
+                $projectId, $taskColumnId, $taskCardId, $search, $perPage, $filters
             );
 
             $data = $result->getCollection()->map(function ($item) {

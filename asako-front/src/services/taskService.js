@@ -182,13 +182,27 @@ const taskService = {
     return response.data;
     },
     
-    getResponsibleMembersPaginated: async (projectId, taskColumnId, cardId, { search = '', page = 1, perPage = 5 }) => {
-    const params = { search, page, per_page: perPage };
-    const { data } = await getAxiosInstance().get(
-      `/v1/projects/${projectId}/task-columns/${taskColumnId}/task-cards/${cardId}/responsible-members-paginated`,
-      { params }
-    );
-    return data;
+    getResponsibleMembersPaginated: async (projectId, taskColumnId, cardId,filters) => {
+        
+        const { 
+            search = '', 
+            page = 1, 
+            perPage = 5, 
+            ...rest 
+        } = filters;
+
+        const params = {
+            ...rest,
+            search,
+            page,
+            per_page: perPage 
+        };
+        
+        const { data } = await getAxiosInstance().get(
+        `/v1/projects/${projectId}/task-columns/${taskColumnId}/task-cards/${cardId}/responsible-members-paginated`,
+        { params }
+        );
+        return data;
     },
 
     getPaginated: async (projectId, page = 1, perPage = 5, filters = {}, year = null, month = null) => {     
