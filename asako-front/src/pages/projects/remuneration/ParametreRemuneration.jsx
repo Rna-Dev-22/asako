@@ -142,22 +142,24 @@ const ParametreRemuneration = () => {
                   <span>Nom :</span>{" "}
                   <span className="text-purple-valeur">{filteredProject.name}</span>
                 </h4>
+                  {Object.keys(thisproject).length > 0 && (
                     <ModifyProjectModal 
                       data={thisproject} 
                       update={updateProject}
                     />
+                  )}
               </div>
             </Card.Header>
             <Card.Body>
               <h6>
-                Type de projet : <span className="text-purple-normal">{filteredProject.project_type || 'Non renseigné'}</span>
+                Type de projet : <span className="text-purple-valeur">{filteredProject.project_type || 'Non renseigné'}</span>
               </h6>
-              <h6 className="mt-3">NIF : {filteredProject.nif || 'N/A'}</h6>
-              <h6>STAT : {filteredProject.stat || 'N/A'}</h6>
-              <h6>RCS : {filteredProject.rcs || 'N/A'}</h6>
-              <h6>Adresse : {filteredProject.adress || 'N/A'}</h6>
-              <h6>Numéro de Téléphone: {filteredProject.phone_number || 'N/A'}</h6>
-              <h6>Email: {filteredProject.email || 'N/A'}</h6>
+              <h6 className="mt-3">NIF : <span className="text-purple-normal">{filteredProject.nif || 'Non renseigné'}</span></h6>
+              <h6>STAT : <span className="text-purple-normal">{filteredProject.stat || 'Non renseigné'}</span></h6>
+              <h6>RCS : <span className="text-purple-normal">{filteredProject.rcs || 'Non renseigné'}</span></h6>
+              <h6>Adresse : <span className="text-purple-normal">{filteredProject.adress || 'Non renseigné'}</span></h6>
+              <h6>Numéro de Téléphone: <span className="text-purple-normal">{filteredProject.phone_number || 'Non renseigné'}</span></h6>
+              <h6>Email: <span className="text-purple-normal">{filteredProject.email || 'Non renseigné'}</span></h6>
               <h6 className="mt-3"><span>Description du projet:</span></h6>
               <div className="ml-2" dangerouslySetInnerHTML={{ __html: filteredProject.description }} />
             </Card.Body>
