@@ -15,10 +15,14 @@ class UpdateInvoiceRequest extends FormRequest
     {
         return [
             'date' => 'sometimes|date',
-            'client_name' => 'nullable|string|max:100',
+            'client_name' => 'nullable|string|max:255',
             'total_amount' => 'sometimes|numeric|min:0',
             'paid_amount' => 'sometimes|numeric|min:0',
             'notes' => 'nullable|string',
+            'items' => 'sometimes|array|min:1',
+            'items.*.designation' => 'required|string|max:255',
+            'items.*.unit_price' => 'required|numeric|min:0',
+            'items.*.quantity' => 'required|integer|min:1',
         ];
     }
 
@@ -30,6 +34,13 @@ class UpdateInvoiceRequest extends FormRequest
             'total_amount.min' => 'Le montant total doit être positif.',
             'paid_amount.numeric' => 'Le montant payé doit être un nombre.',
             'paid_amount.min' => 'Le montant payé doit être positif.',
+            'items.array' => 'Les items doivent être envoyés sous forme de tableau.',
+            'items.*.designation.required' => 'La désignation de l\'item est obligatoire.',
+            'items.*.unit_price.required' => 'Le prix unitaire est obligatoire.',
+            'items.*.unit_price.numeric' => 'Le prix unitaire doit être un nombre.',
+            'items.*.quantity.required' => 'La quantité est obligatoire.',
+            'items.*.quantity.integer' => 'La quantité doit être un nombre entier.',
+            'items.*.quantity.min' => 'La quantité doit être au moins 1.',
         ];
     }
 }
