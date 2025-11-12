@@ -242,7 +242,7 @@ const AddProjectId = () => {
                     {/* Adresse du projet */}
                     <Form.Group controlId="AddProjectFormAdress" className="project__form--group mb-3">
                         <Form.Label>
-                            <span><i className="bi bi-house-check"></i></span> Adresse <FormRequired />
+                            <span><i className="bi bi-house-check"></i></span> Adresse<FormRequired />
                         </Form.Label>
                         <Form.Control
                             type="text"
@@ -260,11 +260,11 @@ const AddProjectId = () => {
                     {/* Numero de téléphone du projet */}
                     <Form.Group controlId="AddProjectFormPhone" className="project__form--group mb-3">
                         <Form.Label>
-                            <span><i className="bi bi-telephone"></i></span> Numéro de téléphone <FormRequired />
+                            <span><i className="bi bi-telephone"></i></span> Numéro de téléphone<FormRequired />
                         </Form.Label>
                         <Form.Control
                             type="text"
-                            placeholder="Numéro de téléphone du projet"
+                            placeholder="ex: 033 00 111 22"
                             value={phone_number}
                             onChange={(e) => setPhoneNumber(formatPhoneNumberMGA(e.target.value))}
                             className="project__form--input"
