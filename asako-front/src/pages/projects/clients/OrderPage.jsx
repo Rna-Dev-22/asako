@@ -11,28 +11,39 @@ import OrderEditModal from "components/projects/clients/OrderEditModal.jsx";
 import '../../../assets/css/projects/clients/order-page.scss';
 import { formatMgaFloat } from "utils/formatMGA2";
 
-const PaymentConfirmModal = ({ show, onClose, onConfirm, isCurrentlyPaid }) => (
+const PaymentConfirmModal = ({ show, onClose, onConfirm, isCurrentlyPaid, order }) => (
   <Modal 
     show={show} 
     onHide={onClose} 
     centered 
     dialogClassName={`payment-confirm-modal ${isCurrentlyPaid ? 'unpaid-action' : 'paid-action'}`}
   >
-    <Modal.Header className="payment-modal-header">
+    <Modal.Header className="payment-modal-header bg-primary text-white">
       <Modal.Title className="payment-modal-title">
-        {isCurrentlyPaid ? "Marquer comme non payé" : "Marquer comme payé"}
+        {isCurrentlyPaid ? "Annuler le paiement" : "Marquer comme payé"}
       </Modal.Title>
       <i className="bi bi-x-lg payment-modal-close" onClick={onClose}></i>
     </Modal.Header>
     <Modal.Body className="payment-modal-body">
-      {isCurrentlyPaid
-        ? "Voulez-vous vraiment marquer cette commande comme NON PAYÉE ?"
-        : "Confirmez-vous que cette commande a bien été PAYÉE ?"}
+      {isCurrentlyPaid ? (
+        <>
+          Voulez-vous vraiment annuler le paiement pour{" "}
+          <strong>{order?.client?.nom || "ce client"}</strong> ?
+        </>
+      ) : (
+        <>
+          Confirmez-vous que la commande de{" "}
+          <strong>{order?.client?.nom || "ce client"}</strong> a bien été PAYÉE ?
+        </>
+      )}
     </Modal.Body>
-    <Modal.Footer className="payment-modal-footer">
-      <Button variant="secondary" onClick={onClose}>Annuler</Button>
-      <Button variant={isCurrentlyPaid ? "danger" : "success"} onClick={onConfirm}>
-        Oui, confirmer
+
+    <Modal.Footer className="payment-modal-footer justify-content-end">
+      <Button variant="outline-secondary" onClick={onClose}>
+        Annuler
+      </Button>
+      <Button variant="danger" onClick={onConfirm} className="ms-2">
+        Confirmer
       </Button>
     </Modal.Footer>
   </Modal>
@@ -623,6 +634,7 @@ const OrderPage = () => {
                 onClose={() => setShowPaymentModal(false)}
                 onConfirm={handleConfirmMarkAsPaid}
                 isCurrentlyPaid={selectedOrderForPayment?.is_paid}
+                order={selectedOrderForPayment}
             />
             <OrderEditModal 
                 show={showEditModal}
