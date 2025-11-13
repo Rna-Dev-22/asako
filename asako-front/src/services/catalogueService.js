@@ -63,7 +63,7 @@ const CataLogueService = {
     },
 
     commanderTout: async (idProjet, commandes, userData) => {
-        const mailExiste = await CataLogueService.checkMail(idProjet, {
+        const mailExiste = await CataLogueService.checkMail({
             "email": userData.mail
         }
         )
