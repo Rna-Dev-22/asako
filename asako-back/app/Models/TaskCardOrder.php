@@ -24,6 +24,10 @@ class TaskCardOrder extends Model
         'is_paid',
     ];
 
+    protected $casts = [
+        'is_paid' => 'boolean',
+    ];
+
     /**
      * Relation : cette commande est liée à une carte (tâche)
      */
