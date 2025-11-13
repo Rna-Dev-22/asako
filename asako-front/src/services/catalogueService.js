@@ -52,22 +52,23 @@ const CataLogueService = {
     },
 
     commanderTout: async (idProjet, commandes, userData) => {
-
-        const commandeCustomer = await CataLogueService.getOrderByIdCustom(userData.id);
+        const mailExiste = await CataLogueService.checkMail(idProjet, {
+            "email": userData.mail
+        }
+        )
         const nom = userData.first_name + " " + userData.last_name;
-        let client=null;
-        let clientId=null;
-        const orders = commandeCustomer?.data?.data || [];
-        if (orders.length < 1) {
+        let client = null;
+        let clientId = null;
+        if (!mailExiste.data.exists) {
             client = await CataLogueService.addNewClient({
                 "nom": nom,
                 "email": userData.mail,
                 "telephone": userData.contact_clean,
                 "adresse": userData.adresse,
             }, idProjet);
-        clientId=client.data.id;
-        }else {
-            clientId = commandeCustomer.data.data[0].client_id;
+            clientId=client.data.id;
+        }else{
+            clientId=mailExiste.data.client.id;
         }
         const responses = [];
         for (const product of commandes) {
