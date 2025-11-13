@@ -17,6 +17,7 @@ class ShopClient extends Model
     protected $fillable = [
         'project_id',
         'nom',
+        'prenom',
         'email',
         'telephone',
         'adresse',

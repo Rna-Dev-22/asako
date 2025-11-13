@@ -9,6 +9,7 @@ const NewClientsModal = ({ projectId, loadData, onLoad, clientToEdit = null }) =
   const [loadSubmit, setLoadSubmit] = useState(false);
 
   const initialFormData = {
+    prenom:"",
     nom: "",
     email: "",
     telephone: "",
@@ -106,7 +107,7 @@ const NewClientsModal = ({ projectId, loadData, onLoad, clientToEdit = null }) =
           <Form onSubmit={handleSubmit}>
             {/* Ligne 1 : Nom */}
             <Row className="gy-4">
-              <Col md={12} className="mb-0">
+              <Col md={6} className="mb-0">
                 <FormText
                   name="nom"
                   label="Nom"
@@ -117,6 +118,18 @@ const NewClientsModal = ({ projectId, loadData, onLoad, clientToEdit = null }) =
                   error={showError("nom")}
                   autoFocus
                   required
+                />
+              </Col>
+              <Col md={6} className="mb-0">
+                <FormText
+                  name="prenom"
+                  label="Prenom"
+                  classIcon="bi bi-person-fill"
+                  placeholder="Prenom"
+                  value={formData.prenom}
+                  handleChange={handleInputChange}
+                  error={showError("prenom")}
+                  autoFocus
                 />
               </Col>
             </Row>

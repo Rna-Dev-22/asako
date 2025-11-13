@@ -16,6 +16,7 @@ const ModifyClientModal = ({ client, loadData }) => {
   // FormData
   const [formData, setFormData] = useState({
     nom: "",
+    prenom:"",
     email: "",
     telephone: "",
     adresse: "",
@@ -27,6 +28,7 @@ const ModifyClientModal = ({ client, loadData }) => {
     setErrors({});
     setFormData({
       nom: client?.nom ?? "",
+      prenom: client?.prenom??"",
       email: client?.email ?? "",
       telephone: client?.telephone ?? "",
       adresse: client?.adresse ?? "",
@@ -48,6 +50,7 @@ const ModifyClientModal = ({ client, loadData }) => {
     return (
       formData.nom !== (client.nom ?? "") ||
       formData.email !== (client.email ?? "") ||
+      formData.prenom !==(client.prenom??"")||
       formData.telephone !== (client.telephone ?? "") ||
       formData.adresse !== (client.adresse ?? "")
     );
@@ -113,7 +116,7 @@ const ModifyClientModal = ({ client, loadData }) => {
           <Form id="modify-client-form" onSubmit={handleSubmit}>
             {/* Ligne 1 : Nom */}
             <Row className="gy-4">
-              <Col md={12}>
+              <Col md={6}>
                 <FormText
                   name="nom"
                   label="Nom"
@@ -124,6 +127,18 @@ const ModifyClientModal = ({ client, loadData }) => {
                   error={showError("nom")}
                   autoFocus
                   required
+                />
+              </Col>
+              <Col md={6} className="mb-0">
+                <FormText
+                  name="prenom"
+                  label="Prenom"
+                  classIcon="bi bi-person-fill"
+                  placeholder="Prenom"
+                  value={formData.prenom}
+                  handleChange={handleInputChange}
+                  error={showError("prenom")}
+                  autoFocus
                 />
               </Col>
             </Row>
