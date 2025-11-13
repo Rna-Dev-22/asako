@@ -152,7 +152,7 @@ const ParametreRemuneration = () => {
             </Card.Header>
             <Card.Body>
               <h6>
-                Type de projet : <span className="text-purple-valeur">{filteredProject.project_type || 'Non renseigné'}</span>
+                Type de projet : <span className="text-purple-normal">{filteredProject.project_type || 'Non renseigné'}</span>
               </h6>
               <h6 className="mt-3">NIF : <span className="text-purple-normal">{filteredProject.nif || 'Non renseigné'}</span></h6>
               <h6>STAT : <span className="text-purple-normal">{filteredProject.stat || 'Non renseigné'}</span></h6>
