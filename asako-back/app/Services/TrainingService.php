@@ -189,10 +189,10 @@ class TrainingService
         $this->trainingRepository->softSyncTrainers($trainingId, $userIds);
         return response()->json(['ok' => true]);
     }
+
     public function softSyncTrainingsForTrainer(int $projectId, int $userId, array $trainingIds): JsonResponse
     {
         $this->trainingRepository->softSyncTrainingsForTrainer($projectId, $userId, $trainingIds);
         return response()->json(['ok' => true]);
     }
-
 }

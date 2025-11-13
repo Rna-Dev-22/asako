@@ -111,7 +111,7 @@ const TrainingPaymentModal = ({ show, onClose, trainingId, projectId, onDone }) 
 
       <Modal.Body className="form">
         <div className="mb-3">
-          <label htmlFor="paymentAmount" className="form-label">Montant du Paiement (€)</label>
+          <label htmlFor="paymentAmount" className="form-label">Montant du Paiement (Ar)</label>
           <input
             id="paymentAmount"
             type="number"
