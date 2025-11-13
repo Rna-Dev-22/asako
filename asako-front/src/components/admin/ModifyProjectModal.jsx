@@ -265,7 +265,7 @@ const ModifyProjectModal = ({data, loadData, update}) => {
                         </Form.Label>
                         <Form.Control
                             type="text"
-                            placeholder="Numéro de téléphone du projet"
+                            placeholder="ex: 033 00 111 22"
                             name="text"
                             value={phone_number}
                             onChange={e => setPhoneNumber(formatPhoneNumberMGA(e.target.value))}
