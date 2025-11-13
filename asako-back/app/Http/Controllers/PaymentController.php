@@ -5,22 +5,18 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Services\PaymentService;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Http\JsonResponse;
 
 class PaymentController extends Controller
 {
     protected $paymentService;
 
-    /**
-     * Injection de dépendance du PaymentService.
-     */
     public function __construct(PaymentService $paymentService)
     {
         $this->paymentService = $paymentService;
     }
 
     /**
-     * Stocke un nouveau paiement créé via l'API.
-     *
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      */
@@ -49,6 +45,45 @@ class PaymentController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'message' => 'Une erreur est survenue lors de la création du paiement.',
+                'error_detail' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function history(int $studentId, int $trainingId)
+    {
+        try {
+            $payments = $this->paymentService->getPaymentHistory($studentId, $trainingId);
+
+            return response()->json([
+                'message' => 'Historique des paiements récupéré avec succès',
+                'data' => $payments
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Erreur lors de la récupération de l\'historique des paiements.',
+                'error_detail' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function getStudentsByPaymentStatus(Request $request, $trainingId): JsonResponse
+    {
+        try {
+            $trainingId = (int) $trainingId;
+            $status = $request->query('status', 'all');
+            $perPage = $request->query('per_page', 10); 
+
+            $result = $this->paymentService->getStudentsByPaymentStatus($trainingId, $status, $perPage);
+            
+            return response()->json([
+            'training' => $result['training'],
+            'students' => $result['students'],
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Erreur lors de la récupération du statut des paiements.',
                 'error_detail' => $e->getMessage()
             ], 500);
         }

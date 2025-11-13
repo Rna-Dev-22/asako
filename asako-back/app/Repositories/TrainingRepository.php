@@ -381,6 +381,7 @@ class TrainingRepository
             }
         }
     }
+
     public function forceDetachAllTrainerTrainingsInProject(int $projectId, int $userId): void
     {
         $trainingIds = \App\Models\Training::where('project_id', $projectId)->pluck('id')->all();
@@ -393,6 +394,5 @@ class TrainingRepository
             ->whereIn('training_id', $trainingIds)
             ->delete();
     }
-
-
 }
+
