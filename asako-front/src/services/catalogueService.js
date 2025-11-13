@@ -54,6 +54,10 @@ const CataLogueService = {
     commanderTout: async (idProjet, commandes, userData) => {
 
         const commandeCustomer = await CataLogueService.getOrderByIdCustom(userData.id);
+        const mailExiste = await CataLogueService.checkMail({
+            "email": userData.mail
+        }
+        )
         const nom = userData.first_name + " " + userData.last_name;
         let client=null;
         let clientId=null;
