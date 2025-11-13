@@ -16,7 +16,7 @@ class StoreShopClientRequest extends FormRequest
         return [
             'project_id' => 'required|exists:projects,id',
             'nom'        => 'required|string|max:100',
-            'prenom'     => 'required|string|max:100',
+            'prenom' => 'nullable|string|max:100',
             'email'      => 'nullable|email|max:150',
             'telephone'  => 'nullable|string|max:50',
             'adresse'    => 'nullable|string|max:255',

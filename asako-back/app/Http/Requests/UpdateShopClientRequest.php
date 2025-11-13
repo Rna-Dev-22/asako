@@ -16,7 +16,7 @@ class UpdateShopClientRequest extends FormRequest
         return [
             'project_id' => 'sometimes|exists:projects,id',
             'nom'        => 'sometimes|string|max:100',
-            'prenom'        => 'sometimes|string|max:100',
+            'prenom'     => 'sometimes|string|max:100',
             'email'      => 'nullable|email|max:150',
             'telephone'  => 'nullable|string|max:50',
             'adresse'    => 'nullable|string|max:255',

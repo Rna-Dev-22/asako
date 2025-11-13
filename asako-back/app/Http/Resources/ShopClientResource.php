@@ -16,7 +16,7 @@ class ShopClientResource extends JsonResource
             'id'        => $this->id,
             'project_id'=> $this->project_id,
             'nom'       => $this->nom,
-            'prenom'       => $this->nom,
+            'prenom'    => $this->prenom,
             'email'     => $this->email,
             'telephone' => $this->telephone,
             'adresse'   => $this->adresse,
