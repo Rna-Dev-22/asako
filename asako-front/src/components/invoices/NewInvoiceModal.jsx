@@ -13,6 +13,8 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
     client_name: "",
     paid_amount: "",
     notes: "",
+    signatory_name: "",
+    signatory_position: "",
     items: [ { designation: "", unit_price: "", quantity: 1, total: 0 } ],
   };
     
@@ -20,6 +22,7 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [validated, setValidated] = useState(false);
+  const [clientInvalid, setClientInvalid] = useState(false);
 
   const handleItemChange = (idx, field, value) => {
     const newItems = [...form.items];
@@ -69,11 +72,29 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
   const handlePaidInput = (e) => {
     e.target.setCustomValidity("");
   };
+  const handleClientInvalid = (e) => {
+    e.target.setCustomValidity("Le nom du client est obligatoire");
+  };
+
+  const handleClientInput = (e) => {
+    e.target.setCustomValidity("");
+    setClientInvalid(false); 
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setValidated(true);
+
+    if (!form.client_name || form.client_name.trim() === "") {
+        setError("Le nom du client est obligatoire.");
+        setClientInvalid(true); 
+        notifyService.error("Le nom du client est obligatoire.");
+        return;
+    } else {
+        setClientInvalid(false); 
+    }
+
     
     if (!form.date || form.items.some(i => !i.designation || i.unit_price === "" || i.quantity === "" || parseFloat(i.unit_price) < 0 || parseInt(i.quantity) <= 0)) {
       setError("Remplis tous les champs obligatoires (désignation, PU ≥ 0 et quantité > 0)");
@@ -98,6 +119,8 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
         client_name: form.client_name || null,
         paid_amount: form.paid_amount ? parseFloat(form.paid_amount) : 0,
         notes: form.notes || null,
+        signatory_name: form.signatory_name || null,
+        signatory_position: form.signatory_position || null,
         items: form.items.map(item => ({
           designation: item.designation,
           unit_price: parseFloat(item.unit_price),
@@ -151,7 +174,7 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
                     <Col md={6}>
                         <Form.Group>
                             <Form.Label>
-                              <i className="bi bi-person-fill me-2"></i>Nom du client
+                              <i className="bi bi-person-fill me-2"></i>Nom du client <FormRequired />
                             </Form.Label>
                             <Form.Control
                                 type="text"
@@ -159,13 +182,47 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
                                 value={form.client_name}
                                 onChange={e => setForm({ ...form, client_name: e.target.value })}
                                 placeholder="Nom du client"
+                                required
+                                className={clientInvalid ? "is-invalid" : ""}
+                                onInvalid={handleClientInvalid}
+                                onInput={handleClientInput}
                             />
                         </Form.Group>
                     </Col>
                 </Row>
+                <Row className="mb-4 gy-4">
+                    <Col md={6}>
+                        <Form.Group>
+                            <Form.Label>
+                                <i className="bi bi-person-badge me-2"></i>Nom du signataire
+                            </Form.Label>
+                                <Form.Control
+                                    type="text"
+                                    name="signatory_name"
+                                    value={form.signatory_name}
+                                    onChange={e => setForm({ ...form, signatory_name: e.target.value })}
+                                    placeholder="Ex : Jean Rakoto"
+                                />
+                        </Form.Group>
+                    </Col>
+                        <Col md={6}>
+                            <Form.Group>
+                                <Form.Label>
+                                    <i className="bi bi-briefcase me-2"></i>Poste du signataire
+                                </Form.Label>
+                                <Form.Control
+                                    type="text"
+                                    name="signatory_position"
+                                    value={form.signatory_position}
+                                    onChange={e => setForm({ ...form, signatory_position: e.target.value })}
+                                    placeholder="Ex : Directeur Administratif"
+                                />
+                            </Form.Group>
+                        </Col>
+                </Row>
                 
                 <Row className="mb-4">
-                    <Col md={12}>
+                    <Col md={6}>
                         <Form.Group>
                             <Form.Label><i className="bi bi-chat-left-text me-2"></i>Notes / Commentaires</Form.Label>
                             <Form.Control

@@ -15,7 +15,7 @@ class UpdateInvoiceRequest extends FormRequest
     {
         return [
             'date' => 'sometimes|date',
-            'client_name' => 'nullable|string|max:255',
+            'client_name' => 'required|string|max:255',
             'total_amount' => 'sometimes|numeric|min:0',
             'paid_amount' => 'sometimes|numeric|min:0',
             'notes' => 'nullable|string',
@@ -23,6 +23,8 @@ class UpdateInvoiceRequest extends FormRequest
             'items.*.designation' => 'required|string|max:255',
             'items.*.unit_price' => 'required|numeric|min:0',
             'items.*.quantity' => 'required|integer|min:1',
+            'signatory_name' => 'sometimes|nullable|string|max:255',
+            'signatory_position' => 'sometimes|nullable|string|max:255',
         ];
     }
 
@@ -41,6 +43,10 @@ class UpdateInvoiceRequest extends FormRequest
             'items.*.quantity.required' => 'La quantité est obligatoire.',
             'items.*.quantity.integer' => 'La quantité doit être un nombre entier.',
             'items.*.quantity.min' => 'La quantité doit être au moins 1.',
+            'signatory_name.string' => 'Le nom du signataire doit être une chaîne de caractères.',
+            'signatory_name.max' => 'Le nom du signataire ne doit pas dépasser 255 caractères.',
+            'signatory_position.string' => 'Le poste du signataire doit être une chaîne de caractères.',
+            'signatory_position.max' => 'Le poste du signataire ne doit pas dépasser 255 caractères.',
         ];
     }
 }

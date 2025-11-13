@@ -21,6 +21,8 @@ class Invoice extends Model
         'paid_amount',
         'remaining_amount',
         'notes',
+        'signatory_name', 
+        'signatory_position',
     ];
 
     protected $casts = [

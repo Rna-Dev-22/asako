@@ -11,12 +11,15 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
     client_name: "",
     paid_amount: "",
     notes: "",
+    signatory_name: "",
+    signatory_position: "",
     items: [{ designation: "", unit_price: "", quantity: 1, total: 0 }],
   });
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [validated, setValidated] = useState(false);
+  const [clientInvalid, setClientInvalid] = useState(false);
 
   useEffect(() => {
     if (invoice && show) {
@@ -33,6 +36,8 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
         client_name: invoice.client_name || "",
         paid_amount: (invoice.paid_amount || 0).toString(),
         notes: invoice.notes || "",
+        signatory_name: invoice.signatory_name || "",
+        signatory_position: invoice.signatory_position || "",
         items: invoice.items && invoice.items.length > 0
           ? invoice.items.map(item => ({
               designation: item.designation || "",
@@ -92,6 +97,16 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
     e.target.setCustomValidity("");
   };
 
+  const handleClientInvalid = (e) => {
+    e.target.setCustomValidity("Le nom du client est obligatoire");
+  };
+
+  const handleClientInput = (e) => {
+    e.target.setCustomValidity("");
+    setClientInvalid(false);
+  };
+
+
   const handleModalClose = () => {
     setFormData({
       date: "",
@@ -116,6 +131,15 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
       return;
     }
 
+    if (!formData.client_name || formData.client_name.trim() === "") {
+      setError("Le nom du client est obligatoire.");
+      setClientInvalid(true);
+      notifyService.error("Le nom du client est obligatoire.");
+      return;
+    } else {
+      setClientInvalid(false);
+    }
+
     if (totalAmount <= 0) {
       setError("Le montant total doit être supérieur à 0");
       notifyService.error("Le montant total doit être positif");
@@ -136,6 +160,8 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
         client_name: formData.client_name || null,
         paid_amount: formData.paid_amount ? parseFloat(formData.paid_amount) : 0,
         notes: formData.notes || null,
+        signatory_name: formData.signatory_name || null,
+        signatory_position: formData.signatory_position || null,
         items: formData.items.map(item => ({
           designation: item.designation,
           unit_price: parseFloat(item.unit_price),
@@ -201,7 +227,7 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
             <Col md={6}>
               <Form.Group>
                 <Form.Label>
-                  <i className="bi bi-person-fill me-2"></i>Nom du client
+                  <i className="bi bi-person-fill me-2"></i>Nom du client <FormRequired />
                 </Form.Label>
                 <Form.Control
                   type="text"
@@ -209,13 +235,47 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
                   value={formData.client_name}
                   onChange={e => setFormData({ ...formData, client_name: e.target.value })}
                   placeholder="Nom du client"
+                  required
+                  className={clientInvalid ? "is-invalid" : ""}
+                  onInvalid={handleClientInvalid}
+                  onInput={handleClientInput}
+                />
+              </Form.Group>
+            </Col>
+          </Row>
+          <Row className="mb-4 gy-4">
+            <Col md={6}>
+              <Form.Group>
+                <Form.Label>
+                  <i className="bi bi-person-badge me-2"></i>Nom du signataire
+                </Form.Label>
+                <Form.Control
+                  type="text"
+                  name="signatory_name"
+                  value={formData.signatory_name}
+                  onChange={e => setFormData({ ...formData, signatory_name: e.target.value })}
+                  placeholder="Ex : Jean Rakoto"
+                />
+              </Form.Group>
+            </Col>
+            <Col md={6}>
+              <Form.Group>
+                <Form.Label>
+                  <i className="bi bi-briefcase me-2"></i>Poste du signataire
+                </Form.Label>
+                <Form.Control
+                  type="text"
+                  name="signatory_position"
+                  value={formData.signatory_position}
+                  onChange={e => setFormData({ ...formData, signatory_position: e.target.value })}
+                  placeholder="Ex : Directeur Administratif"
                 />
               </Form.Group>
             </Col>
           </Row>
 
           <Row className="mb-4">
-            <Col md={12}>
+            <Col md={6}>
               <Form.Group>
                 <Form.Label>
                   <i className="bi bi-chat-left-text me-2"></i>Notes / Commentaires
