@@ -8,6 +8,8 @@ import { toast } from 'react-toastify';
 import MemberCard from 'components/teams/MemberCard';
 import '../../../assets/css/projects/trainings/training-list-page.scss';
 import '../../../assets/css/projects/students/students-list-page.scss';
+import TrainingPaymentModal from './TrainingPaymentModal';
+import PaymentHistoryModal from './PayementHistoryModal';
 
 const TABLE_COLS = 3;
 const PAGE_SIZE_LIST = 20;
@@ -552,16 +554,17 @@ const BulkAttachStudentsModal = ({ show, onClose, trainingId, projectId, onDone 
                 onChange={(e) => { setSearchFacebook(e.currentTarget.value); handleModalSetPage(INITIAL_PAGE); }}
               />
             </div>
-              <div className="col-md-4 d-flex align-items-end">
-                <button
-                  type="button"
-                  className="btn btn-secondary w-100 d-flex align-items-center justify-content-center gap-2"
-                  onClick={() => { setSearchName(''); setSearchEmail(''); setSearchFacebook(''); handleModalSetPage(INITIAL_PAGE); }}
-                  disabled={!searchName && !searchFacebook}
-                >
-                  Effacer les filtres
-                </button>
-              </div>
+
+            <div className="col-md-4 d-flex align-items-end">
+              <button
+                type="button"
+                className="btn btn-secondary w-100 d-flex align-items-center justify-content-center gap-2"
+                onClick={() => { setSearchName(''); setSearchEmail(''); setSearchFacebook(''); handleModalSetPage(INITIAL_PAGE); }}
+                disabled={!searchName && !searchFacebook}
+              >
+                Effacer les filtres
+              </button>
+            </div>
           </div>
         </form>
 
@@ -613,6 +616,62 @@ const BulkAttachStudentsModal = ({ show, onClose, trainingId, projectId, onDone 
     </Modal>
   );
 };
+
+const getPaymentStatus = (student) => {
+  const price = student.training_price || 0;
+  const paid = student.total_paid_amount || 0;
+
+  if (price <= 0) {
+    return { label: "Non défini", color: "text-secondary", icon: "bi-question-circle " };
+  }
+
+  if (paid >= price) {
+    return { label: "Payé", color: "text-success", icon: "bi-check-circle-fill " };
+  }
+
+  if (paid > 0 && paid < price) {
+    const percentage = ((paid / price) * 100).toFixed(0);
+    return { label: `Partiel (${percentage}%)`, color: "text-warning"};
+  }
+  
+  return { label: "Non payé", color: "text-danger", icon: "bi-x-circle-fill" };
+};
+
+const getPaymentStatusKey = (student) => {
+  const price = student.training_price || 0;
+  const paid = student.total_paid_amount || 0;
+
+  if (price <= 0 || price === null) {
+    return 'undefined'; 
+  }
+  if (paid >= price) {
+    return 'paid'; 
+  }
+  if (paid > 0 && paid < price) {
+    return 'partial';
+  }
+  return 'unpaid';
+};
+
+const formatCurrency = (amount) => {
+  if (amount == null) return 'N/A';
+  return new Intl.NumberFormat('fr-MG', {
+    style: 'currency',
+    currency: 'MGA',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(amount);
+};
+
+const formatDate = (dateString) => {
+  if (!dateString) return 'N/A';
+  return new Date(dateString).toLocaleDateString('fr-FR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+};
+
 const TrainingDetailPage = () => {
   const { projectId: projectIdParam, trainingId: trainingIdParam } = useParams();
   const projectId = projectIdParam ? Number(projectIdParam) : undefined;
@@ -626,11 +685,13 @@ const TrainingDetailPage = () => {
   const [filtering, setFiltering] = useState(false);
   const [paging, setPaging] = useState(false);
   const [filters, setFilters] = useState({ nom_prenom: '', email: '', facebook: '' });
+  const [paymentStatusFilter, setPaymentStatusFilter] = useState('');
   const [showBulk, setShowBulk] = useState(false);
 
   const [rawTrainers, setRawTrainers] = useState([]);
   const [trainerLoading, setTrainerLoading] = useState(true);
   const [showBulkTrainers, setShowBulkTrainers] = useState(false);
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
 
   const loadAllStudentsLinked = useCallback(async () => {
     setLoading(true);
@@ -691,6 +752,8 @@ const TrainingDetailPage = () => {
     const qName = (filters.nom_prenom || '').trim().toLowerCase();
     const qMail = (filters.email || '').trim().toLowerCase();
     const qFb = (filters.facebook || '').trim().toLowerCase();
+    const qStatus = paymentStatusFilter.trim().toLowerCase();
+
     return rawStudents.filter(s => {
       const fullName = `${s.last_name || ''} ${s.first_name || ''}`.toLowerCase();
       const mail = `${s.email || ''}`.toLowerCase();
@@ -699,13 +762,15 @@ const TrainingDetailPage = () => {
       const okName = qName ? fullName.includes(qName) : true;
       const okMail = qMail ? mail.includes(qMail) : true;
       const okFb = qFb ? (fbName.includes(qFb) || fbLink.includes(qFb)) : true;
-      return okName && okMail && okFb;
+      const okStatus = qStatus ? getPaymentStatusKey(s) === qStatus : true;
+      return okName && okMail && okFb && okStatus;
     });
-  }, [rawStudents, filters]);
+  }, [rawStudents, filters, paymentStatusFilter]);
 
   const total = filteredStudents.length;
   const last_page = Math.max(1, Math.ceil(total / PAGE_SIZE_LIST));
   const current_page = Math.min(page, last_page);
+
   const pageData = useMemo(() => {
     const start = (current_page - 1) * PAGE_SIZE_LIST;
     return filteredStudents.slice(start, start + PAGE_SIZE_LIST);
@@ -716,7 +781,7 @@ const TrainingDetailPage = () => {
     setFiltering(true);
     const t = setTimeout(() => setFiltering(false), FILTERING_DEBOUNCE_MS);
     return () => clearTimeout(t);
-  }, [filters.nom_prenom, filters.email, filters.facebook]);
+  }, [filters.nom_prenom, filters.email, filters.facebook, paymentStatusFilter]);
 
   const handleSetPage = (p) => {
     setPaging(true);
@@ -758,13 +823,25 @@ const TrainingDetailPage = () => {
                 </small>
               </span>
             </div>
-            <button
-              onClick={() => setShowBulk(true)}
-              className="btn-formation"
-              type="button"
-            >
-              Ajouter des apprenants
-            </button>
+
+            <div className="d-flex gap-2"> 
+              <button
+                onClick={() => setShowPaymentModal(true)} 
+                className="btn-formation mr-2"
+                type="button"
+              >
+                Enregistrer Paiement
+              </button>
+
+              <button
+                onClick={() => setShowBulk(true)}
+                className="btn-formation"
+                type="button"
+              >
+                Ajouter des apprenants
+              </button>
+            </div>
+
           </Card.Header>
 
           <Card.Body className="pb-0">
@@ -803,12 +880,31 @@ const TrainingDetailPage = () => {
                     onChange={(e) => setFilters(prev => ({ ...prev, facebook: e.currentTarget.value }))}
                   />
                 </div>
+                <div className="col-md-3">
+                  <label htmlFor="paymentStatus" className="form-label">Statut de paiement</label>
+                  <select
+                    id="paymentStatus"
+                    className="form-select"
+                    value={paymentStatusFilter}
+                    onChange={(e) => {
+                      setPaymentStatusFilter(e.currentTarget.value);
+                    }}
+                  >
+                    <option value="">Tous</option>
+                    <option value="paid">Payé</option>
+                    <option value="partial">Partiel</option>
+                    <option value="unpaid">Non payé</option>
+                  </select>
+                </div>
                 <div className="col-md-3 d-grid">
                   <button
                     type="button"
                     className="btn btn-secondary w-100 d-flex align-items-center justify-content-center gap-2"
-                    onClick={() => setFilters({ nom_prenom: '', email: '', facebook: '' })}
-                    disabled={!filters.nom_prenom && !filters.email && !filters.facebook}
+                    onClick={() =>{
+                      setFilters({ nom_prenom: '', email: '', facebook: '' });
+                      setPaymentStatusFilter('');
+                    }}
+                    disabled={!filters.nom_prenom && !filters.email && !filters.facebook && !paymentStatusFilter}
                   >
                     Effacer les filtres
                   </button>
@@ -816,12 +912,16 @@ const TrainingDetailPage = () => {
               </div>
             </form>
 
-            <Table bordered striped className="training-list__table">
+            <Table bordered striped className="training-list__table table-responsive">
               <thead>
                 <tr>
                   <th className="col-nom">Nom & Prénom</th>
                   <th className="col-email">E-mail</th>
                   <th className="col-facebook">Facebook (nom + lien)</th>
+                  <th className="col-montant-paye">Montant payé</th>
+                  <th className="col-paiment">Paiment</th>
+                  <th className="col-dernier-paiement">Dernier paiement</th>
+                  <th className="col-action">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -839,13 +939,34 @@ const TrainingDetailPage = () => {
                     </td>
                   </tr>
                 ) : (
-                  pageData.map(s => (
-                    <tr key={s.id}>
-                      <td className='td-break-word'>{s.last_name} {s.first_name}</td>
-                      <td>{s.email || <span className="text-muted">Non renseigné</span>}</td>
-                      <td className='td-break-word'>{renderFacebookCell(s)}</td>
-                    </tr>
-                  ))
+                  pageData.map(s => {
+                    const paymentStatus = getPaymentStatus(s);
+                    return(
+                      <tr key={s.id}>
+                        <td className='td-break-word'>{s.last_name} {s.first_name}</td>
+                        <td>{s.email || <span className="text-muted">Non renseigné</span>}</td>
+                        <td className='td-break-word'>{renderFacebookCell(s)}</td>                       
+                        <td><strong>{formatCurrency(s.total_paid_amount)}</strong></td>
+                        <td className={`font-weight-bold ${paymentStatus.color}`}>
+                            {paymentStatus.icon && <i className={`bi ${paymentStatus.icon} me-2`}></i>}
+                            {paymentStatus.label}
+                        </td>
+                        <td>
+                          {s.last_payment_date 
+                            ? formatDate(s.last_payment_date) 
+                            : <span className="text-muted">Aucun paiement</span>
+                          }
+                        </td>
+                        <td>
+                          <PaymentHistoryModal
+                            student={s}
+                            training={training}
+                            projectId={projectId}
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </Table>
@@ -1002,6 +1123,14 @@ const TrainingDetailPage = () => {
         projectId={Number(projectId)}
         onDone={() => loadAllTrainersLinked()}
       />
+
+      <TrainingPaymentModal
+      show={showPaymentModal}
+      onClose={() => setShowPaymentModal(false)}
+      trainingId={trainingId}
+      projectId={projectId}
+      onDone={loadAllStudentsLinked}
+    />
     </div>
   );
 };

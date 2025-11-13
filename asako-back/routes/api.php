@@ -35,6 +35,7 @@ use App\Http\Controllers\UserCustomAuthController;
 use App\Http\Controllers\OrderCustomController;
 use App\Http\Controllers\UserCustomController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\PaymentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -331,16 +332,17 @@ Route::group([
     Route::put('/{id}', [TrainingController::class, 'update']);
     Route::delete('/{id}', [TrainingController::class, 'destroy']);
     Route::get('/users/search', [TrainingController::class, 'searchUsers']);
+    Route::get('/payments/history/{studentId}/{trainingId}', [PaymentController::class, 'history']); 
+    Route::get('/{trainingId}/students/payment-status', [PaymentController::class, 'getStudentsByPaymentStatus']); 
 });
 
-
+Route::post('/payments', [PaymentController::class, 'store']);
 Route::get('v1/files', [FileController::class, 'getFilesUrl']);
 Route::get('v1/files/download', [FileController::class, 'downloadFiles']);
 Route::post('v1/contact', [ContactController::class, 'sendQuestion']);
 Route::get('v1/notifications', [NotificationController::class, 'getUserNotification']);
 Route::get('v1/offers', [OfferController::class, 'getAllOffers']);
 Route::post('v1/offers/{offerId}', [OfferController::class, 'orderAnOffer']);
-
 
 Route::group([
     'prefix' => 'v1/projects/{projectId}/orders'
