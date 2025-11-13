@@ -100,8 +100,8 @@
     <div class="signature-section">
         <div class="signature-box">
             <div class="signature-image"></div>
-            <div class="signature-name">RAMIANDRISOA Rindra Ny Aina</div>
-            <div class="signature-title">Gérant de Rna Dev</div>
+            <div class="signature-name">{{ $invoice->signatory_name ?? 'Non renseigné' }}</div>
+            <div class="signature-title">{{ $invoice->signatory_position ?? 'Non renseigné' }}</div>
         </div>
     </div>
 </body>
