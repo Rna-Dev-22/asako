@@ -92,11 +92,13 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
             newErrors.contact = "Veuillez introduire soit 03... (10 chiffres) soit +261... (13 caractères) pour votre contact.";
         }
 
+        if(profilData.mail!=tempData.mail){
         const cheCkmail = await CataLogueService.checkMailUserExist(tempData.mail);
         if(cheCkmail.data.exists)
             {
                 newErrors.mail= "Cette adresse e-mail est déjà utilisée par un autre utilisateur. Veuillez en saisir une autre." ;
             };
+        }
 
         return newErrors;
     };
@@ -130,24 +132,26 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
                 "email": profilData.mail
             }
             )
-            const nomclient = tempData.first_name + " " +tempData.last_name;
-            if (response.data.otp_verification_required){
+            const nomclient = tempData.first_name + " " + tempData.last_name;
+            if (response.data.otp_verification_required) {
                 setOtpRequired(true);
                 startResendTimer();
-                if (mailExiste.data.exists){
-                const clientId=mailExiste.data.client.id;
-                await CataLogueService.updateShopClientById(clientId,{
-                "nom": nomclient,
-                "email": tempData.mail,
-                "telephone": tempData.contact,
-                "adresse": tempData.adresse,
-            })
+                if (mailExiste.data.exists) {
+                    const clientId = mailExiste.data.client.id;
+                    await CataLogueService.updateShopClientById(clientId, {
+                        "nom": tempData.last_name,
+                        "prenom": tempData.first_name,
+                        "email": tempData.mail,
+                        "telephone": tempData.contact,
+                        "adresse": tempData.adresse,
+                    })
                 }
             } else {
                 if (mailExiste.data.exists) {
                     const clientId = mailExiste.data.client.id;
                     await CataLogueService.updateShopClientById(clientId, {
-                        "nom": nomclient,
+                        "nom": tempData.last_name,
+                        "prenom": tempData.first_name,
                         "telephone": tempData.contact,
                         "adresse": tempData.adresse,
                     })

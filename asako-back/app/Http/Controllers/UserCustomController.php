@@ -135,4 +135,46 @@ class UserCustomController extends Controller
             'message' => 'Aucun utilisateur actif avec ce mail'
         ], 200);
     }
+    
+    public function updatePersonalInfoForAdmin(Request $request, $idCustomer)
+    {
+        $validator = Validator::make($request->all(), [
+            'first_name' => 'nullable|string|max:100',
+            'last_name'  => 'nullable|string|max:100',
+            'mail'       => 'nullable|email|max:35',
+            'contact'    => 'nullable|string',
+            'adresse'    => 'nullable|string|max:255',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur de validation',
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
+        try {
+            $updatedUser = $this->userRepository->updatePersonalInfoForAdmin($idCustomer, $request->all());
+
+            if (!$updatedUser) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Utilisateur introuvable'
+                ], 404);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Informations mises à jour avec succès',
+                'data' => $updatedUser
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur serveur : ' . $e->getMessage()
+            ], 500);
+        }
+    }
 }

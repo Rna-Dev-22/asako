@@ -4,6 +4,8 @@ import FormText from "components/FormText.jsx";
 import clientsService from "services/clientsService";
 import { useParams } from "react-router-dom";
 import notifyService from "services/notifyService";
+import CataLogueService from "services/catalogueService";
+import clientService from "services/clientService";
 
 const ModifyClientModal = ({ client, loadData }) => {
   const { projectId } = useParams();
@@ -61,13 +63,36 @@ const ModifyClientModal = ({ client, loadData }) => {
     setLoadSubmit(true);
     setErrors({});
 
-    if (!isClientModified) {
-      notifyService.info("Aucune modification détectée.");
-      setLoadSubmit(false);
-      return;
-    }
-
     try {
+      if(client.email!=formData.email){
+      const cheCkmailclient = await clientsService.checkMail({
+        "email": formData.email
+      });
+      if (cheCkmailclient.data.exists) {
+        notifyService.error("Cet mail est deja utilisé par un autre utilisateur")
+        return;
+      }}
+
+
+      const UserForClient = await clientsService.checkMailUserExist(client.email);
+      let UserId=null;
+      if(UserForClient.data.exists){
+        const UserForMofid = await clientsService.checkMailUserExist(formData.email);
+        if(UserForMofid.data.exists && (UserForMofid.data.user.mail != formData.email)){
+        notifyService.error("Cet mail est deja utilisé par un autre utilisateur");
+        return
+        }
+        UserId=UserForClient.data.user.id;
+        await clientsService.updateUserCustomerById(UserId,
+          {
+            "first_name": formData.prenom,
+            "last_name": formData.nom,
+            "mail": formData.email,
+            "contact": formData.telephone,
+            "adresse": formData.adresse
+          }
+        )
+      }
       await clientsService.updateClient(formData, client.id, projectId);
 
       notifyService.success(
@@ -78,14 +103,22 @@ const ModifyClientModal = ({ client, loadData }) => {
 
       handleClose();
       if (typeof loadData === "function") loadData();
+      
+      /*if (userForClient.data.exists) {
+        const response = await CataLogueService.updateProfileInfo(
+          {
+            "first_name": formData.prenom,
+            "last_name": formData.nom,
+            "mail": formData.email,
+            "contact": formData.telephone,
+            "adresse": formData.adresse
+          }
+        );
+        console.log("response",response)
+      };*/
     } catch (error) {
       setErrors(error?.response?.data?.errors || {});
-      notifyService.error(
-        <div>
-          <strong>Erreur lors de la modification du client.</strong>
-          <br />
-          Veuillez vérifier les champs.
-        </div>
+      notifyService.error(error
       );
     } finally {
       setLoadSubmit(false);

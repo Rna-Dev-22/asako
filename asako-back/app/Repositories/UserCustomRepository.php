@@ -123,4 +123,43 @@ class UserCustomRepository
                         ->first();
     }
 
+    public function updatePersonalInfoForAdmin(int $idCustomer, array $data): ?UserCustom
+    {
+        $user = UserCustom::where('id', $idCustomer)
+            ->whereNull('deleted_at')
+            ->first();
+
+        if (!$user) {
+            return null;
+        }
+
+        if (isset($data['first_name'])) {
+            $user->first_name = $data['first_name'];
+        }
+        if (isset($data['last_name'])) {
+            $user->last_name = $data['last_name'];
+        }
+        if (isset($data['mail'])) {
+            $user->mail = $data['mail'];
+        }
+        if (isset($data['contact'])) {
+            if (is_string($data['contact'])) {
+                $user->contact = json_encode([$data['contact']]);
+            }
+            elseif (is_string($data['contact']) && json_decode($data['contact']) !== null) {
+                $user->contact = $data['contact'];
+            } 
+            else {
+                $user->contact = json_encode([]);
+            }
+        }
+        if (isset($data['adresse'])) {
+            $user->adresse = $data['adresse'];
+        }
+
+        $user->save();
+
+        return $user;
+    }
+
 }

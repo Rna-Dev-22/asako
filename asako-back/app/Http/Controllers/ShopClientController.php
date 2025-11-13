@@ -93,6 +93,7 @@ class ShopClientController extends Controller
         try {
             $validatedData = $request->validate([
                 'nom' => 'nullable|string|max:100',
+                'prenom' => 'nullable|string|max:100',
                 'email' => 'nullable|email|max:150|unique:shop_clients,email,' . $id,
                 'telephone' => 'nullable|string|max:50',
                 'adresse' => 'nullable|string|max:255',

@@ -109,6 +109,7 @@ Route::middleware(['auth.custom'])->group(function () {
     Route::get('/orders/custom/{customId}', [OrderCustomController::class, 'getByCustomId']);
     Route::post('/{projectId}/orders', [OrderCustomController::class, 'store']);
     Route::post('/profile/update-info', [UserCustomController::class, 'updatePersonalInfo']);
+    Route::post('/profile/update-info-admin', [UserCustomController::class, 'updatePersonalInfoForAdmin']);
     Route::post('/profile/confirm-email-otp', [UserCustomController::class, 'confirmNewEmailOtp']);
     Route::post('/profile/update-password', [UserCustomAuthController::class, 'updatePassword']);
     Route::patch('/{project}/task-card-orders/{taskCardOrder}', [TaskCardOrderController::class, 'update']);
@@ -117,6 +118,13 @@ Route::middleware(['auth.custom'])->group(function () {
     Route::put('/shop-clients/{id}', [ShopClientController::class, 'updateClientShop']);
     Route::post('/check-mailUser', [UserCustomController::class, 'findActiveByMailUser']);
 });
+
+Route::middleware('auth:api')->prefix('customer')->group(function () {
+    Route::post('/check-mailUser', [UserCustomController::class, 'findActiveByMailUser']);
+    Route::post('/shop-clients/check-email', [ShopClientController::class, 'checkEmail']);
+    Route::post('/update-info-admin/{idCustomer}', [UserCustomController::class, 'updatePersonalInfoForAdmin']);
+});
+
 
 Route::group([
     'prefix' => 'v1/projects'

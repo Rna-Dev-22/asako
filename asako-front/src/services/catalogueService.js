@@ -1,6 +1,7 @@
 import axiosNotAuthentified from "config/axiosNotAuthentified";
 import getAxiosInstanceCustom from "config/axiosConfigCustom";
 import productService from "./productService";
+import getAxiosInstance from "config/axiosConfig";
 
 const CataLogueService = {
 
@@ -51,6 +52,16 @@ const CataLogueService = {
         }
     },
 
+    updateProfileInfoForAdmin: async (data) => {
+        try {
+            const response = await getAxiosInstanceCustom().post("/profile/update-info-admin", data);
+            return response;
+        }
+        catch (error) {
+            throw error;
+        }
+    },
+
     commanderTout: async (idProjet, commandes, userData) => {
 
         const commandeCustomer = await CataLogueService.getOrderByIdCustom(userData.id);
@@ -60,7 +71,8 @@ const CataLogueService = {
         const orders = commandeCustomer?.data?.data || [];
         if (orders.length < 1) {
             client = await CataLogueService.addNewClient({
-                "nom": nom,
+                "nom": userData.last_name,
+                "prenom":userData.first_name,
                 "email": userData.mail,
                 "telephone": userData.contact_clean,
                 "adresse": userData.adresse,
