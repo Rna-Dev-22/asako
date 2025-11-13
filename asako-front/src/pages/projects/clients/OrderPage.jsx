@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { Badge, Card, Form, Table, OverlayTrigger, Tooltip, Button } from "react-bootstrap";
+import { Badge, Card, Form, Table, OverlayTrigger, Tooltip, Button, Modal } from "react-bootstrap";
 import { useHistory, useParams } from "react-router-dom/cjs/react-router-dom.min";
 import orderService from "services/orderService";
+import notifyService from 'services/notifyService';
 import { changeDateFormat } from "utils/DateFormatter";
 import OrderFilter from "components/projects/clients/OrderFilter";
 import AsakoPagination from "components/AsakoPagination.jsx";
@@ -9,6 +10,33 @@ import UnPaidModal from "components/projects/clients/UnpaidModal";
 import OrderEditModal from "components/projects/clients/OrderEditModal.jsx"; 
 import '../../../assets/css/projects/clients/order-page.scss';
 import { formatMgaFloat } from "utils/formatMGA2";
+
+const PaymentConfirmModal = ({ show, onClose, onConfirm, isCurrentlyPaid }) => (
+  <Modal 
+    show={show} 
+    onHide={onClose} 
+    centered 
+    dialogClassName={`payment-confirm-modal ${isCurrentlyPaid ? 'unpaid-action' : 'paid-action'}`}
+  >
+    <Modal.Header className="payment-modal-header">
+      <Modal.Title className="payment-modal-title">
+        {isCurrentlyPaid ? "Marquer comme non payé" : "Marquer comme payé"}
+      </Modal.Title>
+      <i className="bi bi-x-lg payment-modal-close" onClick={onClose}></i>
+    </Modal.Header>
+    <Modal.Body className="payment-modal-body">
+      {isCurrentlyPaid
+        ? "Voulez-vous vraiment marquer cette commande comme NON PAYÉE ?"
+        : "Confirmez-vous que cette commande a bien été PAYÉE ?"}
+    </Modal.Body>
+    <Modal.Footer className="payment-modal-footer">
+      <Button variant="secondary" onClick={onClose}>Annuler</Button>
+      <Button variant={isCurrentlyPaid ? "danger" : "success"} onClick={onConfirm}>
+        Oui, confirmer
+      </Button>
+    </Modal.Footer>
+  </Modal>
+);
 
 const OrderPage = () => {
     const history = useHistory();
@@ -29,16 +57,19 @@ const OrderPage = () => {
     const [ordersPerPage, setOrdersPerPage] = useState(numberPagination);
     const [paginatedOrders, setPaginatedOrders] = useState([]);
 
-
     // Nouveau tableau TaskCardOrders
     const [taskCardOrders, setTaskCardOrders] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [taskPagination, setTaskPagination] = useState({});
-    const [taskFilters, setTaskFilters] = useState({ page: 1, per_page: 10, search: '' });
+    const [taskFilters, setTaskFilters] = useState({ page: 1, per_page: 10, search: '', payment_status: 'all' });
     const [columnFilterOptions, setColumnFilterOptions] = useState([]);
     const [customOrders, setCustomOrders] = useState([]);
     const [allOrders, setAllOrders] = useState([]);
 
+    const [showEditModal, setShowEditModal] = useState(false);
+    const [selectedOrderToEdit, setSelectedOrderToEdit] = useState(null);
+    const [showPaymentModal, setShowPaymentModal] = useState(false);
+    const [selectedOrderForPayment, setSelectedOrderForPayment] = useState(null);
 
     // Fonctions d'aide (pour les deux tables)
     const isPaid = (order) => order.is_paid !== 0;
@@ -47,10 +78,6 @@ const OrderPage = () => {
         const formattedPrice = new Intl.NumberFormat('fr-FR').format(price);
         return formattedPrice;
     };
-
-    const [showEditModal, setShowEditModal] = useState(false);
-    const [selectedOrderToEdit, setSelectedOrderToEdit] = useState(null);
-
 
     useEffect(() => {
         const fetchColumns = async () => {
@@ -74,13 +101,18 @@ const OrderPage = () => {
         }
     }, [projectId]);
 
-
-
-   const fetchTaskCardOrders = useCallback(async () => {
+    const fetchTaskCardOrders = useCallback(async () => {
         setIsLoading(true); 
         try {
             const result = await orderService.getFilteredTaskCardOrders(projectId, taskFilters);
-            setTaskCardOrders(result.data || []);
+            let data = result.data || [];
+
+            if (taskFilters.payment_status !== "all") {
+                const paid = taskFilters.payment_status === "paid";
+                data = data.filter((order) => order.is_paid === paid);
+            }
+
+            setTaskCardOrders(data);
             setTaskPagination(result); 
         } catch (error) {
             console.error("Erreur lors de la récupération des TaskCardOrders :", error);
@@ -88,7 +120,7 @@ const OrderPage = () => {
         } finally {
             setIsLoading(false); 
         }
-    }, [projectId, taskFilters]); 
+    }, [projectId, taskFilters]);
 
     useEffect(() => {
         const fetchAllOrders = async () => {
@@ -99,11 +131,17 @@ const OrderPage = () => {
 
                 if (hasColumnFilter) {
                     const result = await orderService.getFilteredTaskCardOrders(projectId, taskFilters);
-                    const taskOrders = (result?.data || []).map(o => ({
+                    let taskOrders = (result?.data || []).map(o => ({
                         ...o,
                         quantite: o.quantite ?? '-',
                         source: "task",
                     }));
+
+                    if (taskFilters.payment_status !== "all") {
+                        const paid = taskFilters.payment_status === "paid";
+                        taskOrders = taskOrders.filter((order) => order.is_paid === paid);
+                    }
+
                     setAllOrders(taskOrders);
                     setTaskPagination(result);
                 } else {
@@ -112,11 +150,16 @@ const OrderPage = () => {
                         orderService.getFilteredOrderByProject(projectId),
                     ]);
 
-                    const taskOrders = (taskResult?.data || []).map(o => ({
+                    let taskOrders = (taskResult?.data || []).map(o => ({
                         ...o,
                         quantite: o.quantite ?? '-',
                         source: "task",
                     }));
+
+                    if (taskFilters.payment_status !== "all") {
+                        const paid = taskFilters.payment_status === "paid";
+                        taskOrders = taskOrders.filter((order) => order.is_paid === paid);
+                    }
 
                     const customOrders = (customResult?.data || []).map(o => ({
                         ...o,
@@ -160,6 +203,54 @@ const OrderPage = () => {
         setShowEditModal(true);
     };
 
+    const handleMarkAsPaidClick = (order) => {
+        setSelectedOrderForPayment(order);
+        setShowPaymentModal(true);
+    };
+
+    const handleConfirmMarkAsPaid = async () => {
+        if (!selectedOrderForPayment) return;
+        const updatedStatus = !selectedOrderForPayment.is_paid;
+        try {
+            await orderService.updateTaskCardOrder(projectId, selectedOrderForPayment.id, {
+                is_paid: updatedStatus,
+            });
+
+            setAllOrders(prevOrders =>
+                prevOrders.map(order =>
+                    order.id === selectedOrderForPayment.id
+                        ? { ...order, is_paid: updatedStatus }
+                        : order
+                )
+            );
+
+            setTaskCardOrders(prevOrders =>
+                prevOrders.map(order =>
+                    order.id === selectedOrderForPayment.id
+                        ? { ...order, is_paid: updatedStatus }
+                        : order
+                )
+            );
+
+            notifyService.success(
+                <div>
+                    Commande N°{selectedOrderForPayment.id} pour{" "}
+                    <strong>{selectedOrderForPayment.client_name}</strong> : 
+                    {updatedStatus ? "Payée" : "Non payée"}
+                </div>
+            );
+        
+            setShowPaymentModal(false);
+            setSelectedOrderForPayment(null);
+            fetchTaskCardOrders();
+
+        } catch (error) {
+            console.error("Erreur lors de la mise à jour du statut payé :", error);
+            notifyService.error("Erreur lors de la mise à jour du statut de paiement");
+            fetchTaskCardOrders();
+        }
+    };
+
     const handleOrderUpdate = async (orderId, data) => {
         try {
             const result = await orderService.updateTaskCardOrder(projectId, orderId, data);
@@ -175,7 +266,7 @@ const OrderPage = () => {
 
     const goToClientDetails = (clientId) => {
         if (clientId) {
-        history.push(`/projects/${projectId}/clients/${clientId}`); 
+            history.push(`/projects/${projectId}/clients/${clientId}`); 
         }
     };
 
@@ -189,22 +280,35 @@ const OrderPage = () => {
                         <span className="task-link-header-text"> liées aux Tâches</span>
                     </h4>
 
-                    <div className="task-column-filter-control w-md-auto">
-                            <label className="filter-label">Filtrer par Colonne :</label>
-                        <Form.Select
-                            size="sm"
-                            className="filter-select"
-                            value={taskFilters.task_column_ids?.[0] || ''}
-                            onChange={e => {
-                            const id = e.target.value ? [Number(e.target.value)] : [];
-                            setTaskFilters({ ...taskFilters, task_column_ids: id, page: 1 });
-                            }}
-                        >
-                            <option value="">Toutes les colonnes</option>
-                            {columnFilterOptions.map(col => (
-                            <option key={col.id} value={col.id}>{col.title}</option>
-                            ))}
-                        </Form.Select>
+                    <div className="d-flex flex-wrap gap-3"> 
+                        <div className="filter-control-minimal">
+                            <Form.Select
+                                size="sm"
+                                className="filter-select-minimal"
+                                value={taskFilters.payment_status}
+                                onChange={(e) => setTaskFilters({ ...taskFilters, payment_status: e.target.value, page: 1 })}
+                            >
+                                <option value="all">Statut Paiement</option>
+                                <option value="paid">Payées</option>
+                                <option value="unpaid">Non payées</option>
+                            </Form.Select>
+                        </div>
+                        <div className="filter-control-minimal">
+                            <Form.Select
+                                size="sm"
+                                className="filter-select-minimal"
+                                value={taskFilters.task_column_ids?.[0] || ''}
+                                onChange={e => {
+                                    const id = e.target.value ? [Number(e.target.value)] : [];
+                                    setTaskFilters({ ...taskFilters, task_column_ids: id, page: 1 });
+                                }}
+                            >
+                                <option value="">Filtrer par Colonne</option>
+                                {columnFilterOptions.map(col => (
+                                    <option key={col.id} value={col.id}>{col.title}</option>
+                                ))}
+                            </Form.Select>
+                        </div>
                     </div>
                 </Card.Header>
                 <Card.Body>
@@ -237,7 +341,6 @@ const OrderPage = () => {
                                 paginatedOrders.map((order) => (
                                     <tr key={order.id}>
                                         <td>
-                                            
                                             <OverlayTrigger
                                                 placement="bottom"
                                                 delay={{ show: 250, hide: 400 }}
@@ -245,13 +348,13 @@ const OrderPage = () => {
                                             >
                                                 <span
                                                     onClick={() => order.client?.id && goToClientDetails(order.client.id)}
-                                                        className={`pointer ${
-                                                            order.client?.nom && order.client?.nom !== 'Non renseigné'
-                                                                ? 'text-primary'
-                                                                : 'text-muted'
+                                                    className={`pointer ${
+                                                        order.client?.nom && order.client?.nom !== 'Non renseigné'
+                                                            ? 'text-primary'
+                                                            : 'text-muted'
                                                     }`}
                                                 >
-                                                        {order.client_name || 'Non renseigné'}
+                                                    {order.client_name || 'Non renseigné'}
                                                 </span>
                                             </OverlayTrigger>
                                         </td>
@@ -272,6 +375,10 @@ const OrderPage = () => {
                                         </td>
                                         <td>{order.delivery_location || 'N/A'}</td>
                                         <td>{order.product_type || 'N/A'}</td>
+                                        <td>{order.contact_number || 'Non renseigné'}</td>
+                                        <td>{order.delivery_date || 'Non renseigné'}</td>
+                                        <td>{order.delivery_location || 'Non renseigné'}</td>
+                                        <td>{order.product_type || 'Non renseigné'}</td>
                                         <td>{order.task_column_title || 'Non liée'}</td>
                                         <td className="text-center">
                                             {order.task_card_id ? (
@@ -285,7 +392,12 @@ const OrderPage = () => {
                                         <td className="text-end">{formatMgaFloat(order.price || 0)}</td>
                                         <td className="text-end">{order.quantite || '-'}</td>
                                         <td className="text-center">
-                                            <Badge pill bg={order.is_paid ? 'success' : 'warning'}>
+                                            <Badge
+                                                pill
+                                                bg={order.is_paid ? 'success' : 'warning'}
+                                                className="pointer"
+                                                onClick={() => handleMarkAsPaidClick(order)}
+                                            >
                                                 {order.is_paid ? 'Payé' : 'Non Payé'}
                                             </Badge>
                                         </td>
@@ -312,7 +424,6 @@ const OrderPage = () => {
             </Card>
         );
     };
-
 
     // Gestion de l'Ancienne Table (Legacy)
     const getOrderStatusLabel = (order) => options.orderStatus[order.state];
@@ -384,12 +495,12 @@ const OrderPage = () => {
                     <div className="page-header">
                         <h1>Commandes</h1>
                     
-                    <button 
-                        className="asako-btn asako-btn-primary-reverse d-flex align-items-center text-nowrap btn-align-tasks"
-                        onClick={() => history.push(`/projects/${projectId}/tasks`)} 
-                    >
-                        <i className="bi bi-list-task btn-icon-spacer"></i> Voir les tâches 
-                    </button>
+                        <button 
+                            className="asako-btn asako-btn-primary-reverse d-flex align-items-center text-nowrap btn-align-tasks"
+                            onClick={() => history.push(`/projects/${projectId}/tasks`)} 
+                        >
+                            <i className="bi bi-list-task btn-icon-spacer"></i> Voir les tâches 
+                        </button>
                     </div>
                 </div>
             </div>
@@ -403,18 +514,15 @@ const OrderPage = () => {
                 </button>
             </div>
 
-            {/*affichage conditionnel*/}
             {showOldTable && (
                 <div>
                     <OrderFilter filtered={handleFilter} />
                     <Card className="order-card legacy-order-card">
                         <Card.Header className="legacy-card-header">
-                            {/* <div className="row"> */}
-                                <h4>Listes des commandes (Ancienne version)</h4>
-                                <button onClick={() => newCommand()} className="asako-btn asako-btn-primary">
-                                    Nouvelle commande
-                                </button>
-                            {/* </div> */}
+                            <h4>Listes des commandes (Ancienne version)</h4>
+                            <button onClick={() => newCommand()} className="asako-btn asako-btn-primary">
+                                Nouvelle commande
+                            </button>
                         </Card.Header>
                         <Card.Body>
                             <Form.Select
@@ -428,89 +536,94 @@ const OrderPage = () => {
                                 <option value="4">Tri par date de livraison décroissant</option>
                             </Form.Select>
                             <div className="table-responsive mt-1">
-                            <Table hover className="task-order-table table table-hover">
-                                <thead>
-                                    <tr>
-                                        <th>Client</th>
-                                        <th>Responsable</th>
-                                        <th>Étiquette</th>
-                                        <th>Produit</th>
-                                        <th>Date de livraison</th>
-                                        <th>Lieu de livraison</th>
-                                        <th className="text-end">PT</th>
-                                        <th>Observation</th>
-                                        <th>Status</th>
-                                        <th>Payé</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="scroll">
-                                    {orders.length === 0 ? (
+                                <Table hover className="task-order-table table table-hover">
+                                    <thead>
                                         <tr>
-                                            <td colSpan={10} className="text-center no-data-message"> Aucune commande enregistré</td>
+                                            <th>Client</th>
+                                            <th>Responsable</th>
+                                            <th>Étiquette</th>
+                                            <th>Produit</th>
+                                            <th>Date de livraison</th>
+                                            <th>Lieu de livraison</th>
+                                            <th className="text-end">PT</th>
+                                            <th>Observation</th>
+                                            <th>Status</th>
+                                            <th>Payé</th>
                                         </tr>
-                                    ) : (
-                                        orders.map((order, orderIndex) =>
-                                            <React.Fragment key={order.id}>
-                                                <tr className="order-row" onClick={() => seeDetail(order.id)}>
-                                                    <td className="client-name-cell">
-                                                        {order.client_name}
-                                                    </td>
-                                                    <td className="responsible-member-cell">{`${order.member_first_name} ${order.member_last_name}`}</td>
-                                                    <td>
-                                                        <ul className="product-list-ul">
+                                    </thead>
+                                    <tbody className="scroll">
+                                        {orders.length === 0 ? (
+                                            <tr>
+                                                <td colSpan={10} className="text-center no-data-message"> Aucune commande enregistré</td>
+                                            </tr>
+                                        ) : (
+                                            orders.map((order, orderIndex) =>
+                                                <React.Fragment key={order.id}>
+                                                    <tr className="order-row" onClick={() => seeDetail(order.id)}>
+                                                        <td className="client-name-cell">
+                                                            {order.client_name}
+                                                        </td>
+                                                        <td className="responsible-member-cell">{`${order.member_first_name} ${order.member_last_name}`}</td>
+                                                        <td>
+                                                            <ul className="product-list-ul">
+                                                                {order.products?.map((product, index) =>
+                                                                    <li key={index}>{product.name}</li>
+                                                                )}
+                                                            </ul>
+                                                        </td>
+                                                        <td className="product-type-cell">
                                                             {order.products?.map((product, index) =>
-                                                                <li key={index}>{product.name}</li>
+                                                                <React.Fragment key={index}>
+                                                                    <span>{product.product_type}</span>
+                                                                    {order.products.length - 1 > index && <span className="comma-separator">, </span>}
+                                                                </React.Fragment>
                                                             )}
-                                                        </ul>
-                                                    </td>
-                                                    <td className="product-type-cell">
-                                                        {order.products?.map((product, index) =>
-                                                            <React.Fragment key={index}>
-                                                                <span>{product.product_type}</span>
-                                                                {order.products.length - 1 > index && <span className="comma-separator">, </span>}
-                                                            </React.Fragment>
-                                                        )}
-                                                    </td>
-                                                    <td className="delivery-date-cell">{changeDateFormat(order.delivery_date, 'll')}</td>
-                                                    <td className="location-cell">{order.location}</td>
-                                                    <td className="total-price-cell text-end">{order.total_price?.toLocaleString()}</td>
-                                                    <td className="description-cell">
-                                                        <div dangerouslySetInnerHTML={{ __html: order.notice }} />
-                                                    </td>
-                                                    <td className="status-cell">
-                                                        <div className="badge status-badge">
-                                                            {options.orderStatus[order.state] || order.state || 'N/A'}
-                                                        </div>
-                                                    </td>
-                                                    <td className="is-paid-cell">
-                                                        <Badge
-                                                            onClick={(e) => {
-                                                                e.stopPropagation(); 
-                                                                isPaid(order)
-                                                                    ? handleShowUnPaidModal(orderIndex)
-                                                                    : markAsPaid(order.is_paid, orderIndex);
-                                                            }}
-                                                            pill
-                                                            bg={isPaid(order) ? 'success' : 'danger'}
-                                                            className="paid-status-badge legacy-paid-status-badge"
-                                                        >
-                                                            {isPaid(order) ? 'Payé' : 'Non Payé'}
-                                                        </Badge>
-                                                    </td>
-                                                </tr>
-                                            </React.Fragment>
-                                        )
-                                    )}
-                                </tbody>
-                            </Table>
-</div>
+                                                        </td>
+                                                        <td className="delivery-date-cell">{changeDateFormat(order.delivery_date, 'll')}</td>
+                                                        <td className="location-cell">{order.location}</td>
+                                                        <td className="total-price-cell text-end">{order.total_price?.toLocaleString()}</td>
+                                                        <td className="description-cell">
+                                                            <div dangerouslySetInnerHTML={{ __html: order.notice }} />
+                                                        </td>
+                                                        <td className="status-cell">
+                                                            <div className="badge status-badge">
+                                                                {options.orderStatus[order.state] || order.state || 'Non renseigné'}
+                                                            </div>
+                                                        </td>
+                                                        <td className="is-paid-cell">
+                                                            <Badge
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation(); 
+                                                                    isPaid(order)
+                                                                        ? handleShowUnPaidModal(orderIndex)
+                                                                        : markAsPaid(order.is_paid, orderIndex);
+                                                                }}
+                                                                pill
+                                                                bg={isPaid(order) ? 'success' : 'danger'}
+                                                                className="paid-status-badge legacy-paid-status-badge"
+                                                            >
+                                                                {isPaid(order) ? 'Payé' : 'Non Payé'}
+                                                            </Badge>
+                                                        </td>
+                                                    </tr>
+                                                </React.Fragment>
+                                            )
+                                        )}
+                                    </tbody>
+                                </Table>
+                            </div>
                             <AsakoPagination pagination={pagination} page={page} setPage={handleChangePage} />
                             <UnPaidModal show={show.unPaid} close={() => setShow({ unPaid: false })} index={1} markAsPaid={markAsPaid} />
-
                         </Card.Body>
                     </Card>
                 </div>
             )}
+            <PaymentConfirmModal
+                show={showPaymentModal}
+                onClose={() => setShowPaymentModal(false)}
+                onConfirm={handleConfirmMarkAsPaid}
+                isCurrentlyPaid={selectedOrderForPayment?.is_paid}
+            />
             <OrderEditModal 
                 show={showEditModal}
                 handleClose={() => setShowEditModal(false)}

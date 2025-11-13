@@ -3,9 +3,7 @@ import ValidationError from "errors/ValidationError";
 
 const orderService = {
 
-    // ---------------------
     // Méthodes pour commandes classiques
-    // ---------------------
     updateOrder: async (projectId, orderId, order) => {
         try {
             await getAxiosInstance().put(`v1/projects/${projectId}/orders/${orderId}`, order);
