@@ -103,19 +103,6 @@ const ModifyClientModal = ({ client, loadData }) => {
 
       handleClose();
       if (typeof loadData === "function") loadData();
-      
-      /*if (userForClient.data.exists) {
-        const response = await CataLogueService.updateProfileInfo(
-          {
-            "first_name": formData.prenom,
-            "last_name": formData.nom,
-            "mail": formData.email,
-            "contact": formData.telephone,
-            "adresse": formData.adresse
-          }
-        );
-        console.log("response",response)
-      };*/
     } catch (error) {
       setErrors(error?.response?.data?.errors || {});
       notifyService.error(error
