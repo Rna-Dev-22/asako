@@ -8,6 +8,7 @@ import "../../../assets/styles/components/_profilClient.scss";
 import LaodingPersonnalInfo from "./LaodingPersonnalInfo";
 import OtpValidationModal from "./OtpValidationModal";
 import notifyService from "services/notifyService";
+import clientsService from "services/clientsService";
 
 const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
     const [isEditing, setIsEditing] = useState(false);
@@ -71,7 +72,7 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
         setErrors({});
     };
 
-    const validateFields = () => {
+    const validateFields = async () => {
 
         const newErrors = {};
         const contactStr = String(tempData.contact || "").trim();
@@ -91,13 +92,21 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
             newErrors.contact = "Veuillez introduire soit 03... (10 chiffres) soit +261... (13 caractères) pour votre contact.";
         }
 
+        if(profilData.mail!=tempData.mail){
+        const cheCkmail = await CataLogueService.checkMailUserExist(tempData.mail);
+        if(cheCkmail.data.exists)
+            {
+                newErrors.mail= "Cette adresse e-mail est déjà utilisée par un autre utilisateur. Veuillez en saisir une autre." ;
+            };
+        }
+
         return newErrors;
     };
 
 
     const handleSave = async () => {
         try{
-        const validationErrors = validateFields();
+        const validationErrors = await validateFields();
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
             return;
@@ -119,15 +128,37 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
             setLoading(true);
             setIsLoadingProfil(true)
             const response = await CataLogueService.updateProfileInfo(tempData);
-
-            if (response.data.otp_verification_required){
+            const mailExiste = await CataLogueService.checkMail({
+                "email": profilData.mail
+            }
+            )
+            const nomclient = tempData.first_name + " " + tempData.last_name;
+            if (response.data.otp_verification_required) {
                 setOtpRequired(true);
-                alert(response.data.message);
                 startResendTimer();
-            } else{
-                alert(response.data.message);
+                if (mailExiste.data.exists) {
+                    const clientId = mailExiste.data.client.id;
+                    await CataLogueService.updateShopClientById(clientId, {
+                        "nom": tempData.last_name,
+                        "prenom": tempData.first_name,
+                        "email": tempData.mail,
+                        "telephone": tempData.contact,
+                        "adresse": tempData.adresse,
+                    })
+                }
+            } else {
+                if (mailExiste.data.exists) {
+                    const clientId = mailExiste.data.client.id;
+                    await CataLogueService.updateShopClientById(clientId, {
+                        "nom": tempData.last_name,
+                        "prenom": tempData.first_name,
+                        "telephone": tempData.contact,
+                        "adresse": tempData.adresse,
+                    })
+                }
                 await fetchProfil();
                 setIsEditing(false);
+                notifyService.success("Les informations personnelles ont été modifiées avec succès");
             }
             setErrors({});
 
@@ -189,6 +220,7 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
 
             await fetchProfil(); 
             setIsEditing(false); 
+            notifyService.success("Les informations personnelles, y compris l’adresse e-mail, ont été modifiées avec succès");
 
         } catch (error) {
             const errorMessage = error.response?.data?.message || "Erreur lors de la vérification du code.";

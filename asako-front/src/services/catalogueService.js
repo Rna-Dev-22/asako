@@ -1,6 +1,7 @@
 import axiosNotAuthentified from "config/axiosNotAuthentified";
 import getAxiosInstanceCustom from "config/axiosConfigCustom";
 import productService from "./productService";
+import getAxiosInstance from "config/axiosConfig";
 
 const CataLogueService = {
 
@@ -51,6 +52,16 @@ const CataLogueService = {
         }
     },
 
+    updateProfileInfoForAdmin: async (data) => {
+        try {
+            const response = await getAxiosInstanceCustom().post("/profile/update-info-admin", data);
+            return response;
+        }
+        catch (error) {
+            throw error;
+        }
+    },
+
     commanderTout: async (idProjet, commandes, userData) => {
         const mailExiste = await CataLogueService.checkMail(idProjet, {
             "email": userData.mail
@@ -61,7 +72,8 @@ const CataLogueService = {
         let clientId = null;
         if (!mailExiste.data.exists) {
             client = await CataLogueService.addNewClient({
-                "nom": nom,
+                "nom": userData.last_name,
+                "prenom":userData.first_name,
                 "email": userData.mail,
                 "telephone": userData.contact_clean,
                 "adresse": userData.adresse,
@@ -139,9 +151,9 @@ const CataLogueService = {
         }
     },
 
-    checkMail: async (projectId, data) => {
+    checkMail: async (data) => {
         const response = await getAxiosInstanceCustom().post(
-            `/${projectId}/shop-clients/check-email`, data
+            `/shop-clients/check-email`, data
         );
         return response;
     },
@@ -169,5 +181,24 @@ const CataLogueService = {
         }
     },
 
+    updateShopClientById:async (clientId,data) => {
+        try {
+            const response = await getAxiosInstanceCustom().put(`/shop-clients/${clientId}`,data);
+            return response;
+        } catch (error) {
+            throw error; 
+        }
+    },
+
+    checkMailUserExist:async (mail) => {
+        try {
+            const response = await getAxiosInstanceCustom().post(`/check-mailUser`,{
+                "mail": mail ,
+            });
+            return response;
+        } catch (error) {
+            throw error; 
+        }
+    },
 }
 export default CataLogueService;

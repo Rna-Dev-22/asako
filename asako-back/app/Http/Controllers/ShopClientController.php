@@ -88,4 +88,30 @@ class ShopClientController extends Controller
         ]);
     }
 
+    public function updateClientShop(Request $request, $id)
+    {
+        try {
+            $validatedData = $request->validate([
+                'nom' => 'nullable|string|max:100',
+                'prenom' => 'nullable|string|max:100',
+                'email' => 'nullable|email|max:150|unique:shop_clients,email,' . $id,
+                'telephone' => 'nullable|string|max:50',
+                'adresse' => 'nullable|string|max:255',
+            ]);
+
+            $client = $this->shopClientRepository->updateById($id, $validatedData);
+
+            if (!$client) {
+                return response()->json(['message' => 'Client introuvable'], 404);
+            }
+
+            return response()->json([
+                'message' => 'Informations du client mises à jour avec succès',
+                'data' => $client
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Erreur lors de la mise à jour : ' . $e->getMessage()], 500);
+        }
+    }
+
 }
