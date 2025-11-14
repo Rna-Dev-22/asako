@@ -200,5 +200,10 @@ const CataLogueService = {
         }
     },
 
+
+    getFile: async (filePath) => {
+        const response = await getAxiosInstance().get(`v1/files`, {params: {filepath: filePath}});
+        return response.data.url;
+    },
 }
 export default CataLogueService;
