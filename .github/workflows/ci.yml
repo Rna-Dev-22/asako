@@ -6,7 +6,11 @@ on:
 
 jobs:
   ci:
-    runs-on: self-hosted
+    #for local
+    #runs-on: self-hosted 
+
+    # for server github
+    runs-on: ubuntu-latest
 
     steps:
       # 🧹 Fix permissions avant le checkout
@@ -72,3 +76,4 @@ jobs:
       - name: Stop containers
         if: always()
         run: docker compose down
+ 
