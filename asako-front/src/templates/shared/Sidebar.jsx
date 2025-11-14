@@ -261,7 +261,13 @@ const Sidebar = ({ setSidebarWidth }) => {
                 <i className="bi bi-gear-fill menu-icon"></i>
                 <span className="menu-title">Paramètre</span>
               </Link>
-            </li>  
+            </li>
+            <li className={isPathActive(`/projects/${projectId}/facebook`) ? 'nav-item active' : 'nav-item'}>
+              <Link className="nav-link" to={`/projects/${projectId}/facebook`}>
+                <i className="bi bi-facebook menu-icon"></i>
+                <span className="menu-title">Facebook</span>
+              </Link>
+          </li>
           </>
         )}
 
