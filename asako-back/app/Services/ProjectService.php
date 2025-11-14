@@ -77,48 +77,49 @@ class ProjectService
         return $this->userService->getMembersByProject($projectId);
     }
 
-    public function getMemberById(int $projectId, int $memberId) : ?array
-    {
-        // 1. Vérifier que le projet existe
-        $project = $this->projectRepository->findById($projectId);
-        if (!$project) {
-            return null;
-        }
-
-        // 2. Récupérer le membre
-        $member = $this->userService->getMemberByIdAndProject($memberId, $projectId);
-        if (!$member) {
-            return null;
-        }
-
-        // 3. Récupérer les rôles du membre dans le projet
-        $roles = $this->projectUserRoleService->getProjectUserRoles($memberId, $projectId);
-        $roleNames = $this->roleRepository->getRoleNameById($roles);
-
-        // 4. Récupérer le profil
-        $profilId = $this->projectUserProfilRepository->getProfilId($memberId, $projectId);
-        $profilName = \App\Models\Profil::find($profilId)?->name ?? 'Profil inconnu';
-
-
-        // 6. Composer toutes les infos comme pour l’email
-        return [
-            'id' => $member->id,
-            'first_name' => $member->first_name,
-            'last_name'  => $member->last_name,
-            'mail'       => $member->mail,
-            'contact' => $member->contact,
-            'fcm_token'  => $member->fcm_token,
-            'profil'     => [
-                'id'   => $profilId,
-                'name' => $profilName,
-            ],
-            'roles' => $roleNames,
-            'project' => [
-                'id'   => $project->id,
-                'name' => $project->name,
-            ]
-        ];
+   public function getMemberById(int $projectId, int $memberId) : ?array
+{
+    $project = $this->projectRepository->findById($projectId);
+    if (!$project) {
+        return null;
     }
+    $member = $this->userService->getMemberByIdAndProject($memberId, $projectId);
+    if (!$member) {
+        return null;
+    }
+    $roleIds = $this->projectUserRoleService->getProjectUserRoles($memberId, $projectId);
+    $pivotRecord = DB::table('project_user_roles')
+                        ->where('user_id', $memberId)
+                        ->where('project_id', $projectId)
+                        ->first();
+
+    if ($pivotRecord) {
+        $member->setAttribute('start_date', $pivotRecord->start_date);
+    } else {
+        $member->setAttribute('start_date', null);
+    }
+    $roleNames = $this->roleRepository->getRoleNameById($roleIds);
+    $profilId = $this->projectUserProfilRepository->getProfilId($memberId, $projectId);
+    $profilName = \App\Models\Profil::find($profilId)?->name ?? 'Profil inconnu';
+    return [
+        'id'         => $member->id,
+        'first_name' => $member->first_name,
+        'last_name'  => $member->last_name,
+        'mail'       => $member->mail,
+        'contact'    => $member->contact,
+        'fcm_token'  => $member->fcm_token,
+        'start_date' => $member->start_date,
+        'profil'     => [
+            'id'   => $profilId,
+            'name' => $profilName,
+        ],
+        'roles' => $roleNames,
+        'project' => [
+            'id'   => $project->id,
+            'name' => $project->name,
+        ]
+    ];
+}
 
     public function getFilteredAndPaginatedMember(
         int $projectId,
@@ -166,6 +167,12 @@ class ProjectService
             if (!$profileExists) {
                 throw new \Exception("Profile not persisted in database");
             }
+            $this->projectUserRoleService->updateProjectUserRoles(
+                $member['roles'], 
+                $newMember->id, 
+                $projectId,
+                now()->toDateString()
+            );
             $this->projectUserRoleService->updateProjectUserRoles($member['roles'], $newMember->id, $projectId);
             $sender = auth()->user();
             $project = $this->projectRepository->findById($projectId);
@@ -238,6 +245,18 @@ class ProjectService
         $this->projectUserProfilService->changeProfil($memberId, $projectId, $member['profil_id']);
         $this->projectUserRoleService->updateProjectUserRoles($member['roles'], $memberId, $projectId);
 
+        if (isset($member['profil_id'])) {
+            $this->projectUserProfilService->changeProfil($memberId, $projectId, $member['profil_id']);
+        }
+        
+        $start_date = $member['start_date'] ?? null;
+        $this->projectUserRoleService->updateProjectUserRoles(
+            $member['roles'], 
+            $memberId, 
+            $projectId,
+            $start_date
+        );
+
         if (isset($member['status'])) {
             $this->projectUserRoleService->updateStatus($memberId, $projectId, $member['status']);
         }
@@ -281,12 +300,6 @@ class ProjectService
             'name' => $project->project_name,
             'project_type' => $project->name, 
             'description' => $project->description,
-            'nif'=> $project->nif,
-            'stat'=> $project->stat,
-            'rcs'=> $project->rcs,
-            'adress'=> $project->adress,
-            'phone_number'=> $project->phone_number,
-            'email'=> $project->email,
             'profil_id' => $project->profil_id,
             'profil' => $project->profil,
             'user_id' => $project->user_id,
@@ -315,12 +328,6 @@ class ProjectService
             'id' => $project->id,
             'name' => $project->name,
             'description' => $project->description,
-            'nif'=> $project->nif,
-            'stat'=> $project->stat,
-            'rcs'=> $project->rcs,
-            'adress'=> $project->adress,
-            'phone_number'=> $project->phone_number,
-            'email'=> $project->email,
             'project_type_id' => $project->project_type_id,
             'project_type' => $project->type ? $project->type->name : null,
         ]);

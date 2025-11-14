@@ -10,6 +10,13 @@ import projectService from "services/projectService";
 import notifyService from "services/notifyService";
 import salaireFixeApi from "services/salaireFixeService";
 
+// Ajoutez cette fonction en haut du fichier, avant la déclaration du composant
+const formatDateToISO = (dateString) => {
+  if (!dateString) return "";
+  // Isole la partie date (YYYY-MM-DD) de la chaîne, ignorant l'heure
+  return dateString.split(" ")[0];
+};
+
 const ModifyMemberModal = ({
   member,
   loadData,
@@ -40,6 +47,7 @@ const ModifyMemberModal = ({
     profil_id: "",
     salaire: "",
     status: member?.status ?? 1,
+    start_date: formatDateToISO(member?.start_date),
     send_email: false,
   });
 
@@ -82,6 +90,7 @@ const ModifyMemberModal = ({
       profil_id: member?.profil_id ?? "",
       salaire: isFixe ? (salaire ?? member?.salaire ?? "") : "",
       status: member?.status ?? "actif",
+      start_date: formatDateToISO(member?.start_date),
       send_email: false,
     });
     setSelectedOptions({
@@ -142,7 +151,8 @@ const ModifyMemberModal = ({
       JSON.stringify(formData.roles) !==
       JSON.stringify((member?.roles ?? []).map((r) => r.id)) ||
       String(formData.profil_id ?? "") !== String(member?.profil_id ?? "") ||
-      formData.status !== (member?.status ?? 1) // 1 = actif par défaut
+      formData.status !== (member?.status ?? 1) ||
+      formData.start_date !== formatDateToISO(member?.start_date)
     );
   }, [formData, member]);
 
@@ -179,6 +189,7 @@ const ModifyMemberModal = ({
             roles: formData.roles || [],
             profil_id: formData.profil_id || null,
             status: formData.status,
+            start_date: formData.start_date,
             send_email: formData.send_email,
           },
           member.id,
@@ -381,6 +392,18 @@ const ModifyMemberModal = ({
                   error={showError("contact.facebook_link")}
                 />
               </Col>
+              <Col md={3}>
+                <Form.Group>
+                  <Form.Label>Date de début</Form.Label>
+                  <Form.Control
+                    type="date"
+                    name="start_date"
+                    value={formData.start_date}
+                    onChange={handleInputChange}
+                  />
+                </Form.Group>
+              </Col>
+
             </Row>
 
             {/* Statut / Email */}

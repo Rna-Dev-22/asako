@@ -4,8 +4,9 @@ namespace App\Services;
 
 use App\Models\MemberRole;
 use App\Models\ProjectUserRole;
-use App\Repositories\ProjectUserRoleRepository;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Repositories\ProjectUserRoleRepository;
 
 class ProjectUserRoleService
 {
@@ -22,13 +23,21 @@ class ProjectUserRoleService
      * @param  int $memberId
      * @return void
      */
-    public function updateProjectUserRoles(array $roles, int $memberId, int $projectId) : void{
-        try {
-            $this->projectUserRoleRepository->updateProjectUserRoles($roles, $memberId, $projectId);
-        } catch (\Exception $e) {
-            throw $e;
-        }
+   public function updateProjectUserRoles(array $roles, int $memberId, int $projectId): void
+{
+    try {
+        $this->projectUserRoleRepository->updateProjectUserRoles($roles, $memberId, $projectId);
+        Log::info("Rôles mis à jour pour le membre $memberId du projet $projectId.", [
+            'roles' => $roles
+        ]);
+    } catch (\Exception $e) {
+        Log::error("Erreur lors de la mise à jour des rôles du membre $memberId du projet $projectId.", [
+            'exception' => $e,
+            'roles' => $roles
+        ]);
+        throw $e;
     }
+}
     
     /**
      * addMemberRole Ajoute un poste aux membres
@@ -65,6 +74,4 @@ class ProjectUserRoleService
     ProjectUserRole::forUserProject($userId, $projectId)
             ->update(['status' => $status]);
     }
-
-
 }

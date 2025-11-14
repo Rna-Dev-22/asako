@@ -22,13 +22,18 @@ class ProjectUserRoleRepository
      * @param  mixed $projectId
      * @return void
      */
-    public function updateProjectUserRoles(array $roles, int $memberId, int $projectId) : void {
+    public function updateProjectUserRoles(array $roles, int $memberId, int $projectId, $start_date = null) : void {
         $this->model->where(['user_id'=> $memberId, 'project_id' => $projectId])->update(['deleted_at' => Carbon::now()]);
+        $start_date = $start_date ?? now();
         $newData = [];
         foreach ($roles as $role) {
-            $newData[] = ['user_id' => $memberId, 'project_id' => $projectId, 'role_id' => $role, 'deleted_at' => null];
+            $newData[] = ['user_id' => $memberId, 'project_id' => $projectId, 'role_id' => $role, 'deleted_at' => null, 'start_date' => $start_date,];
         }
-        $this->model->upsert($newData, ['user_id', 'project_id', 'role_id'], ['deleted_at']);
+        $this->model->upsert(
+        $newData,
+        ['user_id', 'project_id', 'role_id'],
+        ['deleted_at', 'start_date']
+    );
     }
     
 
