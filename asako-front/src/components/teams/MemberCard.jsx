@@ -22,7 +22,6 @@ const MemberCard = ({
   const { userInfo } = useProfil();
   const { projectId } = useParams();
   const history = useHistory();
-
   const isMe =
     String(member?.id ?? "") ===
     String(userInfo?.id ?? userInfo?.user_id ?? userInfo?.user?.id ?? "");
@@ -240,6 +239,14 @@ const MemberCard = ({
                 Statut : {isActif ? "Actif" : "Inactif"}
               </p>
 
+                {/* ✅ Ajout ici : affichage de la date de début */}
+    {member?.start_date && (
+      <p className="start-date">
+        <i className="bi bi-calendar-event-fill" />{" "}
+        Début : {new Date(member.start_date).toLocaleDateString("fr-FR")}
+      </p>
+    )}
+
               <p className="mail-container">
                 <i className="bi bi-envelope-fill" />{" "}
                 {member?.mail || "Non renseigné"}
@@ -303,5 +310,4 @@ const MemberCard = ({
     </Card>
   );
 };
-
 export default React.memo(MemberCard);
