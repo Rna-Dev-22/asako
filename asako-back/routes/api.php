@@ -35,6 +35,7 @@ use App\Http\Controllers\UserCustomAuthController;
 use App\Http\Controllers\OrderCustomController;
 use App\Http\Controllers\UserCustomController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\ProductItemPictureController;
 
 /*
 |--------------------------------------------------------------------------
@@ -395,3 +396,7 @@ Route::group(['prefix' => 'v1/product-items'
     Route::get('/project/{project_id}/valid-items', [ProductItemController::class, 'getValidItemsByProjectAndProducts']);
     Route::get('/project/{project_id}/filter', [ProductItemController::class, 'filterValidItems']);
 });
+
+Route::post('/product-items/{id}/picture', [ProductItemPictureController::class, 'upload']);
+Route::delete('/product-items/{id}/picture', [ProductItemPictureController::class, 'destroy']);
+
