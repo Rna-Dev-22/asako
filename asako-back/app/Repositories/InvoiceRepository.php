@@ -35,7 +35,8 @@ class InvoiceRepository
         
         $data['total_amount'] = 0;
         $data['paid_amount'] = $data['paid_amount'] ?? 0;
-        
+        $data['signatory_name'] = $data['signatory_name'] ?? null;
+        $data['signatory_position'] = $data['signatory_position'] ?? null;
         $invoice = $this->model->create($data);
 
         
@@ -88,8 +89,15 @@ class InvoiceRepository
             $data['total_amount'] = $totalAmount;
             $data['remaining_amount'] = max($totalAmount - ($data['paid_amount'] ?? $invoice->paid_amount), 0);
         }
+        if (isset($data['signatory_name'])) {
+            $invoice->signatory_name = $data['signatory_name'];
+        }
+        if (isset($data['signatory_position'])) {
+            $invoice->signatory_position = $data['signatory_position'];
+        }
         
         $invoice->update($data);
+        $invoice->save();
         
         return $invoice->fresh('items');
     }
