@@ -55,7 +55,7 @@ const invoiceService = {
     return response.data;
   },
 
-  /**
+    /**
    * Télécharger une facture en PDF
    */
   downloadInvoicePDF: async (projectId, invoiceId) => {
@@ -64,13 +64,27 @@ const invoiceService = {
       { responseType: 'blob' }
     );
     
+    // Récupérer le nom du fichier depuis le header Content-Disposition
+    const contentDisposition = response.headers['content-disposition'];
+    let filename = `facture-${invoiceId}.pdf`; // Valeur par défaut
+    
+    if (contentDisposition) {
+      const filenameMatch = contentDisposition.match(/filename="?(.+?)"?$/);
+      if (filenameMatch && filenameMatch[1]) {
+        filename = filenameMatch[1];
+      }
+    }
+    
     const url = window.URL.createObjectURL(new Blob([response.data]));
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `facture-${invoiceId}.pdf`);
+    link.setAttribute('download', filename);
     document.body.appendChild(link);
     link.click();
     link.remove();
+    
+    // Nettoyer l'URL créée
+    window.URL.revokeObjectURL(url);
   },
 };
 
