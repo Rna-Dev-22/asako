@@ -5,9 +5,12 @@ import { useState } from "react";
 import { useEffect } from "react";
 import "../../assets/styles/components/_productCard.scss"
 import { formatMGA } from "utils/NumberFormatter";
+import utilService from "services/utilService";
 
 export default function ProductCard({ product, onEdit, onDelete }) {
     const [nomTypeProduit, setNomTypeProduit] = useState("");
+    const [urlImage, setUrlImage] = useState("");
+    const [imageExist, setImageExist] = useState(false);
 
     useEffect(() => {
         const fetchNom = async () => {
@@ -23,16 +26,40 @@ export default function ProductCard({ product, onEdit, onDelete }) {
         if (product?.type_produit) {
             fetchNom();
         }
+
+        if (product?.picture) {
+            setImageExist(true);
+        }
     }, [product]);
+
+    useEffect(() => {
+        if(imageExist){
+        utilService.getFile(product.picture)
+        .then(result => {
+            setUrlImage(result);
+        })
+        .catch(error => console.error(error));
+        }
+    }, [product.picture,imageExist]);
 
     return (
         <Card className="product-card shadow-sm border-0 mb-4">
             <div className="product-image-wrapper">
-                <Card.Img
-                    variant="top"
-                    src="/black.jpg"
-                    className="product-image"
-                />
+                {imageExist ? (
+                    // ⭐️ AFFICHE L'IMAGE SÉLECTIONNÉE
+                    <img
+                        src={urlImage}
+                        alt="Aperçu du produit"
+                        style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }}
+                    />
+                ) : (
+                    <Card.Img
+                        variant="top"
+                        src="/black.jpg"
+                        className="product-image"
+                    />
+                )}
+
                 <span className="product-name">{nomTypeProduit}</span>
             </div>
             <Card.Body className="d-flex flex-column">
