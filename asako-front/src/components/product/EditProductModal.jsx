@@ -29,7 +29,7 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
     const [nomTypeProduit, setNomTypeProduit] = useState("");
 
     const [selectedFile, setSelectedFile] = useState(null); 
-    const [imagePreviewUrl, setImagePreviewUrl] = useState(null); // NOUVEL ÉTAT POUR L'APERÇU
+    const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
     const fileInputRef = useRef(null);
     const [urlImage, setUrlImage] = useState("");
     const [existingImage, setExistingImage] = useState(false);
@@ -40,21 +40,19 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
             fetchProducts();
             setExistingImage(product.picture);
             setSelectedFile(null);
-
-            // ⭐️ SOLUTION: Toujours réinitialiser l'aperçu de la nouvelle image
-            // pour effacer tout upload précédent si on change de produit
             setSelectedFile(null);
             setImagePreviewUrl(null);
         }
     }, [show, projectId,product]);
 
     useEffect(() => {
-        console.log("qxcqscqdvf",product.picture);
+        if(product.picture){
         utilService.getFile(product.picture)
         .then(result => {
             setUrlImage(result);
         })
         .catch(error => console.error(error));
+        }
     }, [product.picture]);
 
     const fetchProducts = async () => {
@@ -109,6 +107,11 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
             notifyService.error("La désignation est obligatoire");
             return;
         }
+        if (!imagePreviewUrl) {
+            setError("L'image est obligatoire");
+            notifyService.error("L'image est obligatoire");
+            return;
+        }
         if (parseFloat(form.prix_achat) > parseFloat(form.prix_vente)) {
             setShowAlert(true);
             return;
@@ -134,9 +137,7 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                 formData.append("picture", selectedFile);
                 const doPincture = await productService.updatePinctureProductItem(idProductItem,formData
                 )
-                console.log("dopincture",doPincture);
             }
-            console.log("ggggggggggggggg",CurentProductItem);
             notifyService.success("produit modifié avec succès");
             onSuccess();
         } catch (err) {
@@ -160,16 +161,13 @@ const handleFileChange = (e) => {
         const file = e.target.files[0];
         if (file) {
             setSelectedFile(file);
-            
-            // ⭐️ Création de l'URL pour l'aperçu
             const reader = new FileReader();
             reader.onload = (event) => {
-                setImagePreviewUrl(event.target.result); // Met à jour l'état de l'URL d'aperçu
+                setImagePreviewUrl(event.target.result); 
             };
-            reader.readAsDataURL(file); // Lit le fichier comme une URL de données
+            reader.readAsDataURL(file); 
             
         } else {
-            // Si l'utilisateur annule la sélection de fichier
             setSelectedFile(null);
             setImagePreviewUrl(null);
         }
@@ -250,52 +248,34 @@ const handleFileChange = (e) => {
                                 </Form.Group>
                             </div>
                             <div className="col-md-6 d-flex flex-column align-items-center justify-content-center">
-                                    {/* Affichage de l'aperçu ou du bouton d'upload */}
                                     <div
-                                        className="text-center p-3 border border-dashed rounded"
+                                        className="upload-container"
                                         title="cliquez pour modifié"
                                         onClick={() => fileInputRef.current.click()}
-                                        style={{
-                                            width: '100%',
-                                            height: '100%', // Hauteur fixe pour l'aperçu
-                                            cursor: 'pointer',
-                                            display: 'flex',
-                                            flexDirection: 'column',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            overflow: 'hidden', // Assure que l'image ne dépasse pas
-                                            backgroundColor:"white",
-                                        }}
                                     >
                                         {imagePreviewUrl ? (
-                                            // ⭐️ AFFICHE L'IMAGE SÉLECTIONNÉE
                                             <img
                                                 src={imagePreviewUrl}
                                                 alt="Aperçu du produit"
-                                                style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }}
+                                                className="upload-preview"
                                             />
                                         ) :  existingImage ? (
-                                        /* ⭐ AFFICHER L’IMAGE S3 ACTUELLE */
                                         <img
                                             src={urlImage}
                                             alt="Image actuelle"
-                                            style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }}
+                                            className="upload-preview"
                                         />
                                     ) :(
-                                            // AFFICHE LE CONTENU PAR DÉFAUT
                                             <>
                                                 <i className="bi bi-image fs-1 mb-2"></i>
                                                 <i className="bi bi-camera fs-3 mb-2"></i>
                                                 <div>Cliquez ou glissez ici pour modifier</div>
-                                                {/* Si le produit a déjà une image, vous pouvez l'afficher ici */}
                                                 {product.image_url && !selectedFile && (
                                                     <small className="mt-1">(Image actuelle affichée)</small>
                                                 )}
                                             </>
                                         )}
                                     </div>
-
-                                    {/* ⭐️ L'input file masqué */}
                                     <input
                                         type="file"
                                         accept="image/*"
@@ -303,7 +283,6 @@ const handleFileChange = (e) => {
                                         style={{ display: "none" }}
                                         onChange={handleFileChange}
                                     />
-
                             </div>
                         </div>
                         <div className="row">

@@ -44,24 +44,19 @@ export default function ProductCard({ product, onEdit, onDelete }) {
 
     return (
         <Card className="product-card shadow-sm border-0 mb-4">
-            <div className="product-image-wrapper">
+            <div className="product-image-wrapper-admin">
                 {imageExist ? (
-                    // ⭐️ AFFICHE L'IMAGE SÉLECTIONNÉE
                     <img
                         src={urlImage}
                         alt="Aperçu du produit"
-                        style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }}
+                        className="upload-preview-admin"
                     />
                 ) : (
-                    <Card.Img
-                        variant="top"
-                        src="/black.jpg"
-                        className="product-image"
-                    />
+                    <img src="/black.png" className="product-image-admin" />
                 )}
-
                 <span className="product-name">{nomTypeProduit}</span>
             </div>
+
             <Card.Body className="d-flex flex-column">
                 {product ? (
                     <>

@@ -7,11 +7,24 @@ import "../../assets/styles/components/_productCardCustom.scss"
 import { formatMGA } from "utils/NumberFormatter";
 import notifyService from "services/notifyService";
 import utilService from "services/utilService";
+import CataLogueService from "services/catalogueService";
 
 export default function ProductCardCustom({ product , setCartCount ,cartCount ,setProductCommande , productCommande}) {
     const [nomTypeProduit, setNomTypeProduit] = useState("");
     const isProductInCart = productCommande.some(item => item.id === product.id);
-    const minStockNumber = 1 ;
+    const minStockNumber = 1;
+    const [urlImage, setUrlImage] = useState("");
+    const [imageExist, setImageExist] = useState(false);
+
+    useEffect(() => {
+        if (imageExist) {
+            CataLogueService.getFile(product.picture)
+                .then(result => {
+                    setUrlImage(result);
+                })
+                .catch(error => console.error(error));
+        }
+    }, [product.picture, imageExist]);
 
     useEffect(() => {
         const fetchNom = async () => {
@@ -26,6 +39,10 @@ export default function ProductCardCustom({ product , setCartCount ,cartCount ,s
 
         if (product?.type_produit) {
             fetchNom();
+        }
+
+        if (product?.picture) {
+            setImageExist(true);
         }
     }, [product]);
 
@@ -61,14 +78,20 @@ export default function ProductCardCustom({ product , setCartCount ,cartCount ,s
 
     return (
         <Card className="product-card-custom shadow-sm border-0 mb-1">
-            <div className="product-image-wrapper">
-                <Card.Img
-                    variant="top"
-                    src="/black.jpg"
-                    className="product-image"
-                />
+            {imageExist ? (
+                                <img
+                                    src={urlImage}
+                                    alt="Aperçu du produit"
+                                    className="upload-preview"
+                                />
+                            ) : (
+                                <Card.Img
+                                    variant="top"
+                                    src="/black.png"
+                                    className="product-image"
+                                />
+                            )}
                 <span className="product-name">{nomTypeProduit}</span>
-            </div>
             <div className="d-flex flex-column mx-3 mb-3">
                 {product ? (
                     <>
