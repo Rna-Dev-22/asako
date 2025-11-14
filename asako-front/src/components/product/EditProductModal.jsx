@@ -27,6 +27,10 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
     const textareaRef = useRef(null);
     const [nomTypeProduit, setNomTypeProduit] = useState("");
 
+    const [selectedFile, setSelectedFile] = useState(null); 
+    const [imagePreviewUrl, setImagePreviewUrl] = useState(null); // NOUVEL ÉTAT POUR L'APERÇU
+    const fileInputRef = useRef(null);
+
 
     useEffect(() => {
         if (show) {
@@ -94,7 +98,6 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
         }
     };
 
-
     const handleConfirmSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
@@ -105,8 +108,17 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
             if (payload.tva !== "") payload.tva = parseFloat(payload.tva);
             if (payload.nombre !== "") payload.nombre = parseInt(payload.nombre, 10);
             if (payload.type_produit !== "") payload.type_produit = parseInt(payload.type_produit, 10);
-            await productService.updateProductItems(product.id, payload);
+            const CurentProductItem = await productService.updateProductItems(product.id, payload);
             notifyService.success("produit modifié avec succès");
+            if(imagePreviewUrl){
+                const idProductItem=CurentProductItem.id;
+                const formData = new FormData();
+                formData.append("picture", selectedFile);
+                const doPincture = await productService.updatePinctureProductItem(idProductItem,formData
+                )
+                console.log("dopincture",doPincture);
+            }
+            console.log("ggggggggggggggg",CurentProductItem);
             onSuccess();
         } catch (err) {
             console.error(err);
@@ -125,6 +137,24 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
         }
     };
 
+const handleFileChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            setSelectedFile(file);
+            
+            // ⭐️ Création de l'URL pour l'aperçu
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                setImagePreviewUrl(event.target.result); // Met à jour l'état de l'URL d'aperçu
+            };
+            reader.readAsDataURL(file); // Lit le fichier comme une URL de données
+            
+        } else {
+            // Si l'utilisateur annule la sélection de fichier
+            setSelectedFile(null);
+            setImagePreviewUrl(null);
+        }
+    };
 
     const quillModule = {
         toolbar: [
@@ -201,15 +231,52 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                                 </Form.Group>
                             </div>
                             <div className="col-md-6 d-flex flex-column align-items-center justify-content-center">
-                                <div className="upload-box text-center p-3 border border-dashed rounded">
-                                    <img
-                                        src="/black.jpg"
-                                        alt="Produit"
-                                        className="img-fluid mb-2"
+                                    {/* Affichage de l'aperçu ou du bouton d'upload */}
+                                    <div
+                                        className="text-center p-3 border border-dashed rounded"
+                                        onClick={() => fileInputRef.current.click()}
+                                        style={{
+                                            width: '100%',
+                                            height: '100%', // Hauteur fixe pour l'aperçu
+                                            cursor: 'pointer',
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            overflow: 'hidden', // Assure que l'image ne dépasse pas
+                                            backgroundColor:"white",
+                                        }}
+                                    >
+                                        {imagePreviewUrl ? (
+                                            // ⭐️ AFFICHE L'IMAGE SÉLECTIONNÉE
+                                            <img
+                                                src={imagePreviewUrl}
+                                                alt="Aperçu du produit"
+                                                style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }}
+                                            />
+                                        ) : (
+                                            // AFFICHE LE CONTENU PAR DÉFAUT
+                                            <>
+                                                <i className="bi bi-image fs-1 mb-2"></i>
+                                                <i className="bi bi-camera fs-3 mb-2"></i>
+                                                <div>Cliquez ou glissez ici pour modifier</div>
+                                                {/* Si le produit a déjà une image, vous pouvez l'afficher ici */}
+                                                {product.image_url && !selectedFile && (
+                                                    <small className="mt-1">(Image actuelle affichée)</small>
+                                                )}
+                                            </>
+                                        )}
+                                    </div>
+
+                                    {/* ⭐️ L'input file masqué */}
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        ref={fileInputRef}
+                                        style={{ display: "none" }}
+                                        onChange={handleFileChange}
                                     />
-                                    <i className="bi bi-camera fs-3 mb-2"></i>
-                                    <div>Cliquez ou glissez ici pour modifier</div>
-                                </div>
+
                             </div>
                         </div>
                         <div className="row">
