@@ -211,17 +211,3 @@
   }
   
 }
-
-.payment-confirm-modal {
-  &.paid-action {
-    .payment-modal-header {
-      background-color: var(--bs-success);
-    }
-  }
-
-  &.unpaid-action {
-    .payment-modal-header {
-      background-color: var(--bs-danger);
-    }
-  }
-}
