@@ -63,6 +63,31 @@ const clientsService = {
     );
     return response.data; 
   },
+
+  checkMailUserExist: async (mail) => {
+    try {
+      const response = await getAxiosInstance().post(`/customer/check-mailUser`, {
+        "mail": mail,
+      });
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  checkMail: async (data) => {
+    const response = await getAxiosInstance().post(
+      `/customer/shop-clients/check-email`, data
+    );
+    return response;
+  },
+
+  updateUserCustomerById: async (IdCustomer, data) => {
+    const response = await getAxiosInstance().post(
+      `/customer/update-info-admin/${IdCustomer}`, data
+    );
+    return response;
+  },
 };
 
 export const getClientFullName = (client) => client.nom ?? "";
