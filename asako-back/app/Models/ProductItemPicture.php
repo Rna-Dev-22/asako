@@ -13,13 +13,15 @@ class ProductItemPicture extends Model
     public function uploadToS3($file)
     {
         $path = $file->store('products', 's3');
+
         Storage::disk('s3')->setVisibility($path, 'public');
-        return Storage::disk('s3')->url($path);
+
+        return $path;
     }
 
-    public function deleteFromS3($url)
+    public function deleteFromS3($path)
     {
-        $path = parse_url($url, PHP_URL_PATH);
-        Storage::disk('s3')->delete($path);
+        Storage::disk('s3')->delete($path); 
     }
+
 }

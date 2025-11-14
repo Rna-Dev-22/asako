@@ -8,6 +8,7 @@ import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import PriceAlertModal from "./PriceAlertModal";
 import FormRequired from "components/FormRequired";
+import utilService from "services/utilService";
 
 export default function EditProductModal({ show, onHide, product, onSuccess, projectId }) {
     const [showAlert, setShowAlert] = useState(false);
@@ -30,13 +31,31 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
     const [selectedFile, setSelectedFile] = useState(null); 
     const [imagePreviewUrl, setImagePreviewUrl] = useState(null); // NOUVEL ÉTAT POUR L'APERÇU
     const fileInputRef = useRef(null);
+    const [urlImage, setUrlImage] = useState("");
+    const [existingImage, setExistingImage] = useState(false);
 
 
     useEffect(() => {
         if (show) {
             fetchProducts();
+            setExistingImage(product.picture);
+            setSelectedFile(null);
+
+            // ⭐️ SOLUTION: Toujours réinitialiser l'aperçu de la nouvelle image
+            // pour effacer tout upload précédent si on change de produit
+            setSelectedFile(null);
+            setImagePreviewUrl(null);
         }
-    }, [show, projectId]);
+    }, [show, projectId,product]);
+
+    useEffect(() => {
+        console.log("qxcqscqdvf",product.picture);
+        utilService.getFile(product.picture)
+        .then(result => {
+            setUrlImage(result);
+        })
+        .catch(error => console.error(error));
+    }, [product.picture]);
 
     const fetchProducts = async () => {
         try {
@@ -109,7 +128,6 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
             if (payload.nombre !== "") payload.nombre = parseInt(payload.nombre, 10);
             if (payload.type_produit !== "") payload.type_produit = parseInt(payload.type_produit, 10);
             const CurentProductItem = await productService.updateProductItems(product.id, payload);
-            notifyService.success("produit modifié avec succès");
             if(imagePreviewUrl){
                 const idProductItem=CurentProductItem.id;
                 const formData = new FormData();
@@ -119,6 +137,7 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                 console.log("dopincture",doPincture);
             }
             console.log("ggggggggggggggg",CurentProductItem);
+            notifyService.success("produit modifié avec succès");
             onSuccess();
         } catch (err) {
             console.error(err);
@@ -234,6 +253,7 @@ const handleFileChange = (e) => {
                                     {/* Affichage de l'aperçu ou du bouton d'upload */}
                                     <div
                                         className="text-center p-3 border border-dashed rounded"
+                                        title="cliquez pour modifié"
                                         onClick={() => fileInputRef.current.click()}
                                         style={{
                                             width: '100%',
@@ -254,7 +274,14 @@ const handleFileChange = (e) => {
                                                 alt="Aperçu du produit"
                                                 style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }}
                                             />
-                                        ) : (
+                                        ) :  existingImage ? (
+                                        /* ⭐ AFFICHER L’IMAGE S3 ACTUELLE */
+                                        <img
+                                            src={urlImage}
+                                            alt="Image actuelle"
+                                            style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }}
+                                        />
+                                    ) :(
                                             // AFFICHE LE CONTENU PAR DÉFAUT
                                             <>
                                                 <i className="bi bi-image fs-1 mb-2"></i>

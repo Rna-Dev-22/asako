@@ -143,6 +143,11 @@ const productService = {
         const response = await getAxiosInstance().post(`/product-items/${productItemId}/picture`, formData)
         return response.data;
     },
+
+    deletePinctureProductItem:  async (productItemId) => {
+        const response = await getAxiosInstance().delete(`/product-items/${productItemId}/picture`)
+        return response.data;
+    },
 }
 
 
