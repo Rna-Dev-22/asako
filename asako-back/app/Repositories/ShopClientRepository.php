@@ -72,5 +72,17 @@ class ShopClientRepository
                         ->first();
     }
 
+    public function updateById($id, array $data)
+    {
+        $client = ShopClient::find($id);
+
+        if (!$client) {
+            return null;
+        }
+
+        $client->update($data);
+        return $client;
+    }
+
 }
 
