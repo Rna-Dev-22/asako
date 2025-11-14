@@ -119,7 +119,7 @@ const InvoiceListPage = () => {
                 <th>Client</th>
                 <th>Date</th>
                 <th className="text-center">Statut</th>
-                <th className="text-end">Montant Total(Ar)</th>
+                <th className="text-right">Montant Total(Ar)</th>
                 <th className="text-center action-column">Actions</th>
               </tr>
             </thead>
@@ -155,7 +155,7 @@ const InvoiceListPage = () => {
                     <td className="text-end fw-bold">
                       {formatMGA(invoice.total_amount || 0)}
                     </td>
-                    <td className="text-center actions-cell">
+                    <td className="text-center actions-cell d-flex justify-center">
                       {/* Bouton Détails */}
                       <OverlayTrigger placement="top" overlay={<Tooltip>Détails</Tooltip>}>
                         <button

@@ -11,6 +11,7 @@ class InvoiceResource extends JsonResource
         return [
             'id' => $this->id,
             'project_id' => $this->project_id,
+            'project_name' => $this->project->name ?? null,
             'reference' => $this->reference,
             'date' => $this->date ? $this->date->format('Y-m-d') : null,
             'client_name' => $this->client_name,

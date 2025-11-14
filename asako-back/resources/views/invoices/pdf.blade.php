@@ -42,12 +42,12 @@
             <td class="column-left">
                 <div class="company-logo">Rna <span style="font-weight: normal;">dev</span></div>
                 <div class="company-info">
-                    <p><strong>NIF:</strong> 5018466746</p>
-                    <p><strong>STAT:</strong> 62011 11 2024 0 10294</p>
-                    <p><strong>RCS:</strong> 2024B00285</p>
-                    <p>Ambatomainty, Antananarivo</p>
-                    <p>00 261 34 61 112 63</p>
-                    <p>contact@rna-dev.mg</p>
+                    <p>NIF : {{ $invoice->project->nif ?? 'Non renseigné' }}</p>
+                    <p>STAT : {{ $invoice->project->stat ?? 'Non renseigné' }}</p>
+                    <p>RCS : {{ $invoice->project->rcs ?? 'Non renseigné' }}</p>
+                    <p>Adresse : {{ $invoice->project->adress ?? 'Non renseigné' }}</p>
+                    <p>Téléphone : {{ $invoice->project->phone_number ?? 'Non renseigné' }}</p>
+                    <p>Email : {{ $invoice->project->email ?? 'Non renseigné' }}</p>
                 </div>
             </td>
             <td class="column-right">
@@ -56,11 +56,11 @@
                     <p>Le {{ \Carbon\Carbon::parse($invoice->date)->locale('fr')->isoFormat('DD MMMM YYYY') }}</p>
                 </div>
                 <div class="client-ref-box">
-                    <p>{{ $invoice->client_name ?? 'RAKOTONAHARY Holiarisoa' }}</p>
+                    <p>{{ $invoice->client_name ?? 'Nom du client' }}</p>
                     @if($invoice->client && $invoice->client->telephone)
                     <p>{{ $invoice->client->telephone }}</p>
                     @else
-                    <p>00 261 34 60 538 00</p>
+                    <p>03X XX XXX XX</p>
                     @endif
                 </div>
             </td>

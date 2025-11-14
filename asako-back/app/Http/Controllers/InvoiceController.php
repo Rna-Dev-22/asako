@@ -8,6 +8,7 @@ use App\Http\Resources\InvoiceResource;
 use App\Http\Requests\StoreInvoiceRequest;
 use App\Http\Requests\UpdateInvoiceRequest;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Log;
 
 class InvoiceController extends Controller
 {
@@ -74,17 +75,56 @@ class InvoiceController extends Controller
         return response()->json(['message' => 'Facture supprimée avec succès']);
     }
 
-    public function downloadPDF($projectId, $invoiceId)
-    {
+public function downloadPDF($projectId, $invoiceId)
+{
+    try {
         $invoice = $this->invoiceRepository->findById($invoiceId);
 
         if (!$invoice || $invoice->project_id != $projectId) {
             return response()->json(['message' => 'Facture non trouvée dans ce projet.'], 404);
         }
 
-        $pdf = Pdf::loadView('invoices.pdf', compact('invoice'))
-            ->setPaper('a4', 'portrait');
+        // Charger explicitement la relation project
+        $invoice->load('project');
 
-        return $pdf->download("facture-{$invoice->reference}.pdf");
+        // Construire le nom du fichier
+        $projectName = $invoice->project->name ?? 'Projet';
+        $clientName = $invoice->client_name ?? 'Client';
+        $reference = $invoice->reference ?? 'REF';
+        
+        // Nettoyer les noms
+        $projectName = $this->sanitizeFilename($projectName);
+        $clientName = $this->sanitizeFilename($clientName);
+        $reference = $this->sanitizeFilename($reference);
+        
+        $filename = "Facture-{$projectName}-{$clientName}-{$reference}.pdf";
+
+        // Générer le PDF en output
+        $pdf = Pdf::loadView('invoices.pdf', compact('invoice'))
+            ->setPaper('a4', 'portrait')
+            ->output();
+
+        return response($pdf, 200)
+            ->header('Content-Type', 'application/pdf')
+            ->header('Content-Disposition', 'attachment; filename="' . $filename . '"')
+            ->header('Content-Length', strlen($pdf));
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'error' => $e->getMessage(),
+            'line' => $e->getLine(),
+            'file' => $e->getFile()
+        ], 500);
     }
+}
+
+private function sanitizeFilename($string)
+{
+    // Remplacer les caractères spéciaux et espaces par des tirets
+    $string = preg_replace('/[^A-Za-z0-9\-_]/', '-', $string);
+    // Éviter les tirets multiples
+    $string = preg_replace('/-+/', '-', $string);
+    // Supprimer les tirets au début et à la fin
+    return trim($string, '-');
+}
 }
