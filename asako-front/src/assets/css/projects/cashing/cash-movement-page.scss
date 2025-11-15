@@ -350,6 +350,11 @@
     }
 }
 
+.cash-parameter-link{
+    color: var(--link-color);
+    cursor: pointer;
+}
+
 .btn-billetage {
     background: var(--primary-color);
     border: none;
@@ -369,6 +374,20 @@
         opacity: 0.7;
         background-color: (var(--primary-color-disabled));
     }
+}
+
+.btn-filtre{
+    height: 2.6rem;
+}
+
+.filter-search-input{
+    border-right: unset !important;
+    border-radius: 25px 0 0 25px !important;
+}
+
+.filter-search-button{
+    border-left: unset !important;
+    border-radius: 0 25px 25px 0 !important;
 }
 
 .cash-register-flow__card {

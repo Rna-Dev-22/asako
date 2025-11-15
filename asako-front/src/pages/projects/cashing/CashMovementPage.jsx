@@ -1,22 +1,18 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { Card, Col, Form, Row, Table } from "react-bootstrap";
-import { useParams } from "react-router-dom";
+import React, { useCallback, useEffect, useState, useMemo, useRef } from "react";
+import { Card, Col, Row, Table, Spinner } from "react-bootstrap";
+import { useParams, useHistory } from "react-router-dom";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import CashMovementLine from "components/projects/cashing/CashMovementLine.jsx";
 import cashingService from "services/cashingService";
 import AddCashMovementLine from "components/projects/cashing/AddCashMovementLine.jsx";
 import AsakoPagination from "components/AsakoPagination.jsx";
-import FormMultiSelect from "components/FormMultiSelect.jsx";
-import FormText from "components/FormText.jsx";
 import CashMovementDashboard from "components/projects/cashing/CashMovementDashboard.jsx";
 import CashRegisterFlow from "components/projects/cashing/CashRegisterFlow.jsx";
-import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 import CashMovementModalBilletage from "./CashMovementModalBilletage.jsx";
-import "../../../assets/css/projects/cashing/cash-movement-page.scss";
-import { useRef } from "react";
-import { Spinner } from "react-bootstrap";
+import CashMovementModalFilter from "./CashMovementModalFilter.jsx";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes, faSearch } from "@fortawesome/free-solid-svg-icons";
+import "../../../assets/css/projects/cashing/cash-movement-page.scss";
 
 const CashMovement = () => {
     const history = useHistory();
@@ -25,11 +21,12 @@ const CashMovement = () => {
     const [cashMovements, setCashMovements] = useState([]);
     const [page, setPage] = useState(1);
     const [showBilletageModal, setShowBilletageModal] = useState(false);
+    const [showFilterModal, setShowFilterModal] = useState(false);
     const { projectType, getProjectType } = useProfil();
-    const [designsearch, setdesignsearch] = useState("");
     const FORMATION = 1;
     const debounceRef = useRef(null);
     const [loadingspinner, setLoadingspinner] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
     const [pagination, setPagination] = useState({
         per_page: 1,
         total: 0,
@@ -42,36 +39,55 @@ const CashMovement = () => {
         cash_registers: [],
         cash_movements_types: []
     });
-    const [filterOptions, setFilterOptions] = useState({});
+    const [filterOptions, setFilterOptions] = useState({
+        cash_registers: [],
+        cash_movements_types: []
+    });
+    // DÉFINI L'ÉTAT INITIAL DES FILTRES 
+    const initialFiltersState = {
+        start_date: "",
+        end_date: "",
+        cash_registers: [],
+        cash_movements_types: [],
+        product: ""
+    };
+
+    const initialSelectedFiltersState = {
+        cash_registers: [],
+        cash_movements_types: [],
+    };
     const [filters, setFilters] = useState({
         start_date: "",
         end_date: "",
         cash_registers: [],
         cash_movements_types: [],
-        product: designsearch
+        product: "",
+        initialFiltersState
     });
 
     const [selectedFilters, setSelectedFilters] = useState({
         cash_registers: [],
         cash_movements_types: [],
+        initialSelectedFiltersState
     });
-    const [admin, setAdmin] = useState(false);
 
+    const [admin, setAdmin] = useState(false);
+    const [products, setProducts] = useState([]);
     useEffect(() => {
         isAdmin(projectId)
             .then(result => setAdmin(result))
             .catch(error => console.log(error));
+    }, [projectId, isAdmin]);
+
+    const handleChangeFilter = useCallback((event) => {
+        const { name, value } = event.target;
+        setFilters(prev => ({
+            ...prev,
+            [name]: value
+        }));
     }, []);
 
-    const handleChangeFilter = (event) => {
-        const { name, value } = event.target;
-        setFilters({
-            ...filters,
-            [name]: value
-        });
-    };
-
-    const handleChangeMultipleFilter = (selected, name) => {
+    const handleChangeMultipleFilter = useCallback((selected, name) => {
         const temp = selected ? selected.map(item => item.value) : [];
         setFilters(prevFilters => ({
             ...prevFilters,
@@ -81,21 +97,21 @@ const CashMovement = () => {
             ...prevFilters,
             [name]: selected
         }));
-    };
-
-    const [showFilter, setShowFilter] = useState(true);
-    const toggleFilter = () => setShowFilter(prevShowFilter => !prevShowFilter);
+    }, []);
 
     const loadData = useCallback(() => {
+        setIsLoading(true);
         cashingService.getCashMovementFilteredByProject(projectId, filters, page)
             .then(result => {
                 setCashMovements(result.data);
                 setPagination(result);
             })
-            .catch(error => console.error('Error fetching cash movements:', error));
+            .catch(error => console.error('Error fetching cash movements:', error))
+            .finally(() => setIsLoading(false));
     }, [projectId, filters, page]);
 
-    const loadOptions = useCallback(() => {
+    // Chargement initial des options - UNE SEULE FOIS
+    useEffect(() => {
         cashingService.getCashMovementsOptionsByProject(projectId)
             .then(result => {
                 setOptions({
@@ -105,16 +121,21 @@ const CashMovement = () => {
                     cash_movements_types: result.cash_movements_types,
                 });
                 setFilterOptions({
-                    cash_registers: result.cash_registers.map(cashRegister => ({ label: cashRegister.name, value: cashRegister.id })),
-                    cash_movements_types: result.cash_movements_types.map(cashMovementType => ({ label: cashMovementType.name, value: cashMovementType.id }))
+                    cash_registers: result.cash_registers.map(cashRegister => ({ 
+                        label: cashRegister.name, 
+                        value: cashRegister.id 
+                    })),
+                    cash_movements_types: result.cash_movements_types.map(cashMovementType => ({ 
+                        label: cashMovementType.name, 
+                        value: cashMovementType.id 
+                    }))
                 });
             })
             .catch(error => console.error(error));
     }, [projectId]);
 
-    const [products, setProducts] = useState([]);
-
-    const loadProducts = useCallback(() => {
+    // Chargement initial des produits - UNE SEULE FOIS
+    useEffect(() => {
         cashingService.getAllDesignation(projectId)
             .then(result => {
                 setProducts(result);
@@ -122,52 +143,65 @@ const CashMovement = () => {
             .catch(error => console.error(error));
     }, [projectId]);
 
+    // Chargement des données quand filters ou page changent
     useEffect(() => {
-        loadOptions();
-        loadProducts();
         loadData();
-    }, [projectId, page, loadData, loadOptions, loadProducts]);
+    }, [projectId, filters, page]);
 
-    const handleDesignationChange = (e) => {
+    const handleDesignationChange = useCallback((e) => {
         const value = e.target.value;
         setFilters(prev => ({ ...prev, product: value }));
-        setdesignsearch(value);
+        
         if (debounceRef.current) {
             clearTimeout(debounceRef.current);
-            setLoadingspinner(true);
         }
+        setLoadingspinner(true);
+        
         debounceRef.current = setTimeout(() => {
-            loadData();
             setLoadingspinner(false);
-        }, 3000);
-    };
+        }, 500);
+    }, []);
 
-    const handleResetdesign = () => {
-        setFilters({ product: "" });
-        setdesignsearch("");
+    const handleResetdesign = useCallback(() => {
+        setFilters(prev => ({ ...prev, product: "" }));
         setLoadingspinner(false);
-        if (debounceRef.current) clearTimeout(debounceRef.current);
-        loadData();
-    };
+        if (debounceRef.current) {
+            clearTimeout(debounceRef.current);
+        }
+    }, []);
 
-    const handleFilter = (event) => {
+    const handleFilter = useCallback((event) => {
         event.preventDefault();
-        loadData();
-    };
+        setPage(1);
+    }, []);
 
-    const redirectToParameter = () => {
+    // POUR EFFACER LES FILTRES
+    const handleClearFilters = useCallback(() => {
+        setFilters(initialFiltersState);
+        setSelectedFilters(initialSelectedFiltersState);
+        setPage(1); 
+        setShowFilterModal(false);
+    }, []);
+
+    const redirectToParameter = useCallback(() => {
         history.push('parameters');
-    }
+    }, [history]);
 
     useEffect(() => {
         if (!projectType) {
             getProjectType();
         }
-    }, []);
+    }, [projectType, getProjectType]);
 
-    const redirectToCashParameters = () => {
+    const redirectToCashParameters = useCallback(() => {
         history.push(`/projects/${projectId}/cash-movements/parameters`);
-    };
+    }, [history, projectId]);
+
+    // Mémorisation stricte des options
+    const memorizedFilterOptions = useMemo(() => ({
+        cash_registers: filterOptions.cash_registers || [],
+        cash_movements_types: filterOptions.cash_movements_types || []
+    }), [filterOptions.cash_registers, filterOptions.cash_movements_types]);
 
     const hideSupplierColumn = projectType === FORMATION;
     const isFormationProject = projectType === FORMATION;
@@ -206,55 +240,14 @@ const CashMovement = () => {
                 </Col>
             </Row>
 
-            <Card className="mb-4 cash-movement-filter__card">
-                <Card.Header>
-                    <h4 className="semi-bold" onClick={toggleFilter}>Filtre</h4>
-                </Card.Header>
-                <Card.Body className={`body ${showFilter ? 'show' : 'hide'}`}>
-                    <Form onSubmit={handleFilter}>
-                        <Row>
-                            <Col md={3}>
-                                <FormText
-                                    type="date"
-                                    label={"Avant le:"}
-                                    name={"end_date"}
-                                    value={filters.end_date}
-                                    handleChange={handleChangeFilter}
-                                />
+            <Card className="cash-movement__card">
+                <Card.Body className="body">
+                    <Card.Title>
+                        <Row className="justify-content-between align-items-center">
+                            <Col md="auto">
+                                <h4 className="semi-bold">Mouvement de Caisse</h4>
                             </Col>
-                            <Col md={3}>
-                                <FormText
-                                    type="date"
-                                    label={"Après le:"}
-                                    name={"start_date"}
-                                    value={filters.start_date}
-                                    handleChange={handleChangeFilter}
-                                />
-                            </Col>
-                            <Col md={3}>
-                                <FormMultiSelect
-                                    name={"cash_registers"}
-                                    label={"Caisse"}
-                                    options={filterOptions.cash_registers}
-                                    handleChange={handleChangeMultipleFilter}
-                                    placeholder={"Caisse"}
-                                    formClass={"multi-select"}
-                                    value={selectedFilters.cash_registers}
-                                />
-                            </Col>
-                            <Col md={3}>
-                                <FormMultiSelect
-                                    name={"cash_movements_types"}
-                                    label={"Type de Mouvement"}
-                                    options={filterOptions.cash_movements_types}
-                                    handleChange={handleChangeMultipleFilter}
-                                    placeholder={"Type de mouvement"}
-                                    value={selectedFilters.cash_movements_types}
-                                    formClass={"multi-select"}
-                                />
-                            </Col>
-                            <Col md={12}>
-                                <label htmlFor="designation"><strong>Désignation</strong></label>
+                            <Col md="5">
                                 <div className="input-group">
                                     <input
                                         list="designationList"
@@ -263,12 +256,12 @@ const CashMovement = () => {
                                         placeholder="Chercher une désignation..."
                                         value={filters.product || ""}
                                         onChange={handleDesignationChange}
-                                        className="form-control"
+                                        className="form-control filter-search-input"
                                     />
 
                                     <button
                                         type="button"
-                                        className="btn btn-outline-secondary"
+                                        className="btn btn-outline-secondary filter-search-button"
                                         onClick={filters.product ? handleResetdesign : undefined}
                                     >
                                         {loadingspinner ? (
@@ -278,7 +271,6 @@ const CashMovement = () => {
                                         ) : (
                                             <FontAwesomeIcon icon={faSearch} />
                                         )}
-
                                     </button>
 
                                     <datalist id="designationList">
@@ -288,15 +280,16 @@ const CashMovement = () => {
                                     </datalist>
                                 </div>
                             </Col>
+                            <Col md="auto">
+                                <button
+                                    className="asako-btn asako-btn-primary btn-filtre"
+                                    onClick={() => setShowFilterModal(true)}
+                                >
+                                    <i className="bi bi-funnel-fill mr-2"></i>
+                                    Filtres avancés
+                                </button>
+                            </Col>
                         </Row>
-                    </Form>
-                </Card.Body>
-            </Card>
-
-            <Card className="cash-movement__card">
-                <Card.Body className="body">
-                    <Card.Title>
-                        <h4 className="semi-bold">Mouvement de Caisse</h4>
                     </Card.Title>
                     <ul>
                         <li><strong>Qte: </strong>Quantité</li>
@@ -304,74 +297,95 @@ const CashMovement = () => {
                         {(options.cash_movements_types.length === 0) &&
                             <li>
                                 Aucun type de mouvement n'est encore enregistrée.
-                                Veuillez en créer dans <em onClick={() => redirectToParameter()} style={{ color: '#3498db', cursor: 'pointer' }}>paramétrage caisse</em>
+                                Veuillez en créer dans <em onClick={redirectToParameter} className="cash-parameter-link">paramétrage caisse</em>
                             </li>
                         }
                         {(options.cash_registers.length === 0) &&
                             <li>
                                 Aucune caisse n'est encore enregistrée.
-                                Veuillez en créer dans <em onClick={() => redirectToParameter()} style={{ color: '#3498db', cursor: 'pointer' }}>paramétrage caisse</em>
+                                Veuillez en créer dans <em onClick={redirectToParameter} className="cash-parameter-link">paramétrage caisse</em>
                             </li>
                         }
                     </ul>
-                    <Table bordered striped className="cash-movement__table">
-                        <thead>
-                            <tr>
-                                <th className="movement_date">Date</th>
-                                <th className="responsable">Responsable</th>
-                                <th className="cash_register">Caisse</th>
-                                <th className="type">Type</th>
-                                <th className={`product ${isFormationProject ? 'product-wide' : ''}`}>Désignation</th>
-                                {!hideSupplierColumn && <th>Fournisseur</th>}
-                                <th className="quantity">Qte</th>
-                                <th className="unit_price">PU</th>
-                                <th className="total_inflow">Entrée totale</th>
-                                <th className="total_outflow">Sortie totale</th>
-                                {admin &&
-                                    <th>Action</th>
-                                }
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {admin &&
-                                <>
-                                    <tr className="input-line">
-                                        <AddCashMovementLine
-                                            options={options}
-                                            loadData={loadData}
-                                            hideSupplierColumn={hideSupplierColumn}
-                                        />
+
+                    {isLoading ? (
+                        <div className="text-center py-5">
+                            <Spinner animation="border" variant="primary" size="lg" />
+                            <p className="mt-3">Chargement en cours...</p>
+                        </div>
+                    ) : (
+                        <>
+                            <Table bordered striped className="cash-movement__table">
+                                <thead>
+                                    <tr>
+                                        <th className="movement_date">Date</th>
+                                        <th className="responsable">Responsable</th>
+                                        <th className="cash_register">Caisse</th>
+                                        <th className="type">Type</th>
+                                        <th className={`product ${isFormationProject ? 'product-wide' : ''}`}>Désignation</th>
+                                        {!hideSupplierColumn && <th>Fournisseur</th>}
+                                        <th className="quantity">Qte</th>
+                                        <th className="unit_price">PU</th>
+                                        <th className="total_inflow">Entrée totale</th>
+                                        <th className="total_outflow">Sortie totale</th>
+                                        {admin && <th>Action</th>}
                                     </tr>
-                                    {cashMovements.length === 0 && (
+                                </thead>
+                                <tbody>
+                                    {admin &&
+                                        <tr className="input-line">
+                                            <AddCashMovementLine
+                                                options={options}
+                                                loadData={loadData}
+                                                hideSupplierColumn={hideSupplierColumn}
+                                            />
+                                        </tr>
+                                    }
+                                    {cashMovements.length === 0 ? (
                                         <tr>
-                                            <td colSpan={hideSupplierColumn ? 10 : 11} style={{ textAlign: 'center' }}>
+                                            <td colSpan={hideSupplierColumn ? 10 : 11}>
                                                 Aucun mouvement
                                             </td>
                                         </tr>
+                                    ) : (
+                                        cashMovements.map((cashMovement) => (
+                                            <CashMovementLine
+                                                key={cashMovement.id}
+                                                cashMovement={cashMovement}
+                                                options={options}
+                                                loadData={loadData}
+                                                hideSupplierColumn={hideSupplierColumn}
+                                            />
+                                        ))
                                     )}
-                                </>
-                            }
-                            {cashMovements.map((cashMovement) => (
-                                <CashMovementLine
-                                    key={cashMovement.id}
-                                    cashMovement={cashMovement}
-                                    options={options}
-                                    loadData={loadData}
-                                    hideSupplierColumn={hideSupplierColumn}
-                                />
-                            ))}
-                        </tbody>
-                    </Table>
-                    <AsakoPagination page={page} setPage={setPage} pagination={pagination} />
+                                </tbody>
+                            </Table>
+                            <AsakoPagination page={page} setPage={setPage} pagination={pagination} />
+                        </>
+                    )}
                 </Card.Body>
             </Card>
+
             <CashMovementModalBilletage
                 show={showBilletageModal}
                 handleClose={() => setShowBilletageModal(false)}
                 onSave={(billetageData) => {
                 }}
             />
+
+            <CashMovementModalFilter
+                show={showFilterModal}
+                handleClose={() => setShowFilterModal(false)}
+                filters={filters}
+                selectedFilters={selectedFilters}
+                filterOptions={memorizedFilterOptions}
+                handleChangeFilter={handleChangeFilter}
+                handleChangeMultipleFilter={handleChangeMultipleFilter}
+                handleFilter={handleFilter}
+                handleClearFilters={handleClearFilters}
+            />
         </>
     );
 };
+
 export default CashMovement;

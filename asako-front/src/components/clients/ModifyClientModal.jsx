@@ -4,6 +4,8 @@ import FormText from "components/FormText.jsx";
 import clientsService from "services/clientsService";
 import { useParams } from "react-router-dom";
 import notifyService from "services/notifyService";
+import CataLogueService from "services/catalogueService";
+import clientService from "services/clientService";
 
 const ModifyClientModal = ({ client, loadData }) => {
   const { projectId } = useParams();
@@ -16,6 +18,7 @@ const ModifyClientModal = ({ client, loadData }) => {
   // FormData
   const [formData, setFormData] = useState({
     nom: "",
+    prenom:"",
     email: "",
     telephone: "",
     adresse: "",
@@ -27,6 +30,7 @@ const ModifyClientModal = ({ client, loadData }) => {
     setErrors({});
     setFormData({
       nom: client?.nom ?? "",
+      prenom: client?.prenom??"",
       email: client?.email ?? "",
       telephone: client?.telephone ?? "",
       adresse: client?.adresse ?? "",
@@ -48,6 +52,7 @@ const ModifyClientModal = ({ client, loadData }) => {
     return (
       formData.nom !== (client.nom ?? "") ||
       formData.email !== (client.email ?? "") ||
+      formData.prenom !==(client.prenom??"")||
       formData.telephone !== (client.telephone ?? "") ||
       formData.adresse !== (client.adresse ?? "")
     );
@@ -58,13 +63,34 @@ const ModifyClientModal = ({ client, loadData }) => {
     setLoadSubmit(true);
     setErrors({});
 
-    if (!isClientModified) {
-      notifyService.info("Aucune modification détectée.");
-      setLoadSubmit(false);
-      return;
-    }
-
     try {
+      const UserForClient = await clientsService.checkMailUserExist(client.email);
+      let UserId=null;
+      if(UserForClient.data.exists){
+        const UserForMofid = await clientsService.checkMailUserExist(formData.email);
+        if(UserForMofid.data.exists && (UserForMofid.data.user.mail != UserForClient.data.user.mail)){
+        notifyService.error("Cet mail est deja utilisé par un autre utilisateur");
+        return
+        }
+        UserId=UserForClient.data.user.id;
+        await clientsService.updateUserCustomerById(UserId,
+          {
+            "first_name": formData.prenom,
+            "last_name": formData.nom,
+            "mail": formData.email,
+            "contact": formData.telephone,
+            "adresse": formData.adresse
+          }
+        )
+      }
+      if(client.email!=formData.email){
+      const cheCkmailclient = await clientsService.checkMail({
+        "email": formData.email
+      });
+      if (cheCkmailclient.data.exists) {
+        notifyService.error("Cet mail est deja utilisé par un autre utilisateur")
+        return;
+      }}
       await clientsService.updateClient(formData, client.id, projectId);
 
       notifyService.success(
@@ -77,12 +103,7 @@ const ModifyClientModal = ({ client, loadData }) => {
       if (typeof loadData === "function") loadData();
     } catch (error) {
       setErrors(error?.response?.data?.errors || {});
-      notifyService.error(
-        <div>
-          <strong>Erreur lors de la modification du client.</strong>
-          <br />
-          Veuillez vérifier les champs.
-        </div>
+      notifyService.error(error
       );
     } finally {
       setLoadSubmit(false);
@@ -113,7 +134,7 @@ const ModifyClientModal = ({ client, loadData }) => {
           <Form id="modify-client-form" onSubmit={handleSubmit}>
             {/* Ligne 1 : Nom */}
             <Row className="gy-4">
-              <Col md={12}>
+              <Col md={6}>
                 <FormText
                   name="nom"
                   label="Nom"
@@ -124,6 +145,18 @@ const ModifyClientModal = ({ client, loadData }) => {
                   error={showError("nom")}
                   autoFocus
                   required
+                />
+              </Col>
+              <Col md={6} className="mb-0">
+                <FormText
+                  name="prenom"
+                  label="Prenom"
+                  classIcon="bi bi-person-fill"
+                  placeholder="Prenom"
+                  value={formData.prenom}
+                  handleChange={handleInputChange}
+                  error={showError("prenom")}
+                  autoFocus
                 />
               </Col>
             </Row>

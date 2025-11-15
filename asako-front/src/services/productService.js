@@ -70,6 +70,11 @@ const productService = {
         return response.data;
     },
 
+    getProductItemById: async (id) => {
+        const response = await getAxiosInstance().get(`v1/product-items/${id}`);
+        return response.data;
+    },
+
     getProductItemFilterByprojectId: async (project_id, q) => {
         const response = await getAxiosInstance().get(`v1/product-items/search/${project_id}`, {
             params: { q },
@@ -126,6 +131,11 @@ const productService = {
                 type_produits: filters.type_produits?.join(',') || ''
             }
         });
+        return response.data;
+    },
+
+    getProductItemByID: async (productItemId) => {
+        const response = await getAxiosInstance().get(`v1/product-items/${productItemId}`)
         return response.data;
     },
 

@@ -45,6 +45,20 @@
         .task-link-badge, .paid-status-badge {
             cursor: pointer; 
         }
+        // Style pour le nom du client cliquable
+        .client-name-cell .client-link-text {
+            color: var(--bs-primary);
+            font-weight: 600;
+            cursor: pointer;
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+        
+        .icon-only-btn {
+            padding: 0.25rem 0.5rem;
+            line-height: 1;
+        }
     }
 }
 
@@ -53,6 +67,10 @@
   font-size: 0.85rem;
   padding: 6px 10px;
   border-radius: 10px;
+}
+
+.task-order-table td.text-end {
+  text-align: right !important;
 }
 
 // Styles spécifiques à l'Ancienne Table (Legacy)

@@ -126,6 +126,24 @@ const orderService = {
             throw error;
         }
     },
+
+    updateTaskCardOrder: async (projectId, taskCardOrderId, data) => {
+        try {
+            const response = await getAxiosInstance().patch(`v1/projects/${projectId}/task-card-orders/${taskCardOrderId}`, data);
+            return response.data;
+        } catch (error) {
+            const response = error.response;
+            if (response) {
+                switch (response.status) {
+                    case 422:
+                        throw new ValidationError(response.data.errors);
+                    default:
+                        throw error;
+                }
+            }
+            throw error;
+        }
+    },
     
     getFilteredTaskCardOrders: async (projectId, filters = {}) => {
     try {
@@ -143,6 +161,15 @@ const orderService = {
             throw error;
         }
     },
+    getTaskCardOrderByTaskCardId: async (projectId, taskCardId) => {
+        try {
+            const response = await getAxiosInstance().get(`v1/projects/${projectId}/task-card-orders/by-card/${taskCardId}`);
+            return response.data;
+        } catch (error) {
+            console.error("Erreur lors de la récupération de la TaskCardOrder par TaskCardId :", error);
+            throw error;
+        }
+    },
     getTaskColumns: async (projectId) => {
         try {
             const response = await getAxiosInstance().get(`v1/projects/${projectId}/task-columns`);
@@ -152,6 +179,17 @@ const orderService = {
             throw error;
         }
     },
+    
+    getOrderCustomByIdProject : async (projectId)=>{
+        try{
+            const response = await getAxiosInstance().get(`v1/projects/${projectId}/orders`);
+            return response.data;
+        }catch(error){
+            console.error("erreur los de la recuperation de commande client");
+            throw error;
+        }
+    }
+
 };
 
 export default orderService;

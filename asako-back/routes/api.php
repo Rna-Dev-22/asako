@@ -32,6 +32,9 @@ use App\Http\Controllers\ProductCustomController;
 use App\Http\Controllers\ShopClientController;
 use App\Http\Controllers\TaskCardOrderController;
 use App\Http\Controllers\UserCustomAuthController;
+use App\Http\Controllers\OrderCustomController;
+use App\Http\Controllers\UserCustomController;
+use App\Http\Controllers\InvoiceController;
 
 /*
 |--------------------------------------------------------------------------
@@ -46,15 +49,32 @@ use App\Http\Controllers\UserCustomAuthController;
 
 Route::middleware('auth:api')->prefix('v1/projects/{project}')->group(function () {
     Route::apiResource('shop-clients', ShopClientController::class);
+    Route::get('shop-clients/{clientId}/task-card-orders', [TaskCardOrderController::class, 'getOrdersByClient']);
     // Commandes liées aux cartes
     Route::get('task-card-orders', [TaskCardOrderController::class, 'index']);
     Route::post('task-card-orders', [TaskCardOrderController::class, 'store']);
+    Route::patch('task-card-orders/{taskCardOrder}', [TaskCardOrderController::class, 'update']);
+    Route::get('task-card-orders/by-card/{taskCardId}', [TaskCardOrderController::class, 'showByTaskCardId']);
     Route::delete('task-card-orders/{taskCardId}', [TaskCardOrderController::class, 'destroy']); 
+    Route::get('/orders', [OrderCustomController::class, 'index']);
 });
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
+
+Route::middleware('auth:api')->prefix('v1/projects/{projectId}')->group(function () {
+    // Routes des factures
+    Route::get('/invoices', [InvoiceController::class, 'index']);
+    Route::get('/invoices/{invoiceId}', [InvoiceController::class, 'show']);
+    Route::post('/invoices', [InvoiceController::class, 'store']);
+    Route::put('/invoices/{invoiceId}', [InvoiceController::class, 'update']);
+    Route::delete('/invoices/{invoiceId}', [InvoiceController::class, 'destroy']);
+    Route::get('/invoices/{invoiceId}/pdf', [InvoiceController::class, 'downloadPDF']); 
+});
+Route::get('/projects/{projectId}/orders', [OrderCustomController::class, 'index']);
+Route::post('/orders', [OrderCustomController::class, 'store']);
+
 
 Route::group([
     'prefix' => 'v1/remunerations'
@@ -88,6 +108,23 @@ Route::prefix('/auth-custom')->group(function () {
 Route::middleware(['auth.custom'])->group(function () {
     Route::post('/logout', [UserCustomAuthController::class, 'logout']); 
     Route::get('/profile', [UserCustomAuthController::class, 'profile']); 
+    Route::get('/orders/custom/{customId}', [OrderCustomController::class, 'getByCustomId']);
+    Route::post('/{projectId}/orders', [OrderCustomController::class, 'store']);
+    Route::post('/profile/update-info', [UserCustomController::class, 'updatePersonalInfo']);
+    Route::post('/profile/update-info-admin', [UserCustomController::class, 'updatePersonalInfoForAdmin']);
+    Route::post('/profile/confirm-email-otp', [UserCustomController::class, 'confirmNewEmailOtp']);
+    Route::post('/profile/update-password', [UserCustomAuthController::class, 'updatePassword']);
+    Route::patch('/{project}/task-card-orders/{taskCardOrder}', [TaskCardOrderController::class, 'update']);
+    Route::post('/shop-clients/check-email', [ShopClientController::class, 'checkEmail']);
+    Route::post('/{project}/shop-clients', [ShopClientController::class, 'store']);
+    Route::put('/shop-clients/{id}', [ShopClientController::class, 'updateClientShop']);
+    Route::post('/check-mailUser', [UserCustomController::class, 'findActiveByMailUser']);
+});
+
+Route::middleware('auth:api')->prefix('customer')->group(function () {
+    Route::post('/check-mailUser', [UserCustomController::class, 'findActiveByMailUser']);
+    Route::post('/shop-clients/check-email', [ShopClientController::class, 'checkEmail']);
+    Route::post('/update-info-admin/{idCustomer}', [UserCustomController::class, 'updatePersonalInfoForAdmin']);
 });
 
 Route::group([

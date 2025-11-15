@@ -52,6 +52,27 @@ const utilService = {
     validatePhoneNumberInput: (value) => {
         const regex = /^\+?[0-9]*$/; 
         return regex.test(value);
+    },
+
+    validateEmail: (email) => {
+        const regex = /\S+@\S+\.\S+/;
+        return regex.test(email);
+    },
+
+    stripHTML : (htmlString) => {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(htmlString, 'text/html');
+        return doc.body.textContent || "";
+    },
+
+    pluralize : (array, word) => {
+        if (!Array.isArray(array)) return word;
+        return array.length > 1 ? `${word}s` : word;
+    },
+
+    pluralizeInt : (number, word) => {
+        if (!number) return word;
+        return number > 1 ? `${word}s` : word;
     }
     
 }

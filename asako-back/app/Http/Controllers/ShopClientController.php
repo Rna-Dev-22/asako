@@ -5,58 +5,113 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreShopClientRequest;
 use App\Http\Requests\UpdateShopClientRequest;
 use App\Http\Resources\ShopClientResource;
-use App\Models\ShopClient;
+use App\Repositories\ShopClientRepository;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class ShopClientController extends Controller
 {
+    protected $shopClientRepository;
+
+    public function __construct(ShopClientRepository $shopClientRepository)
+    {
+        $this->shopClientRepository = $shopClientRepository;
+    }
+
     /**
-     * Afficher la liste des clients (index)
+     * Afficher la liste des clients actifs 
      */
     public function index($projectId)
     {
-    $clients = ShopClient::where('project_id', $projectId)->get();
-    return ShopClientResource::collection($clients);
+        $clients = $this->shopClientRepository->getAllByProject($projectId);
+        return ShopClientResource::collection($clients);
     }
 
-
     /**
-     * Ajouter un nouveau client (store).
+     * Ajouter un nouveau client
      */
     public function store(StoreShopClientRequest $request)
     {
-        $client = ShopClient::create($request->validated());
+        $client = $this->shopClientRepository->create($request->validated());
         return new ShopClientResource($client);
     }
 
     /**
-     * Afficher un client spécifique (show)
+     * Afficher un client spécifique
      */
     public function show($projectId, $id)
     {
-    $client = ShopClient::where('project_id', $projectId)->findOrFail($id);
-    return new ShopClientResource($client);
+        $client = $this->shopClientRepository->findByProject($projectId, $id);
+        return new ShopClientResource($client);
     }
 
     /**
-     * Mettre à jour un client (update)
+     * Mettre à jour un client
      */
     public function update(UpdateShopClientRequest $request, $projectId, $id)
     {
-    $client = ShopClient::where('project_id', $projectId)->findOrFail($id);
-
-    $client->update($request->validated());
-
-    return new ShopClientResource($client);
+        $client = $this->shopClientRepository->update($request->validated(), $projectId, $id);
+        return new ShopClientResource($client);
     }
-
 
     /**
-     * Supprimer un client (destroy)
+     * Soft delete d’un client 
      */
-    public function destroy($projectId, $id)
+    public function destroy($projectId, $id): JsonResponse
     {
-    $client = ShopClient::where('project_id', $projectId)->findOrFail($id);
-    $client->delete();
-    return response()->json(['message' => 'Client supprimé avec succès.']);
+        $this->shopClientRepository->softDelete($projectId, $id);
+        return response()->json([
+            'message' => 'Client supprimé (désactivé) avec succès.',
+        ]);
     }
+
+    /**
+     * Restaurer un client supprimé 
+     */
+    public function restore($projectId, $id): JsonResponse
+    {
+        $client = $this->shopClientRepository->restore($projectId, $id);
+        return response()->json([
+            'message' => 'Client restauré avec succès.',
+            'client' => new ShopClientResource($client),
+        ]);
+    }
+
+    public function checkEmail(Request $request): JsonResponse
+    {
+        $email = $request->input('email');
+        $client = $this->shopClientRepository->findByEmail($email);
+
+        return response()->json([
+            'exists' => (bool) $client,
+            'client' => $client, 
+        ]);
+    }
+
+    public function updateClientShop(Request $request, $id)
+    {
+        try {
+            $validatedData = $request->validate([
+                'nom' => 'nullable|string|max:100',
+                'prenom' => 'nullable|string|max:100',
+                'email' => 'nullable|email|max:150|unique:shop_clients,email,' . $id,
+                'telephone' => 'nullable|string|max:50',
+                'adresse' => 'nullable|string|max:255',
+            ]);
+
+            $client = $this->shopClientRepository->updateById($id, $validatedData);
+
+            if (!$client) {
+                return response()->json(['message' => 'Client introuvable'], 404);
+            }
+
+            return response()->json([
+                'message' => 'Informations du client mises à jour avec succès',
+                'data' => $client
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Erreur lors de la mise à jour : ' . $e->getMessage()], 500);
+        }
+    }
+
 }

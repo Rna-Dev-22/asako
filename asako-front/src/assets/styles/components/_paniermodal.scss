@@ -1,0 +1,37 @@
+.table-numbers-panier {
+
+    td:nth-child(3),
+    td:nth-child(4),
+    td:nth-child(5),
+    td:nth-child(7),
+    th:nth-child(2),
+    td:nth-child(6),
+    td:nth-child(8),
+    th:nth-child(4),
+    th:nth-child(5),
+    th:nth-child(7) {
+        text-align: right !important;
+    }
+
+    td:nth-child(1),
+    td:nth-child(2),
+    th:nth-child(3),
+    th:nth-child(8) {
+        text-align: center !important;
+    }
+
+    th:nth-child(1){
+        text-align:right !important;
+    }
+}
+
+.icon-trash-panier {
+    font-size: 1rem; 
+    cursor: pointer;
+    transition: transform 0.2s ease, color 0.2s ease;
+
+    &:hover {
+        transform: scale(1.2);
+        color: var(--danger-color); 
+    }
+}

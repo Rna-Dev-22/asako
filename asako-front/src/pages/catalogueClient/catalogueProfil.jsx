@@ -1,31 +1,43 @@
 import React, { useEffect, useState } from "react";
 import CataLogueService from "services/catalogueService";
 import { useHistory, useLocation } from "react-router-dom";
-import {Button} from "react-bootstrap";
 import { useCatalogue } from "routes/CatalogueContext";
 import notifyService from "services/notifyService";
+import LaodingProfil from "./profil/LoadingProfil";
+import ProfilClient from "./profil/ProfilClient";
 
 export default function CatalogueProfil() {
     const [profilData, setProfilData] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [isLoadingProfil, setIsLoadingProfil] = useState(false);
 
     const history = useHistory();
     const location = useLocation();
 
     const { catalogueGlobal, setCatalogueGlobal } = useCatalogue();
 
-    const fetchProfil = async () => {
+    const fetchProfilFirst = async () => {
         try {
             let response = await CataLogueService.profil(history.push);
             setProfilData(response.data.user);
             setIsLoading(false);
-
-            console.log("Données du profil stockées:", response.data.user);
         } catch (err) {
             console.error("Erreur fetchProfil:", err);
             setIsLoading(false);
         }
     };
+
+    const fetchProfil = async () => {
+        try {
+            let response = await CataLogueService.profil(history.push);
+            setProfilData(response.data.user);
+            setIsLoadingProfil(false);
+        } catch (err) {
+            console.error("Erreur fetchProfil:", err);
+            setIsLoadingProfil(false);
+        }
+    };
+
 
     useEffect(() => {
         const params = new URLSearchParams(location.search);
@@ -35,23 +47,24 @@ export default function CatalogueProfil() {
             localStorage.setItem("asakoCustomTokenId", tokenFromUrl);
             history.replace('/catalogue-profil');
         } else {
-            fetchProfil();
+            fetchProfilFirst();
         }
 
     }, [location.search, history]);
 
-    if (isLoading) {
-        return <div>Chargement du profil...</div>;
-    }
+    useEffect(() => {
+        if (isLoadingProfil) {
+            fetchProfil();
+        }
+    }, [isLoadingProfil]);
 
-    if (!profilData) {
-        return <div>Impossible de charger les données du profil.</div>;
+    if (isLoading) {
+        return <LaodingProfil/> ;
     }
 
     const handleLogout = async () => {
         try {
-            await CataLogueService.logout(history.push); 
-            setProfilData(null);
+            await CataLogueService.logout(history.push);
             notifyService.success("deconnexion réussie")
 
             if (catalogueGlobal != "") {
@@ -73,18 +86,11 @@ export default function CatalogueProfil() {
     };
 
     return (
-        <div className="alert alert-danger mt-3 mb-4" role="alert">
-            <h1>Profil de l'utilisateur</h1>
-            <h1>Nom: {profilData.last_name}</h1>
-            <h1>Prénom: {profilData.first_name}</h1>
-            <h1>Mail: {profilData.mail}</h1>
-            <Button
-                className="asako-btn asako-btn-primary-reverse d-flex align-items-center justify-content-center btn-connexion"
-                onClick={handleLogout}
-            >
-                <i className="bi bi-person me-2" />
-                <span>Deconnexion</span>
-            </Button>
-        </div>
+        <ProfilClient 
+            profilData={profilData}
+            handleLogout={handleLogout}
+            isLoadingProfil={isLoadingProfil}
+            setIsLoadingProfil={setIsLoadingProfil}
+        />
     )
 }

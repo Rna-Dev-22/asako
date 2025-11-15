@@ -48,7 +48,9 @@ const ClientsCard = ({ client = {}, loadData }) => {
               onClick={navigateToClientDetails}
             >
               <h4>
-                <span className="client-name">{client?.nom ?? ""}</span>
+                <span className="client-name">
+                  {`${client?.nom ?? ""} ${client?.prenom ?? ""}`.trim()}
+                </span>
               </h4>
             </div>
           </Col>

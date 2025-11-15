@@ -56,13 +56,37 @@ const clientsService = {
     return response.data;
   },
 
-  searchClients: async (projectId, search = "") => {
-    const params = search ? { q: search } : {};
+  getOrdersByClient: async (projectId, clientId) => {
     const response = await getAxiosInstance().get(
-      `/v1/projects/${projectId}/shop-clients`,
-      { ...withProjectHeader(projectId), params }
+      `/v1/projects/${projectId}/shop-clients/${clientId}/task-card-orders`,
+      withProjectHeader(projectId)
     );
-    return response.data;
+    return response.data; 
+  },
+
+  checkMailUserExist: async (mail) => {
+    try {
+      const response = await getAxiosInstance().post(`/customer/check-mailUser`, {
+        "mail": mail,
+      });
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  checkMail: async (data) => {
+    const response = await getAxiosInstance().post(
+      `/customer/shop-clients/check-email`, data
+    );
+    return response;
+  },
+
+  updateUserCustomerById: async (IdCustomer, data) => {
+    const response = await getAxiosInstance().post(
+      `/customer/update-info-admin/${IdCustomer}`, data
+    );
+    return response;
   },
 };
 

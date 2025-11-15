@@ -325,10 +325,13 @@ class UserService
             $oldRoleIds = $userBefore->roles->pluck('id')->toArray();
             $newRoleIds = is_array($newData['roles']) ? $newData['roles'] : [];
             
+            $oldRoleIds = array_map('intval', $oldRoleIds);
+            $newRoleIds = array_map('intval', $newRoleIds);
+            
             sort($oldRoleIds);
             sort($newRoleIds);
-            
-            if ($oldRoleIds !== $newRoleIds) {
+           
+            if (json_encode($oldRoleIds) !== json_encode($newRoleIds)) {
                 $oldRoleNames = $userBefore->roles->pluck('name')->join(', ');
                 $newRoleNames = \App\Models\Role::whereIn('id', $newRoleIds)->pluck('name')->join(', ');
                 
