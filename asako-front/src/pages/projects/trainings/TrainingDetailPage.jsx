@@ -12,6 +12,7 @@ import TrainingPaymentModal from './TrainingPaymentModal';
 import PaymentHistoryModal from './PayementHistoryModal';
 
 const TABLE_COLS = 3;
+const TABLE_COLS_APPRENANT = 7;
 const PAGE_SIZE_LIST = 20;
 const PAGE_SIZE_MODAL = 10;
 const LINKED_FETCH_LIMIT = 100000;
@@ -621,11 +622,11 @@ const getPaymentStatus = (student) => {
   const paid = student.total_paid_amount || 0;
 
   if (price <= 0) {
-    return { label: "Non défini", color: "text-secondary", icon: "bi-question-circle " };
+    return { label: "Non défini", color: "text-secondary"};
   }
 
   if (paid >= price) {
-    return { label: "Payé", color: "text-success", icon: "bi-check-circle-fill " };
+    return { label: "Payé", color: "text-success"};
   }
 
   if (paid > 0 && paid < price) {
@@ -633,7 +634,7 @@ const getPaymentStatus = (student) => {
     return { label: `Partiel (${percentage}%)`, color: "text-warning"};
   }
   
-  return { label: "Non payé", color: "text-danger", icon: "bi-x-circle-fill" };
+  return { label: "Non payé", color: "text-danger"};
 };
 
 const getPaymentStatusKey = (student) => {
@@ -654,9 +655,7 @@ const getPaymentStatusKey = (student) => {
 
 const formatCurrency = (amount) => {
   if (amount == null) return 'N/A';
-  return new Intl.NumberFormat('fr-MG', {
-    style: 'currency',
-    currency: 'MGA',
+  return new Intl.NumberFormat('fr-FR', {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(amount);
@@ -917,7 +916,7 @@ const TrainingDetailPage = () => {
                   <th className="col-nom">Nom & Prénom</th>
                   <th className="col-email">E-mail</th>
                   <th className="col-facebook">Facebook (nom + lien)</th>
-                  <th className="col-montant-paye">Montant payé</th>
+                  <th className="col-montant-paye">Montant payé (Ar)</th>
                   <th className="col-paiment">Paiment</th>
                   <th className="col-dernier-paiement">Dernier paiement</th>
                   <th className="col-action">Action</th>
@@ -926,14 +925,14 @@ const TrainingDetailPage = () => {
               <tbody>
                 {(loading || filtering || paging) ? (
                   <tr>
-                    <td colSpan={TABLE_COLS} className="text-center py-4">
+                    <td colSpan={TABLE_COLS_APPRENANT} className="text-center py-4">
                       <Spinner animation="border" size="sm" className="me-2" />
                       {loading ? 'Chargement des apprenants...' : 'Mise à jour de la liste...'}
                     </td>
                   </tr>
                 ) : pageData.length === 0 ? (
                   <tr>
-                    <td colSpan={TABLE_COLS} className="text-center text-muted">
+                    <td colSpan={TABLE_COLS_APPRENANT} className="text-center text-muted">
                       Aucun apprenant lié.
                     </td>
                   </tr>
@@ -1124,12 +1123,12 @@ const TrainingDetailPage = () => {
       />
 
       <TrainingPaymentModal
-      show={showPaymentModal}
-      onClose={() => setShowPaymentModal(false)}
-      trainingId={trainingId}
-      projectId={projectId}
-      onDone={loadAllStudentsLinked}
-    />
+        show={showPaymentModal}
+        onClose={() => setShowPaymentModal(false)}
+        trainingId={trainingId}
+        projectId={projectId}
+        onDone={loadAllStudentsLinked}
+      />
     </div>
   );
 };
