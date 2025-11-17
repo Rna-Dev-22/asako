@@ -1,12 +1,50 @@
-import axios from "axios";
+import getAxiosInstance from "config/axiosConfig";
 
-const BASE_URL = "/api/payments";
+const withProjectHeader = (projectId) =>
+  projectId != null
+    ? { headers: { "X-Project-Id": String(projectId) } }
+    : {};
 
 const paymentService = {
-  async getHistory(studentId, trainingId) {
-    const response = await axios.get(`${BASE_URL}/history/${studentId}/${trainingId}`);
-    return response.data.data;
-  },
+
+    getPaymentHistory: async (studentId, trainingId, projectId) => {
+      const cfg = {
+        ...withProjectHeader(projectId),
+      };
+      const response = await getAxiosInstance().get(
+        `/v1/trainings/payments/history/${studentId}/${trainingId}`,
+        cfg
+      );
+      return response.data.data;
+    },
+  
+
+    recordTrainingPayment: async (trainingId, amount, studentIds, projectId, paymentMethod, paymentNote) => {
+
+      if (!studentIds || studentIds.length === 0) {
+        return; 
+      }
+
+      const today = new Date().toISOString().split('T')[0];
+      
+      const paymentPromises = studentIds.map(studentId => {
+
+        const payload = {
+          student_id: studentId, 
+          training_id: trainingId, 
+          amount: amount,
+          project_id: projectId, 
+          payment_date: today, 
+          payment_method: paymentMethod || null,
+          payment_note: paymentNote || null,
+        };
+
+        return getAxiosInstance().post(`/payments`,payload);
+      });
+
+      const responses = await Promise.all(paymentPromises);
+      return responses.map(res => res.data);
+    },
 };
 
 export default paymentService;

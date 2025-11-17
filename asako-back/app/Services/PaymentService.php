@@ -4,22 +4,43 @@ namespace App\Services;
 
 use App\Models\StudentPayment;
 use App\Repositories\PaymentRepository;
+use App\Repositories\TrainingRepository;
+use Illuminate\Support\Facades\Auth;
 
 class PaymentService
 {
     protected $paymentRepository;
+    protected $trainingRepository;
 
-    public function __construct(PaymentRepository $paymentRepository)
+    public function __construct(PaymentRepository $paymentRepository, TrainingRepository $trainingRepository)
     {
         $this->paymentRepository = $paymentRepository;
+        $this->trainingRepository = $trainingRepository;
     }
 
     /**
      * @param array 
      * @return StudentPayment
      */
-    public function createPayment(array $data): StudentPayment
+    public function createPayment(array $data)
     {
+        $training = $this->trainingRepository->findById($data['training_id']);
+        $trainingCost = $training->prix ?? 0;
+
+        $totalPaid = $this->paymentRepository->getTotalPaid($data['student_id'], $data['training_id']);
+        $reste = $trainingCost - $totalPaid;
+
+        if ($data['amount'] <= 0) {
+            throw new \Exception("Le montant doit être supérieur à zéro.");
+        }
+
+        if ($data['amount'] > $reste) {
+            throw new \Exception("Le montant dépasse le reste à payer ($reste).");
+        }
+
+        $data['recorded_by'] = Auth::id();
+        $data['payment_date'] = now();
+
         return $this->paymentRepository->create($data);
     }
 
@@ -28,9 +49,22 @@ class PaymentService
      * @param int $trainingId
      * @return \Illuminate\Support\Collection
      */
-    public function getPaymentHistory(int $studentId, int $trainingId)
+    public function getPaymentHistory(int $studentId, int $trainingId): array
     {
-        return $this->paymentRepository->getPaymentHistory($studentId, $trainingId);
+        $payments = $this->paymentRepository->getPaymentHistory($studentId, $trainingId);
+        $totalPaid = $this->paymentRepository->getTotalPaid($studentId, $trainingId);
+
+        $training = $this->trainingRepository->findById($trainingId);
+        $trainingCost = $training->prix ?? 0;
+
+        $reste = max($trainingCost - $totalPaid, 0);
+
+        return [
+            'payments' => $payments,
+            'total_paid' => $totalPaid,
+            'training_cost' => $trainingCost,
+            'reste' => $reste,
+        ];
     }
 
     public function getStudentsByPaymentStatus(int $trainingId, string $status, int $perPage = 10)

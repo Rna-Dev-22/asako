@@ -74,42 +74,6 @@ const teamService = {
     return response.data;
   },
 
-  recordTrainingPayment: async (trainingId, amount, studentIds, projectId) => {
-
-    if (!studentIds || studentIds.length === 0) {
-      return; 
-    }
-
-    const today = new Date().toISOString().split('T')[0];
-    
-    const paymentPromises = studentIds.map(studentId => {
-
-      const payload = {
-        student_id: studentId, 
-        training_id: trainingId, 
-        amount: amount,
-        project_id: projectId, 
-        payment_date: today, 
-      };
-
-      return getAxiosInstance().post(`/payments`,payload);
-    });
-
-    const responses = await Promise.all(paymentPromises);
-    return responses.map(res => res.data);
-  },
-
-  getPaymentHistory: async (studentId, trainingId, projectId) => {
-    const cfg = {
-      ...withProjectHeader(projectId),
-    };
-    const response = await getAxiosInstance().get(
-      `/v1/trainings/payments/history/${studentId}/${trainingId}`,
-      cfg
-    );
-    return response.data.data;
-  },
-
   getStudentsFiltered: async (trainingId, page = 1, perPage = 10, projectId, filters = {}) => {
 
       const params = { 
