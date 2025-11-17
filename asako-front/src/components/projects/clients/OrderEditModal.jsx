@@ -7,7 +7,7 @@ import orderService from 'services/orderService';
 import notifyService from 'services/notifyService';
 import '../../../assets/css/projects/orders/OrderEditModal.scss';
 
-const OrderEditModal = ({ show, handleClose, orderData, projectId, loadData }) => {
+const OrderEditModal = ({ show, handleClose, orderData, projectId, onOrderUpdated}) => {
     const isMounted = useRef(false);
 
     const [isLoading, setIsLoading] = useState(false);
@@ -196,15 +196,18 @@ const OrderEditModal = ({ show, handleClose, orderData, projectId, loadData }) =
     };
 
     try {
+        let result = null;
+
         if (orderData?.id) {
-            await orderService.updateTaskCardOrder(projectId, orderData.id, dataToSend);
+            result = await orderService.updateTaskCardOrder(projectId, orderData.id, dataToSend);
         } else {
             dataToSend.task_card_id = orderData.task_card_id;
             dataToSend.task_column_id = orderData.task_column_id;
-            await orderService.createTaskCardOrder(projectId, dataToSend);
+            result = await orderService.createTaskCardOrder(projectId, dataToSend);
         }
 
         if (!isMounted.current) return;
+        const updatedOrder = result.data || result;
 
         const updatedClientName =
             formData.client_name?.trim() !== ""
@@ -217,7 +220,13 @@ const OrderEditModal = ({ show, handleClose, orderData, projectId, loadData }) =
             </div>
         );
 
-        if (typeof loadData === "function") loadData();
+        if (typeof onOrderUpdated === "function") {             
+            onOrderUpdated({ 
+                ...orderData,
+                ...updatedOrder, 
+                client_name: dataToSend.client_name, 
+            });
+        }
 
         handleClose();
         } catch (error) {
