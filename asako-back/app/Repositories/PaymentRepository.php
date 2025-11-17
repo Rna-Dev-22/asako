@@ -23,8 +23,38 @@ class PaymentRepository
     {
         return StudentPayment::where('student_id', $studentId)
             ->where('training_id', $trainingId)
+
+            ->with(['recordedBy' => function ($query) {
+                $query->select('id', 'first_name', 'last_name');
+            }]) 
+            
             ->orderBy('payment_date', 'desc')
-            ->get(['id', 'amount', 'payment_date', 'created_at']);
+            ->get([
+                'id',
+                'amount',
+                'payment_date',
+                'created_at',
+                'payment_method',
+                'payment_note',
+                'recorded_by'
+            ])
+
+            ->map(function ($payment) {
+                $name = $payment->recordedBy 
+                    ? $payment->recordedBy->first_name . ' ' . $payment->recordedBy->last_name 
+                    : 'Utilisateur inconnu';
+
+                $payment->recorded_by_name = $name;
+                unset($payment->recordedBy);               
+                return $payment;
+            });
+    }
+
+    public function getTotalPaid(int $studentId, int $trainingId): float
+    {
+        return StudentPayment::where('student_id', $studentId)
+            ->where('training_id', $trainingId)
+            ->sum('amount');
     }
 
     public function findStudentsByPaymentStatus(int $trainingId, string $status, int $perPage = 10)

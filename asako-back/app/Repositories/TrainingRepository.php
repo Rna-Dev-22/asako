@@ -40,6 +40,11 @@ class TrainingRepository
             ->paginate($perPage);
     }
 
+    public function findById(int $trainingId): Training
+    {
+        return Training::findOrFail($trainingId);
+    }
+    
     public function getTrainingTypes(): Collection
     {
         return TrainingType::all();

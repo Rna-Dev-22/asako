@@ -11,10 +11,14 @@ class StudentPayment extends Model
         'student_id', 
         'training_id', 
         'amount', 
-        'payment_date'];
+        'payment_date',
+        'payment_method',
+        'payment_note',
+        'recorded_by',
+    ];
 
     protected $casts = [
-        'payment_date' => 'date',
+        'payment_date' => 'datetime',
         'amount' => 'decimal:2',
     ];
 
@@ -26,5 +30,10 @@ class StudentPayment extends Model
     public function training()
     {
         return $this->belongsTo(Training::class);
+    }
+
+    public function recordedBy()
+    {
+        return $this->belongsTo(User::class, 'recorded_by');
     }
 }

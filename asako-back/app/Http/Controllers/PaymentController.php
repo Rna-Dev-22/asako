@@ -24,10 +24,12 @@ class PaymentController extends Controller
     {
         try {
             $validatedData = $request->validate([
-                'student_id' => 'required|integer',
-                'training_id' => 'required|integer', 
-                'amount' => 'required|numeric|min:0.01',
-                'payment_date' => 'required|date_format:Y-m-d',
+                'student_id'      => 'required|integer',
+                'training_id'     => 'required|integer',
+                'amount'          => 'required|numeric|min:0.01',
+                'payment_method'  => 'nullable|string|max:50',
+                'payment_note'    => 'nullable|string|max:255',
+                'project_id'      => 'nullable|integer',
             ]);
 
             $payment = $this->paymentService->createPayment($validatedData);
@@ -55,6 +57,7 @@ class PaymentController extends Controller
         try {
             $payments = $this->paymentService->getPaymentHistory($studentId, $trainingId);
 
+            
             return response()->json([
                 'message' => 'Historique des paiements récupéré avec succès',
                 'data' => $payments
@@ -77,8 +80,8 @@ class PaymentController extends Controller
             $result = $this->paymentService->getStudentsByPaymentStatus($trainingId, $status, $perPage);
             
             return response()->json([
-            'training' => $result['training'],
-            'students' => $result['students'],
+                'training' => $result['training'],
+                'students' => $result['students'],
             ], 200);
 
         } catch (\Exception $e) {
