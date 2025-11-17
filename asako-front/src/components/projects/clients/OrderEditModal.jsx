@@ -196,7 +196,7 @@ const OrderEditModal = ({ show, handleClose, orderData, projectId, onOrderUpdate
     };
 
     try {
-        let result;
+        let result = null;
 
         if (orderData?.id) {
             result = await orderService.updateTaskCardOrder(projectId, orderData.id, dataToSend);
