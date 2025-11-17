@@ -258,6 +258,25 @@ const OrderPage = () => {
         }
     };
 
+    const updateOrderInLists = (updatedOrder) => {
+
+        setAllOrders(prevOrders =>
+            prevOrders.map(order =>
+                order.id === updatedOrder.id && order.source === updatedOrder.source
+                    ? { ...order, ...updatedOrder }
+                    : order
+            )
+        );
+
+        setTaskCardOrders(prevOrders =>
+            prevOrders.map(order =>
+                order.id === updatedOrder.id
+                    ? { ...order, ...updatedOrder }
+                    : order
+            )
+        );
+    };
+
     const handleOrderUpdate = async (orderId, data) => {
         try {
             const result = await orderService.updateTaskCardOrder(projectId, orderId, data);
@@ -620,7 +639,7 @@ const OrderPage = () => {
                 handleClose={() => setShowEditModal(false)}
                 orderData={selectedOrderToEdit}
                 projectId={projectId}
-                loadData={fetchTaskCardOrders}
+                onOrderUpdated={updateOrderInLists}
             />
         </>
     );
