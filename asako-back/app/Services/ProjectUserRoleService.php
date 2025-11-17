@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\MemberRole;
 use App\Models\ProjectUserRole;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use App\Repositories\ProjectUserRoleRepository;
 
 class ProjectUserRoleService
@@ -25,18 +24,7 @@ class ProjectUserRoleService
      */
    public function updateProjectUserRoles(array $roles, int $memberId, int $projectId): void
 {
-    try {
         $this->projectUserRoleRepository->updateProjectUserRoles($roles, $memberId, $projectId);
-        Log::info("Rôles mis à jour pour le membre $memberId du projet $projectId.", [
-            'roles' => $roles
-        ]);
-    } catch (\Exception $e) {
-        Log::error("Erreur lors de la mise à jour des rôles du membre $memberId du projet $projectId.", [
-            'exception' => $e,
-            'roles' => $roles
-        ]);
-        throw $e;
-    }
 }
     
     /**
