@@ -38,8 +38,6 @@ const paymentService = {
           payment_method: paymentMethod || null,
           payment_note: paymentNote || null,
         };
-        console.log("URL appelée :", `/payments`);
-        console.log("Payload :", payload);
 
         return getAxiosInstance().post(`/payments`,payload);
       });
