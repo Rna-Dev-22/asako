@@ -7,6 +7,8 @@ import FormText from "components/FormText.jsx";
 import FormMultiSelect from "components/FormMultiSelect.jsx";
 import FormSelect from "components/FormSelect.jsx";
 import { toast } from "react-toastify";
+import moment from "moment";
+import "moment/locale/fr";
 
 const ModifyFormateurModal = ({ member, loadData, optionData }) => {
   const { projectId } = useParams();

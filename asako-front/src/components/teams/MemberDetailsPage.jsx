@@ -4,6 +4,8 @@ import teamService from "services/teamService";
 import { Spinner, Alert, Card, Tabs, Tab, Badge, Image } from "react-bootstrap";
 import "../../assets/css/teams/members-list.scss";
 import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
+import moment from "moment";
+import "moment/locale/fr";
 
 const MemberProfilePage = () => {
   const { projectId, memberId } = useParams();
@@ -102,7 +104,7 @@ const MemberProfilePage = () => {
                 <li className="list-group-item">Téléphone : {member.contact?.phone || "—"}</li>
                 <li className="list-group-item">{member?.start_date && (
                   <p className="start-date">
-                    Début : {new Date(member.start_date).toLocaleDateString("fr-FR")}
+                  {moment(member.start_date).locale("fr").format("LL")}
                   </p>
                 )}</li>
               </ul>
