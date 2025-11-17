@@ -8,8 +8,8 @@ import RemoveMemberModal from "./RemoveMemberModal.jsx";
 import RemoveFormateurModal from "./RemoveFormateurModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import teamService from "services/teamService";
-import moment from "moment";
-import "moment/locale/fr";
+import { formatFrenchDate } from "utils/DateFormatter";
+
 
 
 const MemberCard = ({
@@ -242,13 +242,12 @@ const MemberCard = ({
                 Statut : {isActif ? "Actif" : "Inactif"}
               </p>
 
-                {/* ✅ Ajout ici : affichage de la date de début */}
-    {member?.start_date && (
-      <p className="start-date">
-        <i className="bi bi-calendar-event-fill" />{" "}
-        {moment(member.start_date).locale("fr").format("LL")}
-      </p>
-    )}
+                {member?.start_date && (
+  <p className="start-date">
+    <i className="bi bi-calendar-event-fill" />{" "}
+    {formatFrenchDate(member.start_date)}
+  </p>
+)}
 
               <p className="mail-container">
                 <i className="bi bi-envelope-fill" />{" "}
