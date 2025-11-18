@@ -309,7 +309,7 @@ const ModifyMemberModal = ({
                   error={showError("roles")}
                 />
               </Col>
-              <Col md={isFixe ? 3 : 6}>
+              <Col md={3}>
                 <FormSelect
                   name="profil_id"
                   label="Profil"
@@ -350,7 +350,7 @@ const ModifyMemberModal = ({
                   error={showError("contact.phone")}
                 />
               </Col>
-              <Col md={6}>
+              <Col md={3}>
                 <FormText
                   name="mail"
                   label="Adresse électronique"
@@ -359,6 +359,17 @@ const ModifyMemberModal = ({
                   value={formData.mail}
                   handleChange={handleInputChange}
                   error={showError("contact.mail")}
+                />
+              </Col>
+              <Col md={3}>
+                <FormText
+                  name="start_date"
+                  type="date"
+                  label="Date de début"
+                  classIcon="bi bi-calendar-event"
+                  value={formData.start_date || ""}
+                  handleChange={handleInputChange}
+                  error={showError("start_date")}
                 />
               </Col>
             </Row>
@@ -387,23 +398,7 @@ const ModifyMemberModal = ({
                   error={showError("contact.facebook_link")}
                 />
               </Col>
-              <Col md={6}>
-                <FormText
-                  name="start_date"
-                  type="date"
-                  label="Date de début"
-                  classIcon="bi bi-calendar-event"
-                  value={formData.start_date || ""}
-                  handleChange={handleInputChange}
-                  error={showError("start_date")}
-                />
-
-                <p className="small text-muted mt-1">
-                  {formData.start_date
-                    ? formatFrenchDate(formData.start_date)
-                    : ""}
-                </p>
-              </Col>
+              
             </Row>
             {/* Statut / Email */}
             <Row className="gy-4 mt-2">
