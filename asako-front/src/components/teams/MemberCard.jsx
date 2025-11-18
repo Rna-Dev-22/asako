@@ -61,6 +61,13 @@ const MemberCard = ({
   const [trainingsLoading, setTrainingsLoading] = useState(false);
   const [trainingsError, setTrainingsError] = useState("");
 
+  const handleTrainingClick = (training) => {
+    const trainingId = training.id ?? training.training_id;
+    if (!trainingId) return;
+
+    history.push(`/projects/${projectId}/trainings`);
+  };
+
   useEffect(() => {
     let on = true;
     const fetchTrainings = async () => {
@@ -76,8 +83,8 @@ const MemberCard = ({
         const list = Array.isArray(res?.data)
           ? res.data
           : Array.isArray(res)
-          ? res
-          : [];
+            ? res
+            : [];
         if (on) {
           setTrainerTrainings(list);
         }
@@ -164,7 +171,8 @@ const MemberCard = ({
             !trainingsError &&
             trainerTrainings.length > 0 &&
             trainerTrainings.map((t) => (
-              <Dropdown.Item as="div" key={t.id ?? t.training_id ?? label(t)}>
+              <Dropdown.Item as="div" key={t.id ?? t.training_id ?? label(t)}
+                onClick={() => handleTrainingClick(t)}>
                 <span className="training-pill" title={label(t)}>
                   {label(t)}
                 </span>
@@ -179,9 +187,9 @@ const MemberCard = ({
 
   return (
     <Card className="member-card mb-4">
-      <Card.Body 
-        className="body" 
-        onClick={handleCardClick} 
+      <Card.Body
+        className="body"
+        onClick={handleCardClick}
         style={{ cursor: member?.id ? 'pointer' : 'default' }}
       >
         <div>
