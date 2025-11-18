@@ -305,8 +305,26 @@ const OrderPage = () => {
                         Liste des commandes 
                         <span className="task-link-header-text"> liées aux Tâches</span>
                     </h4>
-
-                    <div className="d-flex flex-wrap gap-3"> 
+                    <div className="search-wrapper">
+                        <i className="bi bi-search search-icon"></i>
+                        <input
+                            type="text"
+                            className="form-control"
+                            placeholder="Rechercher par Référence (CMD-ID) ou Nom..."
+                            value={taskFilters.search}
+                            onChange={(e) => setTaskFilters({ ...taskFilters, search: e.target.value, page: 1 })}
+                        />
+                        {taskFilters.search && (
+                            <button
+                            className="clear-btn"
+                            onClick={() => setTaskFilters({ ...taskFilters, search: '', page: 1 })}
+                            type="button"
+                            >
+                            <i className="bi bi-x clear-icon" />
+                            </button>
+                        )}
+                    </div>   
+                    <div className="d-flex flex-wrap gap-3">
                         <div className="filter-control-minimal">
                             <Form.Select
                                 size="sm"
@@ -341,6 +359,7 @@ const OrderPage = () => {
                     <Table hover responsive className="task-order-table">
                         <thead>
                             <tr>
+                                <th>Référence</th>
                                 <th>Client</th>
                                 <th>Numéro</th>
                                 <th>Date livraison</th>
@@ -366,6 +385,7 @@ const OrderPage = () => {
                             ) : (
                                 paginatedOrders.map((order) => (
                                     <tr key={order.id}>
+                                        <td> CMD-{order.id} </td>
                                         <td>
                                             <OverlayTrigger
                                                 placement="bottom"
