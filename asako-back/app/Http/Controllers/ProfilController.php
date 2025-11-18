@@ -31,7 +31,8 @@ class ProfilController extends ConnectedController
         
         $data = $request->all();
         $profilid = (int) $id;
-        $this->profilService->updateProfil($profilid, $data);
+        $projectId = (int) $id;
+        $this->profilService->updateProfil($profilid,$projectId, $data);
         return response()->json(["Profil mis à jour avec succès"], 200);        
     }
     
