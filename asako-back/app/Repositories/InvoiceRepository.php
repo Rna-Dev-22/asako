@@ -16,7 +16,7 @@ class InvoiceRepository
     public function getAllByProject($projectId, $perPage = 6)
     {
         return $this->model
-            ->with('items') 
+            ->with('items', 'project') 
             ->where('project_id', $projectId)
             ->orderByDesc('date')
             ->paginate($perPage);
@@ -24,7 +24,7 @@ class InvoiceRepository
 
     public function findById($id)
     {
-        return $this->model->with('items')->findOrFail($id); 
+        return $this->model->with('items', 'project')->findOrFail($id); 
     }
 
     public function create(array $data)

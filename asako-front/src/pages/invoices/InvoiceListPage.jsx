@@ -95,7 +95,7 @@ const InvoiceListPage = () => {
     <div className="invoice-page">
       <div className="page-title-header row">
          <div className="page-header">
-          <h1 className="page-title">Liste des factures</h1>
+          <h1 className="page-title">Liste des <span>factures</span></h1>
           <Button 
             className="asako-btn asako-btn-primary-reverse d-flex align-items-center text-nowrap btn-align-tasks" 
             onClick={handleAddInvoice}
@@ -119,7 +119,7 @@ const InvoiceListPage = () => {
                 <th>Client</th>
                 <th>Date</th>
                 <th className="text-center">Statut</th>
-                <th className="text-end">Montant Total(Ar)</th>
+                <th className="text-right">Montant Total(Ar)</th>
                 <th className="text-center action-column">Actions</th>
               </tr>
             </thead>
@@ -155,7 +155,7 @@ const InvoiceListPage = () => {
                     <td className="text-end fw-bold">
                       {formatMGA(invoice.total_amount || 0)}
                     </td>
-                    <td className="text-center actions-cell">
+                    <td className="text-center actions-cell d-flex justify-center">
                       {/* Bouton Détails */}
                       <OverlayTrigger placement="top" overlay={<Tooltip>Détails</Tooltip>}>
                         <button
