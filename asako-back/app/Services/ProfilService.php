@@ -34,8 +34,8 @@ class ProfilService
      * @param  array $data
      * @return void
      */
-    public function updateProfil(int $profilId, array $data) : void {        
-        $this->userRepository->update($data, $profilId);
+    public function updateProfil(int $profilId, int $projectId, array $data) : void {        
+        $this->userRepository->update($data, $profilId, $projectId);
     }
     
 }
