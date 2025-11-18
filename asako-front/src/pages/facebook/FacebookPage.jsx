@@ -20,38 +20,28 @@ const FacebookPage = () => {
   const [pageDetails, setPageDetails] = useState(null);
 
   useEffect(() => {
-    const initFacebookSDK = () => {
-      if (window.FB) {
-        window.FB.init({
-          appId: facebookAppId,
-          cookie: true,
-          xfbml: true,
-          version: "v18.0"
-        });
-        loadSavedPage();
-        return;
-      }
-      window.fbAsyncInit = function () {
-        window.FB.init({
-          appId: facebookAppId,
-          cookie: true,
-          xfbml: true,
-          version: "v18.0"
-        });
-        loadSavedPage();
-      };
-      if (!document.getElementById('facebook-jssdk')) {
-        const script = document.createElement("script");
-        script.id = 'facebook-jssdk';
-        script.src = "https://connect.facebook.net/fr_FR/sdk.js";
-        script.async = true;
-        script.crossOrigin = "anonymous";
-        document.body.appendChild(script);
-      }
+    window.fbAsyncInit = function () {
+      window.FB.init({
+        appId: facebookAppId,
+        cookie: true,
+        xfbml: true,
+        version: "v18.0"
+      });
     };
-    initFacebookSDK();
+
+    if (!window.FB && document.getElementById('facebook-jssdk') === null) {
+      const script = document.createElement("script");
+      script.id = 'facebook-jssdk'; 
+      script.src = "https://connect.facebook.net/fr_FR/sdk.js";
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      document.body.appendChild(script);
+    }
+
+    loadSavedPage();
   }, [projectId]);
 
+  // Charger la page Facebook sauvegardée
   const loadSavedPage = async () => {
     setLoading(true);
     try {
@@ -73,46 +63,30 @@ const FacebookPage = () => {
   };
 
   const fetchPageDetails = (pageId, accessToken) => {
-    const makeRequest = () => {
-      if (!window.FB || !window.FB.api) {
-        console.error("SDK Facebook non chargé");
-        notifyService.warning("SDK Facebook en cours de chargement, veuillez patienter...");
-        return;
-      }
-      window.FB.api(
-        `/${pageId}`,
-        "GET",
-        { 
-          fields: "id,name,picture.width(300).height(300),category,followers_count,unread_message_count,about,link,website,phone,emails,location",
-          access_token: accessToken 
-        },
-        function (response) {
-          if (response && !response.error) {
-            setPageDetails(response);
-          } else {
-            console.error("Erreur lors de la récupération des détails:", response.error);
-            if (response.error && response.error.code === 190) {
-              setError("Votre session Facebook a expiré. Veuillez vous reconnecter."); 
-              setSavedPage(null);
-              setConnected(false);
-              setPages([]);
-              setSelectedPage(null);
-              setPageDetails(null);
-              return;
-            }
-            notifyService.error("Certaines informations de la page n'ont pas pu être chargées");
-          }
-        }
-      );
-    };
-
-    if (window.FB && window.FB.api) {
-      makeRequest();
-    } else {
-      setTimeout(makeRequest, 1000);
+    if (!window.FB) {
+      console.error("SDK Facebook non chargé");
+      return;
     }
+
+    window.FB.api(
+      `/${pageId}`,
+      "GET",
+      { 
+        fields: "id,name,picture,category,followers_count,unread_message_count,about,link,website,phone,emails,location",
+        access_token: accessToken 
+      },
+      function (response) {
+        if (response && !response.error) {
+          setPageDetails(response);
+        } else {
+          console.error("Erreur lors de la récupération des détails:", response.error);
+          notifyService.warning("Certaines informations de la page n'ont pas pu être chargées");
+        }
+      }
+    );
   };
 
+  // Lance le login Facebook
   const handleConnectClick = () => {
     setError("");
     if (!window.FB) {
@@ -153,11 +127,13 @@ const FacebookPage = () => {
     );
   };
 
+  // Sélectionner une page
   const handleSelectPage = (page) => {
     setSelectedPage(page);
     fetchPageDetails(page.id, page.access_token);
   };
 
+  // Sauvegarder la page sélectionnée dans la base de données
   const handleSavePage = async () => {
     if (!selectedPage) {
       notifyService.error("Veuillez sélectionner une page");
