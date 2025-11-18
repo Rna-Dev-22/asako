@@ -1,6 +1,7 @@
 import FormRequired from "components/FormRequired";
 import React from "react";
 import { Col, Form, Row } from "react-bootstrap";
+import { formatPhoneNumberMGA } from "utils/phoneNumberFormatter";
 
 const StepSupplierInformation = ({formData, handleChange, errors}) => {
 
@@ -46,8 +47,8 @@ const StepSupplierInformation = ({formData, handleChange, errors}) => {
                             <Form.Control
                                 type="text"
                                 name="phone"
-                                placeholder="Téléphone"
-                                value={formData.phone}
+                                placeholder="03X XX XXX XX"
+                                value={formatPhoneNumberMGA(formData.phone)}
                                 onChange={handleChange}
                                 isInvalid={!!showError('contact.phone')}
                                 />

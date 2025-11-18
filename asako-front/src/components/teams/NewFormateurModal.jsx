@@ -6,6 +6,7 @@ import FormText from "components/FormText.jsx";
 import FormMultiSelect from "components/FormMultiSelect.jsx";
 import FormSelect from "components/FormSelect.jsx";
 import { toast } from "react-toastify";
+import { formatPhoneNumberMGA } from "utils/phoneNumberFormatter";
 
 const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
     const [show, setShow] = useState(false);
@@ -329,8 +330,8 @@ const NewFormateurModal = ({ projectId, loadData, optionData, onLoad }) => {
                                     name="phone"
                                     label="Téléphone"
                                     classIcon="bi bi-phone-fill"
-                                    placeholder="Téléphone"
-                                    value={formData.phone}
+                                    placeholder="03X XX XXX XX"
+                                    value={formatPhoneNumberMGA(formData.phone)}
                                     handleChange={handleInputChange}
                                     error={showError("contact.phone")}
                                     required

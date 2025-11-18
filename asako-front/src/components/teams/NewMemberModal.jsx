@@ -7,6 +7,7 @@ import FormSelect from "components/FormSelect.jsx";
 import notifyService from "services/notifyService";
 import projectService from "services/projectService"; // ← AJOUT
 import { useHistory } from "react-router-dom";
+import { formatPhoneNumberMGA } from "utils/phoneNumberFormatter";
 
 const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRoute }) => {
     // State pour montrer ou non le modal
@@ -290,7 +291,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                             <Col md={6} className="mb-0">
                                 <FormText
                                     name="phone" label="Téléphone" classIcon="bi bi-phone-fill"
-                                    placeholder="Téléphone" value={formData.phone}
+                                    placeholder="03X XX XXX XX" value={formatPhoneNumberMGA(formData.phone)}
                                     handleChange={handleInputChange} error={showError("contact.phone")}
                                     required
                                 />

@@ -3,6 +3,7 @@ import { Modal, Form, Row, Col, Spinner } from "react-bootstrap";
 import teamService from "services/teamService";
 import FormText from "components/FormText.jsx";
 import FormMultiSelect from "components/FormMultiSelect";
+import { formatPhoneNumberMGA } from "utils/phoneNumberFormatter";
 
 const defaultForm = {
   last_name: '',
@@ -185,8 +186,8 @@ const ModifyStudentModal = ({
                 name="phone"
                 label="Téléphone"
                 classIcon="bi bi-phone-fill"
-                placeholder="+261 3* ** *** **"
-                value={form.phone}
+                placeholder="03X XX XXX XX"
+                value={formatPhoneNumberMGA(form.phone)}
                 handleChange={handleChange}
                 error={showError("phone")}
               />
