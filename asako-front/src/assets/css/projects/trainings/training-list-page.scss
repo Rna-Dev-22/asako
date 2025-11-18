@@ -15,7 +15,8 @@
       display: flex;
       align-items: center;
       flex-shrink: 0;
-      min-width: 0; 
+      min-width: 0;
+
       .formations-total {
         margin-left: 1rem;
         font-size: 1rem;
@@ -24,7 +25,7 @@
     }
   }
 
-  .card-body { 
+  .card-body {
     padding: 1.5rem;
   }
 
@@ -35,11 +36,18 @@
     tr {
       width: inherit;
       transition: background 0.13s;
-      &:nth-child(even) { background: var(--neutral-color); }
-      &:hover td { background: #f2edfc; }
+
+      &:nth-child(even) {
+        background: var(--neutral-color);
+      }
+
+      &:hover td {
+        background: #f2edfc;
+      }
     }
 
-    th, td {
+    th,
+    td {
       overflow: visible;
       vertical-align: middle;
     }
@@ -88,8 +96,8 @@
     .training-nom-three-lines {
       display: -webkit-box;
       -webkit-line-clamp: 3;
-      line-clamp: 3; 
-      -webkit-box-orient: vertical;  
+      line-clamp: 3;
+      -webkit-box-orient: vertical;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: normal;
@@ -149,21 +157,27 @@
     }
 
     @media (max-width: 1400px) {
-      .description, .avantages { 
-        font-size: 14px; 
+
+      .description,
+      .avantages {
+        font-size: 14px;
       }
-      th, td { font-size: 13.5px; }
+
+      th,
+      td {
+        font-size: 13.5px;
+      }
     }
 
     @media (max-width: 1100px) {
-      .nom, 
-      .description, 
-      .avantages, 
-      .type, 
-      .rentre, 
-      .prix 
-      { 
-        font-size: 13px; 
+
+      .nom,
+      .description,
+      .avantages,
+      .type,
+      .rentre,
+      .prix {
+        font-size: 13px;
       }
     }
   }
@@ -189,20 +203,20 @@
   border: none;
   cursor: pointer;
   transition: all 0.2s ease;
-  
+
   &.asako-btn-primary {
     background-color: var(--primary-color);
     color: var(--font-color-light);
-    
+
     &:hover {
       background-color: var(--primary-color-darker);
     }
   }
-  
+
   &.asako-btn-danger {
     background-color: var(--danger-color);
     color: var(--font-color-light);
-    
+
     &:hover {
       background-color: var(--danger-color-darker);
     }
@@ -221,26 +235,26 @@
   border-radius: 5px;
   padding: 0.3rem 1.25rem;
   font-size: 1rem;
-  
+
   &:not(:disabled):hover {
     background: var(--font-color-light);
     border: 1px solid var(--primary-color);
     color: var(--primary-color);
     transition: all 0.5s ease-in-out;
   }
-  
+
   &:disabled {
     opacity: 0.7;
     background-color: var(--primary-color-disabled);
   }
 }
 
-td.description > div,
-td.avantages > div {
+td.description>div,
+td.avantages>div {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-  line-clamp: 3; 
+  line-clamp: 3;
   overflow: hidden;
   text-overflow: ellipsis;
   text-align: left;
@@ -251,8 +265,8 @@ td.avantages > div {
   padding: 0;
 }
 
-td.description > div.show-all,
-td.avantages > div.show-all {
+td.description>div.show-all,
+td.avantages>div.show-all {
   -webkit-line-clamp: unset;
   line-clamp: unset;
   overflow: visible;
@@ -288,7 +302,7 @@ td.avantages p {
   text-decoration: underline;
   outline: none;
   text-align: center;
-  
+
   &:hover {
     color: var(--primary-color);
     text-decoration: none;
@@ -348,7 +362,7 @@ td.avantages p {
   cursor: pointer;
   color: var(--primary-color);
   text-decoration: none;
-  
+
   &:hover {
     text-decoration: underline;
   }
@@ -370,14 +384,15 @@ td.avantages p {
       display: flex;
       align-items: center;
 
-      strong { 
+      strong {
         color: var(--font-color-light);
       }
 
       .formations-total {
         margin-left: 1rem;
 
-        small, strong {
+        small,
+        strong {
           color: var(--font-color-light);
         }
       }
@@ -390,8 +405,18 @@ td.avantages p {
     }
   }
 
-  .modal-body.form { 
-    padding: 18px 24px; 
+  .modal-body.form {
+    padding: 18px 24px;
+  }
+
+  label {
+    display: block;
+    margin-top: 16px;
+    font-weight: 500;
+  }
+
+  .form-label {
+    margin-top: 16px !important;
   }
 }
 
@@ -419,8 +444,8 @@ td.avantages p {
   line-height: 1.2;
 }
 
-.richtext--micro p { 
-  margin: 0.2rem 0; 
+.richtext--micro p {
+  margin: 0.2rem 0;
 }
 
 .richtext--micro ol,
@@ -429,8 +454,8 @@ td.avantages p {
   margin: 0.2rem 0 0.3rem;
 }
 
-.richtext--micro li { 
-  margin: 0.08rem 0; 
+.richtext--micro li {
+  margin: 0.08rem 0;
 }
 
 .table-responsive-training {
@@ -443,6 +468,7 @@ td.avantages p {
   &::-webkit-scrollbar {
     height: 8px;
   }
+
   &::-webkit-scrollbar-thumb {
     background-color: var(--primary-color);
     border-radius: 4px;
@@ -456,9 +482,9 @@ td.avantages p {
 }
 
 .btn-history {
-  width: 45px !important; 
-  height: 35px !important; 
-  border-radius: 6px !important; 
+  width: 45px !important;
+  height: 35px !important;
+  border-radius: 6px !important;
   padding: 0 !important;
   display: flex;
   align-items: center;
