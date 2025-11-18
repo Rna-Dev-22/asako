@@ -1,0 +1,297 @@
+$facebook-blue: rgb(24, 119, 242);
+$light-facebook-blue: rgb(231, 243, 255);
+$primary-main: rgb(13, 110, 253);
+$light-gray-bg: rgb(248, 249, 250);
+$border-light: rgb(222, 226, 230);
+$text-secondary: rgb(108, 117, 125);
+$text-dark: rgb(33, 37, 41);
+$stat-followers-start: rgb(102, 126, 234);
+$stat-followers-end: rgb(118, 75, 162);
+
+.facebook-page-container {
+  margin-top: 1rem;
+  padding: 0 1rem;
+
+  .facebook-dashboard-card {
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+
+    .facebook-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 1rem;
+      flex-shrink: 0;
+
+      .header-icon-wrapper {
+        width: 35px;
+        height: 35px;
+        background-color: $light-facebook-blue;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 0.75rem;
+
+        i {
+          font-size: 1.2rem;
+          color: $facebook-blue;
+        }
+      }
+
+      .btn-action {
+        font-size: 0.8rem;
+        padding: 0.35rem 0.75rem;
+      }
+    }
+
+    .facebook-body {
+      flex: 1;
+      overflow: hidden;
+
+      .left-column-content,
+      .right-column-content {
+        height: calc(82vh - 60px);
+        overflow-y: auto;
+        padding: 1.25rem;
+
+        &::-webkit-scrollbar {
+          width: 6px;
+        }
+
+        &::-webkit-scrollbar-track {
+          background: $light-gray-bg;
+        }
+
+        &::-webkit-scrollbar-thumb {
+          background: $text-secondary;
+          border-radius: 3px;
+
+          &:hover {
+            background: $text-dark;
+          }
+        }
+      }
+
+      .left-column-content {
+        .profile-section {
+          margin-bottom: 1.25rem;
+
+          .profile-img-wrapper {
+            display: inline-block;
+            margin-bottom: 0.75rem;
+
+            .profile-img {
+              width: 190px;
+              height: 190px;
+              object-fit: cover;
+              border: 3px solid white;
+              border-radius: 50%;
+              box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            }
+          }
+
+          .profile-name {
+            font-size: 1.7rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+          }
+
+          .category-badge {
+            font-size: 0.9rem;
+          }
+        }
+
+        .stats-section {
+          margin-bottom: 1.25rem;
+
+          .stat-card {
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            padding: 0.75rem;
+            text-align: center;
+            color: white;
+
+            &.stat-card-followers {
+              background: linear-gradient(135deg, $stat-followers-start 0%, $stat-followers-end 100%);
+            }
+
+            &.stat-card-inbox {
+              background: linear-gradient(
+                135deg, 
+                rgb(50, 196, 141) 0%, 
+                rgb(31, 173, 109) 100%
+              );
+            }
+
+            .stat-icon {
+              font-size: 1.5rem;
+              margin-bottom: 0.35rem;
+            }
+
+            .stat-value {
+              font-size: 1.5em;
+              font-weight: bold;
+              margin-bottom: 0.15rem;
+            }
+
+            .stat-label {
+              font-size: 0.7rem;
+              opacity: 0.9;
+            }
+          }
+        }
+
+        .quick-actions {
+          .view-fb-btn {
+            font-size: 0.85rem;
+            padding: 0.5rem;
+          }
+        }
+      }
+
+      .right-column-content {
+        .info-header {
+          margin-bottom: 1.25rem;
+
+          .info-title {
+            text-transform: uppercase;
+            color: $text-secondary;
+            font-weight: bold;
+            font-size: 0.9rem;
+            letter-spacing: 1.2px;
+            margin-bottom: 0.5rem;
+          }
+
+          .info-separator {
+            width: 50px;
+            height: 2px;
+            background-color: $primary-main;
+          }
+        }
+
+        .info-list {
+          .info-item {
+            background-color: $light-gray-bg;
+            border-radius: 6px;
+            padding: 0.75rem;
+            margin-bottom: 0.75rem;
+
+            .info-icon-wrapper {
+              width: 32px;
+              height: 32px;
+              background-color: rgb(227, 230, 234);
+              border-radius: 6px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              margin-right: 0.75rem;
+              flex-shrink: 0;
+
+              i {
+                font-size: 1rem;
+                color: rgb(73, 80, 87);
+              }
+            }
+
+            .info-label {
+              font-size: 0.72rem;
+              color: $text-secondary;
+              font-weight: 600;
+              margin-bottom: 0.25rem;
+            }
+
+            .info-value {
+              font-size: 0.88rem;
+              color: $text-dark;
+              line-height: 1.4;
+            }
+
+            .info-link {
+              font-size: 0.88rem;
+              color: $primary-main;
+              text-decoration: none;
+              font-weight: 500;
+
+              &:hover {
+                text-decoration: underline;
+              }
+
+              i {
+                font-size: 0.75rem;
+              }
+            }
+          }
+        }
+
+        .actions-section {
+          margin-top: 1.25rem;
+          padding-top: 1.25rem;
+          border-top: 1px solid $border-light;
+
+          .actions-title {
+            text-transform: uppercase;
+            color: $text-secondary;
+            font-weight: bold;
+            font-size: 0.9rem;
+            letter-spacing: 1.2px;
+            margin-bottom: 0.75rem;
+          }
+
+          .action-btn {
+            font-size: 0.75rem;
+            padding: 0.35rem 0.75rem;
+          }
+        }
+      }
+
+      .loading-container {
+        min-height: 400px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem;
+
+        .loading-spinner {
+          width: 2.75rem;
+          height: 2.75rem;
+        }
+      }
+    }
+  }
+
+  .connect-card {
+    .connect-icon {
+      font-size: 4rem;
+      color: $facebook-blue;
+    }
+  }
+
+  .facebook-check-icon {
+    font-size: 1.5rem;
+  }
+
+  .facebook-page-list-item {
+    cursor: pointer;
+  }
+}
+
+// Responsive
+@media (max-width: 991.98px) {
+  .facebook-page-container {
+    .facebook-dashboard-card {
+      max-height: none;
+
+      .facebook-body {
+        .left-column-content,
+        .right-column-content {
+          height: auto;
+          max-height: none;
+        }
+      }
+    }
+  }
+}
