@@ -36,6 +36,7 @@ use App\Http\Controllers\OrderCustomController;
 use App\Http\Controllers\UserCustomController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
+ use App\Http\Controllers\FacebookPageController;
 
 /*
 |--------------------------------------------------------------------------
@@ -58,6 +59,9 @@ Route::middleware('auth:api')->prefix('v1/projects/{project}')->group(function (
     Route::get('task-card-orders/by-card/{taskCardId}', [TaskCardOrderController::class, 'showByTaskCardId']);
     Route::delete('task-card-orders/{taskCardId}', [TaskCardOrderController::class, 'destroy']); 
     Route::get('/orders', [OrderCustomController::class, 'index']);
+    Route::post('facebook/pages', [FacebookPageController::class, 'store']);
+    Route::get('facebook/page', [FacebookPageController::class, 'show']);
+    Route::delete('facebook/page', [FacebookPageController::class, 'destroy']);
 });
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
