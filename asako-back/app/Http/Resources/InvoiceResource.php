@@ -18,6 +18,8 @@ class InvoiceResource extends JsonResource
             'paid_amount' => (float) $this->paid_amount,
             'remaining_amount' => (float) $this->remaining_amount,
             'notes' => $this->notes,
+            'signatory_name' => $this->signatory_name,
+            'signatory_position' => $this->signatory_position,
             'items' => InvoiceItemResource::collection($this->whenLoaded('items')),
             'created_at' => $this->created_at ? $this->created_at->toISOString() : null,
             'updated_at' => $this->updated_at ? $this->updated_at->toISOString() : null,

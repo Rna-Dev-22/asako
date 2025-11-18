@@ -43,6 +43,7 @@ const ParametreRemuneration = () => {
         projectService.getClientConnectedProject()
       ])
         .then(([project, remunerationType, ordersResult, membersResult, cashingResult, result]) => {
+          
           setProjectName(project.name);
 
           setRemunerationTypeId(
@@ -56,9 +57,16 @@ const ParametreRemuneration = () => {
             ordersnumber: ordersResult,
             totalcaissing: cashingResult?.total_profit ?? 0,
           });
-          const filtered = result.projects.find(p => p.id === Number(projectId)) || {};
-          setFilteredProject(filtered);
-          setthisproject(filtered);
+          
+          const projectFromList = result.projects.find(p => p.id === Number(projectId)) || {};
+          const completeProjectData = { 
+              ...projectFromList,
+              ...project          
+          };
+
+          setFilteredProject(completeProjectData);
+          setthisproject(completeProjectData);
+
         })
         .catch(() => {
           setError("Erreur lors de la récupération du projet ou du type de rémunération.");
@@ -88,9 +96,8 @@ const ParametreRemuneration = () => {
   
   const updateProject = (updatedProject) => {
     setthisproject(prev => ({ ...prev, ...updatedProject }));
-    setFilteredProject({ ...thisproject, ...updatedProject });
+    setFilteredProject(prev =>({ ...prev, ...updatedProject }));
   };
-
   return (
     <div className="row">
       <div className="col-12">
@@ -135,18 +142,26 @@ const ParametreRemuneration = () => {
                   <span>Nom :</span>{" "}
                   <span className="text-purple-valeur">{filteredProject.name}</span>
                 </h4>
+                  {Object.keys(thisproject).length > 0 && (
                     <ModifyProjectModal 
                       data={thisproject} 
                       update={updateProject}
                     />
+                  )}
               </div>
             </Card.Header>
             <Card.Body>
               <h6>
-                Type de projet : <span className="text-purple-valeur">{filteredProject.project_type || 'N/A'}</span>
+                Type de projet : <span className="text-purple-valeur">{filteredProject.project_type || 'Non renseigné'}</span>
               </h6>
-              <h6><span>Description :</span></h6>
-              <div dangerouslySetInnerHTML={{ __html: filteredProject.description }} />
+              <h6 className="mt-3">NIF : <span className="text-purple-normal">{filteredProject.nif || 'Non renseigné'}</span></h6>
+              <h6>STAT : <span className="text-purple-normal">{filteredProject.stat || 'Non renseigné'}</span></h6>
+              <h6>RCS : <span className="text-purple-normal">{filteredProject.rcs || 'Non renseigné'}</span></h6>
+              <h6>Adresse : <span className="text-purple-normal">{filteredProject.adress || 'Non renseigné'}</span></h6>
+              <h6>Numéro de Téléphone: <span className="text-purple-normal">{filteredProject.phone_number || 'Non renseigné'}</span></h6>
+              <h6>Email: <span className="text-purple-normal">{filteredProject.email || 'Non renseigné'}</span></h6>
+              <h6 className="mt-3"><span>Description du projet:</span></h6>
+              <div className="ml-2" dangerouslySetInnerHTML={{ __html: filteredProject.description }} />
             </Card.Body>
           </Card>
           )}

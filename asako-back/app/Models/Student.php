@@ -31,6 +31,11 @@ class Student extends Model
         return $this->belongsTo(Project::class);
     }
 
+    public function payments()
+    {
+        return $this->hasMany(StudentPayment::class);
+    }
+
     public function trainings()
     {
       return $this->belongsToMany(Training::class, 'student_training', 'student_id', 'training_id')

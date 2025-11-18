@@ -165,15 +165,8 @@ const InfoCardModal = ({
           }
       })
       .catch(console.error);
-
-    loadMembersNotInCard();
-    loadAttachments();
-    loadComments();
-    loadResponsibleMembers(1, '');
-    setPage(1);
-    setSearchValue('');
-    loadResponsiblesTotal();
   }, [showInfo, projectId, taskColumnId, taskCardId]);
+
 
   // Pagination et recherche responsables
   useEffect(() => {

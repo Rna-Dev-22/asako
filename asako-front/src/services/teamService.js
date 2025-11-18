@@ -74,7 +74,25 @@ const teamService = {
     return response.data;
   },
 
-  // ------- TRAININGS (scopé projet) -------
+  getStudentsFiltered: async (trainingId, page = 1, perPage = 10, projectId, filters = {}) => {
+
+      const params = { 
+          page, 
+          per_page: perPage,
+          ...(projectId != null ? { project_id: projectId } : {}),
+          ...filters, 
+      };    
+      const cfg = {
+          ...withProjectHeader(projectId),
+          params: params,
+      };
+      const response = await getAxiosInstance().get(
+          `/v1/trainings/${trainingId}/students/payment-status`,
+          cfg
+      );
+      return response.data;
+  },
+
   createTraining: async (data, projectId) => {
     const payload = {
       ...data,
@@ -332,7 +350,6 @@ const teamService = {
       }
     );
   },
-
 };
 
 export default teamService;

@@ -204,14 +204,29 @@ const InvoiceDetailPage = () => {
               <h5 className="section-title mb-3">Historique</h5>
               <div className="small text-muted">
                 <p>
-                  <strong>Créée le :</strong><br />
+                  <strong>Créée le : </strong>
                   {changeDateFormat(invoice.created_at, "LL")}
                 </p>
                 <p>
-                  <strong>Modifiée le :</strong><br />
+                  <strong>Modifiée le : </strong>
                   {changeDateFormat(invoice.updated_at, "LL")}
                 </p>
               </div>
+              {(invoice.signatory_name || invoice.signatory_position) && (
+                <div className="mb-4">
+                  <h5 className="section-title mb-3">Signataire</h5>
+                    <div className="small text-muted">
+                      <p>
+                        <strong>Nom : </strong>
+                          {invoice.signatory_name || "Non renseigné"}
+                      </p>
+                      <p>
+                        <strong>Poste : </strong>
+                        {invoice.signatory_position || "Non renseigné"}
+                      </p>
+                    </div>
+                </div>
+              )}
             </Card.Body>
           </Card>
         </Col>
