@@ -8,11 +8,11 @@ use Illuminate\Support\Facades\Auth;
 
 class FacebookPageController extends Controller
 {
-    protected $repository;
+    protected $facebookPageRepository;
 
-    public function __construct(FacebookPageRepository $repository)
+    public function __construct(FacebookPageRepository $facebookPageRepository)
     {
-        $this->repository = $repository;
+        $this->facebookPageRepository = $facebookPageRepository;
     }
 
     public function store(Request $request)
@@ -25,9 +25,9 @@ class FacebookPageController extends Controller
 
         $userId = Auth::id();
         
-        $this->repository->deleteByUser($userId);
+        $this->facebookPageRepository->deleteByUser($userId);
         
-        $page = $this->repository->store([
+        $page = $this->facebookPageRepository->store([
             'user_id' => $userId,
             'page_id' => $validated['page_id'],
             'page_name' => $validated['page_name'],
@@ -43,7 +43,7 @@ class FacebookPageController extends Controller
     public function show()
     {
         $userId = Auth::id();
-        $page = $this->repository->getByUser($userId);
+        $page = $this->facebookPageRepository->getByUser($userId);
         
         if (!$page) {
             return response()->json([
@@ -59,7 +59,7 @@ class FacebookPageController extends Controller
     public function destroy()
     {
         $userId = Auth::id();
-        $deleted = $this->repository->deleteByUser($userId);
+        $deleted = $this->facebookPageRepository->deleteByUser($userId);
         
         return response()->json([
             'message' => 'Page déconnectée avec succès',
