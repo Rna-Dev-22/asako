@@ -26,10 +26,30 @@ class TaskCardOrderRepository
 
         if (!empty($filters['search'])) {
             $search = $filters['search'];
-            $query->where(function ($q) use ($search) {
+
+            $idSearch = null;
+            if (preg_match('/^CMD-(\d+)$/i', $search, $matches)) {
+                $idSearch = $matches[1];
+            }
+
+            $query->where(function ($q) use ($search, $idSearch) {
                 $q->where('client_name', 'like', "%{$search}%")
                   ->orWhere('product_type', 'like', "%{$search}%")
-                  ->orWhere('delivery_location', 'like', "%{$search}%");
+                  ->orWhere('delivery_location', 'like', "%{$search}%")
+                  ->orWhere('price', 'like', "%{$search}%")
+                  ->orWhere('quantite', 'like', "%{$search}%");
+
+                if ($idSearch) {
+                    $q->orWhere('id', $idSearch);
+                }
+                
+                $q->orWhereHas('taskCard', function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%");
+                })
+
+                ->orWhereHas('taskColumn', function ($q) use ($search) {
+                    $q->where('title', 'like', "%{$search}%");
+                });
             });
         }
 
