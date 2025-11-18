@@ -8,6 +8,9 @@ import RemoveMemberModal from "./RemoveMemberModal.jsx";
 import RemoveFormateurModal from "./RemoveFormateurModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import teamService from "services/teamService";
+import { formatFrenchDate } from "utils/DateFormatter";
+
+
 
 const MemberCard = ({
   member = {},
@@ -22,7 +25,6 @@ const MemberCard = ({
   const { userInfo } = useProfil();
   const { projectId } = useParams();
   const history = useHistory();
-
   const isMe =
     String(member?.id ?? "") ===
     String(userInfo?.id ?? userInfo?.user_id ?? userInfo?.user?.id ?? "");
@@ -240,6 +242,13 @@ const MemberCard = ({
                 Statut : {isActif ? "Actif" : "Inactif"}
               </p>
 
+                {member?.start_date && (
+  <p className="start-date">
+    <i className="bi bi-calendar-event-fill" />{" "}
+    {formatFrenchDate(member.start_date)}
+  </p>
+)}
+
               <p className="mail-container">
                 <i className="bi bi-envelope-fill" />{" "}
                 {member?.mail || "Non renseigné"}
@@ -303,5 +312,4 @@ const MemberCard = ({
     </Card>
   );
 };
-
 export default React.memo(MemberCard);

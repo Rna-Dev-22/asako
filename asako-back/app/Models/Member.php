@@ -14,7 +14,7 @@ class Member extends Model
     public $timestamps = false;
 
     public $fillable = [
-        'name', 'contact', 'project_id', 'deleted_at'
+        'name', 'contact', 'project_id', 'deleted_at','start_date'
     ];
 
     public $casts = [

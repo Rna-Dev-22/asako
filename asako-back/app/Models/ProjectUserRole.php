@@ -12,13 +12,14 @@ class ProjectUserRole extends Model
     protected $table = 'project_user_roles';
     public $timestamps = false;
 
-    protected $fillable = ['user_id', 'project_id', 'role_id', 'status'];
+    protected $fillable = ['user_id', 'project_id', 'role_id', 'status','start_date'];
 
     protected $casts = [
         'user_id'    => 'int',
         'project_id' => 'int',
         'role_id'    => 'int',
         'status'     => 'int',
+        'start_date' => 'datetime',
         'deleted_at' => 'datetime',
     ];
 
@@ -56,4 +57,5 @@ class ProjectUserRole extends Model
     {
         return $this->status === 0;
     }
+    
 }

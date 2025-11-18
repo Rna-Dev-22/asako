@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import teamService from "services/teamService";
-import { Spinner, Alert, Card, Tabs, Tab, Badge, Image} from "react-bootstrap";
+import { Spinner, Alert, Card, Tabs, Tab, Badge, Image } from "react-bootstrap";
 import "../../assets/css/teams/members-list.scss";
 import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
+import { formatFrenchDate } from "utils/DateFormatter";
+
 
 const MemberProfilePage = () => {
   const { projectId, memberId } = useParams();
   const [member, setMember] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const history= useHistory();
+  const history = useHistory();
 
   useEffect(() => {
     const fetchMember = async () => {
@@ -59,12 +61,12 @@ const MemberProfilePage = () => {
   return (
     <div className="container-fluid">
       <div className="d-flex justify-content-end mb-3">
-        <button 
-            type="submit" 
-            className="asako-btn-primary asako-btn"
-            onClick={() => history.push(`/projects/${projectId}/teams/members`)}
+        <button
+          type="submit"
+          className="asako-btn-primary asako-btn"
+          onClick={() => history.push(`/projects/${projectId}/teams/members`)}
         >
-            <i className="bi bi-arrow-left"></i> Tous les membres
+          <i className="bi bi-arrow-left"></i> Tous les membres
         </button>
       </div>
       <Card className="shadow-lg border-0 rounded-4">
@@ -95,11 +97,16 @@ const MemberProfilePage = () => {
 
         <Card.Body>
           <Tabs defaultActiveKey="infos" className="mb-3" justify>
-            
+
             <Tab eventKey="infos" title="Informations">
               <ul className="list-group list-group-flush">
                 <li className="list-group-item">Email : {member.mail}</li>
                 <li className="list-group-item">Téléphone : {member.contact?.phone || "—"}</li>
+                <li className="list-group-item">{member?.start_date && (
+                  <p className="start-date">
+                      Date de début: {formatFrenchDate(member.start_date)}
+                  </p>
+                )}</li>
               </ul>
             </Tab>
 
