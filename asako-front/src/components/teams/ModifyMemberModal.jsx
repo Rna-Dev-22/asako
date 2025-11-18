@@ -398,23 +398,7 @@ const ModifyMemberModal = ({
                   error={showError("contact.facebook_link")}
                 />
               </Col>
-              <Col md={6}>
-                <FormText
-                  name="start_date"
-                  type="date"
-                  label="Date de début"
-                  classIcon="bi bi-calendar-event"
-                  value={formData.start_date || ""}
-                  handleChange={handleInputChange}
-                  error={showError("start_date")}
-                />
-
-                <p className="small text-muted mt-1">
-                  {formData.start_date
-                    ? formatFrenchDate(formData.start_date)
-                    : ""}
-                </p>
-              </Col>
+              
             </Row>
             {/* Statut / Email */}
             <Row className="gy-4 mt-2">
