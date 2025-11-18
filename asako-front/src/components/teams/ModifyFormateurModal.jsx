@@ -9,6 +9,7 @@ import FormSelect from "components/FormSelect.jsx";
 import { toast } from "react-toastify";
 import moment from "moment";
 import "moment/locale/fr";
+import { formatPhoneNumberMGA } from "utils/phoneNumberFormatter";
 
 const ModifyFormateurModal = ({ member, loadData, optionData }) => {
   const { projectId } = useParams();
@@ -267,8 +268,8 @@ const ModifyFormateurModal = ({ member, loadData, optionData }) => {
                   name="phone"
                   label="Téléphone"
                   classIcon="bi bi-phone-fill"
-                  placeholder="Téléphone"
-                  value={formData.phone}
+                  placeholder="03X XX XXX XX"
+                  value={formatPhoneNumberMGA(formData.phone)}
                   handleChange={handleInputChange}
                   error={showError("contact.phone")}
                 />

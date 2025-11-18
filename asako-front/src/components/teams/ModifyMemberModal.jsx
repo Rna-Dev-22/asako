@@ -10,6 +10,7 @@ import projectService from "services/projectService";
 import notifyService from "services/notifyService";
 import salaireFixeApi from "services/salaireFixeService";
 import { formatFrenchDate } from "utils/DateFormatter";
+import { formatPhoneNumberMGA } from "utils/phoneNumberFormatter";
 
 const ModifyMemberModal = ({
   member,
@@ -344,8 +345,8 @@ const ModifyMemberModal = ({
                   name="phone"
                   label="Téléphone"
                   classIcon="bi bi-phone-fill"
-                  placeholder="Téléphone"
-                  value={formData.phone}
+                  placeholder="03X XX XXX XX"
+                  value={formatPhoneNumberMGA(formData.phone)}
                   handleChange={handleInputChange}
                   error={showError("contact.phone")}
                 />
