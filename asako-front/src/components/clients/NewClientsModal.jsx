@@ -3,6 +3,7 @@ import { Modal, Form, Row, Col, Spinner } from "react-bootstrap";
 import FormText from "components/FormText.jsx";
 import clientsService from "services/clientsService";
 import notifyService from "services/notifyService";
+import { formatPhoneNumberMGA } from "utils/phoneNumberFormatter";
 
 const NewClientsModal = ({ projectId, loadData, onLoad, clientToEdit = null }) => {
   const [show, setShow] = useState(false);
@@ -152,8 +153,8 @@ const NewClientsModal = ({ projectId, loadData, onLoad, clientToEdit = null }) =
                   name="telephone"
                   label="Téléphone"
                   classIcon="bi bi-phone-fill"
-                  placeholder="Téléphone"
-                  value={formData.telephone}
+                  placeholder="03X XX XXX XX"
+                  value={formatPhoneNumberMGA(formData.telephone)}
                   handleChange={handleInputChange}
                   error={showError("telephone")}
                 />

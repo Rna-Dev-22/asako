@@ -2,6 +2,7 @@ import ValidationError from "errors/ValidationError";
 import React, { useState } from "react";
 import { Form, Spinner } from "react-bootstrap";
 import offerService from "services/offerService";
+import { formatPhoneNumberMGA } from "utils/phoneNumberFormatter";
 
 const UserInfoForm = ({submit, offerId, sended}) => {
     const [formData, setFormData] = useState({mail: '', phone: '', adress: '', first_name: '', last_name:''})
@@ -94,8 +95,8 @@ const UserInfoForm = ({submit, offerId, sended}) => {
                     </Form.Label>
                     <Form.Control
                     autoFocus
-                    placeholder="Votre téléphone"
-                    value={formData.phone}
+                    placeholder="03X XX XXX XX"
+                    value={formatPhoneNumberMGA(formData.phone)}
                     onChange={e => setFormData({...formData, phone: e.target.value})}
                     isInvalid={!!showError('phone')}
                     />

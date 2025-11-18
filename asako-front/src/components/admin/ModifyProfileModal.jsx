@@ -3,6 +3,7 @@ import { Modal, Form, Row, Col, Spinner } from 'react-bootstrap';
 import FormText from 'components/FormText.jsx';
 import profilService from 'services/profilService';
 import 'assets/css/admin/modify-profile-modal.scss';
+import { formatPhoneNumberMGA } from 'utils/phoneNumberFormatter';
 
 const ModifyProfileModal = ({ show, onHide, user }) => {
   const [formData, setFormData] = useState({
@@ -47,17 +48,11 @@ const ModifyProfileModal = ({ show, onHide, user }) => {
     setErrors({});
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    // Autoriser uniquement les chiffres, les espaces et le signe "+"
-    const phonePattern = /^[\d+\s]+$/;
     const validationErrors = {};
 
     // Vérification format email
     if (!emailPattern.test(formData.mail)) {
       validationErrors.mail = ['Veuillez saisir une adresse email valide.'];
-    }
-    // Vérification format téléphone (seuls chiffres, espaces et "+")
-    if (!phonePattern.test(formData.phone)) {
-      validationErrors.phone = ['Veuillez saisir un numéro de téléphone valide.'];
     }
     // Si on a trouvé au moins une erreur, on les affiche et on arrête la soumission
     if (Object.keys(validationErrors).length > 0) {
@@ -147,8 +142,8 @@ const ModifyProfileModal = ({ show, onHide, user }) => {
                 name="phone"
                 label="Téléphone"
                 classIcon="bi bi-phone-fill"
-                placeholder="Téléphone"
-                value={formData.phone}
+                placeholder="03X XX XXX XX"
+                value={formatPhoneNumberMGA(formData.phone)}
                 handleChange={handleInputChange}
                 error={showError('phone')}
               />

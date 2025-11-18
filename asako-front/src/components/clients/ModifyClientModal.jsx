@@ -6,6 +6,7 @@ import { useParams } from "react-router-dom";
 import notifyService from "services/notifyService";
 import CataLogueService from "services/catalogueService";
 import clientService from "services/clientService";
+import { formatPhoneNumberMGA } from "utils/phoneNumberFormatter";
 
 const ModifyClientModal = ({ client, loadData }) => {
   const { projectId } = useParams();
@@ -181,8 +182,8 @@ const ModifyClientModal = ({ client, loadData }) => {
                   name="telephone"
                   label="Téléphone"
                   classIcon="bi bi-phone-fill"
-                  placeholder="Téléphone"
-                  value={formData.telephone}
+                  placeholder="03X XX XXX XX"
+                  value={formatPhoneNumberMGA(formData.telephone)}
                   handleChange={handleInputChange}
                   error={showError("telephone")}
                 />
