@@ -16,6 +16,7 @@ class TaskCardOrderRequest extends FormRequest
         return [
             'task_card_id'   => 'required|exists:task_cards,id',
             'task_column_id' => 'required|exists:task_columns,id',
+            'is_paid' => 'sometimes|boolean',
         ];
     }
 }
