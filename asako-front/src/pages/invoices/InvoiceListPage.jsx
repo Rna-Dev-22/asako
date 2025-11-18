@@ -95,7 +95,7 @@ const InvoiceListPage = () => {
     <div className="invoice-page">
       <div className="page-title-header row">
          <div className="page-header">
-          <h1 className="page-title">Liste des factures</h1>
+          <h1 className="page-title">Liste des <span>factures</span></h1>
           <Button 
             className="asako-btn asako-btn-primary-reverse d-flex align-items-center text-nowrap btn-align-tasks" 
             onClick={handleAddInvoice}
