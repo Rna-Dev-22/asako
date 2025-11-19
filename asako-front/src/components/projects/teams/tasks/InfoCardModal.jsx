@@ -687,7 +687,7 @@ const InfoCardModal = ({
                             <td className="px-3 py-2">
                               <div className="d-flex gap-2">
                                 <button
-                                  className="btn btn-sm btn-primary btn-action-xs"
+                                  className="asako-btn-icon asako-btn-primary"
                                   onClick={() => {
                                     setEditingResponsible(m);
                                     setNewPoint(m.point ?? 0);
@@ -699,7 +699,7 @@ const InfoCardModal = ({
                                   <i className="bi bi-pencil" />
                                 </button>
                                 <button
-                                  className="btn btn-sm btn-danger btn-action-xs"
+                                  className="asako-btn-icon asako-btn-danger"
                                   onClick={() => confirmDeleteResponsible(m.user_id, m.task_column_id)}
                                   title="Supprimer"
                                 >
