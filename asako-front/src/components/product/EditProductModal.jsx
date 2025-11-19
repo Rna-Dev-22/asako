@@ -287,11 +287,11 @@ const handleFileChange = (e) => {
                         </div>
                         <div className="row">
                             <div className="col mb-2">
-                                <Form.Label>Prix d'achat <FormRequired /></Form.Label>
+                                <Form.Label>Prix d'achat (Ar)<FormRequired /></Form.Label>
                                 <Form.Control placeholder="Prix d'achat" name="prix_achat" max={99999999} value={form.prix_achat} type="number" min={0} step="any" onChange={handleChange} required />
                             </div>
                             <div className="col mb-2">
-                                <Form.Label>Prix de vente <FormRequired /></Form.Label>
+                                <Form.Label>Prix de vente (Ar)<FormRequired /></Form.Label>
                                 <Form.Control placeholder="Prix de vente" name="prix_vente" type="number" max={99999999} min={0} step="any" value={form.prix_vente} onChange={handleChange} required />
                             </div>
                         </div>
