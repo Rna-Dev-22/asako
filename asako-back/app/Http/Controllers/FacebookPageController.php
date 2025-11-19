@@ -44,13 +44,7 @@ class FacebookPageController extends Controller
     {
         $userId = Auth::id();
         $page = $this->facebookPageRepository->getByUser($userId);
-        
-        if (!$page) {
-            return response()->json([
-                'message' => 'Aucune page trouvée'
-            ], 404);
-        }
-        
+    
         return response()->json([
             'data' => $page
         ]);

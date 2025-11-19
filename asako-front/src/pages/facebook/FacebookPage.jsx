@@ -83,7 +83,7 @@ const FacebookPage = () => {
         `/${pageId}`,
         "GET",
         { 
-          fields: "id,name,picture,category,followers_count,unread_message_count,about,link,website,phone,emails,location",
+          fields: "id,name,picture.width(300).height(300),category,followers_count,unread_message_count,about,link,website,phone,emails,location",
           access_token: accessToken 
         },
         function (response) {
@@ -117,7 +117,7 @@ const FacebookPage = () => {
           setConnected(true);
           fetchUserPages(response.authResponse.accessToken);
         } else {
-          setError("Connexion à Facebook annulée ou échouée.");
+          setError("Connexion à Facebook annulée.");
         }
       },
       {
