@@ -248,7 +248,23 @@ class TaskService {
     public function getAllTaskColumnWithTheirCardsByProject(int $projectId) : array {
         $columns = $this->taskColumnService->getTaskColumnGlobalInfoByProject($projectId);
         $sortedColumns = $columns->map(function ($column) {
-            $column['cards'] = collect($column['cards'])->sortBy('position')->values()->all();
+
+            $cardsArray = collect($column['cards']);
+            
+            if ($cardsArray->isNotEmpty()) {
+                $cardIds = $cardsArray->pluck('id')->all();
+                $eloquentCards = TaskCard::whereIn('id', $cardIds)
+                    ->with('responsibles')
+                    ->get()
+                    ->keyBy('id');
+                $cardsWithResponsibles = $cardsArray->map(function ($card) use ($eloquentCards) {
+                return $eloquentCards->get($card['id']) ? $eloquentCards->get($card['id'])->toArray() : $card;
+            });
+            $column['cards'] = $cardsWithResponsibles->sortBy('position')->values()->all();
+
+            } else {
+                $column['cards'] = [];
+            }
             return $column;
         });
 
@@ -354,22 +370,30 @@ class TaskService {
         );
     }    
       
-    public function getProjectRemunerationsPaginated(
-    $projectId,
-    $perPage = 5,
-    $page = 1,
-    $filters = [],
-    $year = null,
-    $month = null
-    ) {
+    public function getProjectRemunerationsPaginated($projectId, $perPage = 5, $page = 1, $filters = [], $year = null, $month = null) 
+    {
         return $this->taskCardResponsibleRepository->getRemunerationsByProjectPaginated(
             $projectId, $perPage, $page, $filters, $year, $month
         );
     }
 
-        public function getRemunerationFilterOptions($projectId)
-        {
-            return $this->taskCardResponsibleRepository->getRemunerationFilterOptions($projectId);
-        }
-        
+    public function getRemunerationFilterOptions($projectId)
+    {
+        return $this->taskCardResponsibleRepository->getRemunerationFilterOptions($projectId);
+    }
+
+    public function getTaskColumnsWithCardsAndResponsibles(int $projectId): array
+    {
+        $columns = $this->taskColumnService->getTaskColumnGlobalInfoByProject($projectId);
+
+        $columnsWithCards = $columns->map(function($col) {
+            $col['cards'] = collect($col['cards'])->map(function($card) {
+                $card['responsibles'] = $card->responsibleMembers ?? [];
+                return $card;
+            })->sortBy('position')->values()->all();
+            return $col;
+        });
+
+        return $columnsWithCards->sortBy('position')->values()->all();
+    }       
 }

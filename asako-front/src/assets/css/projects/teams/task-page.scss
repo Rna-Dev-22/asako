@@ -985,3 +985,71 @@
 .btn-icon-spacer {
     margin-right: 0.6rem; 
 }
+
+.filter-sidebar {
+    position: fixed;
+    top: 0; 
+    right: -300px;
+    width: 300px;
+    height: 100vh; 
+    background: white; 
+    z-index: 1050;
+    padding: 20px;
+    overflow-y: auto;
+    transition: right 0.3s ease-out;
+
+    &.open {
+        right: 0;
+    }
+    
+    .filter-sidebar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        
+        h3 {
+            margin: 0;
+            font-size: 1.25rem;
+        }
+        
+        .btn-close-filter {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            opacity: 0.7;
+            &:hover {
+                opacity: 1;
+            }
+        }
+    }
+    
+    .filter-group {
+        margin-bottom: 15px;
+        .form-check {
+            margin-bottom: 5px;
+        }
+    }
+}
+.filter-btn{
+  height: 40px;
+}
+
+.responsible-list-scroll {
+    max-height: 150px;
+    overflow-y: auto;
+    border: 1px solid (var(--font-color)); 
+    padding: 5px;
+    border-radius: 4px;
+
+    .form-check {
+        padding-left: 0;
+    }
+}
+
+.btn-link {
+    text-decoration: none; 
+    &:hover {
+        text-decoration: underline;
+    }
+}
