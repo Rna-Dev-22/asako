@@ -2,11 +2,24 @@ import React, { useEffect, useState, useCallback } from "react";
 import TaskColumn from "components/projects/teams/tasks/TaskColumn";
 import { Form } from "react-bootstrap";
 import taskService from "services/taskService";
+import teamService from "services/teamService"; 
 import { useParams, useLocation, useHistory } from "react-router-dom";
 import { useTask } from "contexts/TaskContext.jsx";
 import TaskColumnLoader from "components/projects/teams/tasks/TaskColumnLoader";
 import InfoCardModal from "components/projects/teams/tasks/InfoCardModal";
 import "../../../assets/css/projects/teams/task-page.scss";
+
+const initialFilterCriteria = {
+    keyword: "",
+    members: [],
+    cardStatus: {
+        markedAsComplete: false,
+        notMarkedAsComplete: false,
+    },
+    responsibleIds: [],
+    dueDate: null,
+    labels: [],
+};
 
 const TaskPage = () => {
     const { projectId } = useParams();
@@ -16,12 +29,20 @@ const TaskPage = () => {
     const [tasks, setTasks] = useState([]);
     const [showInput, setShowInput] = useState(false);
     const [titleForm, setTitleForm] = useState("");
-    const [onInitLoad, setonInitLoad] = useState(true);
+   const [onInitLoad, setOnInitLoad] = useState(true);
     const [cardToOpen, setCardToOpen] = useState(null);
     const [showInfoModal, setShowInfoModal] = useState(false);
     const [search, setSearch] = useState("");
+    const [columns, setLocalColumns] = useState([]);
+    const [responsibles, setResponsibles] = useState([]);
+    const [filterCriteria, setFilterCriteria] = useState(initialFilterCriteria);
+    const [showFilterSidebar, setShowFilterSidebar] = useState(false); 
+
 
     const handleToggleInputList = () => setShowInput(!showInput);
+    const handleUpdateFilter = (key, value) => {
+        setFilterCriteria(prev => ({ ...prev, [key]: value }));
+    };
 
     const handleSubmit = (event) => {
         event.preventDefault();
@@ -50,16 +71,49 @@ const TaskPage = () => {
     // Chargement des tâches et colonnes
     useEffect(() => {
         taskService.getTasks(projectId)
-            .then(result => setTasks(result))
-            .catch(error => console.error(error));
+            .then(result => {
+                if (result.length > 0 && (result[0].cards || result[0].taskCards) && (result[0].cards || result[0].taskCards).length > 0) {
+                    const card = (result[0].cards || result[0].taskCards)[0];
+                }            
+                setTasks(result);
+            })
+            .catch(error => console.error(error))
+            .finally(() => setOnInitLoad(false));
     }, [projectId]);
 
     useEffect(() => {
-        taskService.getTaskColumnByProject(projectId)
-            .then(result => setColumns(result))
-            .catch(error => console.error(error))
-            .finally(() => setonInitLoad(false));
-    }, [projectId, tasks, setColumns]);
+        const fetchColumns = async () => {
+            try {
+                const rawCols = await taskService.getTaskColumnByProject(projectId);
+
+                if (rawCols.length > 0) {
+                    const firstColumn = rawCols[0];
+                    const cards = firstColumn.task_cards || firstColumn.taskCards;
+                }
+                const cols = rawCols.map(col => ({
+                    ...col,
+                    taskCards: col.task_cards || col.taskCards || [],
+                }));
+                setLocalColumns(cols);
+                setColumns(cols);
+            } catch (error) {
+                console.error("Erreur récupération colonnes :", error);
+            }
+        };
+        fetchColumns();
+    }, [projectId, setColumns]);
+
+    useEffect(() => {
+        const fetchResponsibles = async () => {
+            try {
+                const members = await teamService.getMembersByProjectId(projectId);
+                setResponsibles(members);
+            } catch (error) {
+                console.error("Erreur chargement responsables :", error);
+            }
+        };
+        fetchResponsibles();
+    }, [projectId]);
 
     // Détection du hash pour ouvrir InfoCardModal
     useEffect(() => {
@@ -195,135 +249,220 @@ const TaskPage = () => {
         history.push(`/projects/${projectId}/teams/members`);
     };
 
-    // Render
+    const filterCards = useCallback((cards) => {
+        const { keyword, cardStatus, labels, responsibleIds } = filterCriteria;
+        const isResponsibleFilterActive = responsibleIds.length > 0;
+
+        const filtered = cards.filter(card => {
+
+            const cardResponsibles = Array.isArray(card.responsibles) ? card.responsibles : []; 
+            const cardResponsiblesIds = cardResponsibles.map(r => r.id);
+
+            if (keyword && !card.name.toLowerCase().includes(keyword.toLowerCase())) {
+                return false;
+            }
+
+            if (isResponsibleFilterActive) {
+
+                const matchesResponsible = cardResponsibles.some(r => responsibleIds.includes(r.id));
+
+                if (!matchesResponsible) {
+                    console.log(`❌ Carte: ${card.id} (${card.name}) | Responsables de la carte: ${cardResponsiblesIds} | Rejetée par filtre Responsable.`);
+                    return false;
+                } else {
+                    console.log(`✅ Carte: ${card.id} (${card.name}) | Responsables de la carte: ${cardResponsiblesIds} | Acceptée par filtre Responsable.`);
+                }
+            }
+
+            if (cardStatus.markedAsComplete && !cardStatus.notMarkedAsComplete && card.done !== 1) return false;
+            if (cardStatus.notMarkedAsComplete && !cardStatus.markedAsComplete && card.done !== 0) return false;
+
+            if (labels.length > 0) {
+                const cardLabels = Array.isArray(card.labels) ? card.labels : [];
+                if (!cardLabels.some(labelId => labels.includes(labelId))) return false;
+            }
+
+            return true;
+        });
+        return filtered;
+
+    }, [filterCriteria]);
+
     return (
-        <>
-            <div className="row page-title-header">
-                <div className="col-12 d-flex justify-content-between align-items-center">
-                    <div className="page-header">
-                        <h1>Tâches</h1>
+        <div className="task-page-wrapper">
+            <div className={`filter-sidebar ${showFilterSidebar ? 'open' : ''}`}>
+                <div className="filter-sidebar-header">
+                    <h3>Filtrer par...</h3>
+                    <button
+                        className="btn-close-filter"
+                        onClick={() => setShowFilterSidebar(false)}
+                    >
+                        <i className="bi bi-x-lg"></i>
+                    </button>
+                </div>
+                <hr />
+                <div className="filter-group">
+                    <h5>Responsables :</h5>
+                    <select
+                        multiple
+                        className="form-select form-select-sm"
+                        value={filterCriteria.responsibleIds}
+                        onChange={(e) => {
+                            const selected = Array.from(e.target.selectedOptions, opt => Number(opt.value));                          
+                            handleUpdateFilter("responsibleIds", selected);
+                        }}
+                    >
+                        {responsibles.map(r => (
+                            <option key={r.id} value={r.id}>
+                                {r.first_name} {r.last_name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div className="filter-group">
+                    <h5>Statut :</h5>
+                    <Form.Check
+                        type="checkbox"
+                        label="Terminée"
+                        checked={filterCriteria.cardStatus.markedAsComplete}
+                        onChange={(e) =>
+                            handleUpdateFilter("cardStatus", {
+                                ...filterCriteria.cardStatus,
+                                markedAsComplete: e.target.checked
+                            })
+                        }
+                    />
+                    <Form.Check
+                        type="checkbox"
+                        label="Non terminée"
+                        checked={filterCriteria.cardStatus.notMarkedAsComplete}
+                        onChange={(e) =>
+                            handleUpdateFilter("cardStatus", {
+                                ...filterCriteria.cardStatus,
+                                notMarkedAsComplete: e.target.checked
+                            })
+                        }
+                    />
+                </div>
+                <hr />
+                <button
+                    className="btn btn-sm btn-link text-danger"
+                    onClick={() => setFilterCriteria(initialFilterCriteria)}
+                >
+                    Effacer les filtres
+                </button>
+            </div>
 
-                        <div className="search-wrapper">
-                            <i className="bi bi-search search-icon"></i>
-                            <input
-                                type="text"
-                                className="form-control"
-                                placeholder="Rechercher par nom de tache"
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                            />
-                            {search && (
+            <div className={`task-main-content ${showFilterSidebar ? 'shifted' : ''}`}>
+                <div className="row page-title-header">
+                    <div className="col-12 d-flex justify-content-between align-items-center">
+                        <div className="page-header">
+                            <h1>Tâches</h1>
+                            <div className="search-and-filter-wrapper d-flex align-items-center">
+                                <div className="search-wrapper me-2">
+                                    <i className="bi bi-search search-icon"></i>
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        placeholder="Rechercher une tâche"
+                                        value={filterCriteria.keyword}
+                                        onChange={(e) => handleUpdateFilter("keyword", e.target.value)}
+                                    />
+                                    {filterCriteria.keyword && (
+                                        <button
+                                            className="clear-btn"
+                                            onClick={() => handleUpdateFilter("keyword", "")}
+                                        >
+                                            <i className="bi bi-x" />
+                                        </button>
+                                    )}
+                                </div>
                                 <button
-                                className="clear-btn"
-                                onClick={() => setSearch("")}
-                                type="button"
+                                    className="btn btn-outline-secondary"
+                                    onClick={() => setShowFilterSidebar(true)}
                                 >
-                                <i className="bi bi-x clear-icon" />
+                                    <i className="bi bi-funnel"></i> Filter
                                 </button>
-                            )}
-                        </div>   
+                            </div>
 
-                        <div className="d-flex buttons-space">
-                            <button
-                                className="asako-btn-primary-reverse"
-                                onClick={() => history.push(`/projects/${projectId}/teams/members`)}
-                            >
-                                Voir membre
-                            </button>
-                            <button
-                                className="asako-btn asako-btn-primary"
-                                onClick={() => history.push(`/projects/${projectId}/orders`)}
-                            >
-                                <i className="bi bi-box-seam-fill btn-icon-spacer"></i> Voir les commandes
-                            </button>
+                            <div className="d-flex buttons-space">
+                                <button
+                                    className="asako-btn-primary-reverse"
+                                    onClick={() => history.push(`/projects/${projectId}/teams/members`)}
+                                >
+                                    Voir membres
+                                </button>
+
+                                <button
+                                    className="asako-btn asako-btn-primary"
+                                    onClick={() => history.push(`/projects/${projectId}/orders`)}
+                                >
+                                    <i className="bi bi-box-seam-fill btn-icon-spacer"></i> Voir commandes
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div className="task-container">
-                {onInitLoad &&
-                    <>
-                        <TaskColumnLoader cardNumber={3} />
-                        <TaskColumnLoader cardNumber={7} />
-                        <TaskColumnLoader cardNumber={2} />
-                        <TaskColumnLoader cardNumber={5} />
-                    </>
-                }
 
-            {tasks.map((task, index) => {
-                const lowerCaseSearch = search.trim().toLowerCase();
-                const searchIsActive = lowerCaseSearch !== "";
-                let filteredCards = task.cards; 
-                
-                if (searchIsActive) {                   
-                    filteredCards = task.cards.filter(card =>
-                        card.name && String(card.name).toLowerCase().includes(lowerCaseSearch)
-                    );
-                }
-
-                if (searchIsActive && filteredCards.length === 0) {
-                    return null; 
-                }
-
-                const filteredTask = {
-                    ...task,
-                    cards: filteredCards
-                };
- 
-                return (
-                    <TaskColumn
-                        key={task.id}
-                        columnIndex={index}
-                        column={filteredTask}
-                        checkCard={handleCheckCard}
-                        moveCard={handleMoveCard}
-                        moveColumn={handleMoveColumn}
-                        updateColumnTitle={handleUpdateColumnTitle}
-                        addNewCard={handleAddCard}
-                        removeCard={handleRemoveCard}
-                        updateCard={handleUpdateCard}
-                        removed={handleRemoveColumn}
-                    />
-                );
-            })
-            .filter(Boolean)
-            }              
-
-                {showInput ?
-                    <div className="add-column-task-input task-column">
-                        <div className="header">
-                            <Form onSubmit={handleSubmit}>
-                                <Form.Control
-                                    placeholder="Saisissez le titre de la colonne"
-                                    value={titleForm}
-                                    onChange={(event) => setTitleForm(event.target.value)}
+                <div className="task-container">
+                    {onInitLoad ? (
+                        <>
+                            <TaskColumnLoader cardNumber={3} />
+                            <TaskColumnLoader cardNumber={5} />
+                            <TaskColumnLoader cardNumber={2} />
+                        </>
+                    ) : (
+                        tasks.map((column, index) => {
+                            const filteredCards = filterCards(column.taskCards || column.cards || []);
+                            return (
+                                <TaskColumn
+                                    key={column.id}
+                                    columnIndex={index}
+                                    column={{ ...column, cards: filteredCards }} 
                                 />
-                                <button className="asako-btn asako-btn-primary">Ajouter une liste</button>
-                                <button type="button" className="asako-btn-icon asako-btn-secondary" onClick={handleToggleInputList}>
-                                    <i className="bi bi-x-lg"></i>
-                                </button>
-                            </Form>
+                            );
+                        })
+                    )}
+
+                    {showInput ? (
+                        <div className="add-column-task-input task-column">
+                            <div className="header">
+                                <Form onSubmit={handleSubmit}>
+                                    <Form.Control
+                                        placeholder="Titre de la colonne"
+                                        value={titleForm}
+                                        onChange={(e) => setTitleForm(e.target.value)}
+                                    />
+                                    <button className="asako-btn asako-btn-primary">Ajouter</button>
+                                    <button
+                                        type="button"
+                                        className="asako-btn-icon asako-btn-secondary"
+                                        onClick={handleToggleInputList}
+                                    >
+                                        <i className="bi bi-x-lg"></i>
+                                    </button>
+                                </Form>
+                            </div>
                         </div>
-                    </div>
-                    :
-                    <div className="add-column-task" onClick={handleToggleInputList}>
-                        <span className="icon"><i className="bi bi-plus-lg"></i></span>
-                        <span> Ajouter une liste</span>
-                    </div>
-                }
+                    ) : (
+                        <div className="add-column-task" onClick={handleToggleInputList}>
+                            <span className="icon"><i className="bi bi-plus-lg"></i></span>
+                            <span> Ajouter une liste</span>
+                        </div>
+                    )}
+                </div>
             </div>
 
-            {/* InfoCardModal */}
             {cardToOpen && showInfoModal && (
                 <InfoCardModal
                     card={cardToOpen}
                     showInfo={showInfoModal}
                     close={handleCloseModal}
-                    update={handleUpdateCardFromModal}
-                    fromOrderList={true}
+                    update={(updated) => setCardToOpen(updated)}
+                    fromOrderList
                 />
             )}
-        </>
+        </div>
     );
 };
 
