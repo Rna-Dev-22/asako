@@ -65,25 +65,15 @@ const ModifyClientModal = ({ client, loadData }) => {
     setErrors({});
 
     try {
-      if(client.email!=formData.email){
-      const cheCkmailclient = await clientsService.checkMail({
-        "email": formData.email
-      });
-      if (cheCkmailclient.data.exists) {
-        notifyService.error("Cet mail est deja utilisé par un autre utilisateur")
-        return;
-      }}
-
-
       const UserForClient = await clientsService.checkMailUserExist(client.email);
-      let UserId=null;
-      if(UserForClient.data.exists){
+      let UserId = null;
+      if (UserForClient.data.exists) {
         const UserForMofid = await clientsService.checkMailUserExist(formData.email);
-        if(UserForMofid.data.exists && (UserForMofid.data.user.mail != formData.email)){
-        notifyService.error("Cet mail est deja utilisé par un autre utilisateur");
-        return
+        if (UserForMofid.data.exists && (UserForMofid.data.user.mail != UserForClient.data.user.mail)) {
+          notifyService.error("Cette adresse email est déjà associée à un autre utilisateur");
+          return
         }
-        UserId=UserForClient.data.user.id;
+        UserId = UserForClient.data.user.id;
         await clientsService.updateUserCustomerById(UserId,
           {
             "first_name": formData.prenom,
@@ -93,6 +83,16 @@ const ModifyClientModal = ({ client, loadData }) => {
             "adresse": formData.adresse
           }
         )
+      }
+      if (client.email != formData.email) {
+        const cheCkmailclient = await clientsService.checkMail({
+          "email": formData.email
+        });
+        if (cheCkmailclient.data.exists) {
+
+          notifyService.error("Cette adresse email est déjà associée à un autre utilisateur.")
+          return;
+        }
       }
       await clientsService.updateClient(formData, client.id, projectId);
 
