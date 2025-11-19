@@ -152,15 +152,15 @@ const InvoiceDetailPage = () => {
                   <tbody>
                     <tr>
                       <td>Montant Total :</td>
-                      <td className="text-right fw-bold">{formatMGA(invoice.total_amount)} AR</td>
+                      <td className="text-right fw-bold">{formatMGA(invoice.total_amount)} Ar</td>
                     </tr>
                     <tr>
                       <td className="text-success">Montant Payé :</td>
-                      <td className="text-right text-success fw-bold">{formatMGA(invoice.paid_amount)} AR</td>
+                      <td className="text-right text-success fw-bold">{formatMGA(invoice.paid_amount)} Ar</td>
                     </tr>
                     <tr>
                       <td className="text-danger fw-bold border-top">Reste à Payer :</td>
-                      <td className="text-right text-danger fw-bold border-top">{formatMGA(invoice.remaining_amount)} AR</td>
+                      <td className="text-right text-danger fw-bold border-top">{formatMGA(invoice.remaining_amount)} Ar</td>
                     </tr>
                   </tbody>
                 </Table>
