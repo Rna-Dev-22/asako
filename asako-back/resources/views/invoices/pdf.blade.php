@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Facture {{ $invoice->reference }}</title>
+    <title>Facture-{{ $invoice->project->name }}-{{ $invoice->client_name}}-{{ $invoice->reference }}</title>
     <style>
         * { margin:0; padding:0; box-sizing:border-box; }
         body { font-family: 'DejaVu Sans', sans-serif; font-size: 11px; color: black; line-height: 1.4; padding: 30px; }
@@ -42,12 +42,14 @@
             <td class="column-left">
                 <div class="company-logo">Rna <span style="font-weight: normal;">dev</span></div>
                 <div class="company-info">
-                    <p>NIF : {{ $invoice->project->nif ?? 'Non renseigné' }}</p>
-                    <p>STAT : {{ $invoice->project->stat ?? 'Non renseigné' }}</p>
-                    <p>RCS : {{ $invoice->project->rcs ?? 'Non renseigné' }}</p>
-                    <p>Adresse : {{ $invoice->project->adress ?? 'Non renseigné' }}</p>
-                    <p>Téléphone : {{ $invoice->project->phone_number ?? 'Non renseigné' }}</p>
-                    <p>Email : {{ $invoice->project->email ?? 'Non renseigné' }}</p>
+                    @if ($invoice->project->nif || $invoice->project->stat || $invoice->project->rcs === !null)
+                    <p>NIF : {{ $invoice->project->nif }} </p>
+                    <p>STAT : {{ $invoice->project->stat }}</p>
+                    <p>RCS : {{ $invoice->project->rcs }}</p>
+                    @endif
+                    <p>Adresse : {{ $invoice->project->adress ?? ' ' }}</p>
+                    <p>Téléphone : {{ $invoice->project->phone_number ?? ' ' }}</p>
+                    <p>Email : {{ $invoice->project->email ?? ' ' }}</p>
                 </div>
             </td>
             <td class="column-right">
