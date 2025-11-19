@@ -67,7 +67,7 @@ const MemberCard = ({
     const trainingId = training.id ?? training.training_id;
     if (!trainingId) return;
 
-    history.push(`/projects/${projectId}/trainings`);
+    history.push(`/projects/${projectId}/trainings/${training.id}`);
   };
 
   useEffect(() => {
