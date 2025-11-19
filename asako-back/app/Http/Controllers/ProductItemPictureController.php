@@ -7,11 +7,11 @@ use App\Repositories\ProductItemPictureRepository;
 
 class ProductItemPictureController extends Controller
 {
-    protected $ProductItemPictureRepository;
+    protected $productItemPictureRepository;
 
-    public function __construct(ProductItemPictureRepository $ProductItemPictureRepository)
+    public function __construct(productItemPictureRepository $productItemPictureRepository)
     {
-        $this->ProductItemPictureRepository = $ProductItemPictureRepository;
+        $this->productItemPictureRepository = $productItemPictureRepository;
     }
 
     public function upload(Request $request, $id)
@@ -20,7 +20,7 @@ class ProductItemPictureController extends Controller
             'picture' => 'required|file|image|max:2048',
         ]);
 
-        $product = $this->ProductItemPictureRepository->upload($id, $request->file('picture'));
+        $product = $this->productItemPictureRepository->upload($id, $request->file('picture'));
         return response()->json([
             'message' => 'Image uploadée avec succès',
             'product' => $product,
@@ -29,7 +29,7 @@ class ProductItemPictureController extends Controller
 
     public function destroy($id)
     {
-        $product = $this->ProductItemPictureRepository->delete($id);
+        $product = $this->productItemPictureRepository->delete($id);
         return response()->json([
             'message' => 'Image supprimée avec succès',
             'product' => $product,
