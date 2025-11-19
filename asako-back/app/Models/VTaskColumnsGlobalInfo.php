@@ -13,4 +13,9 @@ class VTaskColumnsGlobalInfo extends Model
     public $casts = [
         'cards' => 'array'
     ];
+
+    public function taskCards()
+    {
+        return $this->hasMany(TaskCard::class, 'task_column_id', 'id');
+    }
 }
