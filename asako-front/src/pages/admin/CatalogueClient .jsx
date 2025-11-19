@@ -53,6 +53,7 @@ const Catalogue = () => {
                 idProjet={project.id}
                 catalogueName={project.catalogue_name}
                 projectName={project.name}
+                show_oos={project.show_oos}
             />
         );
 };

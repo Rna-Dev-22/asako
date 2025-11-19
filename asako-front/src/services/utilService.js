@@ -73,8 +73,15 @@ const utilService = {
     pluralizeInt : (number, word) => {
         if (!number) return word;
         return number > 1 ? `${word}s` : word;
+    },
+
+    filterByMinValue: (array, columnName, minValue = 0) => {
+        if (!Array.isArray(array)) return [];
+        return array.filter(item => {
+            const value = Number(item[columnName] ?? 0);
+            return value >= minValue;
+        });
     }
-    
 }
 
 export default utilService;
