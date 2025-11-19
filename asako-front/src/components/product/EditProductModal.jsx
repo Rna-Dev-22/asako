@@ -8,6 +8,7 @@ import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import PriceAlertModal from "./PriceAlertModal";
 import FormRequired from "components/FormRequired";
+import utilService from "services/utilService";
 
 export default function EditProductModal({ show, onHide, product, onSuccess, projectId }) {
     const [showAlert, setShowAlert] = useState(false);
@@ -27,12 +28,32 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
     const textareaRef = useRef(null);
     const [nomTypeProduit, setNomTypeProduit] = useState("");
 
+    const [selectedFile, setSelectedFile] = useState(null); 
+    const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
+    const fileInputRef = useRef(null);
+    const [urlImage, setUrlImage] = useState("");
+    const [existingImage, setExistingImage] = useState(false);
+
 
     useEffect(() => {
         if (show) {
             fetchProducts();
+            setExistingImage(product.picture);
+            setSelectedFile(null);
+            setSelectedFile(null);
+            setImagePreviewUrl(null);
         }
-    }, [show, projectId]);
+    }, [show, projectId,product]);
+
+    useEffect(() => {
+        if(product.picture){
+        utilService.getFile(product.picture)
+        .then(result => {
+            setUrlImage(result);
+        })
+        .catch(error => console.error(error));
+        }
+    }, [product.picture]);
 
     const fetchProducts = async () => {
         try {
@@ -86,6 +107,11 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
             notifyService.error("La désignation est obligatoire");
             return;
         }
+        if (!imagePreviewUrl) {
+            setError("L'image est obligatoire");
+            notifyService.error("L'image est obligatoire");
+            return;
+        }
         if (parseFloat(form.prix_achat) > parseFloat(form.prix_vente)) {
             setShowAlert(true);
             return;
@@ -93,7 +119,6 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
             await handleConfirmSubmit(e);
         }
     };
-
 
     const handleConfirmSubmit = async (e) => {
         e.preventDefault();
@@ -105,7 +130,14 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
             if (payload.tva !== "") payload.tva = parseFloat(payload.tva);
             if (payload.nombre !== "") payload.nombre = parseInt(payload.nombre, 10);
             if (payload.type_produit !== "") payload.type_produit = parseInt(payload.type_produit, 10);
-            await productService.updateProductItems(product.id, payload);
+            const CurentProductItem = await productService.updateProductItems(product.id, payload);
+            if(imagePreviewUrl){
+                const idProductItem=CurentProductItem.id;
+                const formData = new FormData();
+                formData.append("picture", selectedFile);
+                const doPincture = await productService.updatePinctureProductItem(idProductItem,formData
+                )
+            }
             notifyService.success("produit modifié avec succès");
             onSuccess();
         } catch (err) {
@@ -125,6 +157,21 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
         }
     };
 
+const handleFileChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            setSelectedFile(file);
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                setImagePreviewUrl(event.target.result); 
+            };
+            reader.readAsDataURL(file); 
+            
+        } else {
+            setSelectedFile(null);
+            setImagePreviewUrl(null);
+        }
+    };
 
     const quillModule = {
         toolbar: [
@@ -201,24 +248,50 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                                 </Form.Group>
                             </div>
                             <div className="col-md-6 d-flex flex-column align-items-center justify-content-center">
-                                <div className="upload-box text-center p-3 border border-dashed rounded">
-                                    <img
-                                        src="/black.jpg"
-                                        alt="Produit"
-                                        className="img-fluid mb-2"
+                                    <div
+                                        className="upload-container"
+                                        title="cliquez pour modifié"
+                                        onClick={() => fileInputRef.current.click()}
+                                    >
+                                        {imagePreviewUrl ? (
+                                            <img
+                                                src={imagePreviewUrl}
+                                                alt="Aperçu du produit"
+                                                className="upload-preview"
+                                            />
+                                        ) :  existingImage ? (
+                                        <img
+                                            src={urlImage}
+                                            alt="Image actuelle"
+                                            className="upload-preview"
+                                        />
+                                    ) :(
+                                            <>
+                                                <i className="bi bi-image fs-1 mb-2"></i>
+                                                <i className="bi bi-camera fs-3 mb-2"></i>
+                                                <div>Cliquez ou glissez ici pour modifier</div>
+                                                {product.image_url && !selectedFile && (
+                                                    <small className="mt-1">(Image actuelle affichée)</small>
+                                                )}
+                                            </>
+                                        )}
+                                    </div>
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        ref={fileInputRef}
+                                        style={{ display: "none" }}
+                                        onChange={handleFileChange}
                                     />
-                                    <i className="bi bi-camera fs-3 mb-2"></i>
-                                    <div>Cliquez ou glissez ici pour modifier</div>
-                                </div>
                             </div>
                         </div>
                         <div className="row">
                             <div className="col mb-2">
-                                <Form.Label>Prix d'achat <FormRequired /></Form.Label>
+                                <Form.Label>Prix d'achat (Ar)<FormRequired /></Form.Label>
                                 <Form.Control placeholder="Prix d'achat" name="prix_achat" max={99999999} value={form.prix_achat} type="number" min={0} step="any" onChange={handleChange} required />
                             </div>
                             <div className="col mb-2">
-                                <Form.Label>Prix de vente <FormRequired /></Form.Label>
+                                <Form.Label>Prix de vente (Ar)<FormRequired /></Form.Label>
                                 <Form.Control placeholder="Prix de vente" name="prix_vente" type="number" max={99999999} min={0} step="any" value={form.prix_vente} onChange={handleChange} required />
                             </div>
                         </div>

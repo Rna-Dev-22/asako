@@ -43,9 +43,14 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
     const [error, setError] = useState("");
     const [applyTva, setApplyTva] = useState(false);
 
+    const [selectedFile, setSelectedFile] = useState(null);
+    const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
+    const fileInputRef = useRef(null);
+
     useEffect(() => {
         if (show) {
             fetchProducts();
+            setImagePreviewUrl(null);
         }
     }, [show, projectId]);
 
@@ -61,6 +66,23 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
 
 
     const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+    const handleFileChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            setSelectedFile(file);
+            
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                setImagePreviewUrl(event.target.result); 
+            };
+            reader.readAsDataURL(file); 
+            
+        } else {
+            setSelectedFile(null);
+            setImagePreviewUrl(null);
+        }
+    };
 
     const handleApplyTvaChange = (e) => {
         const checked = e.target.checked;
@@ -114,6 +136,21 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                 nombre: form.nombre === "" ? null : parseInt(form.nombre, 10)
             };
             const res = await productService.createProductitem(payload);
+            if (!selectedFile) {
+                notifyService.error("Veuillez sélectionner une image !");
+                setLoading(false);
+                return;
+            }
+
+            const idProductItem = res.id;
+            const formData = new FormData();
+            formData.append("picture", selectedFile);
+
+            const doPicture = await productService.updatePinctureProductItem(
+                idProductItem,
+                formData
+            );
+
             handleClose();
             notifyService.success("produit ajouter avec succès");
             setLoading(false);
@@ -207,24 +244,43 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                                 </Form.Group>
                             </div>
                             <div className="col-md-6 d-flex flex-column align-items-center justify-content-center">
-                                <div className="upload-box text-center p-3 border border-dashed rounded">
-                                    <img
-                                        src="/black.jpg"
-                                        alt="Produit"
-                                        className="img-fluid mb-2"
+                                <div
+                                    className="upload-container"
+                                    title="cliquez pour modifié"
+                                    onClick={() => fileInputRef.current.click()}
+                                >
+                                    {imagePreviewUrl ? (
+                                        <img
+                                            src={imagePreviewUrl}
+                                            alt="Aperçu du produit"
+                                            className="upload-preview"
+                                        />
+                                    ) : (
+                                        <>
+                                            <i className="bi bi-image fs-1 mb-2"></i>
+                                            <i className="bi bi-camera fs-3 mb-2"></i>
+                                            <div>Cliquez ou glissez ici pour modifier</div>
+                                        </>
+                                    )}
+
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        ref={fileInputRef}
+                                        className="upload-input-hidden"
+                                        onChange={handleFileChange}
                                     />
-                                    <i className="bi bi-camera fs-3 mb-2"></i>
-                                    <div>Cliquez ou glissez ici pour ajouter un image</div>
                                 </div>
+
                             </div>
                         </div>
                         <div className="row">
                             <div className="col mb-2">
-                                <Form.Label>Prix d'achat <FormRequired /></Form.Label>
+                                <Form.Label>Prix d'achat (Ar)<FormRequired /></Form.Label>
                                 <Form.Control placeholder="Prix d'achat" max={99999999} name="prix_achat" type="number" min={0} step="any" value={form.prix_achat} onChange={handleChange} required />
                             </div>
                             <div className="col mb-2">
-                                <Form.Label>Prix de vente <FormRequired /></Form.Label>
+                                <Form.Label>Prix de vente (Ar)<FormRequired /></Form.Label>
                                 <Form.Control name="prix_vente" placeholder="Prix de vente" max={99999999} type="number" min={0} step="any" value={form.prix_vente} onChange={handleChange} required />
                             </div>
                         </div>

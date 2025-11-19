@@ -19,7 +19,8 @@ class ProductItem extends Model
         'tva',
         'type_produit',
         'nombre',
-        'delete_at'
+        'delete_at',
+        'picture'
     ];
 
     protected $casts = [
