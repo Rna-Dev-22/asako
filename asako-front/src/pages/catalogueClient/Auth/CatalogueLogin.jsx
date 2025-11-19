@@ -30,7 +30,7 @@ const CatalogueLogin = ({ toggleForm, mailDefault, passwordDefautl }) => {
             history.push(`/catalogue/${catalogueGlobal}`);
         }
         else{
-            window.history.back(); 
+            history.push(`/catalogue-profil`); 
         }
     }
 

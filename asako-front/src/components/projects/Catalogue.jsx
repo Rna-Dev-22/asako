@@ -14,12 +14,16 @@ const CatalogueForm = () => {
     const [showPopup, setShowPopup] = useState(false);
     const [showConfirm, setShowConfirm] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [showOutOfStock, setShowOutOfStock] = useState(false);
     const domainOrigin = window.location.origin;
 
     useEffect(() => {
         if (projectId) {
             projectService.getCatalogueBool(projectId)
-                .then(result => setIsCatalogueActive(result))
+                .then(result => {
+                    setIsCatalogueActive(result.an_bolean_catalogue);
+                    setShowOutOfStock(result.show_oos)
+                })
                 .catch(err => console.error(err));
             projectService.getCatalogueName(projectId)
                 .then(result => {
@@ -100,54 +104,80 @@ const CatalogueForm = () => {
         setShowPopup(false);
     };
 
+    const handleShowOutOfStock = async (e) => {
+        const checked = e.target.checked;
+        setShowOutOfStock(checked);
+        await projectService.updateShowOosBool(projectId,checked);
+    };
+
     return (
         <>
             <div className="bg-white rounded shadow-sm p-4 mt-3 d-flex justify-content-between align-items-center">
                 <div style={{flexGrow: 1, minWidth: 0}}>
                     <h4>Catalogue pour le client</h4>
-                    <p className="mb-4 wrap">
-                        Activez cette fonctionnalité afin que l’application génère automatiquement une
-                        interface dédiée, permettant à vos clients de consulter vos produits et de passer
-                        commande
-                    </p>
+                    <div className="d-flex justify-content-between align-items-center">
+                        <p className="mb-2 wrap">
+                            Activez cette fonctionnalité afin que l’application génère automatiquement une
+                            interface dédiée, permettant à vos clients de consulter vos produits et de passer
+                            commande
+                        </p>
+                        <label className="switch">
+                            <input
+                                type="checkbox"
+                                checked={isCatalogueActive}
+                                onChange={handleCatalogueToggle}
+                            />
+                            <span className="slider round"></span>
+                        </label>
+                    </div>
                     {isCatalogueActive && !showPopup ? (
-                        <div className="mb-0 mt-2">
-                            <p>
-                                Lien de votre catalogue :{" "}
-                                <Link to={`/catalogue/${catalogueName}`} target="_blank">
-                                    {domainOrigin}/catalogue/{catalogueName}
-                                </Link>
-                            </p>
-                            <div className="h4 mb-1">Modification du nom de catalogue</div>
-                            <p className="form-error">{errorname}</p>
-                            <div className="bg-white rounded d-flex flex-wrap gap-2 ">
-                                <input
-                                    type="text"
-                                    placeholder="Nouveau nom de votre catalogue"
-                                    value={catalogueName}
-                                    onChange={handleInputChange}
-                                    isInvalid={!!errorname}
-                                    className="form-control w-100"
-                                    required
-                                />
-                                <Button
-                                    className="asako-btn asako-btn-primary w-100 w-sm-auto mt-2"
-                                    onClick={() => handleValidate(false)}
-                                >
-                                    {loading ? (<><Spinner animation="border" size="sm" /> Modification...</>) : "Modifier"}
-                                </Button>
+                        <>
+                            <div className="mb-0 mt-2">
+                                <p>
+                                    Lien de votre catalogue :{" "}
+                                    <Link to={`/catalogue/${catalogueName}`} target="_blank">
+                                        {domainOrigin}/catalogue/{catalogueName}
+                                    </Link>
+                                </p>
+                                <p className="mb-0">Modification du nom de catalogue</p>
+                                {errorname && (
+                                    <p className="form-error mt-1 mb-1">{errorname}</p>
+                                )}
+                                <div className="bg-white rounded d-flex flex-wrap gap-2 ">
+                                    <input
+                                        type="text"
+                                        placeholder="Nouveau nom de votre catalogue"
+                                        value={catalogueName}
+                                        onChange={handleInputChange}
+                                        isInvalid={!!errorname}
+                                        className="form-control w-100"
+                                        required
+                                    />
+                                    <Button
+                                        className="asako-btn asako-btn-primary w-100 w-sm-auto mt-2"
+                                        onClick={() => handleValidate(false)}
+                                    >
+                                        {loading ? (<><Spinner animation="border" size="sm" /> Modification...</>) : "Modifier"}
+                                    </Button>
+                                </div>
                             </div>
-                        </div>
+                            <div className="d-flex justify-content-between align-items-center mt-3">
+                                <p className="mb-0">
+                                    Afficher dans le catalogue les produits qui ne sont pas en stock
+                                </p>
+                                <label className="switch">
+                                    <input
+                                        type="checkbox"
+                                        checked={showOutOfStock}
+                                        onChange={handleShowOutOfStock}
+                                    />
+                                    <span className="slider round"></span>
+                                </label>
+
+                            </div>
+                        </>
                     ) : (<p></p>)}
                 </div>
-                <label className="switch">
-                    <input
-                        type="checkbox"
-                        checked={isCatalogueActive}
-                        onChange={handleCatalogueToggle}
-                    />
-                    <span className="slider round"></span>
-                </label>
                 <Modal show={showPopup} onHide={() => setShowPopup(false)} centered dialogClassName="asako__modal">
                     <Form onSubmit={(e) => { e.preventDefault(); handleValidate(false); }}>
                         <Modal.Header >

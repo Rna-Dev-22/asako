@@ -15,7 +15,8 @@ export default function PanierModal({
     productCommande,
     setProductCommande,
     setCartCount,
-    idProjet
+    idProjet,
+    fetchProducts
 }) {
     const [quantities, setQuantities] = useState({});
     const [nomProduits, setNomProduits] = useState({});
@@ -163,6 +164,7 @@ export default function PanierModal({
             setCartCount(0);
             handleClose();
             notifyService.success("commande effectué avec succes");
+            fetchProducts();
         } catch (err) {
             console.error("Erreur commande tout :", err);
         } finally {

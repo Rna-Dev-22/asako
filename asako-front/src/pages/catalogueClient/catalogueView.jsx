@@ -15,8 +15,9 @@ import { useCatalogue } from "routes/CatalogueContext";
 import PanierModal from "./PanierModal";
 import CataLogueService from "services/catalogueService";
 import notifyService from "services/notifyService";
+import utilService from "services/utilService";
 
-export default function CatalogueView({ idProjet, catalogueName }) {
+export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
     const [minPrice, setMinPrice] = useState("");
     const [maxPrice, setMaxPrice] = useState("");
 
@@ -50,6 +51,8 @@ export default function CatalogueView({ idProjet, catalogueName }) {
     const handleClosePanierModal = () => setShowPanierModal(false);
     const handleShowPanierModal = () => setShowPanierModal(true);
 
+    const falseShowOos=0;
+    const minNumberstock=1;
 
     useEffect(() => {
         const handleScroll = () => {
@@ -110,6 +113,9 @@ export default function CatalogueView({ idProjet, catalogueName }) {
         setLoading(true);
         try {
             let data = await productService.getProductitembyidproject(idProjet);
+            if (show_oos == falseShowOos) {
+                data = utilService.filterByMinValue(data, "nombre", minNumberstock);
+            }
             setProducts(Array.isArray(data) ? data : []);
         } catch (err) {
             console.error("Erreur fetchProducts:", err);
@@ -141,7 +147,10 @@ export default function CatalogueView({ idProjet, catalogueName }) {
                     : selectedTypes
             };
 
-            const data = await productService.getProductItemFilter(idProjet, filtersToUse);
+            let data = await productService.getProductItemFilter(idProjet, filtersToUse);
+            if (show_oos == falseShowOos) {
+                data = utilService.filterByMinValue(data, "nombre", minNumberstock);
+            }
             setProducts(Array.isArray(data) ? data : []);
         } catch (err) {
             console.error("Erreur fetchFilteredProducts:", err);
@@ -525,6 +534,7 @@ export default function CatalogueView({ idProjet, catalogueName }) {
                 setLoading={setLoading}
                 setCartCount={setCartCount}
                 idProjet={idProjet}
+                fetchProducts={fetchProducts}
             />
 
         </div>
