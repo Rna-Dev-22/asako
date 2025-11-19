@@ -276,11 +276,11 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                         </div>
                         <div className="row">
                             <div className="col mb-2">
-                                <Form.Label>Prix d'achat <FormRequired /></Form.Label>
+                                <Form.Label>Prix d'achat (Ar)<FormRequired /></Form.Label>
                                 <Form.Control placeholder="Prix d'achat" max={99999999} name="prix_achat" type="number" min={0} step="any" value={form.prix_achat} onChange={handleChange} required />
                             </div>
                             <div className="col mb-2">
-                                <Form.Label>Prix de vente <FormRequired /></Form.Label>
+                                <Form.Label>Prix de vente (Ar)<FormRequired /></Form.Label>
                                 <Form.Control name="prix_vente" placeholder="Prix de vente" max={99999999} type="number" min={0} step="any" value={form.prix_vente} onChange={handleChange} required />
                             </div>
                         </div>
