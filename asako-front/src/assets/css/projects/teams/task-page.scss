@@ -1026,14 +1026,30 @@
     
     .filter-group {
         margin-bottom: 15px;
-        h5 {
-            font-size: 0.9rem;
-            font-weight: 600;
-            margin-bottom: 5px;
-        }
         .form-check {
             margin-bottom: 5px;
         }
     }
 }
+.filter-btn{
+  height: 40px;
+}
 
+.responsible-list-scroll {
+    max-height: 150px;
+    overflow-y: auto;
+    border: 1px solid (var(--font-color)); 
+    padding: 5px;
+    border-radius: 4px;
+
+    .form-check {
+        padding-left: 0;
+    }
+}
+
+.btn-link {
+    text-decoration: none; 
+    &:hover {
+        text-decoration: underline;
+    }
+}
