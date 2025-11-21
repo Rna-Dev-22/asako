@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\StudentTraining;
+use APp\Models\PromotionStudent;
 
 class Student extends Model
 {
@@ -51,5 +52,14 @@ class Student extends Model
           ->using(StudentTraining::class)
           ->withPivot(['created_at','updated_at','deleted_at'])
           ->withTimestamps();
+    }
+
+    public function promotions()
+    {
+      return $this->belongsToMany(Promotion::class, 'promotion_student', 'student_id', 'promotion_id')
+          ->using(PromotionStudent::class)
+          ->withPivot(['created_at','updated_at','deleted_at'])
+          ->withTimestamps()
+          ->wherePivotNull('deleted_at');
     }
 }
