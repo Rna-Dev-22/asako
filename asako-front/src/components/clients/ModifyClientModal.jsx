@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useRef} from "react";
 import { Col, Form, Modal, Row, Spinner } from "react-bootstrap";
 import FormText from "components/FormText.jsx";
 import clientsService from "services/clientsService";
@@ -9,6 +9,13 @@ import clientService from "services/clientService";
 
 const ModifyClientModal = ({ client, loadData }) => {
   const { projectId } = useParams();
+  const isMounted = useRef(true);
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
 
   // State UI
   const [show, setShow] = useState(false);
@@ -64,52 +71,55 @@ const ModifyClientModal = ({ client, loadData }) => {
     setErrors({});
 
     try {
-      const UserForClient = await clientsService.checkMailUserExist(client.email);
+      if(client.email!=formData.email){
+      const cheCkmailclient = await clientsService.checkMail({
+        "email": formData.email
+      });
+      if (cheCkmailclient.data.exists) {
+        notifyService.error("Cet mail est deja utilisé par un autre utilisateur")
+        return;
+      }}
+
       let UserId = null;
-      if (UserForClient.data.exists) {
-        const UserForMofid = await clientsService.checkMailUserExist(formData.email);
-        if (UserForMofid.data.exists && (UserForMofid.data.user.mail != UserForClient.data.user.mail)) {
-          notifyService.error("Cette adresse email est déjà associée à un autre utilisateur");
-          return
-        }
-        UserId = UserForClient.data.user.id;
-        await clientsService.updateUserCustomerById(UserId,
-          {
-            "first_name": formData.prenom,
-            "last_name": formData.nom,
-            "mail": formData.email,
-            "contact": formData.telephone,
-            "adresse": formData.adresse
+      if (client.email) {
+        const UserForClient = await clientsService.checkMailUserExist(client.email);
+        if (UserForClient.data.exists) {
+          if (formData.email) {
+            const UserForMofid = await clientsService.checkMailUserExist(formData.email);
+            if (UserForMofid.data.exists && (UserForMofid.data.user.mail != formData.email)) {
+              notifyService.error("Cet mail est deja utilisé par un autre utilisateur");
+              return;
+            }
           }
-        )
-      }
-      if (client.email != formData.email) {
-        const cheCkmailclient = await clientsService.checkMail({
-          "email": formData.email
-        });
-        if (cheCkmailclient.data.exists) {
-
-          notifyService.error("Cette adresse email est déjà associée à un autre utilisateur.")
-          return;
+          UserId = UserForClient.data.user.id;
+          await clientsService.updateUserCustomerById(UserId, {
+            first_name: formData.prenom,
+            last_name: formData.nom,
+            mail: formData.email,
+            contact: formData.telephone,
+            adresse: formData.adresse
+          });
         }
       }
-      await clientsService.updateClient(formData, client.id, projectId);
 
+    await clientsService.updateClient(formData, client.id, projectId);
+    if (isMounted.current) {
       notifyService.success(
         <div>
           <strong>{formData.nom}</strong> a été modifié avec succès.
         </div>
       );
-
-      handleClose();
+      if (isMounted.current) handleClose();
       if (typeof loadData === "function") loadData();
-    } catch (error) {
-      setErrors(error?.response?.data?.errors || {});
-      notifyService.error(error
-      );
-    } finally {
-      setLoadSubmit(false);
     }
+    } catch (error) {
+      if (isMounted.current) {
+        setErrors(error?.response?.data?.errors || {});
+        notifyService.error(error);
+      }
+      } finally {
+        if (isMounted.current) setLoadSubmit(false);
+      }
   };
 
   return (
