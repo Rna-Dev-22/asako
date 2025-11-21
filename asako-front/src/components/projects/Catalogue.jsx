@@ -139,7 +139,7 @@ const CatalogueForm = () => {
                                         {domainOrigin}/catalogue/{catalogueName}
                                     </Link>
                                 </p>
-                                <p className="mb-0">Modification du nom de catalogue</p>
+                                <p className="mb-0"><b>Modification du nom de catalogue</b></p>
                                 {errorname && (
                                     <p className="form-error mt-1 mb-1">{errorname}</p>
                                 )}
@@ -161,19 +161,21 @@ const CatalogueForm = () => {
                                     </Button>
                                 </div>
                             </div>
-                            <div className="d-flex justify-content-between align-items-center mt-3">
-                                <p className="mb-0">
-                                    Afficher dans le catalogue les produits qui ne sont pas en stock
-                                </p>
-                                <label className="switch">
-                                    <input
-                                        type="checkbox"
-                                        checked={showOutOfStock}
-                                        onChange={handleShowOutOfStock}
-                                    />
-                                    <span className="slider round"></span>
-                                </label>
-
+                            <div className="mt-3">
+                                <p className="mb-0"><b>Options avancées</b></p>
+                                <div className="d-flex justify-content-between align-items-center">
+                                    <p className="mb-0 flex-grow-1 me-3">
+                                        Afficher dans le catalogue les produits qui ne sont pas en stock (quantité égale à 0)
+                                    </p>
+                                    <label className="switch">
+                                        <input
+                                            type="checkbox"
+                                            checked={showOutOfStock}
+                                            onChange={handleShowOutOfStock}
+                                        />
+                                        <span className="slider round"></span>
+                                    </label>
+                                </div>
                             </div>
                         </>
                     ) : (<p></p>)}
