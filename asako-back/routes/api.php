@@ -38,6 +38,7 @@ use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\FacebookPageController;
 use App\Http\Controllers\ProductItemPictureController;
+use App\Http\Controllers\PromotionController;
 
 /*
 |--------------------------------------------------------------------------
@@ -410,3 +411,18 @@ Route::group(['prefix' => 'v1/product-items'
 Route::post('/product-items/{id}/picture', [ProductItemPictureController::class, 'upload']);
 Route::delete('/product-items/{id}/picture', [ProductItemPictureController::class, 'destroy']);
 
+
+Route::prefix('trainings')->group(function () {
+    Route::get('{training}/promotions', [PromotionController::class, 'indexByTraining']);
+    Route::post('{training}/promotions', [PromotionController::class, 'store']);
+});
+
+Route::prefix('promotions')->group(function () {
+    Route::get('{promotion}', [PromotionController::class, 'show']);
+    Route::post('{promotion}/students', [PromotionController::class, 'addStudent']);
+    Route::delete('{promotion}/students', [PromotionController::class, 'removeStudent']);
+});
+
+Route::get('/test', function () {
+    return response()->json(['message' => 'Bonjour']);
+});
