@@ -17,7 +17,7 @@ class ProductItemPictureController extends Controller
     public function upload(Request $request, $id)
     {
         $request->validate([
-            'picture' => 'required|file|image|max:2048',
+            'picture' => 'required|file|image',
         ]);
 
         $product = $this->productItemPictureRepository->upload($id, $request->file('picture'));
