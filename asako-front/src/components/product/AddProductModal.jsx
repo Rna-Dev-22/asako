@@ -47,6 +47,8 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
     const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
     const fileInputRef = useRef(null);
 
+    const maxSize = 25 * 1024 * 1024; 
+
     useEffect(() => {
         if (show) {
             fetchProducts();
@@ -70,6 +72,11 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
     const handleFileChange = (e) => {
         const file = e.target.files[0];
         if (file) {
+            if (file.size > maxSize) {
+                notifyService.error("Le fichier ne doit pas dépasser 25 Mo.");
+                setError("Le fichier ne doit pas dépasser 25 Mo.");
+                return;
+            }
             setSelectedFile(file);
             
             const reader = new FileReader();
