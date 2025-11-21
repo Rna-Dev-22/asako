@@ -69,7 +69,7 @@ const ModalMembresInactifs = ({ show, onClose, selectedMonth, selectedYear }) =>
 
 
   return (
-    <Modal show={show} onHide={onClose} centered size="md" dialogClassName="modal-large">
+    <Modal show={show} onHide={onClose} centered size="md" className="modal-inactifs-large">
       <Modal.Header className="header-modal-inactifs">
         <Modal.Title>
           Membres inactifs ( {renderMoisAnnee(selectedMonth, selectedYear)} )
@@ -88,14 +88,24 @@ const ModalMembresInactifs = ({ show, onClose, selectedMonth, selectedYear }) =>
           </div>
         ) : (
           <>
-            <div className="mb-3">
+            <div className="search-wrapper">
+              <i className="bi bi-search search-icon"></i>
               <input
                 type="text"
                 className="form-control"
-                placeholder="Rechercher un membre…"
+                placeholder="Rechercher membres..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
+              {search && (
+                <button
+                  className="clear-btn"
+                  onClick={() => setSearch("")}
+                  type="button"
+                >
+                  <i className="bi bi-x clear-icon" />
+                </button>
+              )}
             </div>
 
             <div className="table-responsive table-scroll-4">
