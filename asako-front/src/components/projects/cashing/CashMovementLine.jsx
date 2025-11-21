@@ -23,6 +23,8 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
         supplier_id: cashMovement.supplier_id,
         quantity: cashMovement.quantity,
         unit_price: cashMovement.unit_price,
+        discount_amount: cashMovement.discount_amount || 0,
+        discount_percentage: cashMovement.discount_percentage || 0,
         total_inflow: cashMovement.total_inflow || 0,
         total_outflow: cashMovement.total_outflow || 0
 
@@ -59,7 +61,7 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
                 ...prevData,
                 [name]: value,
             };
-            if (["quantity", "unit_price", "cash_movement_type_id"].includes(name)) {
+            if (["quantity", "unit_price", "discount_amount", "discount_percentage", "cash_movement_type_id"].includes(name)) {
                 return updateFlow(updatedFormData);
             }
             return updatedFormData;
@@ -192,6 +194,24 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
                         />
                     </td>
                     <td>
+                         <FormText
+                            name="discount_amount"
+                            value={formData.discount_amount} 
+                            placeholder="Remise Ar"
+                            handleChange={handleChange}
+                            disabled={true}
+                        />
+                    </td>
+                    <td>
+                         <FormText
+                            name="discount_percentage"
+                            value={formData.discount_percentage} 
+                            placeholder="Remise %"
+                            handleChange={handleChange}
+                            disabled={true}
+                        />
+                    </td>
+                    <td>
                         <FormText
                             name="total_inflow"
                             value={formData.total_inflow}
@@ -238,6 +258,8 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
                     )}
                     <td className="quantity">{cashMovement.quantity}</td>
                     <td className="unit_price">{formatMGA(cashMovement.unit_price)}</td>
+                    <td className="discount_amount">{formatMGA(cashMovement.discount_amount) || 0 }</td>
+                    <td className="discount_percentage">{cashMovement.discount_percentage || 0 } %</td>
                     <td className="total_inflow">{formatMGA(cashMovement.total_inflow)}</td>
                     <td className="total_outflow">{formatMGA(cashMovement.total_outflow)}</td>
                     {admin &&
