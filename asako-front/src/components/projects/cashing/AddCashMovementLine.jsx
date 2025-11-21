@@ -17,6 +17,8 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn }) => {
         supplier_id: undefined,
         quantity: "",
         unit_price: "",
+        discount_amount: 0,
+        discount_percentage: 0,
         total_inflow: 0,
         total_outflow: 0
     });
@@ -43,7 +45,7 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn }) => {
                 ...prevData,
                 [name]: value,
             };
-            if (["quantity", "unit_price", "cash_movement_type_id"].includes(name)) {
+            if (["quantity", "unit_price", "discount_amount", "discount_percentage", "cash_movement_type_id"].includes(name)) {
                 return updateFlow(updatedFormData);
             }
             return updatedFormData;
@@ -69,10 +71,18 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn }) => {
         );
         if (cashMovementType) {
             const isOutflow = cashMovementType.movement < 10;
+            const quantity = parseFloat(updatedFormData.quantity) || 0;
+            const unit_price = parseFloat(updatedFormData.unit_price) || 0;
+            const discount_amount = parseFloat(updatedFormData.discount_amount) || 0;
+            const discount_percentage = parseFloat(updatedFormData.discount_percentage) || 0;
+            const grossTotal = quantity * unit_price;
+            const discountAmountByPercentage = (grossTotal * discount_percentage) / 100;
+            const totalDiscount = discount_amount + discountAmountByPercentage;
+            const netTotal = Math.max(0, grossTotal - totalDiscount);
             return {
                 ...updatedFormData,
-                total_inflow: isOutflow ? 0 : updatedFormData.quantity * updatedFormData.unit_price,
-                total_outflow: isOutflow ? updatedFormData.quantity * updatedFormData.unit_price : 0,
+                total_inflow: isOutflow ? 0 : netTotal,
+                total_outflow: isOutflow ? netTotal : 0,
             };
         }
         return updatedFormData;
@@ -88,6 +98,8 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn }) => {
             supplier_id: undefined,
             quantity: "",
             unit_price: "",
+            discount_amount: 0,
+            discount_percentage: 0,
             total_inflow: 0,
             total_outflow: 0
         });
@@ -100,11 +112,14 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn }) => {
             (element) => element.id === Number(value)
         );
         const canAddSupplier = cashMovementType?.movement < 10;
-        setFormData(prevData => ({
-            ...prevData,
-            cash_movement_type_id: value,
-            supplier_id: canAddSupplier ? prevData.supplier_id : null // Optional chaining to avoid potential errors
-        }));
+        setFormData(prevData => {
+            const updatedFormData = {
+                ...prevData,
+                cash_movement_type_id: value,
+                supplier_id: canAddSupplier ? prevData.supplier_id : null 
+            };
+            return updateFlow(updatedFormData);
+        });
         setAddSupplier(canAddSupplier);
     }
 
@@ -196,6 +211,26 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn }) => {
                     placeholder="Prix Unitaire"
                     handleChange={handleChange}
                     error={showError(errors, "unit_price")}
+                />
+            </td>
+            <td className="discount_amount">
+                <FormText
+                    formClass="input"
+                    name="discount_amount"
+                    value={formData.discount_amount} 
+                    placeholder="Remise Ar"
+                    handleChange={handleChange}
+                    error={showError(errors, "discount_amount")}
+                />
+            </td>
+            <td className="discount_percentage">
+                <FormText
+                    formClass="input"
+                    name="discount_percentage"
+                    value={(formData.discount_percentage)} 
+                    placeholder="Remise %"
+                    handleChange={handleChange}
+                    error={showError(errors, "discount_percentage")}
                 />
             </td>
             <td className="total_inflow">

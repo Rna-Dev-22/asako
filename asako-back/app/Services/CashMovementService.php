@@ -85,12 +85,15 @@ class CashMovementService
      * @param  mixed $projectId
      * @return CashMovement
      */
+
     public function addCashMovement(array $data, int $projectId) : CashMovement {
         $data['project_id'] = $projectId;
         $data['quantity']      = (int)($data['quantity'] ?? 1);
         $data['unit_price']    = (float)($data['unit_price'] ?? 0);
         $data['movement_date'] = $data['movement_date'] ?? now()->toDateString();
         $data['product']       = $data['product'] ?? null;
+        $data['discount_amount']     = (float)($data['discount_amount'] ?? 0);
+        $data['discount_percentage'] = (float)($data['discount_percentage'] ?? 0);
 
         $cashMovementType = $this->cashMovementTypeService->getCashMovementTypeById($data['cash_movement_type_id']);
 
@@ -98,27 +101,37 @@ class CashMovementService
             $data['supplier_id'] = null;
         }
 
-        $cash = round($data['quantity'] * $data['unit_price'], self::CURRENCY_DECIMALS);
+        $grossCash = $data['quantity'] * $data['unit_price'];
+
+        $discountByPercentage = ($grossCash * $data['discount_percentage']) / 100;
+        $totalDiscount = $data['discount_amount'] + $discountByPercentage;
+
+        $netCash = max(0, $grossCash - $totalDiscount);
+
+        $cashToRecord = round($netCash, self::CURRENCY_DECIMALS); 
+        
         unset($data['total_inflow'], $data['total_outflow']);
 
         if ($cashMovementType->movement < CashMovementType::CASH_MOVEMENT_TYPE_DEFINITION) {
             $data['total_inflow']  = 0;
-            $data['total_outflow'] = $cash;
+            $data['total_outflow'] = $cashToRecord; 
         } else {
-            $data['total_inflow']  = $cash;
+            $data['total_inflow']  = $cashToRecord;
             $data['total_outflow'] = 0;
         }
 
-    $movement = $this->cashMovementRepository->create($data);
+        $movement = $this->cashMovementRepository->create($data);
 
-    return $movement; // => $movement->id sera disponible au controller
-}
-    public function updateCashMovement(array $data, int $cashMovementId) : void {
+        return $movement; // => $movement->id sera disponible au controller
+    }
+        public function updateCashMovement(array $data, int $cashMovementId) : void {
 
         $data['quantity']      = (int)($data['quantity'] ?? 1);
         $data['unit_price']    = (float)($data['unit_price'] ?? 0);
         $data['movement_date'] = $data['movement_date'] ?? now()->toDateString();
         $data['product']       = $data['product'] ?? null;
+        $data['discount_amount']     = (float)($data['discount_amount'] ?? 0);
+        $data['discount_percentage'] = (float)($data['discount_percentage'] ?? 0);
 
         $projectId = $data['project_id'] ?? null;
         $project   = $projectId ? Project::find($projectId) : null;
@@ -126,13 +139,22 @@ class CashMovementService
         if ($project && $project->project_type_id == Project::TYPE_FORMATION) {
             $data['supplier_id'] = null;
         }
-        $cash = round($data['quantity'] * $data['unit_price'], self::CURRENCY_DECIMALS);
+        $grossCash = $data['quantity'] * $data['unit_price'];
+
+        $discountByPercentage = ($grossCash * $data['discount_percentage']) / 100;
+        $totalDiscount = $data['discount_amount'] + $discountByPercentage;
+
+        $netCash = max(0, $grossCash - $totalDiscount);
+
+        $cashToRecord = round($netCash, self::CURRENCY_DECIMALS);
+        
         unset($data['total_inflow'], $data['total_outflow']);
+        
         if ($cashMovementType->movement < CashMovementType::CASH_MOVEMENT_TYPE_DEFINITION) {
             $data['total_inflow'] = 0;
-            $data['total_outflow'] = $cash;
+            $data['total_outflow'] = $cashToRecord; 
         } else {
-            $data['total_inflow'] = $cash;
+            $data['total_inflow'] = $cashToRecord;
             $data['total_outflow'] = 0;
         }
         $this->cashMovementRepository->update($data, $cashMovementId);
