@@ -34,6 +34,7 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
     const [urlImage, setUrlImage] = useState("");
     const [existingImage, setExistingImage] = useState(false);
 
+    const maxSize = 25 * 1024 * 1024; 
 
     useEffect(() => {
         if (show) {
@@ -143,6 +144,8 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
         } catch (err) {
             console.error(err);
             setError(err?.response?.data?.message || "Erreur lors de la mise à jour");
+        } finally{
+            setLoading(false);
         }
     };
 
@@ -159,7 +162,12 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
 
 const handleFileChange = (e) => {
         const file = e.target.files[0];
-        if (file) {
+    if (file) {
+        if (file.size > maxSize) {
+            notifyService.error("Le fichier ne doit pas dépasser 25 Mo.");
+            setError("Le fichier ne doit pas dépasser 25 Mo.");
+            return;
+        }
             setSelectedFile(file);
             const reader = new FileReader();
             reader.onload = (event) => {
