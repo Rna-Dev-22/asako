@@ -51,6 +51,7 @@ use App\Http\Controllers\ProductItemPictureController;
 */
 
 Route::middleware('auth:api')->prefix('v1/projects/{project}')->group(function () {
+    Route::post('shop-clients/quick-add', [ShopClientController::class, 'quickAdd']);
     Route::apiResource('shop-clients', ShopClientController::class);
     Route::get('shop-clients/{clientId}/task-card-orders', [TaskCardOrderController::class, 'getOrdersByClient']);
     // Commandes liées aux cartes

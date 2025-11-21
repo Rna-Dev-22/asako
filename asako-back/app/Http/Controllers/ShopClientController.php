@@ -8,6 +8,8 @@ use App\Http\Resources\ShopClientResource;
 use App\Repositories\ShopClientRepository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Models\ShopClient;
+use Illuminate\Support\Facades\Validator;
 
 class ShopClientController extends Controller
 {
@@ -114,4 +116,20 @@ class ShopClientController extends Controller
         }
     }
 
+    public function quickAdd(Request $request, $projectId)
+    {
+        $validated = $request->validate([
+            'nom' => 'required|string|max:100',
+            'prenom' => 'nullable|string|max:100',
+            'email' => 'nullable|email|max:150',
+            'telephone' => 'nullable|string|max:50',
+            'adresse' => 'nullable|string|max:255',
+        ]);
+
+        $validated['project_id'] = $projectId;
+
+        $client = $this->shopClientRepository->quickAdd($validated);
+
+        return new ShopClientResource($client);
+    }
 }

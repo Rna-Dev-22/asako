@@ -91,7 +91,16 @@ const FacebookPage = () => {
             setPageDetails(response);
           } else {
             console.error("Erreur lors de la récupération des détails:", response.error);
-            notifyService.warning("Certaines informations de la page n'ont pas pu être chargées");
+            if (response.error && response.error.code === 190) {
+              setError("Votre session Facebook a expiré. Veuillez vous reconnecter."); 
+              setSavedPage(null);
+              setConnected(false);
+              setPages([]);
+              setSelectedPage(null);
+              setPageDetails(null);
+              return;
+            }
+            notifyService.error("Certaines informations de la page n'ont pas pu être chargées");
           }
         }
       );
