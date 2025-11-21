@@ -58,4 +58,16 @@ class TaskCard extends Model
     {
         $this->attributes['attachments'] = $value;
     }
+
+    public function responsibles()
+    {
+        return $this->belongsToMany(
+            User::class, 
+            'task_card_responsible_members',
+            'task_card_id',                  
+            'user_id'  
+        )                    
+        ->withPivot('point'); 
+    }
+
 }

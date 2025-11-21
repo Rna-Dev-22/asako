@@ -147,6 +147,7 @@ Route::group([
     Route::get('/{id}/cataloguebool', [ProjectController::class, 'getCataloguebool']);
     Route::get('/{id}/cataloguename', [ProjectController::class, 'getNomCatalogue']);
     Route::patch('/{id}/cataloguebool', [ProjectController::class, 'updateCataloguebool']);
+    Route::patch('/{id}/show-oos', [ProjectController::class, 'updateShowOos']);
     Route::patch('/{id}/cataloguename', [ProjectController::class, 'updateCataloguename']);
     Route::get('/catalogue/check/{name}', [ProjectController::class, 'checkCatalogueName']);
     Route::post('/{projectId}/members', [ProjectController::class, 'addMember']);
