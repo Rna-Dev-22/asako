@@ -292,6 +292,11 @@ const TaskPage = () => {
             if (cardStatus.notMarkedAsComplete && !cardStatus.markedAsComplete && card.done !== 0) return false;
             
             if (isDueDateFilterActive) {
+
+                if (card.done === 1) {
+                    return false;
+                }
+
                 let cardDueDate = null;
                
                 if (card.due_datetime) { 
