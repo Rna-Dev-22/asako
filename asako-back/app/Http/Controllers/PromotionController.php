@@ -3,17 +3,22 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Promotion;
-use App\Models\Training;
-use Illuminate\Support\Facades\DB;
+use App\Services\PromotionService;
 
 class PromotionController extends Controller
 {
+    protected $service;
+
+    public function __construct(PromotionService $service)
+    {
+        $this->service = $service;
+    }
 
     public function indexByTraining($trainingId)
     {
-        $training = Training::with('promotions.students')->findOrFail($trainingId);
-        return response()->json($training->promotions);
+        return response()->json(
+            $this->service->listByTraining($trainingId)
+        );
     }
 
     public function store(Request $request, $trainingId)
@@ -22,12 +27,7 @@ class PromotionController extends Controller
             'nom' => 'required|string|max:255',
         ]);
 
-        $training = Training::findOrFail($trainingId);
-
-        $promotion = Promotion::create([
-            'training_id' => $training->id,
-            'nom' => $request->nom,
-        ]);
+        $promotion = $this->service->create($trainingId, $request->all());
 
         return response()->json([
             'message' => 'Promotion créée avec succès',
@@ -35,16 +35,12 @@ class PromotionController extends Controller
         ], 201);
     }
 
-    public function test(){
-        return "Bonjour";
-    }
-
     public function show($promotionId)
     {
-        $promotion = Promotion::with('students')->findOrFail($promotionId);
-        return response()->json($promotion);
+        return response()->json(
+            $this->service->show($promotionId)
+        );
     }
-
 
     public function addStudent(Request $request, $promotionId)
     {
@@ -52,15 +48,13 @@ class PromotionController extends Controller
             'student_id' => 'required|exists:students,id'
         ]);
 
-        $promotion = Promotion::findOrFail($promotionId);
-        $promotion->students()->syncWithoutDetaching([$request->student_id]);
+        $promotion = $this->service->addStudent($promotionId, $request->student_id);
 
         return response()->json([
             'message' => 'Étudiant ajouté',
-            'promotion' => $promotion->load('students')
+            'promotion' => $promotion
         ]);
     }
-
 
     public function removeStudent(Request $request, $promotionId)
     {
@@ -68,12 +62,32 @@ class PromotionController extends Controller
             'student_id' => 'required|exists:students,id'
         ]);
 
-        $promotion = Promotion::findOrFail($promotionId);
-        $promotion->students()->detach($request->student_id);
+        $promotion = $this->service->removeStudent($promotionId, $request->student_id);
 
         return response()->json([
             'message' => 'Étudiant retiré',
-            'promotion' => $promotion->load('students')
+            'promotion' => $promotion
+        ]);
+    }
+
+    public function update(Request $request, $promotionId)
+    {
+        $request->validate(['nom' => 'required|string|max:255']);
+        $promotion = $this->service->update($promotionId, $request->all());
+
+        return response()->json([
+            'message' => 'Promotion modifiée avec succès',
+            'promotion' => $promotion
+        ]);
+    }
+
+    public function destroy($promotionId)
+    {
+        $promotion = $this->service->delete($promotionId);
+
+        return response()->json([
+            'message' => 'Promotion supprimée avec succès (logiquement)',
+            'promotion' => $promotion
         ]);
     }
 }

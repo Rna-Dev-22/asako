@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Promotion extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'promotions';
 
@@ -31,7 +31,6 @@ class Promotion extends Model
             ->wherePivotNull('deleted_at');
     }
 
-    
     public function studentsWithTrashedPivot()
     {
         return $this->belongsToMany(Student::class, 'promotion_student', 'promotion_id', 'student_id')

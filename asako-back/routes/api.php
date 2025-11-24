@@ -409,16 +409,17 @@ Route::group(['prefix' => 'v1/product-items'
 Route::post('/product-items/{id}/picture', [ProductItemPictureController::class, 'upload']);
 Route::delete('/product-items/{id}/picture', [ProductItemPictureController::class, 'destroy']);
 
-
-Route::prefix('trainings')->group(function () {
+Route::middleware('auth:api')->prefix('trainings')->group(function () {
     Route::get('{training}/promotions', [PromotionController::class, 'indexByTraining']);
     Route::post('{training}/promotions', [PromotionController::class, 'store']);
 });
 
-Route::prefix('promotions')->group(function () {
+Route::middleware('auth:api')->prefix('promotions')->group(function () {
     Route::get('{promotion}', [PromotionController::class, 'show']);
     Route::post('{promotion}/students', [PromotionController::class, 'addStudent']);
     Route::delete('{promotion}/students', [PromotionController::class, 'removeStudent']);
+    Route::put('/{promotionId}', [PromotionController::class, 'update']);
+    Route::delete('/{promotionId}', [PromotionController::class, 'destroy']);
 });
 
 Route::get('/test', function () {

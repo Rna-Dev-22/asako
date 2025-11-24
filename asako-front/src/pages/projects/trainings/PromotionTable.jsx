@@ -1,0 +1,96 @@
+import React from "react";
+
+const PromotionTable = ({
+  promotions,
+  onEdit,
+  onDelete,
+  isEditingSaving,
+  isDeleting,
+  isLoading = false, 
+  editingPromotionId = null,
+  deletingPromotionId = null,
+}) => {
+  const isTableEmpty = promotions.length === 0;
+  const isAnyActionInProgress = isEditingSaving || isDeleting;
+
+  if (isLoading) {
+    return (
+      <div className="text-center p-4">
+        <div className="spinner-border text-primary" role="status">
+          <span className="visually-hidden">Chargement...</span>
+        </div>
+        <p className="mt-2">Chargement des promotions...</p>
+      </div>
+    );
+  }
+
+  return (
+    <table className="table table-striped table-bordered table-hover">
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Date de création</th>
+          <th className="text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {isTableEmpty ? (
+          <tr>
+            <td colSpan="3" className="text-center text-muted p-4">
+              Aucune promotion trouvée.
+            </td>
+          </tr>
+        ) : (
+          promotions.map((p) => {
+            const isSavingThis = editingPromotionId === p.id && isEditingSaving;
+            const isDeletingThis = deletingPromotionId === p.id && isDeleting;
+            const isDisabled = isAnyActionInProgress && !isSavingThis && !isDeletingThis;
+
+            return (
+              <tr key={p.id}>
+                <td>{p.nom}</td>
+                <td>{new Date(p.created_at).toLocaleDateString()}</td>
+                <td>
+                  <div className="d-flex gap-2 justify-content-center">
+                    <button
+                      className="asako-btn-icon asako-btn-primary"
+                      title="Modifier le nom de la promotion"
+                      onClick={() => onEdit(p)}
+                      disabled={isDisabled || isDeletingThis}
+                    >
+                      {isSavingThis ? (
+                        <>
+                          <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                          <span className="visually-hidden">Sauvegarde en cours...</span>
+                        </>
+                      ) : (
+                        <i className="bi bi-pencil-fill" aria-hidden="true"></i>
+                      )}
+                    </button>
+                    <button
+                      className="asako-btn-icon asako-btn-danger"
+                      title="Supprimer la promotion"
+                      onClick={() => onDelete(p)}
+                      disabled={isDisabled || isSavingThis}
+                    >
+                      {isDeletingThis ? (
+                        <>
+                          <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                          <span className="visually-hidden">Suppression en cours...</span>
+                        </>
+                      ) : (
+                        <i className="bi bi-trash-fill" aria-hidden="true"></i>
+                      )}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            );
+          })
+        )}
+      </tbody>
+    </table>
+  );
+};
+
+export default PromotionTable;
