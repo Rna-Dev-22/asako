@@ -100,7 +100,27 @@ class ProjectController extends ConnectedController
     public function getCataloguebool($id)
     {
         $project = Project::findOrFail($id);
-        return response()->json(['an_bolean_catalogue' => $project->an_bolean_catalogue]);
+
+        return response()->json([
+            'an_bolean_catalogue' =>$project->an_bolean_catalogue,
+            'show_oos' =>$project->show_oos,
+        ]);
+    }
+
+    public function updateShowOos(Request $request, $id)
+    {
+        $request->validate([
+            'show_oos' => 'required|boolean',
+        ]);
+
+        $project = Project::findOrFail($id);
+        $project->show_oos = $request->show_oos;
+        $project->save();
+
+        return response()->json([
+            'message' => 'Affichage des produits hors stock mis à jour',
+            'show_oos' => (bool) $project->show_oos,
+        ]);
     }
 
     public function getNomCatalogue($id)

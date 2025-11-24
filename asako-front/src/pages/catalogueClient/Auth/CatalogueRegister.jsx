@@ -103,7 +103,7 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
                 history.push(`/catalogue/${catalogueGlobal}`);
             }
             else {
-                window.history.back();
+                history.push(`/catalogue-profil`)
             }
 
         } catch (error) {

@@ -146,11 +146,16 @@ const projectService = {
 
   getCatalogueBool: async (projectId) => {
     const response = await getAxiosInstance().get(`/v1/projects/${projectId}/cataloguebool`);
-    return response.data.an_bolean_catalogue;
+    return response.data;
   },
 
   updateCatalogueBool: async (projectId, value) => {
     const response = await getAxiosInstance().patch(`/v1/projects/${projectId}/cataloguebool`, { an_bolean_catalogue: value });
+    return response.data.project;
+  },
+
+  updateShowOosBool: async (projectId, value) => {
+    const response = await getAxiosInstance().patch(`/v1/projects/${projectId}/show-oos`, { show_oos: value });
     return response.data.project;
   },
 
