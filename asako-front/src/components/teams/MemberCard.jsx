@@ -8,6 +8,9 @@ import RemoveMemberModal from "./RemoveMemberModal.jsx";
 import RemoveFormateurModal from "./RemoveFormateurModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import teamService from "services/teamService";
+import { formatFrenchDate } from "utils/DateFormatter";
+
+
 
 const MemberCard = ({
   member = {},
@@ -22,7 +25,6 @@ const MemberCard = ({
   const { userInfo } = useProfil();
   const { projectId } = useParams();
   const history = useHistory();
-
   const isMe =
     String(member?.id ?? "") ===
     String(userInfo?.id ?? userInfo?.user_id ?? userInfo?.user?.id ?? "");
@@ -61,6 +63,13 @@ const MemberCard = ({
   const [trainingsLoading, setTrainingsLoading] = useState(false);
   const [trainingsError, setTrainingsError] = useState("");
 
+  const handleTrainingClick = (training) => {
+    const trainingId = training.id ?? training.training_id;
+    if (!trainingId) return;
+
+    history.push(`/projects/${projectId}/trainings/${training.id}`);
+  };
+
   useEffect(() => {
     let on = true;
     const fetchTrainings = async () => {
@@ -76,8 +85,8 @@ const MemberCard = ({
         const list = Array.isArray(res?.data)
           ? res.data
           : Array.isArray(res)
-          ? res
-          : [];
+            ? res
+            : [];
         if (on) {
           setTrainerTrainings(list);
         }
@@ -164,7 +173,8 @@ const MemberCard = ({
             !trainingsError &&
             trainerTrainings.length > 0 &&
             trainerTrainings.map((t) => (
-              <Dropdown.Item as="div" key={t.id ?? t.training_id ?? label(t)}>
+              <Dropdown.Item as="div" key={t.id ?? t.training_id ?? label(t)}
+                onClick={() => handleTrainingClick(t)}>
                 <span className="training-pill" title={label(t)}>
                   {label(t)}
                 </span>
@@ -179,9 +189,9 @@ const MemberCard = ({
 
   return (
     <Card className="member-card mb-4">
-      <Card.Body 
-        className="body" 
-        onClick={handleCardClick} 
+      <Card.Body
+        className="body"
+        onClick={handleCardClick}
         style={{ cursor: member?.id ? 'pointer' : 'default' }}
       >
         <div>
@@ -239,6 +249,13 @@ const MemberCard = ({
               <p className={`status ${isActif ? "actif" : "inactif"}`}>
                 Statut : {isActif ? "Actif" : "Inactif"}
               </p>
+
+                {member?.start_date && (
+  <p className="start-date">
+    <i className="bi bi-calendar-event-fill" />{" "}
+    {formatFrenchDate(member.start_date)}
+  </p>
+)}
 
               <p className="mail-container">
                 <i className="bi bi-envelope-fill" />{" "}
@@ -303,5 +320,4 @@ const MemberCard = ({
     </Card>
   );
 };
-
 export default React.memo(MemberCard);

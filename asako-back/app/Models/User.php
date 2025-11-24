@@ -105,11 +105,12 @@ class User extends Authenticatable implements JWTSubject
      * Filtre par défaut les pivots soft-supprimés (deleted_at IS NULL).
      */
      public function roles(): BelongsToMany
-    {
-        return $this->belongsToMany(\App\Models\Role::class, 'project_user_roles', 'user_id', 'role_id')
-            ->withPivot(['project_id', 'deleted_at'])
-            ->wherePivotNull('deleted_at');
-    }
+{
+    return $this->belongsToMany(\App\Models\Role::class, 'project_user_roles', 'user_id', 'role_id')
+        ->withPivot(['project_id', 'deleted_at', 'start_date'])
+        ->wherePivotNull('deleted_at');
+}
+
 
     /**
      * Rôles dans un projet donné (tient compte du filtre deleted_at).
@@ -157,7 +158,7 @@ class User extends Authenticatable implements JWTSubject
     {
         return $this->belongsToMany(Training::class, 'trainer_training', 'user_id', 'training_id')
             ->using(TrainerTraining::class)
-            ->withPivot(['created_at','updated_at','deleted_at'])
+            ->withPivot(['created_at','updated_at','deleted_at','status', 'start_date'])
             ->withTimestamps()
             ->wherePivotNull('deleted_at');
     }

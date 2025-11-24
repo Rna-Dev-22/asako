@@ -82,7 +82,8 @@ class UpdateProjectRequest extends FormRequest
                 'nullable',
                 'string', 
                 'max:100',
-        ]
+            ],
+        'start_date' => ['sometimes','nullable','date'], 
         ];
     }
 
@@ -99,6 +100,7 @@ class UpdateProjectRequest extends FormRequest
             'email.unique' => "L'email est dejà attribué à un autre projet",
             'project_type_id.required' => 'Le type de projet est requis',
             'project_type_id.exists' => 'Le type de projet sélectionné est invalide',
+            'start_date.date' => 'La date de début doit être une date valide.',
         ];
     }
 }
