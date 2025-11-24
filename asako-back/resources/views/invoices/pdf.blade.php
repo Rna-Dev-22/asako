@@ -43,15 +43,15 @@
                 <div class="company-logo">Rna <span style="font-weight: normal;">dev</span></div>
                 <div class="company-info">
                     @if ($invoice->project->nif || $invoice->project->stat || $invoice->project->rcs)
-                    @if($invoice->project->nif)
-                    <p>NIF : {{ $invoice->project->nif }}</p>
-                    @endif
-                    @if($invoice->project->stat)
-                    <p>STAT : {{ $invoice->project->stat }}</p>
-                    @endif
-                    @if($invoice->project->rcs)
-                    <p>RCS : {{ $invoice->project->rcs }}</p>
-                    @endif
+                        @if($invoice->project->nif)
+                            <p>NIF : {{ $invoice->project->nif }}</p>
+                        @endif
+                        @if($invoice->project->stat)
+                            <p>STAT : {{ $invoice->project->stat }}</p>
+                        @endif
+                        @if($invoice->project->rcs)
+                            <p>RCS : {{ $invoice->project->rcs }}</p>
+                        @endif
                     @endif
                     <p>Adresse : {{ $invoice->project->adress ?? ' ' }}</p>
                     <p>Téléphone : {{ $invoice->project->phone_number ?? ' ' }}</p>
