@@ -36,6 +36,7 @@ use App\Http\Controllers\OrderCustomController;
 use App\Http\Controllers\UserCustomController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
+ use App\Http\Controllers\FacebookPageController;
 
 /*
 |--------------------------------------------------------------------------
@@ -49,6 +50,7 @@ use App\Http\Controllers\PaymentController;
 */
 
 Route::middleware('auth:api')->prefix('v1/projects/{project}')->group(function () {
+    Route::post('shop-clients/quick-add', [ShopClientController::class, 'quickAdd']);
     Route::apiResource('shop-clients', ShopClientController::class);
     Route::get('shop-clients/{clientId}/task-card-orders', [TaskCardOrderController::class, 'getOrdersByClient']);
     // Commandes liées aux cartes
@@ -58,6 +60,9 @@ Route::middleware('auth:api')->prefix('v1/projects/{project}')->group(function (
     Route::get('task-card-orders/by-card/{taskCardId}', [TaskCardOrderController::class, 'showByTaskCardId']);
     Route::delete('task-card-orders/{taskCardId}', [TaskCardOrderController::class, 'destroy']); 
     Route::get('/orders', [OrderCustomController::class, 'index']);
+    Route::post('facebook/pages', [FacebookPageController::class, 'store']);
+    Route::get('facebook/page', [FacebookPageController::class, 'show']);
+    Route::delete('facebook/page', [FacebookPageController::class, 'destroy']);
 });
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
@@ -142,6 +147,7 @@ Route::group([
     Route::get('/{id}/cataloguebool', [ProjectController::class, 'getCataloguebool']);
     Route::get('/{id}/cataloguename', [ProjectController::class, 'getNomCatalogue']);
     Route::patch('/{id}/cataloguebool', [ProjectController::class, 'updateCataloguebool']);
+    Route::patch('/{id}/show-oos', [ProjectController::class, 'updateShowOos']);
     Route::patch('/{id}/cataloguename', [ProjectController::class, 'updateCataloguename']);
     Route::get('/catalogue/check/{name}', [ProjectController::class, 'checkCatalogueName']);
     Route::post('/{projectId}/members', [ProjectController::class, 'addMember']);

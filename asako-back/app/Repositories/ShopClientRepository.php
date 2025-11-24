@@ -84,5 +84,9 @@ class ShopClientRepository
         return $client;
     }
 
+    public function quickAdd(array $data)
+    {
+        return ShopClient::create($data);
+    }
 }
 

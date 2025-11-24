@@ -16,7 +16,7 @@ class Project extends Model
     public $timestamps = false;
     protected $fillable = [
         'client_id', 'name', 'project_type_id', 'description',
-        'an_bolean_catalogue',
+        'an_bolean_catalogue','show_oos',
         'catalogue_name',      
         'remuneration_type_id', 'deleted_at',
         'nif', 'stat', 'rcs', 'adress','phone_number', 'email',
@@ -28,6 +28,7 @@ class Project extends Model
         'remuneration_type_id' => 'integer',
         'an_bolean_catalogue' => 'integer',
         'client_id' => 'integer',
+        'show_oos'  => 'integer',
     ];
 
     protected $hidden = [
