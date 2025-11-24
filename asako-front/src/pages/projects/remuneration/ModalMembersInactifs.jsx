@@ -88,26 +88,28 @@ const ModalMembresInactifs = ({ show, onClose, selectedMonth, selectedYear }) =>
           </div>
         ) : (
           <>
-            <div className="search-wrapper">
-              <i className="bi bi-search search-icon"></i>
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Rechercher membres..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-              {search && (
-                <button
-                  className="clear-btn"
-                  onClick={() => setSearch("")}
-                  type="button"
-                >
-                  <i className="bi bi-x clear-icon" />
-                </button>
-              )}
-            </div>
+            <div className="search-right">
 
+              <div className="search-wrapper">
+                <i className="bi bi-search search-icon"></i>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Rechercher membres..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+                {search && (
+                  <button
+                    className="clear-btn"
+                    onClick={() => setSearch("")}
+                    type="button"
+                  >
+                    <i className="bi bi-x clear-icon" />
+                  </button>
+                )}
+              </div>
+            </div>
             <div className="table-responsive table-scroll-4">
               <Table striped hover bordered className="mb-0 align-middle table-inactifs">
                 <thead className="table-light">
@@ -118,16 +120,24 @@ const ModalMembresInactifs = ({ show, onClose, selectedMonth, selectedYear }) =>
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredInactifs.map((user, idx) => (
-                    <tr key={user.id || idx}>
-                      <td className="fw-semibold">
-                        <i className="bi bi-person-dash me-2 text-secondary" />
-                        {user.first_name} {user.last_name}
+                  {filteredInactifs.length === 0 ? (
+                    <tr>
+                      <td colSpan="3" className="text-center text-muted py-3">
+                        Aucun résultat correspondant à votre recherche
                       </td>
-                      <td>{user.profil ?? "-"}</td>
-                      <td>{getRoles(user)}</td>
                     </tr>
-                  ))}
+                  ) : (
+                    filteredInactifs.map((user, idx) => (
+                      <tr key={user.id || idx}>
+                        <td className="fw-semibold">
+                          <i className="bi bi-person-dash me-2 text-secondary" />
+                          {user.first_name} {user.last_name}
+                        </td>
+                        <td>{user.profil ?? "-"}</td>
+                        <td>{getRoles(user)}</td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </Table>
             </div>

@@ -121,3 +121,22 @@
 .modal-inactifs-large .modal-dialog {
     max-width: 750px;
 }
+
+.search-right {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-right .search-icon {
+  order: 1;
+}
+
+.search-right .form-control {
+  order: 2;
+}
+
+.search-right .clear-btn {
+  order: 3;
+}
