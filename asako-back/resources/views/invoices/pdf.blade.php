@@ -19,7 +19,7 @@
         .invoice-title { text-align: center; font-size: 14px; font-weight: bold; margin: 20px 0; }
         .items-table { width: 100%; border-collapse: collapse; margin: 10px 0 20px 0; }
         .items-table th, .items-table td { border: 1px solid black; padding: 5px 8px; font-size: 11px; }
-        .items-table th { background: white; color: black; text-align: left; font-weight: bold; text-transform: uppercase; }
+        .items-table th { background: white; color: black; text-align: left; font-weight: bold;}
         .items-table td { vertical-align: top; }
         .items-table th.center, .items-table td.center { text-align: center; }
         .items-table th.right, .items-table td.right { text-align: right; }
@@ -42,10 +42,16 @@
             <td class="column-left">
                 <div class="company-logo">Rna <span style="font-weight: normal;">dev</span></div>
                 <div class="company-info">
-                    @if ($invoice->project->nif || $invoice->project->stat || $invoice->project->rcs === !null)
-                    <p>NIF : {{ $invoice->project->nif }} </p>
-                    <p>STAT : {{ $invoice->project->stat }}</p>
-                    <p>RCS : {{ $invoice->project->rcs }}</p>
+                    @if ($invoice->project->nif || $invoice->project->stat || $invoice->project->rcs)
+                        @if($invoice->project->nif)
+                            <p>NIF : {{ $invoice->project->nif }}</p>
+                        @endif
+                        @if($invoice->project->stat)
+                            <p>STAT : {{ $invoice->project->stat }}</p>
+                        @endif
+                        @if($invoice->project->rcs)
+                            <p>RCS : {{ $invoice->project->rcs }}</p>
+                        @endif
                     @endif
                     <p>Adresse : {{ $invoice->project->adress ?? ' ' }}</p>
                     <p>Téléphone : {{ $invoice->project->phone_number ?? ' ' }}</p>
