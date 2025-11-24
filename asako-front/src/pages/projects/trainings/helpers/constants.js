@@ -1,0 +1,10 @@
+export const TABLE_COLS = 3;
+export const PAGE_SIZE_LIST = 20;
+export const PAGE_SIZE_MODAL = 10;
+export const LINKED_FETCH_LIMIT = 100000;
+export const FILTERING_DEBOUNCE_MS = 250;
+export const INITIAL_PAGE = 1;
+export const PAGING_DELAY_MS = 120;
+export const MODAL_PAGING_DELAY_MS = 120;
+export const UI_GAP_PX = 8;
+export const TRAINER_ROLE_ID = 5;

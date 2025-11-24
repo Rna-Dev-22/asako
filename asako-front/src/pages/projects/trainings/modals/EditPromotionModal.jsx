@@ -1,0 +1,68 @@
+
+import React, { useState, useEffect } from 'react'; 
+import { Modal, Button, Form, Spinner } from 'react-bootstrap';
+
+const EditPromotionModal = ({ show, onClose, promotion, onSave, isSaving }) => {
+  const [name, setName] = useState('');
+  useEffect(() => {
+    if (promotion) {
+      setName(promotion.nom || '');
+    }
+  }, [promotion]);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (name.trim() && promotion.nom !== name.trim()) {
+      onSave(promotion.id, name.trim());
+    }
+  };
+
+  const isNameUnchangedOrEmpty = !name.trim() || name.trim() === promotion?.nom;
+
+  return (
+    <Modal show={show} onHide={onClose} centered dialogClassName="asako__modal" size="md" >
+      <Modal.Header className="header">
+        <div className="training-header-title">
+          <strong>Modifier : {promotion?.nom}</strong>
+        </div>
+        <i className="bi bi-x-lg" onClick={onClose} style={{ cursor: 'pointer' }} />
+      </Modal.Header>    
+      <Form onSubmit={handleSubmit}>
+        <Modal.Body>
+          <Form.Group controlId="editPromotionName">
+            <Form.Label>Nouveau nom de la promotion</Form.Label>
+            <Form.Control
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              disabled={isSaving}
+              autoFocus
+              required
+            />
+          </Form.Group>
+        </Modal.Body>
+        
+        <Modal.Footer>
+          <button className="asako-btn asako-btn-secondary" onClick={onClose} type="button">
+              Annuler
+          </button>
+          <button 
+            className="asako-btn asako-btn-primary"
+            type="submit" 
+            disabled={isSaving || isNameUnchangedOrEmpty}
+          >
+            {isSaving ? (
+              <>
+                Enregistrement <Spinner size="sm" className="ms-2" />
+              </>
+            ) : (
+              'Enregistrer'
+            )}
+          </button>
+        </Modal.Footer>
+      </Form>
+    </Modal>
+  );
+};
+
+export default EditPromotionModal;
