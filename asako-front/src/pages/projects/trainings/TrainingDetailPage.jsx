@@ -20,32 +20,18 @@ import {
   LINKED_FETCH_LIMIT, INITIAL_PAGE, PAGE_SIZE_LIST, FILTERING_DEBOUNCE_MS 
 } from './helpers/constants';
 
-const getPaymentStatusKey = (student) => {
-  const price = student.training_price || 0;
-  const paid = student.total_paid_amount || 0;
-  if (price <= 0) return 'undefined';
-  if (paid >= price) return 'paid';
-  if (paid > 0 && paid < price) return 'partial';
-  return 'unpaid';
-};
-
 const TrainingDetailPage = () => {
   const { projectId: projectIdParam, trainingId: trainingIdParam } = useParams();
   const projectId = Number(projectIdParam);
   const trainingId = Number(trainingIdParam);
 
   const [training, setTraining] = useState(null);
-  const [rawStudents, setRawStudents] = useState([]);
   const [rawTrainers, setRawTrainers] = useState([]);
   const [promotions, setPromotions] = useState([]);
 
   const [loading, setLoading] = useState(true);
   const [trainerLoading, setTrainerLoading] = useState(true);
   const [loadingPromotions, setLoadingPromotions] = useState(false);
-
-  const [filters, setFilters] = useState({ nom_prenom: '', email: '', facebook: '' });
-  const [paymentStatusFilter, setPaymentStatusFilter] = useState('');
-
   const [showBulkTrainers, setShowBulkTrainers] = useState(false);
 
   const [showAddPromotionModal, setShowAddPromotionModal] = useState(false);
@@ -86,11 +72,11 @@ const TrainingDetailPage = () => {
       setRawTrainers(completeTrainers);
       if (!training) setTraining(res.training || null);
     } catch (err) {
-      console.error(err);
-      setRawTrainers([]);
-      toast.error('Échec du chargement des formateurs liés.');
+        console.error(err);
+        setRawTrainers([]);
+        toast.error('Échec du chargement des formateurs liés.');
     } finally {
-      setTrainerLoading(false);
+        setTrainerLoading(false);
     }
   }, [trainingId, projectId, training]);
 
@@ -101,9 +87,9 @@ const TrainingDetailPage = () => {
         const res = await promotionService.getPromotionsByTraining(trainingId, projectId);
         setPromotions(Array.isArray(res) ? res : []);
       } catch {
-        toast.error("Erreur lors du chargement des promotions.");
+          toast.error("Erreur lors du chargement des promotions.");
       } finally {
-        setLoadingPromotions(false);
+          setLoadingPromotions(false);
       }
     };
     loadPromotions();
@@ -130,9 +116,9 @@ const TrainingDetailPage = () => {
       setShowAddPromotionModal(false);
 
     } catch {
-      toast.error("Erreur lors de l'ajout.");
+        toast.error("Erreur lors de l'ajout.");
     } finally {
-      setSavingPromotion(false);
+        setSavingPromotion(false);
     }
   };
 
@@ -144,11 +130,11 @@ const TrainingDetailPage = () => {
       setPromotions(prev => prev.filter(p => p.id !== promotionToDelete.id));
       toast.success(`Promotion "${promotionToDelete.nom}" supprimée.`);
     } catch {
-      toast.error("Erreur lors de la suppression.");
+        toast.error("Erreur lors de la suppression.");
     } finally {
-      setIsDeleting(false);
-      setShowDeleteModal(false);
-      setPromotionToDelete(null);
+        setIsDeleting(false);
+        setShowDeleteModal(false);
+        setPromotionToDelete(null);
     }
   };
 
@@ -163,10 +149,10 @@ const TrainingDetailPage = () => {
       setShowEditModal(false);
       setPromotionToEdit(null);
     } catch (err) {
-      console.error(err);
-      toast.error("Erreur lors de la mise à jour de la promotion.");
+        console.error(err);
+        toast.error("Erreur lors de la mise à jour de la promotion.");
     } finally {
-      setIsEditingSaving(false);
+        setIsEditingSaving(false);
     }
   };
 

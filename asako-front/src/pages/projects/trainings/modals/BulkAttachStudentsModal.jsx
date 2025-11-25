@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { Modal, Table, Spinner } from "react-bootstrap";
 import teamService from "services/teamService";
+import promotionService from "services/promotionService";
 import AsakoPagination from "components/AsakoPagination";
 import { toast } from "react-toastify";
 import { renderFacebookCell } from "../helpers/renderFacebookCell";
@@ -13,7 +14,7 @@ import {
   UI_GAP_PX
 } from "../helpers/constants";
 
-const BulkAttachStudentsModal = ({ show, onClose, trainingId, projectId, onDone }) => {
+const BulkAttachStudentsModal = ({ show, onClose, trainingId, projectId,promotionId, onDone }) => {
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [modalPaging, setModalPaging] = useState(false);
@@ -31,13 +32,8 @@ const BulkAttachStudentsModal = ({ show, onClose, trainingId, projectId, onDone 
     const loadLinked = async () => {
       if (!show) return;
       try {
-        const resLinked = await teamService.getTrainingWithStudents(
-          trainingId,
-          INITIAL_PAGE,
-          LINKED_FETCH_LIMIT,
-          projectId
-        );
-        const linked = Array.isArray(resLinked?.students?.data) ? resLinked.students.data : [];
+        const resLinked = await promotionService.getPromotion(promotionId, projectId);
+        const linked = Array.isArray(resLinked?.students) ? resLinked.students : [];
         const ids = linked.map(s => s.id);
         if (mounted) {
           setLinkedIds(ids);
@@ -53,7 +49,7 @@ const BulkAttachStudentsModal = ({ show, onClose, trainingId, projectId, onDone 
     };
     loadLinked();
     return () => { mounted = false; };
-  }, [show, trainingId, projectId]);
+  }, [show, promotionId, projectId]);
 
   const loadOptions = useCallback(async () => {
     if (!show) return;
@@ -119,18 +115,26 @@ const BulkAttachStudentsModal = ({ show, onClose, trainingId, projectId, onDone 
   const submit = async () => {
     const linkedSet = new Set(linkedIds);
     const toSend = selectedIds.filter(id => !linkedSet.has(id));
-    if (!trainingId || toSend.length === 0) {
+
+    if (!promotionId || toSend.length === 0) {
       onClose();
       return;
     }
+
     try {
       setSubmitting(true);
-      await teamService.bulkAttachStudentsToTraining(Number(trainingId), toSend, Number(projectId));
-      toast.success('Apprenant(s) ajouté(s) à la formation.');
+
+      for (const studentId of toSend) {
+        await promotionService.addStudentToPromotion(promotionId, studentId, projectId);
+      }
+
+      toast.success("Apprenant(s) ajouté(s) à la promotion.");
       onDone && onDone();
       onClose();
+
     } catch {
-      toast.error('Échec de l’ajout des apprenants.');
+      toast.error("Échec de l’ajout des apprenants.");
+
     } finally {
       setSubmitting(false);
     }
