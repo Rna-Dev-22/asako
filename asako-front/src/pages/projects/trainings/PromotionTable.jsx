@@ -1,4 +1,5 @@
 import React from "react";
+import { useHistory, useParams } from "react-router-dom";
 
 const PromotionTable = ({
   promotions,
@@ -13,6 +14,10 @@ const PromotionTable = ({
   const isTableEmpty = promotions.length === 0;
   const isAnyActionInProgress = isEditingSaving || isDeleting;
 
+  const { trainingId: trainingId } = useParams();
+  const history = useHistory();
+  const { projectId } = useParams();
+  
   if (isLoading) {
     return (
       <div className="text-center p-4">
@@ -45,10 +50,15 @@ const PromotionTable = ({
             const isSavingThis = editingPromotionId === p.id && isEditingSaving;
             const isDeletingThis = deletingPromotionId === p.id && isDeleting;
             const isDisabled = isAnyActionInProgress && !isSavingThis && !isDeletingThis;
-
+            const handleCardClick = (e) => {
+              history.push(`/projects/${projectId}/trainings/${trainingId}/promotion/${p.id}`);
+            };
+          
             return (
               <tr key={p.id}>
-                <td>{p.nom}</td>
+                <td onClick={handleCardClick} >
+                  {p.nom}
+                </td>
                 <td>{new Date(p.created_at).toLocaleDateString()}</td>
                 <td>
                   <div className="d-flex gap-2 justify-content-center">
