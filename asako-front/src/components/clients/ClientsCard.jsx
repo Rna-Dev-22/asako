@@ -66,12 +66,12 @@ const ClientsCard = ({ client = {}, loadData }) => {
               {client?.email || "Non renseigné"}
             </p>
             
-            <p>
+            <p className="phone">
               <i className="bi bi-phone-fill" />{" "}
               {client?.telephone || "Non renseigné"}
             </p>
 
-            <p>
+            <p className="address-truncate">
               <i className="bi bi-geo-alt-fill" /> {" "}
               {client.adresse || "Non renseigné"}
             </p>
