@@ -2,18 +2,19 @@
 
 namespace App\Repositories;
 
-use App\Exceptions\UserExistException;
 use App\Models\User;
 use App\Models\ProjectUserRole;
 use App\Models\TrainerTraining;
-use App\Models\VProjectUserNotInCard;
-use App\Models\VTaskCardMembersLib;
-use App\Models\VUsersWithProfilInProject;
 use App\Models\VUsersWithRoles;
+use App\Models\VTaskCardMembersLib;
+use Illuminate\Support\Facades\Hash;
+use App\Models\VProjectUserNotInCard;
+use App\Exceptions\UserExistException;
+use App\Models\VUsersWithProfilInProject;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
+
 
 class UserRepository
 {
@@ -103,7 +104,7 @@ class UserRepository
         return $this->model->where(['mail' => $mail])->first();
     }
 
-        /** Liste non paginée */
+    /** Liste non paginée */
     public function findByProject(int $projectId, ?int $year = null, ?int $month = null): Collection
     {
         $now   = now();
@@ -158,6 +159,7 @@ class UserRepository
             'v.contact',
             'v.profil_id',
             'v.profil',
+            'pur.start_date',
             'v.project_id',
             DB::raw('CAST(COALESCE(sf.salaire, 0) AS UNSIGNED) as salaire'),
             DB::raw('CAST(COALESCE(pur.status, 1) AS UNSIGNED) as status'),
@@ -176,6 +178,7 @@ class UserRepository
             'v.profil',
             'v.project_id',
             'sf.salaire',
+            'pur.start_date',
             'pur.status',
             'rf.id',
             'rf.cash_movement_id'
@@ -185,10 +188,10 @@ class UserRepository
 
         // Charger les rôles APRÈS pour éviter les doublons
         $users = $q->get();
-        
+
         // Charger les rôles pour chaque utilisateur
         $userIds = $users->pluck('id')->unique()->toArray();
-        
+
         $rolesData = DB::table('project_user_roles as pur')
             ->join('roles as r', 'r.id', '=', 'pur.role_id')
             ->where('pur.project_id', $projectId)
@@ -197,11 +200,11 @@ class UserRepository
             ->select('pur.user_id', 'r.id as role_id', 'r.name as role_name')
             ->get()
             ->groupBy('user_id');
-        
+
         // Attacher les rôles à chaque utilisateur
         foreach ($users as $user) {
             $userRoles = $rolesData->get($user->id, collect());
-            $user->roles = $userRoles->map(function($role) {
+            $user->roles = $userRoles->map(function ($role) {
                 return (object)[
                     'id' => $role->role_id,
                     'name' => $role->role_name
@@ -210,6 +213,7 @@ class UserRepository
         }
 
         return $users;
+        
     }
 
     /** Liste paginée avec filtre */
@@ -391,7 +395,10 @@ class UserRepository
                 ->newQuery()
                 ->where('user_id', $userId)
                 ->where('project_id', $projectId)
-                ->update(['status' => (int)$data['status']]);
+                ->update([
+                    'status' => (int) $data['status'],
+                    'start_date' => $data['start_date'],
+                ]);
         }
 
         // Mise à jour du profil si fourni
@@ -415,7 +422,7 @@ class UserRepository
                 DB::table('project_user_profils')
                     ->where('user_id', $userId)
                     ->where('project_id', $projectId)
-                    ->update(['deleted_at' => now()]);
+                    ->update(['deleted_at' => now()],);
             }
         }
 
@@ -439,6 +446,7 @@ class UserRepository
                         ],
                         [
                             'status' => array_key_exists('status', $data) ? (int)$data['status'] : 1,
+                            'start_date' => DB::raw('COALESCE(start_date, CURDATE())'),
                             'deleted_at' => null
                         ]
                     );

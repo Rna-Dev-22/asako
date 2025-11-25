@@ -114,18 +114,19 @@ const FacebookPage = () => {
   };
 
   const handleConnectClick = () => {
-    setError("");
-    if (!window.FB) {
+    setError(""); 
+    if (!window.FB || !window.FB.login) {
       setError("Le SDK Facebook n'est pas encore chargé. Merci de réessayer dans quelques secondes.");
       return;
     }
+
     window.FB.login(
       function (response) {
         if (response.authResponse) {
           setConnected(true);
           fetchUserPages(response.authResponse.accessToken);
         } else {
-          setError("Connexion à Facebook annulée ou échouée.");
+          setError("Connexion à Facebook annulée.");
         }
       },
       {
@@ -134,8 +135,12 @@ const FacebookPage = () => {
     );
   };
 
-  // Récupère les pages de l'utilisateur
   const fetchUserPages = (accessToken) => {
+    if (!window.FB || !window.FB.api) {
+      setError("SDK Facebook non disponible");
+      return;
+    }
+
     window.FB.api(
       "/me/accounts",
       "GET",

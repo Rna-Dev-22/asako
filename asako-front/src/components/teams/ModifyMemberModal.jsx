@@ -9,6 +9,7 @@ import FormToggle from "components/FormToggle.jsx";
 import projectService from "services/projectService";
 import notifyService from "services/notifyService";
 import salaireFixeApi from "services/salaireFixeService";
+import { formatFrenchDate } from "utils/DateFormatter";
 
 const ModifyMemberModal = ({
   member,
@@ -29,6 +30,7 @@ const ModifyMemberModal = ({
   const [remType, setRemType] = useState(Number(remunerationTypeId) || null);
   const isFixe = remType === 1;
 
+
   const [formData, setFormData] = useState({
     first_name: "",
     last_name: "",
@@ -40,6 +42,7 @@ const ModifyMemberModal = ({
     profil_id: "",
     salaire: "",
     status: member?.status ?? 1,
+    start_date: member?.start_date,
     send_email: false,
   });
 
@@ -82,6 +85,7 @@ const ModifyMemberModal = ({
       profil_id: member?.profil_id ?? "",
       salaire: isFixe ? (salaire ?? member?.salaire ?? "") : "",
       status: member?.status ?? "actif",
+      start_date: member?.start_date,
       send_email: false,
     });
     setSelectedOptions({
@@ -142,7 +146,8 @@ const ModifyMemberModal = ({
       JSON.stringify(formData.roles) !==
       JSON.stringify((member?.roles ?? []).map((r) => r.id)) ||
       String(formData.profil_id ?? "") !== String(member?.profil_id ?? "") ||
-      formData.status !== (member?.status ?? 1) // 1 = actif par défaut
+      formData.status !== (member?.status ?? 1) ||
+      formData.start_date !== (member?.start_date)
     );
   }, [formData, member]);
 
@@ -179,6 +184,7 @@ const ModifyMemberModal = ({
             roles: formData.roles || [],
             profil_id: formData.profil_id || null,
             status: formData.status,
+            start_date: formData.start_date,
             send_email: formData.send_email,
           },
           member.id,
@@ -303,7 +309,7 @@ const ModifyMemberModal = ({
                   error={showError("roles")}
                 />
               </Col>
-              <Col md={isFixe ? 3 : 6}>
+              <Col md={3}>
                 <FormSelect
                   name="profil_id"
                   label="Profil"
@@ -344,7 +350,7 @@ const ModifyMemberModal = ({
                   error={showError("contact.phone")}
                 />
               </Col>
-              <Col md={6}>
+              <Col md={3}>
                 <FormText
                   name="mail"
                   label="Adresse électronique"
@@ -353,6 +359,17 @@ const ModifyMemberModal = ({
                   value={formData.mail}
                   handleChange={handleInputChange}
                   error={showError("contact.mail")}
+                />
+              </Col>
+              <Col md={3}>
+                <FormText
+                  name="start_date"
+                  type="date"
+                  label="Date de début"
+                  classIcon="bi bi-calendar-event"
+                  value={formData.start_date || ""}
+                  handleChange={handleInputChange}
+                  error={showError("start_date")}
                 />
               </Col>
             </Row>
@@ -381,8 +398,8 @@ const ModifyMemberModal = ({
                   error={showError("contact.facebook_link")}
                 />
               </Col>
+              
             </Row>
-
             {/* Statut / Email */}
             <Row className="gy-4 mt-2">
               <Col md={6}>

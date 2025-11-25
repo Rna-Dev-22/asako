@@ -262,15 +262,8 @@ const Sidebar = ({ setSidebarWidth }) => {
                 <span className="menu-title">Paramètre</span>
               </Link>
             </li>
-            <li className={isPathActive(`/projects/${projectId}/facebook`) ? 'nav-item active' : 'nav-item'}>
-              <Link className="nav-link" to={`/projects/${projectId}/facebook`}>
-                <i className="bi bi-facebook menu-icon"></i>
-                <span className="menu-title">Facebook</span>
-              </Link>
-          </li>
           </>
         )}
-
         {isFormation && (
           <>
             <li className={isPathActive(`/projects/${projectId}/teams/trainers`) ? 'nav-item active formateurs-item' : 'nav-item formateurs-item'}>
@@ -306,7 +299,15 @@ const Sidebar = ({ setSidebarWidth }) => {
                   <span className="menu-title">Factures</span>
                 </Link>
               </li>
-        )}
+          )}
+          {(isBoutique || isFormation) && (
+            <li className={isPathActive(`/projects/${projectId}/facebook`) ? 'nav-item active' : 'nav-item'}>
+              <Link className="nav-link" to={`/projects/${projectId}/facebook`}>
+                <i className="bi bi-facebook menu-icon"></i>
+                <span className="menu-title">Facebook</span>
+              </Link>
+            </li>
+          )}
       </ul>
     </nav>
   );

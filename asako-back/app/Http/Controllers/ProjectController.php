@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Project;
 use Illuminate\Http\Request;
-use App\Http\Requests\CreateProjectRequest;
-use App\Http\Requests\FilterMemberRequest;
-use App\Http\Requests\MemberRequest;
-use App\Http\Requests\UpdateProjectRequest;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
 use App\Services\ProjectService;
 use Illuminate\Http\JsonResponse;
-use App\Models\Project;
-use Illuminate\Validation\Rule;
+use App\Http\Requests\MemberRequest;
 use App\Exceptions\UserExistException;
+use App\Http\Requests\FilterMemberRequest;
+use App\Http\Requests\CreateProjectRequest;
+use App\Http\Requests\UpdateProjectRequest;
 
 class ProjectController extends ConnectedController
 {
@@ -197,14 +198,12 @@ class ProjectController extends ConnectedController
             $this->projectService->addMember($member, $projectId, $sendEmail);
 
             return response()->json();
-
         } catch (UserExistException $e) {
             return response()->json([
                 'errors' => [
                     'general' => $e->getMessage()
                 ]
             ], 409);
-
         } catch (\Exception $e) {
             return response()->json([$e->getMessage()], 500);
         }
@@ -234,6 +233,7 @@ class ProjectController extends ConnectedController
             'roles.*'    => 'integer|exists:roles,id',
             'profil_id'  => 'sometimes|nullable|integer|exists:profils,id',
             'status' => 'sometimes|in:0,1',
+            'start_date' => 'sometimes|nullable|date_format:Y-m-d',
             'training_ids'   => 'sometimes|array',
             'training_ids.*' => 'integer|exists:training,id',
         ]);
@@ -247,8 +247,14 @@ class ProjectController extends ConnectedController
             'profil_id',
             'status',
             'send_email',
+            'start_date',
         ]);
 
+        if (!empty($data['start_date'])) {
+            $data['start_date'] = Carbon::parse($data['start_date'])->format('Y-m-d');
+        } else {
+            $data['start_date'] = null;
+        }
         try {
             app(\App\Services\UserService::class)->updateMember($data, (int) $memberId, (int) $projectId);
         } catch (\Throwable $e) {
@@ -346,12 +352,6 @@ class ProjectController extends ConnectedController
         return response()->json([
             'id' => $project->id,
             'name' => $project->name,
-            'nif'=> $project->nif,
-            'stat' => $project->stat,
-            'rcs'=> $project->rcs,
-            'adress' => $project->adress,
-            'phone_number' => $project->phone_number,
-            'email' => $project->email,
             'project_type_id' => $project->project_type_id,
             'remuneration_type_id' => $project->remuneration_type_id,
         ]);
