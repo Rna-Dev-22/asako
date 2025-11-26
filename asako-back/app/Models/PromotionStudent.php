@@ -14,10 +14,22 @@ class PromotionStudent extends Pivot
     public $incrementing = false;
     protected $primaryKey = null;
 
-    protected $fillable = ['promotion_id', 'student_id'];
+    protected $fillable = [
+        'promotion_id',
+        'student_id'
+    ];
+
+    protected $casts = [
+        'promotion_id' => 'integer',
+        'student_id' => 'integer',
+    ];
     public $timestamps = true;
 
-    protected $dates = ['created_at', 'updated_at', 'deleted_at'];
+    protected $dates = [
+        'created_at',
+        'updated_at',
+        'deleted_at'
+    ];
 
     protected function setKeysForSaveQuery($query)
     {

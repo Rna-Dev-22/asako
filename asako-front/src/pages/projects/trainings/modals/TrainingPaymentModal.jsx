@@ -3,6 +3,7 @@ import { Modal, Spinner, Table } from 'react-bootstrap';
 import teamService from 'services/teamService';
 import paymentService from 'services/paymentService';
 import { toast } from 'react-toastify';
+import { formatDate, formatTime, formatCurrency } from 'utils/pipes/formatter';
 
 const PAYMENT_METHODS = [
   { value: '', label: '--- Choisir le mode ---' },
@@ -13,53 +14,24 @@ const PAYMENT_METHODS = [
   { value: 'autre', label: 'Autre' },
 ];
 
-const formatDate = (dateString) => {
-    if (!dateString) return '-';
-    return new Date(dateString).toLocaleDateString('fr-FR', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-    });
-};
-
-const formatTime = (dateString) => {
-    if (!dateString) return '-';
-    try {
-        return new Date(dateString).toLocaleTimeString('fr-FR', {
-            hour: '2-digit',
-            minute: '2-digit',
-        });
-    } catch {
-        return '-';
-    }
-};
-
-const formatCurrency = (amount) => {
-  if (amount == null) return 'N/A';
-  return new Intl.NumberFormat('fr-FR', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
-};
-
 const INITIAL_FINANCIAL_STATE = {
-    trainingCost: 0,
-    totalPaid: 0,
-    reste: 0,
+  trainingCost: 0,
+  totalPaid: 0,
+  reste: 0,
 };
 
 const getCurrentDateLocal = () => {
-    return new Date().toISOString(); 
+  return new Date().toISOString(); 
 }
 
 const INITIAL_PAYMENT_FIELDS = {
-    amount: '',
-    method: '',
-    note: '',
-    date: getCurrentDateLocal(), 
+  amount: '',
+  method: '',
+  note: '',
+  date: getCurrentDateLocal(), 
 };
 
-const TrainingPaymentModal = ({ show, onClose, trainingId, projectId, onDone }) => {
+const TrainingPaymentModal = ({ show, onClose, trainingId, projectId,promotionId, onDone, }) => {
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
@@ -81,22 +53,20 @@ const TrainingPaymentModal = ({ show, onClose, trainingId, projectId, onDone }) 
   }, [onClose]);
 
   const loadPaymentData = useCallback(async (studentId, trainingId) => {
-    setLoading(true);
     try {
-        const res = await paymentService.getPaymentHistory(studentId, trainingId);
-        setPaymentHistory(res.payments || []);
-        setFinancialStatus({
-            trainingCost: res.training_cost || 0,
-            totalPaid: res.total_paid || 0,
-            reste: res.reste || 0,
-        });
+      const res = await paymentService.getPaymentHistory(studentId, trainingId, promotionId,projectId);
+      setPaymentHistory(res.payments || []);
+      setFinancialStatus({
+        trainingCost: res.training_cost || 0,
+        totalPaid: res.total_paid || 0,
+        reste: res.reste || 0,
+      });
     } catch (error) {
         console.error('Erreur de rechargement historique:', error);
         toast.error("Erreur lors du rechargement de l'historique des paiements.");
-    } finally {
-        setLoading(false);
     }
-  }, []);
+  }, [promotionId, projectId]
+);
 
   useEffect(() => {
     if (!show) return;
@@ -129,12 +99,12 @@ const TrainingPaymentModal = ({ show, onClose, trainingId, projectId, onDone }) 
 
   useEffect(() => {
     if (selectedStudent) {
-        loadPaymentData(selectedStudent.id, trainingId);
+        loadPaymentData(selectedStudent.id, trainingId, promotionId);
     } else {
         setFinancialStatus(INITIAL_FINANCIAL_STATE);
         setPaymentHistory([]);
     }
-  }, [selectedStudent, trainingId, loadPaymentData]);
+  }, [selectedStudent, trainingId,promotionId, loadPaymentData]);
 
   const handlePaymentFieldChange = useCallback((field, value) => {
     setPaymentFields(prev => ({ ...prev, [field]: value }));
@@ -164,21 +134,24 @@ const TrainingPaymentModal = ({ show, onClose, trainingId, projectId, onDone }) 
 
     try {
       setSubmitting(true);
-      
       await paymentService.recordTrainingPayment(
         trainingId,
         amount,
-        [selectedStudent.id],   
+        [selectedStudent.id],
         projectId,
         paymentMethod,
         paymentNote,
-        paymentDate 
+        promotionId
       );
-
       toast.success('Paiement enregistré avec succès.');
-      onDone && onDone();
-      
-      await loadPaymentData(selectedStudent.id, trainingId); 
+
+      const res = await paymentService.getPaymentHistory(selectedStudent.id, trainingId, promotionId, projectId);
+      setPaymentHistory(res.payments || []);
+      setFinancialStatus({
+        trainingCost: res.training_cost || 0,
+        totalPaid: res.total_paid || 0,
+        reste: res.reste || 0,
+      });
       setPaymentFields(prev => ({ ...INITIAL_PAYMENT_FIELDS, date: getCurrentDateLocal() }));
 
     } catch (e) {
@@ -186,7 +159,7 @@ const TrainingPaymentModal = ({ show, onClose, trainingId, projectId, onDone }) 
       const errorMessage = e?.response?.data?.message || 'Erreur lors de l’enregistrement du paiement.';
       toast.error(errorMessage);
     } finally {
-      setSubmitting(false);
+        setSubmitting(false);
     }
   };
 
@@ -354,7 +327,7 @@ const TrainingPaymentModal = ({ show, onClose, trainingId, projectId, onDone }) 
               <div className="row mt-4">
                 <div className="col-12 text-center">
                   <button
-                    className="asako-btn asako-btn-primary"er
+                    className="asako-btn asako-btn-primary"
                     disabled={!isFormValid || submitting || reste <= 0} 
                     onClick={submitPayment}
                   >

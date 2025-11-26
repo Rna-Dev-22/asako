@@ -342,7 +342,7 @@ Route::group([
     Route::put('/{id}', [TrainingController::class, 'update']);
     Route::delete('/{id}', [TrainingController::class, 'destroy']);
     Route::get('/users/search', [TrainingController::class, 'searchUsers']);
-    Route::get('/payments/history/{studentId}/{trainingId}', [PaymentController::class, 'history']); 
+    Route::get('/payments/history/{studentId}/{trainingId}/{promotionId}', [PaymentController::class, 'history']); 
     Route::get('/{trainingId}/students/payment-status', [PaymentController::class, 'getStudentsByPaymentStatus']); 
 });
 

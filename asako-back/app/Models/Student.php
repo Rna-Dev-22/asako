@@ -24,6 +24,10 @@ class Student extends Model
         'facebook_link',
     ];
 
+    protected $casts = [ 
+        'project_id' => 'integer',
+    ];
+
     /**
      * Relation : un étudiant appartient à un projet
      */
@@ -41,7 +45,7 @@ class Student extends Model
     {
       return $this->belongsToMany(Training::class, 'student_training', 'student_id', 'training_id')
           ->using(StudentTraining::class)
-          ->withPivot(['created_at','updated_at','deleted_at'])
+          ->withPivot(['promotion_id','created_at','updated_at','deleted_at'])
           ->withTimestamps()
           ->wherePivotNull('deleted_at');
     }
