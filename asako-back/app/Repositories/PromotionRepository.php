@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Models\Promotion;
 use App\Models\Training;
+use App\Models\StudentPayment;
 
 class PromotionRepository
 {
@@ -22,7 +23,31 @@ class PromotionRepository
 
     public function getPromotionWithStudents($promotionId)
     {
-        return Promotion::with('students')->findOrFail($promotionId);
+        $promotion = Promotion::with('students')->findOrFail($promotionId);
+
+        $training = Training::find($promotion->training_id);
+        $trainingPrice = $training ? $training->prix : 0;
+
+        $promotion->students->transform(function ($student) use ($promotion, $trainingPrice) {
+            $student->training_price = $trainingPrice;
+
+            $student->total_paid_amount = StudentPayment::where('student_id', $student->id)
+                ->where('training_id', $promotion->training_id)
+                ->where('promotion_id', $promotion->id)
+                ->sum('amount');
+                
+            $lastPayment = StudentPayment::where('student_id', $student->id)
+                ->where('training_id', $promotion->training_id)
+                ->where('promotion_id', $promotion->id)
+                ->latest('payment_date')
+                ->first();
+
+            $student->last_payment_date = $lastPayment ? $lastPayment->payment_date : null;
+
+            return $student;
+        });
+
+        return $promotion;
     }
 
     public function addStudentToPromotion($promotionId, $studentId)
