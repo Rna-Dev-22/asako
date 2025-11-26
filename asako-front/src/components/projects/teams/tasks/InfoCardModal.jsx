@@ -22,6 +22,7 @@ import notifyService from "services/notifyService";
 import "assets/css/projects/teams/infoCardModal.scss";
 import 'react-quill/dist/quill.snow.css';
 import { getDueDateStatus } from "utils/dateStatus"; 
+import TaskFilterPanel from "./TaskFilterPanel"
 
 const InfoCardModal = ({
   card, showInfo, close, update, cardIndex, moveCard, columnIndex, remove, fromOrderList = false
@@ -102,18 +103,32 @@ const InfoCardModal = ({
       }
   };
 
+  const [showFilterPanel, setShowFilterPanel] = useState(false);
+  const [filterResponsibleId, setFilterResponsibleId] = useState('');
+  const [filterColumnId, setFilterColumnId] = useState('');
+  const [filterMinPoints, setFilterMinPoints] = useState('');
+
   // Récupération responsable (paginated)
   const loadResponsibleMembers = (newPage = page, newSearch = searchValue) => {
-    // Utilisation des IDs castés
-    if (!projectId || taskColumnId <= 0 || taskCardId <= 0) return; 
 
+    if (!projectId || taskColumnId <= 0 || taskCardId <= 0) return; 
     setLoadingResponsibles(true);
+
+    const filters = {
+        search: newSearch,
+        page: newPage,
+        perPage,
+        responsible_id: filterResponsibleId,
+        column_id: filterColumnId,
+        min_points: filterMinPoints,
+    };
+    
     taskService
       .getResponsibleMembersPaginated(
         projectId,
         taskColumnId,
         taskCardId,
-        { search: newSearch, page: newPage, perPage }
+        filters,
       )
       .then(res => {
         setResponsibleMembers(res.data);
@@ -170,9 +185,16 @@ const InfoCardModal = ({
 
   // Pagination et recherche responsables
   useEffect(() => {
+    if (!showInfo) return; 
+    setPage(1); 
+    loadResponsibleMembers(1, searchValue); 
+
+  }, [filterResponsibleId, filterColumnId, filterMinPoints]); 
+  
+  useEffect(() => {
     if (!showInfo) return;
     loadResponsibleMembers(page, searchValue);
-  }, [page, searchValue]);
+  }, [page, searchValue, showInfo]);
 
   useEffect(() => {
     isAdmin(projectId)
@@ -623,20 +645,40 @@ const InfoCardModal = ({
               </div>
               )}
               <div className="d-flex align-items-center justify-content-between mb-4">
-              <h4 className="m-0">Responsables assignés</h4>
-              {responsiblesTotal.length > 0 && (
-                <Form.Control
-                  type="text"
-                  placeholder="Rechercher par nom, prénom ou colonne"
-                  value={searchValue}
-                  className="search-input"
-                  onChange={e => {
-                    setSearchValue(e.target.value);
-                    setPage(1);
-                  }}
-                />
-              )}
-            </div>
+                <h4 className="m-0">Responsables assignés</h4>
+                {responsiblesTotal.length > 0 && (
+                  <Form.Control
+                    type="text"
+                    placeholder="Rechercher par nom, prénom ou colonne"
+                    value={searchValue}
+                    className="search-input"
+                    onChange={e => {
+                      setSearchValue(e.target.value);
+                      setPage(1);
+                    }}
+                  />
+                )}
+                <button 
+                  className="btn-filter ml-2 asako-btn asako-btn-primary"
+                  title="Filtres taches"
+                  onClick={() => setShowFilterPanel(!showFilterPanel)}
+                >
+                    <i className="bi bi-funnel-fill mr-2"></i>
+                </button>
+              </div>
+
+              <TaskFilterPanel
+                showFilterPanel={showFilterPanel}
+                responsiblesTotal={responsiblesTotal}
+                responsibleMembers={responsibleMembers}
+                filterResponsibleId={filterResponsibleId}
+                setFilterResponsibleId={setFilterResponsibleId}
+                filterColumnId={filterColumnId}
+                setFilterColumnId={setFilterColumnId}
+                filterMinPoints={filterMinPoints}
+                setFilterMinPoints={setFilterMinPoints} 
+                setPage={setPage}
+              />
 
               <div className="table-responsive">
                 <table className="table table-striped table-hover w-100 table-fixed">

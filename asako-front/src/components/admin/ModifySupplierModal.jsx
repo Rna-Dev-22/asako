@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Col, Form, Modal, Row, Spinner } from "react-bootstrap";
 import supplierService from "services/supplierService";
+import { formatPhoneNumberMGA } from "utils/phoneNumberFormatter";
 
 const ModifySupplierModal = ({data, loadData, id}) => {
     const [formData, setFormData] = useState({
@@ -112,8 +113,8 @@ const ModifySupplierModal = ({data, loadData, id}) => {
                                     <Form.Control
                                         type="text"
                                         name="phone"
-                                        placeholder="Téléphone"
-                                        value={formData.phone}
+                                        placeholder="03X XX XXX XX"
+                                        value={formatPhoneNumberMGA(formData.phone)}
                                         onChange={handleChange}
                                         isInvalid={!!showError('contact.phone')}
                                         />
@@ -194,7 +195,7 @@ const ModifySupplierModal = ({data, loadData, id}) => {
                                     </Form.Label>
                                     <Form.Control
                                         type="text"
-                                        placeholder="Téléphone"
+                                        placeholder="Lien facebook"
                                         name="facebook_link"
                                         value={formData.facebook_link}
                                         onChange={handleChange}

@@ -63,20 +63,12 @@ class CreateProjectRequest extends FormRequest
             'string',
             'max:20',
             'regex:/^(\s?(?:20|3[2-48])\s?\d{2}\s?\d{3}\s?\d{2}|0(?:20|3[2-48])\s?\d{2}\s?\d{3}\s?\d{2})$/',
-            Rule::unique('projects')
-                ->where(function ($query) use ($userId) {
-                    return $query->where('client_id', '!=', $userId);
-                })
             ],
             'email' => [
             'required',
-            'string',
+            'email',
             'max:250',
-            Rule::unique('projects')
-                ->where(function ($query) use ($userId) {
-                    return $query->where('client_id', '!=', $userId);
-                })
-            ],
+            ]
         ];
     }
 
@@ -92,7 +84,7 @@ class CreateProjectRequest extends FormRequest
             'adress.required'=> "L'adresse est requis",
             'phone_number.required'=> 'Le numero de téléphone est requis',
             'phone_number.regex' => 'Le format du numéro de téléphone est invalide. Utilisez le format local de 10 chiffres (ex: 033 33 333 33 ou 020 00 000 00)',
-            'email.unique' => "L'email est dejà attribué à un autre projet",
+            'email.email' => "Le format de l'email est invalide",
             'email.required' => "L'email est requis",
         ];
     }

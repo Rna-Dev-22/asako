@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Facture {{ $invoice->reference }}</title>
+    <title>Facture-{{ $invoice->project->name }}-{{ $invoice->client_name}}-{{ $invoice->reference }}</title>
     <style>
         * { margin:0; padding:0; box-sizing:border-box; }
         body { font-family: 'DejaVu Sans', sans-serif; font-size: 11px; color: black; line-height: 1.4; padding: 30px; }
@@ -19,7 +19,7 @@
         .invoice-title { text-align: center; font-size: 14px; font-weight: bold; margin: 20px 0; }
         .items-table { width: 100%; border-collapse: collapse; margin: 10px 0 20px 0; }
         .items-table th, .items-table td { border: 1px solid black; padding: 5px 8px; font-size: 11px; }
-        .items-table th { background: white; color: black; text-align: left; font-weight: bold; text-transform: uppercase; }
+        .items-table th { background: white; color: black; text-align: left; font-weight: bold;}
         .items-table td { vertical-align: top; }
         .items-table th.center, .items-table td.center { text-align: center; }
         .items-table th.right, .items-table td.right { text-align: right; }
@@ -42,12 +42,20 @@
             <td class="column-left">
                 <div class="company-logo">Rna <span style="font-weight: normal;">dev</span></div>
                 <div class="company-info">
-                    <p><strong>NIF:</strong> 5018466746</p>
-                    <p><strong>STAT:</strong> 62011 11 2024 0 10294</p>
-                    <p><strong>RCS:</strong> 2024B00285</p>
-                    <p>Ambatomainty, Antananarivo</p>
-                    <p>00 261 34 61 112 63</p>
-                    <p>contact@rna-dev.mg</p>
+                    @if ($invoice->project->nif || $invoice->project->stat || $invoice->project->rcs)
+                        @if($invoice->project->nif)
+                            <p>NIF : {{ $invoice->project->nif }}</p>
+                        @endif
+                        @if($invoice->project->stat)
+                            <p>STAT : {{ $invoice->project->stat }}</p>
+                        @endif
+                        @if($invoice->project->rcs)
+                            <p>RCS : {{ $invoice->project->rcs }}</p>
+                        @endif
+                    @endif
+                    <p>Adresse : {{ $invoice->project->adress ?? ' ' }}</p>
+                    <p>Téléphone : {{ $invoice->project->phone_number ?? ' ' }}</p>
+                    <p>Email : {{ $invoice->project->email ?? ' ' }}</p>
                 </div>
             </td>
             <td class="column-right">
@@ -56,11 +64,11 @@
                     <p>Le {{ \Carbon\Carbon::parse($invoice->date)->locale('fr')->isoFormat('DD MMMM YYYY') }}</p>
                 </div>
                 <div class="client-ref-box">
-                    <p>{{ $invoice->client_name ?? 'RAKOTONAHARY Holiarisoa' }}</p>
+                    <p>{{ $invoice->client_name ?? 'Nom du client' }}</p>
                     @if($invoice->client && $invoice->client->telephone)
                     <p>{{ $invoice->client->telephone }}</p>
                     @else
-                    <p>00 261 34 60 538 00</p>
+                    <p>03X XX XXX XX</p>
                     @endif
                 </div>
             </td>

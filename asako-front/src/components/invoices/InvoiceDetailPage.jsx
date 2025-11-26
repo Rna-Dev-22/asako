@@ -78,7 +78,7 @@ const InvoiceDetailPage = () => {
     <div className="invoice-detail-page">
       <div className="page-header d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <div className="d-flex align-items-center">
-          <Button variant="outline-secondary" size="sm" onClick={goBack} className="me-3">
+          <Button variant="outline-secondary" size="sm" onClick={goBack} className="me-3 mr-3">
             <i className="bi bi-arrow-left"></i>
           </Button>
           <h2 className="h5 fw-bold mb-0">
@@ -111,7 +111,7 @@ const InvoiceDetailPage = () => {
                     <p><strong>Client :</strong> {invoice.client_name || "Non renseigné"}</p>
                   </Col>
                   <Col sm={6}>
-                    <p><strong>ID Projet :</strong> #{invoice.project_id}</p>
+                    <p><strong>Société :</strong> {invoice.project_name}</p>
                   </Col>
                 </Row>
               </section>
@@ -122,9 +122,9 @@ const InvoiceDetailPage = () => {
                   <thead>
                     <tr>
                       <th>Désignation</th>
-                      <th>PU (Ar)</th>
-                      <th>Quantité</th>
-                      <th>Total (Ar)</th>
+                      <th className="text-right">PU (Ar)</th>
+                      <th className="text-right">Quantité</th>
+                      <th className="text-right">Total (Ar)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -132,9 +132,9 @@ const InvoiceDetailPage = () => {
                       invoice.items.map((item, idx) => (
                         <tr key={idx}>
                           <td>{item.designation}</td>
-                          <td className="text-end">{formatMGA(item.unit_price)}</td>
-                          <td className="text-end">{item.quantity}</td>
-                          <td className="text-end fw-bold">{formatMGA(item.unit_price * item.quantity)}</td>
+                          <td className="text-right">{formatMGA(item.unit_price)}</td>
+                          <td className="text-right">{item.quantity}</td>
+                          <td className="text-right fw-bold">{formatMGA(item.unit_price * item.quantity)}</td>
                         </tr>
                       ))
                     ) : (
@@ -152,15 +152,15 @@ const InvoiceDetailPage = () => {
                   <tbody>
                     <tr>
                       <td>Montant Total :</td>
-                      <td className="text-end fw-bold">{formatMGA(invoice.total_amount)}</td>
+                      <td className="text-right fw-bold">{formatMGA(invoice.total_amount)} Ar</td>
                     </tr>
                     <tr>
                       <td className="text-success">Montant Payé :</td>
-                      <td className="text-end text-success fw-bold">{formatMGA(invoice.paid_amount)}</td>
+                      <td className="text-right text-success fw-bold">{formatMGA(invoice.paid_amount)} Ar</td>
                     </tr>
                     <tr>
                       <td className="text-danger fw-bold border-top">Reste à Payer :</td>
-                      <td className="text-end text-danger fw-bold border-top">{formatMGA(invoice.remaining_amount)}</td>
+                      <td className="text-right text-danger fw-bold border-top">{formatMGA(invoice.remaining_amount)} Ar</td>
                     </tr>
                   </tbody>
                 </Table>
@@ -187,18 +187,20 @@ const InvoiceDetailPage = () => {
           <Card className="shadow-sm border-0">
             <Card.Body>
               <h5 className="section-title mb-3">Actions</h5>
-              <div className="d-grid gap-2 mb-4">
+              <div className="d-flex justify-center mb-2">
                 <OverlayTrigger overlay={<Tooltip>Modifier la facture</Tooltip>}>
                   <Button variant="outline-primary" onClick={() => handleEditInvoice(invoice)}>
                     <i className="bi bi-pencil-square me-2"></i> Modifier
                   </Button>
                 </OverlayTrigger>
                 <OverlayTrigger overlay={<Tooltip>Supprimer la facture</Tooltip>}>
+                <div>
                   <RemoveInvoiceModal invoice={invoice} onDeleted={handleInvoiceDeleted}>
                     <Button variant="outline-danger">
                       <i className="bi bi-trash me-2"></i> Supprimer
                     </Button>
                   </RemoveInvoiceModal>
+                </div>
                 </OverlayTrigger>
               </div>
               <h5 className="section-title mb-3">Historique</h5>

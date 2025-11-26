@@ -67,6 +67,7 @@
 }
 .table-scroll-4 {
   max-height: 250px;
+  margin-top: 15px;
   overflow-y: auto;
 }
 .select-compact {
@@ -115,4 +116,15 @@
 
 .table-light{
   overflow-x: auto;
+}
+
+.modal-inactifs-large .modal-dialog {
+    max-width: 750px;
+}
+
+.search-right {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
 }

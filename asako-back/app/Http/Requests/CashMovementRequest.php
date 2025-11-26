@@ -22,7 +22,10 @@ class CashMovementRequest extends FormRequest
             'movement_date' => 'required|date|before_or_equal:today',
             'product' => 'required|string',
             'quantity' => 'required|numeric',
-            'unit_price' => 'required|numeric'
+            'unit_price' => 'required|numeric',
+            'discount_amount' => 'nullable|numeric',
+            'discount_percentage' => 'nullable|numeric|max:100'
+            
         ];
         $rules['supplier_id'] = 'nullable';
         $projectId = $this->route('project');
@@ -50,6 +53,9 @@ class CashMovementRequest extends FormRequest
             'quantity.numeric' => 'La quantité doit être numérique',
             'unit_price.required' => 'Prix Unitaire requis',
             'unit_price.numeric' => 'Le prix unitaire doit être numérique',
+            'discount_amount.numeric' => 'Le montant de la remise doit être numérique',
+            'discount_percentage.numeric' => 'Le pourcentage de la remise doit être numérique',
+            'discount_percentage.max' => 'Le pourcentage de la remise ne doit pas dépasser 100',
         ];
     }
 }

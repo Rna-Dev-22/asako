@@ -9,6 +9,10 @@
       font-weight: 700;
       color: var(--bs-dark);
       margin-bottom: 0;
+
+      span{
+        color: var(--primary-color);
+      }
     }
 
     .btn-add-invoice {
@@ -102,6 +106,15 @@
     }
   }
   
+  .justify-center{
+    justify-content: center !important;
+    gap: 0.5rem !important;
+  }
+
+   .text-status-center{
+    text-align: center !important;
+  }
+
   .pointer {
     cursor: pointer;
   }

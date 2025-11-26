@@ -326,6 +326,8 @@ const CashMovement = () => {
                                         {!hideSupplierColumn && <th>Fournisseur</th>}
                                         <th className="quantity">Qte</th>
                                         <th className="unit_price">PU</th>
+                                        <th className="discount_amount">Remise (Ar)</th>
+                                        <th className="discount_percentage">Remise (%)</th>
                                         <th className="total_inflow">Entrée totale</th>
                                         <th className="total_outflow">Sortie totale</th>
                                         {admin && <th>Action</th>}
@@ -343,7 +345,7 @@ const CashMovement = () => {
                                     }
                                     {cashMovements.length === 0 ? (
                                         <tr>
-                                            <td colSpan={hideSupplierColumn ? 10 : 11}>
+                                            <td colSpan={hideSupplierColumn ? 12 : 13}>
                                                 Aucun mouvement
                                             </td>
                                         </tr>
