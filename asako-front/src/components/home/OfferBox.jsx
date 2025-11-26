@@ -7,6 +7,7 @@ const OfferBox = ({ data, choose }) => {
     return (
         <>
             <div className="offer__card">
+            <div id="offer"/>
                 <div className="header">
                     <h2>{data.title}</h2>
                 </div>

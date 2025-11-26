@@ -14,6 +14,7 @@ const FeatureList = () => {
 
     return (
         <>
+            <div id="feature"/>
             <div className="feature"/>
             <div className="features-container">
                 <div className="title-container">
@@ -41,7 +42,6 @@ const FeatureList = () => {
                     </div>
                 )}
                 </div>
-                <div id="about"/>
             </div>
         </>
 
