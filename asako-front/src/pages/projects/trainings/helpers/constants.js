@@ -8,3 +8,4 @@ export const PAGING_DELAY_MS = 120;
 export const MODAL_PAGING_DELAY_MS = 120;
 export const UI_GAP_PX = 8;
 export const TRAINER_ROLE_ID = 5;
+export const TABLE_COLS_APPRENANT = 7;

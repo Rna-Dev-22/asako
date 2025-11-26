@@ -1,62 +1,37 @@
-import React, { useState } from "react";
-import { Button, Modal, Table, Spinner } from "react-bootstrap";
-import paymentService from "services/paymentService";
-import { toast } from "react-toastify";
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import { Modal, Spinner, Table, Button } from 'react-bootstrap';
+import paymentService from 'services/paymentService';
+import { toast } from 'react-toastify';
+import { formatDate, formatTime, formatCurrency } from 'utils/pipes/formatter';
 
-const formatDate = (dateString) => {
-  if (!dateString) return '-';
-  return new Date(dateString).toLocaleDateString('fr-FR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
-};
-
-const formatTime = (dateString) => {
-  if (!dateString) return '-';
-  return new Date(dateString).toLocaleTimeString('fr-FR', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-};
-
-const formatCurrency = (amount) => {
-  if (amount == null) return 'N/A';
-  return new Intl.NumberFormat('fr-FR', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
-};
-
-const PaymentHistoryModal = ({ student, training }) => {
+const PaymentHistoryModal = ({ studentId, trainingId, promotionId, projectId }) => {
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [payments, setPayments] = useState([]);
+  const [paymentHistory, setPaymentHistory] = useState([]);
 
-  const handleOpen = async () => {
+  const handleOpen = useCallback(async () => {
     setShow(true);
     setLoading(true);
-
+    
     try {
-      const res = await paymentService.getPaymentHistory(student.id, training.id);
-
-      setPayments(Array.isArray(res.payments) ? res.payments : []);
+      const res = await paymentService.getPaymentHistory(studentId, trainingId, promotionId, projectId);
+      setPaymentHistory(res.payments || []);
     } catch (error) {
-      toast.error("Erreur lors du chargement de l'historique de paiement.");
-      setPayments([]);
+        console.error('Erreur chargement historique:', error);
+        toast.error("Erreur lors du chargement de l'historique de paiement.");
     } finally {
-      setLoading(false);
+        setLoading(false);
     }
-  };
+  }, [studentId, trainingId, promotionId, projectId]);
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setShow(false);
-    setPayments([]);
-  };
+    setPaymentHistory([]);
+  }, []);
 
-  const sortedPayments = [...payments].sort(
-    (a, b) => new Date(b.payment_date) - new Date(a.payment_date)
-  );
+  const sortedPaymentHistory = useMemo(() => {
+    return [...paymentHistory].sort((a, b) => new Date(b.payment_date) - new Date(a.payment_date));
+  }, [paymentHistory]);
 
   return (
     <>
@@ -69,12 +44,10 @@ const PaymentHistoryModal = ({ student, training }) => {
         <i className="bi bi-clock-history icon-history"></i>
       </Button>
 
-      <Modal show={show} centered dialogClassName="asako__modal" size="lg">
+      <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal" size="lg">
         <Modal.Header className="header">
           <Modal.Title>
-            <h4>
-              Historique des paiements — {student.last_name} {student.first_name}
-            </h4>
+            Historique des paiements
           </Modal.Title>
           <i className="bi bi-x-lg" onClick={handleClose} style={{ cursor: "pointer" }}></i>
         </Modal.Header>
@@ -96,22 +69,20 @@ const PaymentHistoryModal = ({ student, training }) => {
                   <th>Enregistré par</th>
                 </tr>
               </thead>
-
               <tbody>
-                {sortedPayments.length === 0 ? (
+                {sortedPaymentHistory.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="text-center text-muted">
-                      <i className="bi bi-info-circle me-1"></i>
-                      Aucun paiement enregistré pour cet apprenant.
+                      <i className="bi bi-info-circle me-1"></i> Aucun paiement enregistré pour cet apprenant.
                     </td>
                   </tr>
                 ) : (
-                  sortedPayments.map((p) => (
+                  sortedPaymentHistory.map(p => (
                     <tr key={p.id}>
                       <td>{formatDate(p.payment_date)}</td>
                       <td>{formatTime(p.payment_date)}</td>
-                      <td className="fw-bold text-end">{formatCurrency(p.amount)}</td>
-                      <td>{p.payment_method || '-'}</td>
+                      <td><strong>{formatCurrency(p.amount)}</strong></td>
+                      <td>{p.payment_method ? p.payment_method.charAt(0).toUpperCase() + p.payment_method.slice(1) : '-'}</td>
                       <td>{p.payment_note || '-'}</td>
                       <td>{p.recorded_by_name || '-'}</td>
                     </tr>
@@ -123,13 +94,9 @@ const PaymentHistoryModal = ({ student, training }) => {
         </Modal.Body>
 
         <Modal.Footer>
-          <button
-            className="asako-btn asako-btn-secondary"
-            onClick={handleClose}
-            type="button"
-          >
+          <Button className="asako-btn asako-btn-secondary" onClick={handleClose}>
             Fermer
-          </button>
+          </Button>
         </Modal.Footer>
       </Modal>
     </>

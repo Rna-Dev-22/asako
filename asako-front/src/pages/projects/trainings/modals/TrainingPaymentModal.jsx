@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Modal, Spinner, Table } from 'react-bootstrap';
-import teamService from 'services/teamService';
+import promotionService from 'services/promotionService';
 import paymentService from 'services/paymentService';
 import { toast } from 'react-toastify';
 import { formatDate, formatTime, formatCurrency } from 'utils/pipes/formatter';
@@ -31,7 +31,7 @@ const INITIAL_PAYMENT_FIELDS = {
   date: getCurrentDateLocal(), 
 };
 
-const TrainingPaymentModal = ({ show, onClose, trainingId, projectId,promotionId, onDone, }) => {
+const TrainingPaymentModal = ({ show, onClose, trainingId, projectId,promotionId, onUpdateStudentPayment}) => {
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
@@ -78,14 +78,9 @@ const TrainingPaymentModal = ({ show, onClose, trainingId, projectId,promotionId
     const loadStudents = async () => {
       setLoading(true);
       try {
-        const res = await teamService.getTrainingWithStudents(
-          trainingId,
-          1,
-          100000,
-          projectId
-        );
-        const linked = Array.isArray(res?.students?.data) ? res.students.data : [];
-        setStudentsList(linked);
+        const promotionData = await promotionService.getPromotion(promotionId, projectId);
+        const linkedStudents = Array.isArray(promotionData?.students) ? promotionData.students : [];
+        setStudentsList(linkedStudents);
       } catch (error) {
           setStudentsList([]);
           console.error('Erreur de chargement des étudiants:', error);
@@ -143,6 +138,11 @@ const TrainingPaymentModal = ({ show, onClose, trainingId, projectId,promotionId
         paymentNote,
         promotionId
       );
+
+      if (onUpdateStudentPayment) {
+        const newTotalPaid = totalPaid + amount;
+        onUpdateStudentPayment(selectedStudent.id, newTotalPaid);
+      }
       toast.success('Paiement enregistré avec succès.');
 
       const res = await paymentService.getPaymentHistory(selectedStudent.id, trainingId, promotionId, projectId);
