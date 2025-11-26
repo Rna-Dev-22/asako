@@ -277,7 +277,7 @@ const CashMovement = () => {
                                         disabled={isLoading || isSearching}
                                     >
                                         {isLoading || isSearching ? (
-                                            <Spinner animation="border" variant="primary" size="sm" />
+                                            <Spinner animation="border" variant="primary" size="lg" />
                                         ) : filters.product ? (
                                             <FontAwesomeIcon icon={faTimes} />
                                         ) : (
