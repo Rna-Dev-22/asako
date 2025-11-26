@@ -19,11 +19,11 @@ class PaymentRepository
         return StudentPayment::create($data);
     }
 
-    public function getPaymentHistory(int $studentId, int $trainingId)
+    public function getPaymentHistory(int $studentId, int $trainingId, int $promotionId)
     {
         return StudentPayment::where('student_id', $studentId)
             ->where('training_id', $trainingId)
-
+            ->where('promotion_id', $promotionId) 
             ->with(['recordedBy' => function ($query) {
                 $query->select('id', 'first_name', 'last_name');
             }]) 
@@ -50,10 +50,11 @@ class PaymentRepository
             });
     }
 
-    public function getTotalPaid(int $studentId, int $trainingId): float
+    public function getTotalPaid(int $studentId, int $trainingId, int $promotionId): float
     {
         return StudentPayment::where('student_id', $studentId)
             ->where('training_id', $trainingId)
+            ->where('promotion_id', $promotionId)
             ->sum('amount');
     }
 

@@ -27,7 +27,11 @@ class PaymentService
         $training = $this->trainingRepository->findById($data['training_id']);
         $trainingCost = $training->prix ?? 0;
 
-        $totalPaid = $this->paymentRepository->getTotalPaid($data['student_id'], $data['training_id']);
+        $totalPaid = $this->paymentRepository->getTotalPaid(
+            $data['student_id'], 
+            $data['training_id'], 
+            $data['promotion_id']
+        );
         $reste = $trainingCost - $totalPaid;
 
         if ($data['amount'] <= 0) {
@@ -49,10 +53,10 @@ class PaymentService
      * @param int $trainingId
      * @return \Illuminate\Support\Collection
      */
-    public function getPaymentHistory(int $studentId, int $trainingId): array
+    public function getPaymentHistory(int $studentId, int $trainingId, int $promotionId): array
     {
-        $payments = $this->paymentRepository->getPaymentHistory($studentId, $trainingId);
-        $totalPaid = $this->paymentRepository->getTotalPaid($studentId, $trainingId);
+        $payments = $this->paymentRepository->getPaymentHistory($studentId, $trainingId, $promotionId);
+        $totalPaid = $this->paymentRepository->getTotalPaid($studentId, $trainingId, $promotionId);
 
         $training = $this->trainingRepository->findById($trainingId);
         $trainingCost = $training->prix ?? 0;
@@ -67,8 +71,8 @@ class PaymentService
         ];
     }
 
-    public function getStudentsByPaymentStatus(int $trainingId, string $status, int $perPage = 10)
+    public function getStudentsByPaymentStatus(int $trainingId,int $promotionId, string $status, int $perPage = 10)
     {
-        return $this->paymentRepository->findStudentsByPaymentStatus($trainingId, $status, $perPage);
+        return $this->paymentRepository->findStudentsByPaymentStatus($trainingId,$promotionId, $status, $perPage);
     }
 }

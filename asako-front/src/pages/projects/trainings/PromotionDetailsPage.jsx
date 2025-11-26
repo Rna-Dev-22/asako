@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { Card, Table, Spinner } from "react-bootstrap";
 import promotionService from "services/promotionService";
 import BulkAttachStudentsModal from "./modals/BulkAttachStudentsModal";
+import TrainingPaymentModal from "./modals/TrainingPaymentModal";
 import AsakoPagination from "components/AsakoPagination";
 import { INITIAL_PAGE, PAGE_SIZE_LIST} from './helpers/constants';
 
@@ -23,6 +24,8 @@ const PromotionDetailsPage = () => {
   const [filters, setFilters] = useState({ nom_prenom: '', email: '', facebook: '' });
   const [page, setPage] = useState(INITIAL_PAGE);
   const [showBulk, setShowBulk] = useState(false);
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [selectedPaymentStudent, setSelectedPaymentStudent] = useState(null);
 
   const loadPromotion = useCallback(async () => {
     setLoading(true);
@@ -30,9 +33,9 @@ const PromotionDetailsPage = () => {
       const data = await promotionService.getPromotion(promotionId, projectId);
       setPromotion(data);
     } catch {
-      setPromotion(null);
+        setPromotion(null);
     } finally {
-      setLoading(false);
+        setLoading(false);
     }
   }, [promotionId, projectId]);
 
@@ -79,7 +82,7 @@ const PromotionDetailsPage = () => {
 
             <div className="d-flex gap-2"> 
               <button
-                // onClick={() => setShowPaymentModal(true)} 
+                onClick={() => setShowPaymentModal(true)} 
                 className="btn-formation mr-2"
                 type="button"
               >
@@ -177,6 +180,19 @@ const PromotionDetailsPage = () => {
           onDone={loadPromotion}
         />
       )}
+
+      {showPaymentModal && (
+        <TrainingPaymentModal
+          show={showPaymentModal}
+          onClose={() => setShowPaymentModal(false)}
+          trainingId={trainingId}
+          projectId={projectId}
+          promotionId={promotionId}
+          onDone={loadPromotion} 
+          selectedStudent={selectedPaymentStudent}
+        />
+      )}
+
     </div>
   );
 };

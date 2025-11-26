@@ -9,7 +9,8 @@ class StudentPayment extends Model
 {
     protected $fillable = [
         'student_id', 
-        'training_id', 
+        'training_id',
+        'promotion_id', 
         'amount', 
         'payment_date',
         'payment_method',
@@ -20,6 +21,10 @@ class StudentPayment extends Model
     protected $casts = [
         'payment_date' => 'datetime',
         'amount' => 'decimal:2',
+        'student_id' => 'integer',
+        'training_id' => 'integer',
+        'promotion_id' => 'integer',
+        'recorded_by' => 'integer',
     ];
 
     public function student()
@@ -35,5 +40,10 @@ class StudentPayment extends Model
     public function recordedBy()
     {
         return $this->belongsTo(User::class, 'recorded_by');
+    }
+
+    public function promotion()   
+    {
+        return $this->belongsTo(Promotion::class);
     }
 }

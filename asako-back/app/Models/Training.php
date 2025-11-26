@@ -26,6 +26,10 @@ class Training extends Model
         'training_type_id'
     ];
 
+    protected $casts = [ 
+        'project_id' => 'integer',
+    ];
+
     protected $dates = ['deleted_at', 'rentre'];
 
     public function project()
