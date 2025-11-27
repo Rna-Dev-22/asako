@@ -217,7 +217,7 @@ const CashMovement = () => {
                                 className="asako-btn-primary-reverse"
                                 onClick={redirectToCashParameters}
                             >
-                                Paramètre de caisse
+                                Paramètress de caisse
                             </button>
                             <button
                                 className="btn-billetage"

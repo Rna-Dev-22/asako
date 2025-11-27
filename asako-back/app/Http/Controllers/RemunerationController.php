@@ -11,7 +11,7 @@ class RemunerationController extends Controller
 {
     private RemunerationService $remunerationService;
     private const ERROR_INTERNAL = 'Erreur interne';
-    private const ERROR_USER_ID_REQUIRED = 'Le paramètre user_id est requis.';
+    private const ERROR_USER_ID_REQUIRED = 'Le Paramètres user_id est requis.';
 
     public function __construct(RemunerationService $remunerationService)
     {
@@ -27,7 +27,7 @@ class RemunerationController extends Controller
         $year = $request->input('year') ?? $request->query('year');
         $month = $request->input('month') ?? $request->query('month');
         if (!$userId || !$year || !$month) {
-            return $this->errorResponse("Paramètres manquants.", 422);
+            return $this->errorResponse("Paramètress manquants.", 422);
         }
         try {
             $paid = $this->remunerationService->isUserPaid($userId, $year, $month);
@@ -46,7 +46,7 @@ class RemunerationController extends Controller
         $year = $request->input('year') ?? $request->query('year');
         $month = $request->input('month') ?? $request->query('month');
         if (!$userId || !$year || !$month) {
-            return $this->errorResponse("Paramètres manquants.", 422);
+            return $this->errorResponse("Paramètress manquants.", 422);
         }
         try {
             $this->remunerationService->payUser($userId, $year, $month);
@@ -62,7 +62,7 @@ class RemunerationController extends Controller
         $year = $request->input('year') ?? $request->query('year');
         $month = $request->input('month') ?? $request->query('month');
         if (!$userId || !$year || !$month) {
-            return $this->errorResponse("Paramètres manquants.", 422);
+            return $this->errorResponse("Paramètress manquants.", 422);
         }
         try {
             $this->remunerationService->unpayUser($userId, $year, $month);
@@ -77,7 +77,7 @@ class RemunerationController extends Controller
         $year = $request->input('year') ?? $request->query('year');
         $month = $request->input('month') ?? $request->query('month');
         if (!$year || !$month) {
-            return $this->errorResponse("Paramètres manquants.", 422);
+            return $this->errorResponse("Paramètress manquants.", 422);
         }
         try {
             $data = $this->remunerationService->getAllPayments($year, $month);
