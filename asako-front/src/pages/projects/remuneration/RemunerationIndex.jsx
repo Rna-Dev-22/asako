@@ -29,7 +29,7 @@ const RemunerationIndex = () => {
 
   if (!remunerationTypeId) {
     return <div>
-      Veuillez sélectionner le type de rémunération dans le menu Paramètres du projet.
+      Veuillez sélectionner le type de rémunération dans le menu Paramètress du projet.
     </div>
   }
 

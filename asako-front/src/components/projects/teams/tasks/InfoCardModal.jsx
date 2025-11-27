@@ -337,7 +337,7 @@ const InfoCardModal = ({
   const handleEditPointSubmit = async e => {
     e.preventDefault();
     if (!projectId || !editingResponsible?.task_column_id || !taskCardId || !editingResponsible?.user_id || newPoint == null) {
-      notifyService.error('Erreur : Paramètres manquants ou invalides');
+      notifyService.error('Erreur : Paramètress manquants ou invalides');
       return;
     }
     try {
