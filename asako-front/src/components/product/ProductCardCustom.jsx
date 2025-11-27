@@ -82,7 +82,7 @@ export default function ProductCardCustom({ product , setCartCount ,cartCount ,s
                 <img
                     src={urlImage}
                     alt="Aperçu du produit"
-                    className="upload-preview"
+                    className="upload-preview-customer"
                 />
             ) : (
                 <Card.Img

@@ -34,7 +34,11 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
     const [urlImage, setUrlImage] = useState("");
     const [existingImage, setExistingImage] = useState(false);
 
-    const maxSize = 25 * 1024 * 1024; 
+    const MAX_SIZE_MB = 8* 1024 * 1024; 
+    const maxRedimension= 10;
+    const controlQuality= 0.9;
+    const restDimension=0.85;
+    const minWith=200;
 
     useEffect(() => {
         if (show) {
@@ -43,6 +47,7 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
             setSelectedFile(null);
             setSelectedFile(null);
             setImagePreviewUrl(null);
+            setError("");
         }
     }, [show, projectId,product]);
 
@@ -108,7 +113,7 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
             notifyService.error("La désignation est obligatoire");
             return;
         }
-        if (!imagePreviewUrl) {
+        if (!product.picture && !imagePreviewUrl) {
             setError("L'image est obligatoire");
             notifyService.error("L'image est obligatoire");
             return;
@@ -132,7 +137,7 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
             if (payload.nombre !== "") payload.nombre = parseInt(payload.nombre, 10);
             if (payload.type_produit !== "") payload.type_produit = parseInt(payload.type_produit, 10);
             const CurentProductItem = await productService.updateProductItems(product.id, payload);
-            if(imagePreviewUrl){
+            if(selectedFile){
                 const idProductItem=CurentProductItem.id;
                 const formData = new FormData();
                 formData.append("picture", selectedFile);
@@ -160,22 +165,72 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
         }
     };
 
-const handleFileChange = (e) => {
-        const file = e.target.files[0];
-    if (file) {
-        if (file.size > maxSize) {
-            notifyService.error("Le fichier ne doit pas dépasser 25 Mo.");
-            setError("Le fichier ne doit pas dépasser 25 Mo.");
-            return;
-        }
-            setSelectedFile(file);
+
+    const convertToPngAndCompress = (file, maxSizeMB = MAX_SIZE_MB) => {
+        return new Promise((resolve, reject) => {
             const reader = new FileReader();
-            reader.onload = (event) => {
-                setImagePreviewUrl(event.target.result); 
+            reader.onload = e => {
+                const img = new Image();
+                img.onload = async () => {
+                    const canvas = document.createElement("canvas");
+                    const ctx = canvas.getContext("2d");
+
+                    let width = img.width;
+                    let height = img.height;
+                    const ratio = width / height;
+                    const target = maxSizeMB ;
+
+                    let blob = null;
+                    let attempts = 0;
+
+                    while (attempts < maxRedimension) {
+                        attempts++;
+                        canvas.width = width;
+                        canvas.height = height;
+                        ctx.drawImage(img, 0, 0, width, height);
+                        blob = await new Promise(res =>
+                            canvas.toBlob(res, "image/webp", controlQuality)
+                        );
+
+                        if (blob && blob.size <= target) break;
+                        width = Math.floor(width * restDimension);
+                        height = Math.floor(width / ratio);
+                        if (width < minWith) break;
+                    }
+                    if (!blob) reject("Compression échouée.");
+                    resolve(
+                        new File(
+                            [blob],
+                            `product_${Date.now()}.webp`,
+                            { type: blob.type }
+                        )
+                    );
+                };
+                img.onerror = reject;
+                img.src = e.target.result;
             };
-            reader.readAsDataURL(file); 
-            
-        } else {
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    };
+
+    const handleFileChange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        if (imagePreviewUrl) {
+            URL.revokeObjectURL(imagePreviewUrl);
+        }
+
+        try {
+            const pngFile = await convertToPngAndCompress(file, MAX_SIZE_MB);
+            const previewUrl = URL.createObjectURL(pngFile);
+            setSelectedFile(pngFile);
+            setImagePreviewUrl(previewUrl);
+
+        } catch (err) {
+            console.error(err);
+            notifyService.error("Erreur lors du traitement de l'image.");
             setSelectedFile(null);
             setImagePreviewUrl(null);
         }
