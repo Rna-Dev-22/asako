@@ -25,8 +25,9 @@ const CashMovement = () => {
     const { projectType, getProjectType } = useProfil();
     const FORMATION = 1;
     const debounceRef = useRef(null);
-    const [loadingspinner, setLoadingspinner] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
+    const [searchValue, setSearchValue] = useState("");
+    const [isSearching, setIsSearching] = useState(false);
     const [pagination, setPagination] = useState({
         per_page: 1,
         total: 0,
@@ -107,7 +108,10 @@ const CashMovement = () => {
                 setPagination(result);
             })
             .catch(error => console.error('Error fetching cash movements:', error))
-            .finally(() => setIsLoading(false));
+            .finally(() => {
+                setIsLoading(false);
+                setIsSearching(false);
+            });
     }, [projectId, filters, page]);
 
     // Chargement initial des options - UNE SEULE FOIS
@@ -121,13 +125,13 @@ const CashMovement = () => {
                     cash_movements_types: result.cash_movements_types,
                 });
                 setFilterOptions({
-                    cash_registers: result.cash_registers.map(cashRegister => ({ 
-                        label: cashRegister.name, 
-                        value: cashRegister.id 
+                    cash_registers: result.cash_registers.map(cashRegister => ({
+                        label: cashRegister.name,
+                        value: cashRegister.id
                     })),
-                    cash_movements_types: result.cash_movements_types.map(cashMovementType => ({ 
-                        label: cashMovementType.name, 
-                        value: cashMovementType.id 
+                    cash_movements_types: result.cash_movements_types.map(cashMovementType => ({
+                        label: cashMovementType.name,
+                        value: cashMovementType.id
                     }))
                 });
             })
@@ -149,26 +153,17 @@ const CashMovement = () => {
     }, [projectId, filters, page]);
 
     const handleDesignationChange = useCallback((e) => {
-        const value = e.target.value;
-        setFilters(prev => ({ ...prev, product: value }));
-        
-        if (debounceRef.current) {
-            clearTimeout(debounceRef.current);
-        }
-        setLoadingspinner(true);
-        
-        debounceRef.current = setTimeout(() => {
-            setLoadingspinner(false);
-        }, 500);
+        setSearchValue(e.target.value);
+        setIsSearching(true);
     }, []);
 
     const handleResetdesign = useCallback(() => {
+        setSearchValue("");
+        setIsSearching(true);
         setFilters(prev => ({ ...prev, product: "" }));
-        setLoadingspinner(false);
-        if (debounceRef.current) {
-            clearTimeout(debounceRef.current);
-        }
+        setPage(1);
     }, []);
+
 
     const handleFilter = useCallback((event) => {
         event.preventDefault();
@@ -179,7 +174,7 @@ const CashMovement = () => {
     const handleClearFilters = useCallback(() => {
         setFilters(initialFiltersState);
         setSelectedFilters(initialSelectedFiltersState);
-        setPage(1); 
+        setPage(1);
         setShowFilterModal(false);
     }, []);
 
@@ -205,6 +200,22 @@ const CashMovement = () => {
 
     const hideSupplierColumn = projectType === FORMATION;
     const isFormationProject = projectType === FORMATION;
+
+    useEffect(() => {
+        if (debounceRef.current) {
+            clearTimeout(debounceRef.current);
+        }
+
+        debounceRef.current = setTimeout(() => {
+            setFilters(prev => ({
+                ...prev,
+                product: searchValue
+            }));
+            setPage(1);
+        }, 400);
+
+        return () => clearTimeout(debounceRef.current);
+    }, [searchValue]);
 
     return (
         <>
@@ -252,7 +263,7 @@ const CashMovement = () => {
                                         id="designation"
                                         name="product"
                                         placeholder="Chercher une désignation..."
-                                        value={filters.product || ""}
+                                        value={searchValue}
                                         onChange={handleDesignationChange}
                                         className="form-control filter-search-input"
                                     />
@@ -261,9 +272,10 @@ const CashMovement = () => {
                                         type="button"
                                         className="btn btn-outline-secondary filter-search-button"
                                         onClick={filters.product ? handleResetdesign : undefined}
+                                        disabled={isLoading || isSearching}
                                     >
-                                        {loadingspinner ? (
-                                            <Spinner animation="border" size="sm" />
+                                        {isLoading || isSearching ? (
+                                            <Spinner animation="border" variant="primary" size="lg" />
                                         ) : filters.product ? (
                                             <FontAwesomeIcon icon={faTimes} />
                                         ) : (
