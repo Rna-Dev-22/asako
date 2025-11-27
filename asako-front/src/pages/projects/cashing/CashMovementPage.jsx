@@ -111,8 +111,8 @@ const CashMovement = () => {
             .finally(() => {
                 setIsLoading(false);
                 setIsSearching(false);
-    });
-}, [projectId, filters, page]);
+            });
+    }, [projectId, filters, page]);
 
     // Chargement initial des options - UNE SEULE FOIS
     useEffect(() => {
@@ -155,14 +155,14 @@ const CashMovement = () => {
     const handleDesignationChange = useCallback((e) => {
         setSearchValue(e.target.value);
         setIsSearching(true);
-    },[]);
+    }, []);
 
     const handleResetdesign = useCallback(() => {
-    setSearchValue("");
-    setIsSearching(true);
-    setFilters(prev => ({ ...prev, product: "" }));
-    setPage(1);
-}, []);
+        setSearchValue("");
+        setIsSearching(true);
+        setFilters(prev => ({ ...prev, product: "" }));
+        setPage(1);
+    }, []);
 
 
     const handleFilter = useCallback((event) => {
