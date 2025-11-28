@@ -33,7 +33,7 @@ const PromotionTable = ({
     <table className="table table-striped table-bordered table-hover">
       <thead>
         <tr>
-          <th>Nom</th>
+          <th className="nom">Nom</th>
           <th>Date de création</th>
           <th className="text-center">Actions</th>
         </tr>
@@ -56,8 +56,15 @@ const PromotionTable = ({
           
             return (
               <tr key={p.id}>
-                <td onClick={handleCardClick} >
-                  {p.nom}
+                <td className="td-break-word text-break">
+                  <div
+                    role="button"
+                    className="clickable-name"
+                    onClick={handleCardClick}
+                    title="Voir la detail promotion"
+                  >
+                    {p.nom}
+                  </div>
                 </td>
                 <td>{new Date(p.created_at).toLocaleDateString()}</td>
                 <td>

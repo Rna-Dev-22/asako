@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo, useCallback } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useHistory } from "react-router-dom";
 import { Card, Table, Spinner } from "react-bootstrap";
 import promotionService from "services/promotionService";
 import BulkAttachStudentsModal from "./modals/BulkAttachStudentsModal";
@@ -59,6 +59,7 @@ const PromotionDetailsPage = () => {
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedPaymentStudent, setSelectedPaymentStudent] = useState(null);
   const [paymentStatusFilter, setPaymentStatusFilter] = useState('');
+  const history = useHistory();
 
   const loadPromotion = useCallback(async () => {
     setLoading(true);
@@ -133,20 +134,28 @@ const PromotionDetailsPage = () => {
           <div className="training-header-title">
             <strong>Liste des apprenants liés</strong>
           </div>
-
-          <div className="d-flex gap-2"> 
+          <div className="d-flex buttons-space">
+            <button
+              type="submit"
+              className="asako-btn-primary-reverse"
+              onClick={() => history.push(`/projects/${projectId}/trainings/${trainingId }`)}
+              title="Retour aux formations"
+            >
+              <i className="bi bi-arrow-left"></i>
+            </button>
+            
             <button
               onClick={() => setShowPaymentModal(true)} 
-              className="btn-formation mr-2"
-              type="button"
+              className="asako-btn-primary asako-btn"
+              type="submit"
             >
               Enregistrer Paiement
             </button>
 
             <button
               onClick={() => setShowBulk(true)}
-              className="btn-formation"
-              type="button"
+              className="asako-btn-primary asako-btn"
+              type="submit"
             >
               Ajouter des apprenants
             </button>
@@ -234,22 +243,24 @@ const PromotionDetailsPage = () => {
                 </div>                       
               </div>
             </form>
-            <Table bordered striped>
+            <Table bordered striped className="training-list__table table-responsive">
               <thead>
                 <tr>
-                  <th className="col-nom">Nom & Prénom</th>
-                  <th className="col-email">E-mail</th>
-                  <th className="col-facebook">Facebook (nom + lien)</th>
-                  <th className="col-montant-paye">Montant payé (Ar)</th>
-                  <th className="col-paiment">Paiement</th>
-                  <th className="col-dernier-paiement">Dernier paiement</th>
-                  <th className="col-action">Action</th>
+                  <th className="col-md-2">Nom & Prénom</th>
+                  <th className="col-md-3">E-mail</th>
+                  <th className="col-md-2">Facebook (nom + lien)</th>
+                  <th className="col-md-1">Montant payé (Ar)</th>
+                  <th className="col-md-1">Paiement</th>
+                  <th className="col-md-1">Dernier paiement</th>
+                  <th className="col-md-1">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {pageData.length === 0 ? (
                   <tr>
-                    <td colSpan={3} className="text-center text-muted">Aucun apprenant trouvé.</td>
+                    <td colSpan={TABLE_COLS_APPRENANT} className="text-center text-muted">
+                      Aucun apprenant lié.
+                    </td>
                   </tr>
                 ) : (
                   pageData.map(s => {
@@ -270,7 +281,7 @@ const PromotionDetailsPage = () => {
                             : <span className="text-muted">Aucun paiement</span>
                           }
                         </td>
-                        <td>
+                        <td className="d-flex align-item-center justify-content-center">
                           <PaymentHistoryModal
                             studentId={s.id}        
                             trainingId={trainingId}  
@@ -284,8 +295,6 @@ const PromotionDetailsPage = () => {
                 )}
               </tbody>
             </Table>
-
-            {lastPage > 1 && (
               <div className="d-flex justify-content-end">
                 <AsakoPagination
                   page={currentPage}
@@ -293,7 +302,6 @@ const PromotionDetailsPage = () => {
                   pagination={{ total, perPage: PAGE_SIZE_LIST, current_page: currentPage, last_page: lastPage, totalPages: lastPage }}
                 />
               </div>
-            )}
           </Card.Body>
         </Card>
 
