@@ -43,11 +43,11 @@ class Student extends Model
 
     public function trainings()
     {
-      return $this->belongsToMany(Training::class, 'student_training', 'student_id', 'training_id')
-          ->using(StudentTraining::class)
-          ->withPivot(['promotion_id','created_at','updated_at','deleted_at'])
-          ->withTimestamps()
-          ->wherePivotNull('deleted_at');
+        return $this->belongsToMany(Training::class, 'student_training', 'student_id', 'training_id')
+            ->using(StudentTraining::class)
+            ->withPivot(['created_at','updated_at','deleted_at']) 
+            ->withTimestamps()
+            ->wherePivotNull('deleted_at');
     }
 
     public function trainingsWithTrashedPivot()
