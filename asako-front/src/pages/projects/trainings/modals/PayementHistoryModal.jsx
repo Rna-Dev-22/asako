@@ -1,0 +1,106 @@
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import { Modal, Spinner, Table, Button } from 'react-bootstrap';
+import paymentService from 'services/paymentService';
+import { toast } from 'react-toastify';
+import { formatDate, formatTime, formatCurrency } from 'utils/pipes/formatter';
+
+const PaymentHistoryModal = ({ studentId, trainingId, promotionId, projectId }) => {
+  const [show, setShow] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [paymentHistory, setPaymentHistory] = useState([]);
+
+  const handleOpen = useCallback(async () => {
+    setShow(true);
+    setLoading(true);
+    
+    try {
+      const res = await paymentService.getPaymentHistory(studentId, trainingId, promotionId, projectId);
+      setPaymentHistory(res.payments || []);
+    } catch (error) {
+        console.error('Erreur chargement historique:', error);
+        toast.error("Erreur lors du chargement de l'historique de paiement.");
+    } finally {
+        setLoading(false);
+    }
+  }, [studentId, trainingId, promotionId, projectId]);
+
+  const handleClose = useCallback(() => {
+    setShow(false);
+    setPaymentHistory([]);
+  }, []);
+
+  const sortedPaymentHistory = useMemo(() => {
+    return [...paymentHistory].sort((a, b) => new Date(b.payment_date) - new Date(a.payment_date));
+  }, [paymentHistory]);
+
+  return (
+    <>
+      <Button
+        size="sm"
+        onClick={handleOpen}
+        className="asako-btn asako-btn-primary btn-history d-flex align-items-center justify-content-center"
+        title="Voir l'historique des paiements"
+      >
+        <i className="bi bi-clock-history icon-history"></i>
+      </Button>
+
+      <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal" size="lg">
+        <Modal.Header className="header">
+          <Modal.Title>
+            Historique des paiements
+          </Modal.Title>
+          <i className="bi bi-x-lg" onClick={handleClose} style={{ cursor: "pointer" }}></i>
+        </Modal.Header>
+
+        <Modal.Body>
+          {loading ? (
+            <div className="text-center py-3">
+              <Spinner animation="border" />
+            </div>
+          ) : (
+            <Table bordered striped responsive className="text-center">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Heure</th>
+                  <th>Montant (Ar)</th>
+                  <th>Mode</th>
+                  <th>Note</th>
+                  <th>Enregistré par</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sortedPaymentHistory.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="text-center text-muted">
+                      <i className="bi bi-info-circle me-1"></i> Aucun paiement enregistré pour cet apprenant.
+                    </td>
+                  </tr>
+                ) : (
+                  sortedPaymentHistory.map(p => (
+                    <tr key={p.id}>
+                      <td>{formatDate(p.payment_date)}</td>
+                      <td>{formatTime(p.payment_date)}</td>
+                      <td><strong>{formatCurrency(p.amount)}</strong></td>
+                      <td>{p.payment_method ? p.payment_method.charAt(0).toUpperCase() + p.payment_method.slice(1) : '-'}</td>
+                      <td>{p.payment_note || '-'}</td>
+                      <td>{p.recorded_by_name || '-'}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </Table>
+          )}
+        </Modal.Body>
+
+        <Modal.Footer>
+          <Button className="asako-btn asako-btn-secondary" onClick={handleClose}>
+            Fermer
+          </Button>
+        </Modal.Footer>
+      </Modal>
+    </>
+  );
+};
+
+export default PaymentHistoryModal;

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\StudentTraining;
+use APp\Models\PromotionStudent;
 
 class Student extends Model
 {
@@ -23,6 +24,10 @@ class Student extends Model
         'facebook_link',
     ];
 
+    protected $casts = [ 
+        'project_id' => 'integer',
+    ];
+
     /**
      * Relation : un étudiant appartient à un projet
      */
@@ -38,11 +43,11 @@ class Student extends Model
 
     public function trainings()
     {
-      return $this->belongsToMany(Training::class, 'student_training', 'student_id', 'training_id')
-          ->using(StudentTraining::class)
-          ->withPivot(['created_at','updated_at','deleted_at'])
-          ->withTimestamps()
-          ->wherePivotNull('deleted_at');
+        return $this->belongsToMany(Training::class, 'student_training', 'student_id', 'training_id')
+            ->using(StudentTraining::class)
+            ->withPivot(['created_at','updated_at','deleted_at']) 
+            ->withTimestamps()
+            ->wherePivotNull('deleted_at');
     }
 
     public function trainingsWithTrashedPivot()
@@ -51,5 +56,14 @@ class Student extends Model
           ->using(StudentTraining::class)
           ->withPivot(['created_at','updated_at','deleted_at'])
           ->withTimestamps();
+    }
+
+    public function promotions()
+    {
+      return $this->belongsToMany(Promotion::class, 'promotion_student', 'student_id', 'promotion_id')
+          ->using(PromotionStudent::class)
+          ->withPivot(['created_at','updated_at','deleted_at'])
+          ->withTimestamps()
+          ->wherePivotNull('deleted_at');
     }
 }

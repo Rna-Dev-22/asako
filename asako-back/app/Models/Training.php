@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\StudentTraining;
 use App\Models\TrainerTraining;
+use App\Models\Promotion;
 
 class Training extends Model
 {
@@ -23,6 +24,10 @@ class Training extends Model
         'prix',             
         'avantages',
         'training_type_id'
+    ];
+
+    protected $casts = [ 
+        'project_id' => 'integer',
     ];
 
     protected $dates = ['deleted_at', 'rentre'];
@@ -85,5 +90,10 @@ class Training extends Model
     {
         return $this->trainers()
             ->whereHas('roles', fn($q) => $q->where('roles.id', 5));
+    }
+
+    public function promotions()
+    {
+        return $this->hasMany(Promotion::class);
     }
 }

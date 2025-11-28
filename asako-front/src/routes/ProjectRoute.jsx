@@ -27,6 +27,7 @@ import InvoiceListPage from 'pages/invoices/InvoiceListPage.jsx';
 import InvoiceDetailPage from "components/invoices/InvoiceDetailPage.jsx";
 import FacebookPage from 'pages/facebook/FacebookPage.jsx';
 import FacebookMessengerPage from 'pages/facebook/FacebookMessengerPage';
+import PromotionDetailsPage from 'pages/projects/trainings/PromotionDetailsPage.jsx';
 
 const ProjectRoute = () => {
   const { path } = useRouteMatch();
@@ -60,6 +61,7 @@ const ProjectRoute = () => {
         <Route exact path={`${path}/invoices/:invoiceId`} component={InvoiceDetailPage} />
         <Route exact path={`${path}/facebook`} component={FacebookPage} /> 
         <Route exact path={`${path}/facebook/messages`} component={FacebookMessengerPage} />
+        <Route exact path={`${path}/trainings/:trainingId/promotion/:promotionId`} component={PromotionDetailsPage}/>
         <TaskProvider>
           <Route exact path={`${path}/teams/tasks`} component={TaskPage} />
           <Route exact path={`${path}/tasks`} component={TaskPage} />
