@@ -396,5 +396,35 @@ class TaskService {
         });
 
         return $columnsWithCards->sortBy('position')->values()->all();
-    }       
+    }
+
+
+    /**
+     * Récupère l'historique des tâches paginé pour un membre.
+     *
+     * @param int $projectId
+     * @param int $memberId
+     * @param int $perPage
+     * @param int $page
+     * @param array $filters
+     * @param int|null $year
+     * @param int|null $month
+     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
+     */
+    public function getMemberTaskHistoryPaginated(
+        int $projectId,
+        int $memberId,
+        int $perPage = 10,
+        int $page = 1,
+        array $filters = []
+    ) {
+
+        return $this->taskCardResponsibleRepository->getMemberTaskHistoryPaginated(
+            $projectId,
+            $memberId,
+            $perPage,
+            $page,
+            $filters
+        );
+    }
 }
