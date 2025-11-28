@@ -25,4 +25,10 @@ export function formatFrenchDate(dateString) {
     month: "long",
     year: "numeric",
   });
+
+}
+
+export const formatDateTime = (date, format = 'DD MMM YYYY, HH:mm') => {
+    if (!date) return 'Date/Heure non valide';
+    return moment(date).format(format);
 }
