@@ -252,5 +252,19 @@ const taskService = {
     return data;
   },
 
+    getMemberTaskHistory: async (projectId, userId, params = {}) => {
+        try {
+            const queryParams = new URLSearchParams(params).toString();
+
+            const response = await getAxiosInstance().get(
+                `v1/projects/${projectId}/members/${userId}/history?${queryParams}`
+            );
+            return response.data;
+        } catch (error) {
+            console.error("Erreur lors de la récupération de l'historique:", error);
+            throw error;
+        }
+    },
+
 }
 export default taskService;
