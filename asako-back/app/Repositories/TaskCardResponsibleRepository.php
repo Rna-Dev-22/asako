@@ -125,7 +125,7 @@ class TaskCardResponsibleRepository
     }
   public function searchResponsibleMembers($projectId, $columnId, $cardId, $search, $column)
     {
-        $query = \DB::table('task_card_responsible_members')
+        $query = DB::table('task_card_responsible_members')
             ->join('users', 'task_card_responsible_members.user_id', '=', 'users.id')
             ->join('task_columns', 'task_card_responsible_members.task_column_id', '=', 'task_columns.id')
             ->where('task_card_responsible_members.task_card_id', $cardId)
@@ -153,7 +153,7 @@ class TaskCardResponsibleRepository
     //recuperation des points par responsable
    public function getPointsByResponsible($cardId)
     {
-        return \DB::table('task_card_responsible_members')
+        return DB::table('task_card_responsible_members')
             ->join('users', 'task_card_responsible_members.user_id', '=', 'users.id')
             ->where('task_card_responsible_members.task_card_id', $cardId)
             ->whereNull('task_card_responsible_members.deleted_at')
@@ -162,7 +162,7 @@ class TaskCardResponsibleRepository
                 'task_card_responsible_members.user_id',
                 'users.first_name',
                 'users.last_name',
-                \DB::raw('SUM(task_card_responsible_members.point) as total_points')
+                DB::raw('SUM(task_card_responsible_members.point) as total_points')
             )
             ->get();
     }
@@ -216,7 +216,7 @@ class TaskCardResponsibleRepository
         $month = $month ?? date('m');
 
         // Sous-requête pour calculer les points par user pour ce mois/année
-        $subQuery = \DB::table('task_card_responsible_members as tcrm')
+        $subQuery = DB::table('task_card_responsible_members as tcrm')
             ->join('task_cards as tc', 'tcrm.task_card_id', '=', 'tc.id')
             ->join('task_columns as tcol', 'tc.task_column_id', '=', 'tcol.id')
             ->where('tcol.project_id', $projectId)
@@ -228,11 +228,11 @@ class TaskCardResponsibleRepository
             ->groupBy('tcrm.user_id')
             ->select(
                 'tcrm.user_id',
-                \DB::raw('SUM(tcrm.point) as total_points')
+                DB::raw('SUM(tcrm.point) as total_points')
             );
 
         // Requête principale : jointure utilisateurs/profils/roles et points
-        $query = \DB::table('users as u')
+        $query = DB::table('users as u')
             ->join('project_user_profils as pup', function ($join) use ($projectId) {
                 $join->on('pup.user_id', '=', 'u.id')
                     ->where('pup.project_id', '=', $projectId)
@@ -253,9 +253,9 @@ class TaskCardResponsibleRepository
                 'u.first_name',
                 'u.last_name',
                 'p.name as profil',
-                \DB::raw("GROUP_CONCAT(DISTINCT r.name ORDER BY r.name SEPARATOR ',') as roles"),
+                DB::raw("GROUP_CONCAT(DISTINCT r.name ORDER BY r.name SEPARATOR ',') as roles"),
 
-                \DB::raw('COALESCE(points.total_points, 0) as total_points')
+                DB::raw('COALESCE(points.total_points, 0) as total_points')
             )
             ->groupBy('u.id', 'u.first_name', 'u.last_name', 'p.name', 'points.total_points')
             ->having('total_points', '>', 0)
@@ -278,7 +278,7 @@ class TaskCardResponsibleRepository
 
         $pagination = $query->paginate($perPage, ['*'], 'page', $page);
 
-        $totalPointsMois = \DB::table('task_card_responsible_members as tcrm')
+        $totalPointsMois = DB::table('task_card_responsible_members as tcrm')
             ->join('task_cards as tc', 'tcrm.task_card_id', '=', 'tc.id')
             ->join('task_columns as tcol', 'tc.task_column_id', '=', 'tcol.id')
             ->where('tcol.project_id', $projectId)
@@ -304,20 +304,20 @@ class TaskCardResponsibleRepository
     public function getRemunerationFilterOptions($projectId)
     {
         // Noms (concaténer prénom + nom
-        $names = \DB::table('users as u')
+        $names = DB::table('users as u')
             ->join('project_user_profils as pup', function ($join) use ($projectId) {
                 $join->on('pup.user_id', '=', 'u.id')
                     ->where('pup.project_id', '=', $projectId)
                     ->whereNull('pup.deleted_at');
             })
-            ->select(\DB::raw("CONCAT(u.first_name, ' ', u.last_name) as name"))
+            ->select(DB::raw("CONCAT(u.first_name, ' ', u.last_name) as name"))
             ->distinct()
             ->orderBy('name')
             ->pluck('name')
             ->toArray();
 
         // Profils
-        $profils = \DB::table('profils as p')
+        $profils = DB::table('profils as p')
             ->join('project_user_profils as pup', function ($join) use ($projectId) {
                 $join->on('pup.profil_id', '=', 'p.id')
                     ->where('pup.project_id', '=', $projectId)
@@ -330,7 +330,7 @@ class TaskCardResponsibleRepository
             ->toArray();
 
         // Rôles
-        $roles = \DB::table('roles as r')
+        $roles = DB::table('roles as r')
             ->join('project_user_roles as pur', function ($join) use ($projectId) {
                 $join->on('pur.role_id', '=', 'r.id')
                     ->where('pur.project_id', '=', $projectId)
@@ -349,4 +349,191 @@ class TaskCardResponsibleRepository
         ];
     }
 
+    public function getMemberTaskHistoryPaginated(
+        int $projectId,
+        int $userId,
+        int $perPage = 10,
+        int $page = 1,
+        array $filters = []
+    ) {
+
+        $query = DB::table('task_card_responsible_members as tcrm')
+            ->join('task_cards as tc', 'tcrm.task_card_id', '=', 'tc.id')
+            ->join('task_columns as tcol', 'tcrm.task_column_id', '=', 'tcol.id')
+            ->where('tcol.project_id', $projectId)
+            ->where('tcrm.user_id', $userId)
+            ->whereNull('tcrm.deleted_at')
+            ->whereNull('tc.deleted_at')
+            ->whereNull('tcol.deleted_at');
+
+        // FILTRE PAR ANNÉE
+        if (!empty($filters['year'])) {
+            $query->whereYear('tcrm.created_at', $filters['year']);
+        }
+
+        // FILTRE PAR MOIS
+        if (!empty($filters['month'])) {
+            $query->whereMonth('tcrm.created_at', $filters['month']);
+        }
+
+        // FILTRE PAR PLAGE DE DATES
+        if (!empty($filters['start_date'])) {
+            $query->whereDate('tcrm.created_at', '>=', $filters['start_date']);
+        }
+
+        if (!empty($filters['end_date'])) {
+            $query->whereDate('tcrm.created_at', '<=', $filters['end_date']);
+        }
+
+        // FILTRE PAR STATUT (done/not_done)
+        if (!empty($filters['status'])) {
+            if ($filters['status'] === 'done') {
+                $query->where('tc.done', 1);
+            } elseif ($filters['status'] === 'not_done') {
+                $query->where('tc.done', 0);
+            }
+        }
+
+        // FILTRES D'ÉCHÉANCE - VERSION CORRIGÉE
+        $today = now()->startOfDay();
+        $hasDateFilter = false;
+
+        // Vérifier si au moins un filtre d'échéance est actif
+        $dueDateFiltersActive = (
+            (!empty($filters['is_late']) && $filters['is_late'] === 'true') ||
+            (!empty($filters['due_today']) && $filters['due_today'] === 'true') ||
+            (!empty($filters['due_this_week']) && $filters['due_this_week'] === 'true') ||
+            (!empty($filters['has_no_due_date']) && $filters['has_no_due_date'] === 'true')
+        );
+
+        if ($dueDateFiltersActive) {
+            $query->where(function ($q) use ($filters, $today) {
+                // En retard - tâches non terminées avec échéance passée
+                if (!empty($filters['is_late']) && $filters['is_late'] === 'true') {
+                    $q->orWhere(function ($subQ) use ($today) {
+                        $subQ->where('tc.done', 0)
+                            ->whereNotNull('tc.due_datetime')
+                            ->whereDate('tc.due_datetime', '<', $today);
+                    });
+                }
+
+                // Échéance aujourd'hui - tâches non terminées échéant aujourd'hui
+                if (!empty($filters['due_today']) && $filters['due_today'] === 'true') {
+                    $q->orWhere(function ($subQ) use ($today) {
+                        $subQ->where('tc.done', 0)
+                            ->whereDate('tc.due_datetime', '=', $today);
+                    });
+                }
+
+                // Échéance cette semaine - tâches non terminées échéant cette semaine
+                if (!empty($filters['due_this_week']) && $filters['due_this_week'] === 'true') {
+                    $endOfWeek = now()->endOfWeek();
+                    $q->orWhere(function ($subQ) use ($today, $endOfWeek) {
+                        $subQ->where('tc.done', 0)
+                            ->whereDate('tc.due_datetime', '>=', $today)
+                            ->whereDate('tc.due_datetime', '<=', $endOfWeek);
+                    });
+                }
+
+                // Pas de date d'échéance - tâches sans date d'échéance (terminées ou non)
+                if (!empty($filters['has_no_due_date']) && $filters['has_no_due_date'] === 'true') {
+                    $q->orWhereNull('tc.due_datetime');
+                }
+            });
+        }
+
+        $query->select(
+            'tc.id as task_card_id',
+            'tc.name as task_name',
+            'tc.description as task_description',
+            'tc.start_date',
+            'tc.due_datetime',
+            'tc.done',
+            'tcol.id as column_id',
+            'tcol.title as column_title',
+            'tcrm.point',
+            'tcrm.created_at as assigned_at',
+            'tcrm.updated_at as updated_at'
+        )
+            ->orderByDesc('tcrm.created_at');
+
+        $pagination = $query->paginate($perPage, ['*'], 'page', $page);
+
+        // CALCUL DU TOTAL DES POINTS avec les mêmes filtres
+        $totalPointsQuery = DB::table('task_card_responsible_members as tcrm')
+            ->join('task_cards as tc', 'tcrm.task_card_id', '=', 'tc.id')
+            ->join('task_columns as tcol', 'tcrm.task_column_id', '=', 'tcol.id')
+            ->where('tcol.project_id', $projectId)
+            ->where('tcrm.user_id', $userId)
+            ->whereNull('tcrm.deleted_at')
+            ->whereNull('tc.deleted_at')
+            ->whereNull('tcol.deleted_at');
+
+        // Appliquer les mêmes filtres de période
+        if (!empty($filters['year'])) {
+            $totalPointsQuery->whereYear('tcrm.created_at', $filters['year']);
+        }
+        if (!empty($filters['month'])) {
+            $totalPointsQuery->whereMonth('tcrm.created_at', $filters['month']);
+        }
+        if (!empty($filters['start_date'])) {
+            $totalPointsQuery->whereDate('tcrm.created_at', '>=', $filters['start_date']);
+        }
+        if (!empty($filters['end_date'])) {
+            $totalPointsQuery->whereDate('tcrm.created_at', '<=', $filters['end_date']);
+        }
+
+        // Appliquer le filtre de statut
+        if (!empty($filters['status'])) {
+            if ($filters['status'] === 'done') {
+                $totalPointsQuery->where('tc.done', 1);
+            } elseif ($filters['status'] === 'not_done') {
+                $totalPointsQuery->where('tc.done', 0);
+            }
+        }
+
+        // Appliquer les filtres d'échéance
+        if ($dueDateFiltersActive) {
+            $totalPointsQuery->where(function ($q) use ($filters, $today) {
+                if (!empty($filters['is_late']) && $filters['is_late'] === 'true') {
+                    $q->orWhere(function ($subQ) use ($today) {
+                        $subQ->where('tc.done', 0)
+                            ->whereNotNull('tc.due_datetime')
+                            ->whereDate('tc.due_datetime', '<', $today);
+                    });
+                }
+
+                if (!empty($filters['due_today']) && $filters['due_today'] === 'true') {
+                    $q->orWhere(function ($subQ) use ($today) {
+                        $subQ->where('tc.done', 0)
+                            ->whereDate('tc.due_datetime', '=', $today);
+                    });
+                }
+
+                if (!empty($filters['due_this_week']) && $filters['due_this_week'] === 'true') {
+                    $endOfWeek = now()->endOfWeek();
+                    $q->orWhere(function ($subQ) use ($today, $endOfWeek) {
+                        $subQ->where('tc.done', 0)
+                            ->whereDate('tc.due_datetime', '>=', $today)
+                            ->whereDate('tc.due_datetime', '<=', $endOfWeek);
+                    });
+                }
+
+                if (!empty($filters['has_no_due_date']) && $filters['has_no_due_date'] === 'true') {
+                    $q->orWhereNull('tc.due_datetime');
+                }
+            });
+        }
+
+        $totalPoints = $totalPointsQuery->sum('tcrm.point');
+
+        return [
+            'data' => $pagination->items(),
+            'current_page' => $pagination->currentPage(),
+            'last_page' => $pagination->lastPage(),
+            'per_page' => $pagination->perPage(),
+            'total' => $pagination->total(),
+            'total_points_period' => $totalPoints ?? 0
+        ];
+    }
 }
