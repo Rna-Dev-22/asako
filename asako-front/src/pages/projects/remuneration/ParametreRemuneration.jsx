@@ -5,7 +5,7 @@ import notifyService from "services/notifyService";
 import "../../../assets/css/projects/cashing/parametreRemuneration.scss";
 import dashboardService from "services/dashboardService";
 import cashingService from "services/cashingService";
-import { Card } from "react-bootstrap";
+import { Card, Tabs, Tab } from "react-bootstrap";
 import { formatMGA } from "utils/NumberFormatter";
 import DeleteProjectById from "components/projects/projectbyId/DeleteProject";
 import AddProjectId from "components/projects/projectbyId/AddProjectId";
@@ -43,7 +43,7 @@ const ParametreRemuneration = () => {
         projectService.getClientConnectedProject()
       ])
         .then(([project, remunerationType, ordersResult, membersResult, cashingResult, result]) => {
-          
+
           setProjectName(project.name);
 
           setRemunerationTypeId(
@@ -57,18 +57,19 @@ const ParametreRemuneration = () => {
             ordersnumber: ordersResult,
             totalcaissing: cashingResult?.total_profit ?? 0,
           });
-          
+
           const projectFromList = result.projects.find(p => p.id === Number(projectId)) || {};
-          const completeProjectData = { 
-              ...projectFromList,
-              ...project          
+          const completeProjectData = {
+            ...projectFromList,
+            ...project
           };
 
           setFilteredProject(completeProjectData);
           setthisproject(completeProjectData);
 
         })
-        .catch(() => {
+        .catch((e) => {
+          console.error(e);
           setError("Erreur lors de la récupération du projet ou du type de rémunération.");
         })
         .finally(() => setLoading(false));
@@ -93,61 +94,66 @@ const ParametreRemuneration = () => {
     }
     setSaving(false);
   };
-  
+
   const updateProject = (updatedProject) => {
     setthisproject(prev => ({ ...prev, ...updatedProject }));
-    setFilteredProject(prev =>({ ...prev, ...updatedProject }));
+    setFilteredProject(prev => ({ ...prev, ...updatedProject }));
   };
-  return (
-    <div className="row">
-      <div className="col-12">
-        <div className=" rounded p-0 mb-3">
-          <div className="row text-right">
-            <div className="col-md-4 mb-4 mb-md-0">
-              <div className="bg-white p-3 border rounded shadow-sm">
-                <h5 className="mb-2">Nombre de personnes dans l'équipe</h5>
-                <p className="fw-bold mb-0 text-end text-purple">
-                  {projectInformation.membersnumber}
-                </p>
-              </div>
-            </div>
 
-            <div className="col-md-4 mb-4 mb-md-0">
-              <div className="bg-white p-3 border rounded shadow-sm">
-                <h5 className="mb-2">Nombre de commandes</h5>
-                <p className="fw-bold mb-0 text-end text-purple">
-                  {projectInformation.ordersnumber}
-                </p>
-              </div>
-            </div>
-
-            <div className="col-md-4 mb-4 mb-md-0">
-              <div className="bg-white p-3 border rounded shadow-sm">
-                <h5 className="mb-2">Caisse total (en Ar)</h5>
-                <p className="fw-bold mb-0 text-end text-purple">
-                  {formatMGA(projectInformation.totalcaissing)}
-                </p>
-              </div>
-            </div>
+  // --- RENDU DES INFORMATIONS CLÉS DU PROJET ---
+  const renderProjectStats = () => (
+    <div className="rounded p-0 mb-3">
+      <div className="row text-right">
+        <div className="col-md-4 mb-4 mb-md-0">
+          <div className="bg-white p-3 border rounded shadow-sm">
+            <h5 className="mb-2">Nombre de personnes dans l'équipe</h5>
+            <p className="fw-bold mb-0 text-end text-purple">
+              {projectInformation.membersnumber}
+            </p>
           </div>
         </div>
-        <div className="bg-white rounded shadow-sm p-4 mb-3">
-          {loading ? (
-            <ProjectLoader />
-          ):(
-          <Card className="project">
+
+        <div className="col-md-4 mb-4 mb-md-0">
+          <div className="bg-white p-3 border rounded shadow-sm">
+            <h5 className="mb-2">Nombre de commandes</h5>
+            <p className="fw-bold mb-0 text-end text-purple">
+              {projectInformation.ordersnumber}
+            </p>
+          </div>
+        </div>
+
+        <div className="col-md-4 mb-4 mb-md-0">
+          <div className="bg-white p-3 border rounded shadow-sm">
+            <h5 className="mb-2">Caisse total (en Ar)</h5>
+            <p className="fw-bold mb-0 text-end text-purple">
+              {formatMGA(projectInformation.totalcaissing)}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  // --- RENDU DU CONTENU DE L'ONGLET PROJET ---
+  const renderProjectTab = () => (
+    <>
+      <div className="bg-white rounded shadow-sm p-4 mb-3">
+        {loading ? (
+          <ProjectLoader />
+        ) : (
+          <div className="project">
             <Card.Header>
               <div className="d-flex justify-content-between align-items-center">
                 <h4 className="mb-0 text-truncate style={{flexGrow: 1, minWidth">
                   <span>Nom :</span>{" "}
                   <span className="text-purple-valeur">{filteredProject.name}</span>
                 </h4>
-                  {Object.keys(thisproject).length > 0 && (
-                    <ModifyProjectModal 
-                      data={thisproject} 
-                      update={updateProject}
-                    />
-                  )}
+                {Object.keys(thisproject).length > 0 && (
+                  <ModifyProjectModal
+                    data={thisproject}
+                    update={updateProject}
+                  />
+                )}
               </div>
             </Card.Header>
             <Card.Body>
@@ -163,76 +169,114 @@ const ParametreRemuneration = () => {
               <h6 className="mt-3"><span>Description du projet:</span></h6>
               <div className="ml-2" dangerouslySetInnerHTML={{ __html: filteredProject.description }} />
             </Card.Body>
-          </Card>
-          )}
-        </div>
-        <div className="bg-white rounded shadow-sm p-4">
-          <div className="h4 mb-3">Type de rémunération</div>
-          <hr className="my-2" />
-          {loading ? (
-            <div className="text-center py-2">
-              <div className="spinner-border text-primary" role="status"></div>
-            </div>
-          ) : error ? (
-            <p className="text-danger">{error}</p>
-          ) : (
-            <>
-              <div className="mb-4">
-                Comment <span className="fw-bold">{projectName}</span> rémunèrera-t-il ses employés&nbsp;?
-              </div>
-              <div className="d-flex flex-column mt-3 gap-2">
-                <div className="form-check">
-                  <input
-                    className="form-check-input"
-                    type="radio"
-                    name="remuneration"
-                    id="remu-fixe"
-                    value={1}
-                    checked={Number(remunerationTypeId) === 1}
-                    onChange={() => handleChange(1)}
-                    disabled={saving}
-                    style={{ cursor: "pointer" }}
-                  />
-                  <label className="form-check-label" htmlFor="remu-fixe" style={{ cursor: "pointer" }}>
-                    Par un salaire fixe
-                  </label>
-                </div>
-
-                <div className="form-check">
-                  <input
-                    className="form-check-input"
-                    type="radio"
-                    name="remuneration"
-                    id="remu-variable"
-                    value={2}
-                    checked={Number(remunerationTypeId) === 2}
-                    onChange={() => handleChange(2)}
-                    disabled={saving}
-                    style={{ cursor: "pointer" }}
-                  />
-                  <label className="form-check-label" htmlFor="remu-variable" style={{ cursor: "pointer" }}>
-                    Par point (variable)
-                  </label>
-                </div>
-              </div>
-
-              {saving && (
-                <div className="text-muted mt-3 d-flex align-items-center gap-2">
-                  <span className="spinner-border spinner-border-sm"></span>
-                  Modification en cours…
-                </div>
-              )}
-            </>
-          )}
-        </div>
-        <CatalogueForm />
-        <div className="bg-white rounded shadow-sm p-4 mt-3">
-          <div className="h4 mb-3">Gestion de projet</div>
-          <div className="row">
-            <AddProjectId />
-            <DeleteProjectById data={thisproject} />
           </div>
+        )}
+      </div>
+      <div className="bg-white rounded shadow-sm p-4 mt-3">
+        <div className="h4 mb-3">Gestion de projet</div>
+        <div className="row">
+          <AddProjectId />
+          <DeleteProjectById data={thisproject} />
         </div>
+      </div>
+    </>
+  );
+
+  // --- RENDU DU CONTENU DE L'ONGLET RÉMUNÉRATION ---
+  const renderRemunerationTab = () => (
+    <div className="bg-white rounded shadow-sm p-4">
+      <div className="h4 mb-3">Type de rémunération</div>
+      <hr className="my-2" />
+      {loading ? (
+        <div className="text-center py-2">
+          <div className="spinner-border text-primary" role="status"></div>
+        </div>
+      ) : error ? (
+        <p className="text-danger">{error}</p>
+      ) : (
+        <>
+          <div className="mb-4">
+            Comment <span className="fw-bold">{projectName}</span> rémunèrera-t-il ses employés&nbsp;?
+          </div>
+          <div className="d-flex flex-column mt-3 gap-2">
+            <div className="form-check">
+              <input
+                className="form-check-input"
+                type="radio"
+                name="remuneration"
+                id="remu-fixe"
+                value={1}
+                checked={Number(remunerationTypeId) === 1}
+                onChange={() => handleChange(1)}
+                disabled={saving}
+                style={{ cursor: "pointer" }}
+              />
+              <label className="form-check-label" htmlFor="remu-fixe" style={{ cursor: "pointer" }}>
+                Par un salaire fixe
+              </label>
+            </div>
+
+            <div className="form-check">
+              <input
+                className="form-check-input"
+                type="radio"
+                name="remuneration"
+                id="remu-variable"
+                value={2}
+                checked={Number(remunerationTypeId) === 2}
+                onChange={() => handleChange(2)}
+                disabled={saving}
+                style={{ cursor: "pointer" }}
+              />
+              <label className="form-check-label" htmlFor="remu-variable" style={{ cursor: "pointer" }}>
+                Par point (variable)
+              </label>
+            </div>
+          </div>
+
+          {saving && (
+            <div className="text-muted mt-3 d-flex align-items-center gap-2">
+              <span className="spinner-border spinner-border-sm"></span>
+              Modification en cours…
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+
+  // --- RENDU DU CONTENU DE L'ONGLET CATALOGUE ---
+  const renderCatalogueTab = () => (
+    <div className="bg-white rounded shadow-sm p-4">
+      <CatalogueForm />
+    </div>
+  );
+
+  return (
+    <div className="row">
+      <div className="col-12">
+        {renderProjectStats()}
+
+        <Card className="shadow-lg border-0 rounded-4">
+          <Card.Body>
+            <Tabs defaultActiveKey="project" className="mb-3" justify>
+              {/* ONGLET 1: PROJET */}
+              <Tab eventKey="project" title={<><i className="bi bi-folder-fill me-2"></i> Projet</>}>
+                {renderProjectTab()}
+              </Tab>
+
+              {/* ONGLET 2: CATALOGUE */}
+              <Tab eventKey="catalogue" title={<><i className="bi bi-grid-fill me-2"></i> Catalogue</>}>
+                {renderCatalogueTab()}
+              </Tab>
+
+              {/* ONGLET 3: RÉMUNÉRATION */}
+              <Tab eventKey="remuneration" title={<><i className="bi bi-cash-stack me-2"></i> Rémunération</>}>
+                {renderRemunerationTab()}
+              </Tab>
+            </Tabs>
+          </Card.Body>
+        </Card>
       </div>
     </div>
   );
