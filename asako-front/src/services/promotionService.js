@@ -116,6 +116,7 @@ const promotionService = {
 
     return res.data; 
   },
+
 };
 
 export default promotionService;
