@@ -146,8 +146,8 @@ class TrainingRepository
         }
 
         return $query->withCount('students')
-        ->orderByDesc('created_at')
-        ->paginate($perPage);
+                     ->orderByDesc('created_at')
+                     ->paginate($perPage);
     }
     
     public function findWithStudentsPaginated(int $trainingId, int $perPage = 10)
