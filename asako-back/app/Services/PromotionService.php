@@ -6,45 +6,45 @@ use App\Repositories\PromotionRepository;
 
 class PromotionService
 {
-    protected $repo;
+    protected $promotionRepository;
 
-    public function __construct(PromotionRepository $repo)
+    public function __construct(PromotionRepository $promotionRepository)
     {
-        $this->repo = $repo;
+        $this->promotionRepository = $promotionRepository;
     }
 
     public function listByTraining($trainingId)
     {
-        return $this->repo->getPromotionsByTraining($trainingId);
+        return $this->promotionRepository->getPromotionsByTraining($trainingId);
     }
 
     public function create($trainingId, $data)
     {
-        return $this->repo->createPromotion($trainingId, $data['nom']);
+        return $this->promotionRepository->createPromotion($trainingId, $data['nom']);
     }
 
     public function show($promotionId)
     {
-        return $this->repo->getPromotionWithStudents($promotionId);
+        return $this->promotionRepository->getPromotionWithStudents($promotionId);
     }
 
     public function addStudent($promotionId, $studentId)
     {
-        return $this->repo->addStudentToPromotion($promotionId, $studentId);
+        return $this->promotionRepository->addStudentToPromotion($promotionId, $studentId);
     }
 
     public function removeStudent($promotionId, $studentId)
     {
-        return $this->repo->removeStudentFromPromotion($promotionId, $studentId);
+        return $this->promotionRepository->removeStudentFromPromotion($promotionId, $studentId);
     }
 
     public function update($promotionId, $data)
     {
-        return $this->repo->updatePromotion($promotionId, $data['nom']);
+        return $this->promotionRepository->updatePromotion($promotionId, $data['nom']);
     }
 
     public function delete($promotionId)
     {
-        return $this->repo->deletePromotion($promotionId);
+        return $this->promotionRepository->deletePromotion($promotionId);
     }
 }
