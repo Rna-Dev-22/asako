@@ -51,7 +51,7 @@ export default function ProductPage() {
     useEffect(() => {
         if (projectId) {
             projectService.getCatalogueBool(projectId)
-                .then(result => setActivateCatalogue(result))
+                .then(result => setActivateCatalogue(result.an_bolean_catalogue))
                 .catch(err => console.error(err));
             projectService.getCatalogueName(projectId)
                 .then(result => {
