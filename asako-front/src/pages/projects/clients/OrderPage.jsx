@@ -206,10 +206,6 @@ const OrderPage = () => {
         setPaginatedOrders(allOrders.slice(indexOfFirstOrder, indexOfLastOrder));
     }, [allOrders, currentPage, ordersPerPage]);
 
-    useEffect(() => {
-        fetchTaskCardOrders();
-    }, [projectId, taskFilters, fetchTaskCardOrders]);
-    
     const goToTaskCard = (cardId) => {
         history.push(`/projects/${projectId}/tasks#card-${cardId}`);
     };
@@ -433,23 +429,6 @@ const OrderPage = () => {
                                                 </span>
                                             </OverlayTrigger>
                                         </td>
-                                        <td className="contact-number-cell text-dark">
-                                            {order.contact_number || 'N/A'}
-                                        </td>
-                                        <td>
-                                            {order.delivery_date
-                                                ? (() => {
-                                                    const date = new Date(order.delivery_date);
-                                                    const day = date.getDate();
-                                                    const month = date.toLocaleString('fr-FR', { month: 'long' });
-                                                    const year = date.getFullYear();
-                                                    const monthCapitalized = month.charAt(0).toUpperCase() + month.slice(1);
-                                                    return `${day} ${monthCapitalized} ${year}`;
-                                                })()
-                                            : 'N/A'}
-                                        </td>
-                                        <td>{order.delivery_location || 'N/A'}</td>
-                                        <td>{order.product_type || 'N/A'}</td>
                                         <td>{order.contact_number || 'Non renseigné'}</td>
                                         <td>{order.delivery_date || 'Non renseigné'}</td>
                                         <td>{order.delivery_location || 'Non renseigné'}</td>
@@ -477,7 +456,7 @@ const OrderPage = () => {
                                             </Badge>
                                         </td>
                                         <td className="text-center">
-                                           <i
+                                            <i
                                                 className="bi bi-pencil-square edit-icon"
                                                 title="Modifier la commande"
                                                 onClick={() => handleEditOrder(order)}
@@ -499,7 +478,6 @@ const OrderPage = () => {
             </Card>
         );
     };
-
     // Gestion de l'Ancienne Table (Legacy)
     const getOrderStatusLabel = (order) => options.orderStatus[order.state];
 
