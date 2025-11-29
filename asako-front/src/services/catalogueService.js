@@ -1,6 +1,7 @@
 import axiosNotAuthentified from "config/axiosNotAuthentified";
 import getAxiosInstanceCustom from "config/axiosConfigCustom";
 import productService from "./productService";
+import getAxiosInstance from "config/axiosConfig";
 
 const CataLogueService = {
 
