@@ -19,7 +19,7 @@ const ResetPassword = () => {
 
   useEffect(() => {
     if (!email || !code) {
-        setMessage("Les paramètres de réinitialisation sont manquants ou invalides.");
+        setMessage("Les Paramètres de réinitialisation sont manquants ou invalides.");
         setMessageType("error");
     }
   }, [email, code]);

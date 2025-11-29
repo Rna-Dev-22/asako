@@ -217,7 +217,7 @@ const CashMovement = () => {
                                 className="asako-btn-primary-reverse "
                                 onClick={() => history.push(`/projects/${projectId}/cash-movements/parameters`)}
                             >
-                                Paramètre de caisse
+                                Paramètres de caisse
                             </button>
                             <button
                                 className="btn-billetage"

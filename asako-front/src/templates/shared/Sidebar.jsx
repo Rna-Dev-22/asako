@@ -149,72 +149,94 @@ const Sidebar = ({ setSidebarWidth }) => {
       </div>
 
       <ul className="nav">
-        <li className={isPathActive(`/projects/${projectId}/dashboard`) ? 'nav-item active' : 'nav-item'}>
-          <Link className="nav-link" to={`/projects/${projectId}/dashboard`}>
-            <i className="bi bi-graph-up menu-icon"></i>
-            <span className="menu-title">Tableaux de bord</span>
+
+  {/* ✅ TOUJOURS EN PREMIER */}
+  <li className={isPathActive(`/projects/${projectId}/dashboard`) ? 'nav-item active' : 'nav-item'}>
+    <Link className="nav-link" to={`/projects/${projectId}/dashboard`}>
+      <i className="bi bi-graph-up menu-icon"></i>
+      <span className="menu-title">Tableau de bord</span>
+    </Link>
+  </li>
+
+  {/* ✅ Apprenants (Formation) */}
+  {isFormation && (
+    <li className={isPathActive(`/projects/${projectId}/students`) ? 'nav-item active' : 'nav-item'}>
+      <Link className="nav-link" to={`/projects/${projectId}/students`}>
+        <i className="bi bi-person-bounding-box menu-icon"></i>
+        <span className="menu-title">Apprenants</span>
+      </Link>
+    </li>
+  )}
+
+  {/* ✅ Caisse */}
+  {canShowCaisseSidebar && canSeeCaisse && (
+    <li className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-item active' : 'nav-item'}>
+      <div
+        className={menuState.cashMovements ? 'nav-link menu-expanded' : 'nav-link'}
+        onClick={() => toggleMenuState('cashMovements')}
+      >
+        <i className="bi bi-wallet-fill menu-icon"></i>
+        <span className="menu-title">Caisse</span>
+        <i className="menu-arrow"></i>
+      </div>
+      <Collapse in={menuState.cashMovements}>
+        <ul className="nav flex-column sub-menu">
+          <li className="nav-item">
+            <Link className="nav-link" to={`/projects/${projectId}/cash-movements/flows`}>
+              Mouvement de caisse
+            </Link>
+          </li>
+          <li className="nav-item">
+            <Link className="nav-link" to={`/projects/${projectId}/cash-movements/parameters`}>
+              Paramétrage des caisses
+            </Link>
+          </li>
+        </ul>
+      </Collapse>
+    </li>
+  )}
+
+  {/* ✅ Clients (Boutique) */}
+  {isBoutique && (
+    <li className={isPathActive(`/projects/${projectId}/clients`) ? 'nav-item active' : 'nav-item'}>
+      <Link className="nav-link" to={`/projects/${projectId}/clients`}>
+        <i className="bi bi-people menu-icon"></i>
+        <span className="menu-title">Clients</span>
+      </Link>
+    </li>
+  )}
+
+  {/* ✅ Commandes (Boutique) */}
+  {isBoutique && (
+    <li className={isPathActive(`/projects/${projectId}/orders`) ? 'nav-item active' : 'nav-item'}>
+      <Link className="nav-link" to={`/projects/${projectId}/orders`}>
+        <i className="bi bi-bag-fill menu-icon"></i>
+        <span className="menu-title">Commandes</span>
+      </Link>
+    </li>
+  )}
+
+  {/* ✅ Équipes */}
+  <li className={isPathActive(`/projects/${projectId}/teams`) ? 'nav-item active' : 'nav-item'}>
+    <div
+      className={menuState.teams ? 'nav-link menu-expanded' : 'nav-link'}
+      onClick={() => toggleMenuState('teams')}
+    >
+      <i className="bi bi-people-fill menu-icon"></i>
+      <span className="menu-title">Équipes</span>
+      <i className="menu-arrow"></i>
+    </div>
+    <Collapse in={menuState.teams}>
+      <ul className="nav flex-column sub-menu">
+        <li className="nav-item">
+          <Link className="nav-link" to={`/projects/${projectId}/teams/members`}>
+            Membres
           </Link>
         </li>
-
-        {canShowCaisseSidebar && canSeeCaisse && (
-          <li className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-item active' : 'nav-item'}>
-            <div
-              className={menuState.cashMovements ? 'nav-link menu-expanded' : 'nav-link'}
-              onClick={() => toggleMenuState('cashMovements')}
-              data-toggle="collapse"
-            >
-              <i className="bi bi-wallet-fill menu-icon"></i>
-              <span className="menu-title">Caisse</span>
-              <i className="menu-arrow"></i>
-            </div>
-            <Collapse in={menuState.cashMovements}>
-              <ul className="nav flex-column sub-menu">
-                <li className="nav-item">
-                  <Link
-                    className={isPathActive(`/projects/${projectId}/cash-movements/flows`) ? 'nav-link active' : 'nav-link'}
-                    to={`/projects/${projectId}/cash-movements/flows`}
-                  >
-                    Mouvement de caisse
-                  </Link>
-                </li>
-                <li className="nav-item">
-                  <Link
-                    className={isPathActive(`/projects/${projectId}/cash-movements/parameters`) ? 'nav-link active' : 'nav-link'}
-                    to={`/projects/${projectId}/cash-movements/parameters`}
-                  >
-                    Paramétrage des caisses
-                  </Link>
-                </li>
-              </ul>
-
-            </Collapse>
-          </li>
-        )}
-
-        <li className={isPathActive(`/projects/${projectId}/teams`) ? 'nav-item active' : 'nav-item'}>
-          <div
-            className={menuState.teams ? 'nav-link menu-expanded' : 'nav-link'}
-            onClick={() => toggleMenuState('teams')}
-            data-toggle="collapse"
-          >
-            <i className="bi bi-people-fill menu-icon"></i>
-            <span className="menu-title">Équipes</span>
-            <i className="menu-arrow"></i>
-          </div>
-          <Collapse in={menuState.teams}>
-            <ul className="nav flex-column sub-menu">
-              <li className="nav-item">
-                <Link className={isPathActive(`/projects/${projectId}/teams/members`) ? 'nav-link active' : 'nav-link'} to={`/projects/${projectId}/teams/members`}>
-                  Membres
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link className={isPathActive(`/projects/${projectId}/teams/tasks`) ? 'nav-link active' : 'nav-link'} to={`/projects/${projectId}/teams/tasks`}>
-                  Tâches
-                </Link>
-              </li>
-            </ul>
-          </Collapse>
+        <li className="nav-item">
+          <Link className="nav-link" to={`/projects/${projectId}/teams/tasks`}>
+            Tâches
+          </Link>
         </li>
 
         {/* Rémunération & Paramètre — Admin OU (Manager || Caissier) */}
@@ -309,6 +331,89 @@ const Sidebar = ({ setSidebarWidth }) => {
             </li>
           )}
       </ul>
+    </Collapse>
+  </li>
+
+  {/* ✅ Facebook */}
+  {(isBoutique || isFormation) && (
+    <li className={isPathActive(`/projects/${projectId}/facebook`) ? 'nav-item active' : 'nav-item'}>
+      <Link className="nav-link" to={`/projects/${projectId}/facebook`}>
+        <i className="bi bi-facebook menu-icon"></i>
+        <span className="menu-title">Facebook</span>
+      </Link>
+    </li>
+  )}
+
+  {/* ✅ Factures */}
+  <li className={isPathActive(`/projects/${projectId}/invoices`) ? 'nav-item active' : 'nav-item'}>
+    <Link className="nav-link" to={`/projects/${projectId}/invoices`}>
+      <i className="bi bi-receipt menu-icon"></i>
+      <span className="menu-title">Factures</span>
+    </Link>
+  </li>
+
+  {/* ✅ Formateurs (Formation) */}
+  {isFormation && (
+    <li className={isPathActive(`/projects/${projectId}/teams/trainers`) ? 'nav-item active' : 'nav-item'}>
+      <Link className="nav-link" to={`/projects/${projectId}/teams/trainers`}>
+        <i className="bi bi-person-fill menu-icon"></i>
+        <span className="menu-title">Formateurs</span>
+      </Link>
+    </li>
+  )}
+
+  {/* ✅ Fournisseurs (Boutique) */}
+  {isBoutique && (
+    <li className={isPathActive(`/projects/${projectId}/suppliers`) ? 'nav-item active' : 'nav-item'}>
+      <Link className="nav-link" to={`/projects/${projectId}/suppliers`}>
+        <i className="bi bi-person-fill menu-icon"></i>
+        <span className="menu-title">Fournisseurs</span>
+      </Link>
+    </li>
+  )}
+
+  {/* ✅ Formations (Formation) */}
+  {isFormation && (
+    <li className={isPathActive(`/projects/${projectId}/trainings`) ? 'nav-item active' : 'nav-item'}>
+      <Link className="nav-link" to={`/projects/${projectId}/trainings`}>
+        <i className="bi bi-mortarboard-fill menu-icon"></i>
+        <span className="menu-title">Formations</span>
+      </Link>
+    </li>
+  )}
+
+  {/* ✅ Produits (Boutique) */}
+  {isBoutique && (
+    <li className={isPathActive(`/projects/${projectId}/products`) ? 'nav-item active' : 'nav-item'}>
+      <Link className="nav-link" to={`/projects/${projectId}/products`}>
+        <i className="bi bi-box menu-icon"></i>
+        <span className="menu-title">Produits</span>
+      </Link>
+    </li>
+  )}
+
+  {/* ✅ Rémunération */}
+  {canRemAndParam && (
+    <li className={isPathActive(`/projects/${projectId}/remuneration`) ? 'nav-item active' : 'nav-item'}>
+      <Link className="nav-link" to={`/projects/${projectId}/remuneration`}>
+        <i className="bi bi-cash-stack menu-icon"></i>
+        <span className="menu-title">Rémunération</span>
+      </Link>
+    </li>
+  )}
+
+  {/* ✅ TOUJOURS EN DERNIER */}
+  {(isBoutique || isFormation) && (
+    <li className={isPathActive(`/projects/${projectId}/parametre`) ? 'nav-item active' : 'nav-item'}>
+      <Link className="nav-link" to={`/projects/${projectId}/parametre`}>
+        <i className="bi bi-gear-fill menu-icon"></i>
+        <span className="menu-title">Paramètres</span>
+      </Link>
+    </li>
+  )}
+
+</ul>
+
     </nav>
   );
 };

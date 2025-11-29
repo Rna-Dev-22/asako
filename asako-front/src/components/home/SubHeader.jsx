@@ -6,6 +6,7 @@ import "../../assets/css/client/home/sub-header.scss"
 const SubHeader = () => {
     return (
         <div className="subHeader">
+            <div id="about"/>
             <div className="menu-left">
                 <h2>La solution <span className="purple-color">sur mesure</span> pour <br/> piloter votre entreprise avec efficacité</h2>
                 <div className="features">
