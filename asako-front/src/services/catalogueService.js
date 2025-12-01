@@ -1,6 +1,7 @@
 import axiosNotAuthentified from "config/axiosNotAuthentified";
 import getAxiosInstanceCustom from "config/axiosConfigCustom";
 import productService from "./productService";
+import getAxiosInstance from "config/axiosConfig";
 
 const CataLogueService = {
 
@@ -200,5 +201,10 @@ const CataLogueService = {
         }
     },
 
+
+    getFile: async (filePath) => {
+        const response = await getAxiosInstance().get(`v1/files`, {params: {filepath: filePath}});
+        return response.data.url;
+    },
 }
 export default CataLogueService;

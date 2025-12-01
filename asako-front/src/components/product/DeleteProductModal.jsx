@@ -11,6 +11,7 @@ export default function DeleteProductModal({ show, onHide, product, onSuccess })
         setLoading(true);
         try {
             await productService.deleteProductItems(product.id);
+            await productService.deletePinctureProductItem(product.id);
             notifyService.success("produit supprimé avec succès");
             onSuccess();
         } catch (err) {

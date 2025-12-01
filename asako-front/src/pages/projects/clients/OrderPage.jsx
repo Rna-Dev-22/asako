@@ -82,6 +82,8 @@ const OrderPage = () => {
     const [showPaymentModal, setShowPaymentModal] = useState(false);
     const [selectedOrderForPayment, setSelectedOrderForPayment] = useState(null);
 
+    const [filterIsActive,setFilterIsActive]=useState(false);
+
     // Fonctions d'aide (pour les deux tables)
     const isPaid = (order) => order.is_paid !== 0;
 
@@ -133,7 +135,7 @@ const OrderPage = () => {
         }
     }, [projectId, taskFilters]);
 
-    useEffect(() => {
+
         const fetchAllOrders = async () => {
             setIsLoading(true);
 
@@ -167,11 +169,6 @@ const OrderPage = () => {
                         source: "task",
                     }));
 
-                    if (taskFilters.payment_status !== "all") {
-                        const paid = taskFilters.payment_status === "paid";
-                        taskOrders = taskOrders.filter((order) => order.is_paid === paid);
-                    }
-
                     const customOrders = (customResult?.data || []).map(o => ({
                         ...o,
                         task_column_title: "Non liée à une tâche",
@@ -179,7 +176,14 @@ const OrderPage = () => {
                         source: "custom",
                     }));
 
-                    const combined = [...taskOrders, ...customOrders];
+                    let combined = [...taskOrders, ...customOrders];
+
+                    if (taskFilters.payment_status !== "all") {
+                        const paid = taskFilters.payment_status === "paid";
+                        combined = combined.filter(order => Boolean(order.is_paid) === paid);
+                    }
+
+
                     setAllOrders(combined);
                     setCurrentPage(1);
                     setTaskPagination(taskResult);
@@ -192,6 +196,7 @@ const OrderPage = () => {
             }
         };
 
+    useEffect(() => {
         fetchAllOrders();
     }, [projectId, taskFilters]);
 
@@ -201,10 +206,6 @@ const OrderPage = () => {
         setPaginatedOrders(allOrders.slice(indexOfFirstOrder, indexOfLastOrder));
     }, [allOrders, currentPage, ordersPerPage]);
 
-    useEffect(() => {
-        fetchTaskCardOrders();
-    }, [projectId, taskFilters, fetchTaskCardOrders]);
-    
     const goToTaskCard = (cardId) => {
         history.push(`/projects/${projectId}/tasks#card-${cardId}`);
     };
@@ -334,7 +335,10 @@ const OrderPage = () => {
                                 size="sm"
                                 className="filter-select-minimal"
                                 value={taskFilters.payment_status}
-                                onChange={(e) => setTaskFilters({ ...taskFilters, payment_status: e.target.value, page: 1 })}
+                                onChange={(e) => {
+                                    setTaskFilters({ ...taskFilters, payment_status: e.target.value, page: 1 });
+                                    setFilterIsActive(e.target.value !== "all");
+                                }}
                             >
                                 <option value="all">Statut Paiement</option>
                                 <option value="paid">Payées</option>
@@ -349,6 +353,7 @@ const OrderPage = () => {
                                 onChange={e => {
                                     const id = e.target.value ? [Number(e.target.value)] : [];
                                     setTaskFilters({ ...taskFilters, task_column_ids: id, page: 1 });
+                                    setFilterIsActive(id.length > 0);
                                 }}
                             >
                                 <option value="">Filtrer par Colonne</option>
@@ -357,6 +362,22 @@ const OrderPage = () => {
                                 ))}
                             </Form.Select>
                         </div>
+                        {filterIsActive && (
+                            <i
+                                className="bi bi-x-lg mx-3"
+                                title="Réinitialiser tous les filtres"
+                                onClick={() => {
+                                    setTaskFilters({
+                                        search: "",
+                                        payment_status: "all",
+                                        task_column_ids: [],
+                                        page: 1,
+                                    });
+                                    setFilterIsActive(false);
+                                }}
+                            ></i>
+                        )}
+
                     </div>
                 </Card.Header>
                 <Card.Body>
@@ -408,23 +429,6 @@ const OrderPage = () => {
                                                 </span>
                                             </OverlayTrigger>
                                         </td>
-                                        <td className="contact-number-cell text-dark">
-                                            {order.contact_number || 'N/A'}
-                                        </td>
-                                        <td>
-                                            {order.delivery_date
-                                                ? (() => {
-                                                    const date = new Date(order.delivery_date);
-                                                    const day = date.getDate();
-                                                    const month = date.toLocaleString('fr-FR', { month: 'long' });
-                                                    const year = date.getFullYear();
-                                                    const monthCapitalized = month.charAt(0).toUpperCase() + month.slice(1);
-                                                    return `${day} ${monthCapitalized} ${year}`;
-                                                })()
-                                            : 'N/A'}
-                                        </td>
-                                        <td>{order.delivery_location || 'N/A'}</td>
-                                        <td>{order.product_type || 'N/A'}</td>
                                         <td>{order.contact_number || 'Non renseigné'}</td>
                                         <td>{order.delivery_date || 'Non renseigné'}</td>
                                         <td>{order.delivery_location || 'Non renseigné'}</td>
@@ -452,7 +456,7 @@ const OrderPage = () => {
                                             </Badge>
                                         </td>
                                         <td className="text-center">
-                                           <i
+                                            <i
                                                 className="bi bi-pencil-square edit-icon"
                                                 title="Modifier la commande"
                                                 onClick={() => handleEditOrder(order)}
@@ -474,7 +478,6 @@ const OrderPage = () => {
             </Card>
         );
     };
-
     // Gestion de l'Ancienne Table (Legacy)
     const getOrderStatusLabel = (order) => options.orderStatus[order.state];
 
@@ -677,7 +680,10 @@ const OrderPage = () => {
             />
             <OrderEditModal 
                 show={showEditModal}
-                handleClose={() => setShowEditModal(false)}
+                handleClose={() => {
+                    setShowEditModal(false);
+                    fetchAllOrders();
+                }}
                 orderData={selectedOrderToEdit}
                 projectId={projectId}
                 onOrderUpdated={updateOrderInLists}
