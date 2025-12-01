@@ -195,23 +195,20 @@ export default function ProductPage() {
                             Voir le catalogue
                         </Button>
                     )}
-                    <Button
-                        className="asako-btn asako-btn-primary w-100"
-                        onClick={() => setModal(true)}
-                        title="Gestion de type de produit"
-                    >
-                        Gestion de type de produit
-                    </Button>
                 </div>
-                <div className="d-flex justify-content-between align-items-center ">
-                    <h3>Produits</h3>
-                    <Button
-                        className="asako-btn asako-btn-primary"
-                        onClick={() => setShowAdd(true)}
-                        title="Ajouter un nouveau produit"
-                    >
-                        Ajouter un produit
-                    </Button>
+                <div className="d-flex justify-content-between align-items-center mb-4">
+                    <h1>Produits <strong>({totalCount})</strong></h1>
+                    <div className="d-flex gap-3">
+                        <Button
+                            className="asako-btn asako-btn-primary mr-4"
+                            onClick={() => setShowAdd(true)}
+                        >
+                            Ajouter un produit
+                        </Button>
+                        <Button className="asako-btn-primary-reverse" onClick={() => setModal(true)}>
+                            Gestion de type de produit
+                        </Button>
+                    </div>
                 </div>
                 <div className="mb-3 d-flex justify-content-between align-items-center">
                     <div className="products-search-box">
@@ -250,8 +247,6 @@ export default function ProductPage() {
                     </div>
 
                     <div className="ms-md-auto d-flex align-items-center gap-2">
-                        <small className="text-muted me-2"><strong> Résultats : {totalCount}</strong></small>
-
                         <Form.Select
                             value={pageSize}
                             onChange={handlePageSizeChange}
@@ -259,23 +254,16 @@ export default function ProductPage() {
                         >
                             <option value={3}>3 / page</option>
                             <option value={10}>10 / page</option>
-                            <option value={20}>20 / page</option>
                         </Form.Select>
                     </div>
                 </div>
 
                 {loading ? (
                     <>
-                        <Row>
-                            <Col md={3} >
-                                <ProductLoader />
-                            </Col>
-                            <Col md={3}>
-                                <ProductLoader />
-                            </Col>
-                            <Col md={3}>
-                                <ProductLoader />
-                            </Col>
+                        <Row xs={1} md={2} lg={3} className="g-3">
+                            <Col><ProductLoader /></Col>
+                            <Col><ProductLoader /></Col>
+                            <Col><ProductLoader /></Col>
                         </Row>
                     </>
                 ) : (
@@ -317,14 +305,12 @@ export default function ProductPage() {
                     </>
                 )}
 
-
                 <AddProductModal
                     show={showAdd}
                     onHide={() => setShowAdd(false)}
                     projectId={projectId}
                     onSuccess={handleAdded}
                 />
-
 
                 <ProductModal
                     show={showModal}
@@ -335,7 +321,6 @@ export default function ProductPage() {
                     simpleOneShow={() => setModal(true)}
                 />
 
-
                 {editing && (
                     <EditProductModal
                         show={!!editing}
@@ -345,7 +330,6 @@ export default function ProductPage() {
                         projectId={projectId}
                     />
                 )}
-
 
                 {deleting && (
                     <DeleteProductModal

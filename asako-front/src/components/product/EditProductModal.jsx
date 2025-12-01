@@ -252,6 +252,9 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
         "list", "bullet",
         "link"
     ];
+    const uploadContainerTitle = existingImage || product.image_url 
+        ? "Cliquer pour modifier"
+        : "Cliquer pour ajouter";
 
     return (
         <>
@@ -313,7 +316,7 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                             <div className="col-md-6 d-flex flex-column align-items-center justify-content-center">
                                     <div
                                         className="upload-container"
-                                        title="cliquez pour modifié"
+                                        title={uploadContainerTitle}
                                         onClick={() => fileInputRef.current.click()}
                                     >
                                         {imagePreviewUrl ? (
@@ -323,16 +326,28 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                                                 className="upload-preview"
                                             />
                                         ) :  existingImage ? (
-                                        <img
-                                            src={urlImage}
-                                            alt="Image actuelle"
-                                            className="upload-preview"
-                                        />
+                                            <>
+                                                <img
+                                                    src={urlImage}
+                                                    alt="Image actuelle"
+                                                    className="upload-preview"
+                                                />                                           
+                                                <button
+                                                    type="button"
+                                                    className="asako-btn-icon asako-btn-primary mt-2"
+                                                    onClick={(e) => { 
+                                                        e.stopPropagation(); 
+                                                        fileInputRef.current.click(); 
+                                                    }}
+                                                >
+                                                    <i className="bi bi-pencil-fill"></i>
+                                                </button>
+                                          </>                                      
                                     ) :(
                                             <>
                                                 <i className="bi bi-image fs-1 mb-2"></i>
                                                 <i className="bi bi-camera fs-3 mb-2"></i>
-                                                <div>Cliquez ou glissez ici pour modifier</div>
+                                                <div>Cliquez ou glissez ici pour ajouter</div>
                                                 {product.image_url && !selectedFile && (
                                                     <small className="mt-1">(Image actuelle affichée)</small>
                                                 )}
