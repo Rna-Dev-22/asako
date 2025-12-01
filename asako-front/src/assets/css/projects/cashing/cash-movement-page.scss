@@ -452,3 +452,12 @@
         margin-right: 30px !important;
     }
 }
+
+.input-group:focus-within .form-control,
+.input-group:focus-within .filter-search-button {
+    border-color: var(--primary-color);
+}
+
+.input-group .form-control:focus {
+    box-shadow: none;
+}
