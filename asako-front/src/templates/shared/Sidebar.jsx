@@ -240,52 +240,7 @@ const Sidebar = ({ setSidebarWidth }) => {
         </li>
 
         {/* Rémunération & Paramètre — Admin OU (Manager || Caissier) */}
-        {canRemAndParam && (
-          <>
-            <li className={isPathActive(`/projects/${projectId}/remuneration`) ? 'nav-item active' : 'nav-item'}>
-              <Link className="nav-link" to={`/projects/${projectId}/remuneration`}>
-                <i className="bi bi-cash-stack menu-icon"></i>
-                <span className="menu-title">Rémunération</span>
-              </Link>
-            </li>
 
-          </>
-        )}
-
-        {isBoutique && (
-          <>
-            <li className={isPathActive(`/projects/${projectId}/suppliers`) ? 'nav-item active' : 'nav-item'}>
-              <Link className="nav-link" to={`/projects/${projectId}/suppliers`}>
-                <i className="bi bi-person-fill menu-icon"></i>
-                <span className="menu-title">Fournisseurs</span>
-              </Link>
-            </li>
-            <li className={isPathActive(`/projects/${projectId}/orders`) ? 'nav-item active' : 'nav-item'}>
-              <Link className="nav-link" to={`/projects/${projectId}/orders`}>
-                <i className="bi bi-bag-fill menu-icon"></i>
-                <span className="menu-title">Commandes</span>
-              </Link>
-            </li>
-            <li className={isPathActive(`/projects/${projectId}/clients`) ? 'nav-item active' : 'nav-item'}>
-              <Link className="nav-link" to={`/projects/${projectId}/clients`}>
-                <i className="bi bi-people menu-icon"></i>
-                <span className="menu-title">Clients</span>
-                </Link>
-            </li>
-            <li className={isPathActive(`/projects/${projectId}/products`) ? 'nav-item active' : 'nav-item'}>
-              <Link className="nav-link" to={`/projects/${projectId}/products`}>
-                <i className="bi bi-box menu-icon"></i>
-                <span className="menu-title">Produits</span>
-              </Link>
-            </li>
-            <li className={isPathActive(`/projects/${projectId}/parametre`) ? 'nav-item active' : 'nav-item'}>
-              <Link className="nav-link" to={`/projects/${projectId}/parametre`}>
-                <i className="bi bi-gear-fill menu-icon"></i>
-                <span className="menu-title">Paramètre</span>
-              </Link>
-            </li>
-          </>
-        )}
         {isFormation && (
           <>
             <li className={isPathActive(`/projects/${projectId}/teams/trainers`) ? 'nav-item active formateurs-item' : 'nav-item formateurs-item'}>
@@ -314,22 +269,6 @@ const Sidebar = ({ setSidebarWidth }) => {
             </li>
           </>
         )}
-          {true && ( 
-              <li className={isPathActive(`/projects/${projectId}/invoices`) ? 'nav-item active' : 'nav-item'}>
-                <Link className="nav-link" to={`/projects/${projectId}/invoices`}>
-                  <i className="bi bi-receipt menu-icon"></i>
-                  <span className="menu-title">Factures</span>
-                </Link>
-              </li>
-          )}
-          {(isBoutique || isFormation) && (
-            <li className={isPathActive(`/projects/${projectId}/facebook`) ? 'nav-item active' : 'nav-item'}>
-              <Link className="nav-link" to={`/projects/${projectId}/facebook`}>
-                <i className="bi bi-facebook menu-icon"></i>
-                <span className="menu-title">Facebook</span>
-              </Link>
-            </li>
-          )}
       </ul>
     </Collapse>
   </li>
