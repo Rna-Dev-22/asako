@@ -327,7 +327,8 @@ const CashMovement = () => {
                         </div>
                     ) : (
                         <>
-                            <Table bordered striped className="cash-movement__table">
+                            <div className="cash-movement__table-wrapper">
+                            <Table bordered striped className="cash-movement__table ">
                                 <thead>
                                     <tr>
                                         <th className="movement_date">Date</th>
@@ -374,6 +375,7 @@ const CashMovement = () => {
                                     )}
                                 </tbody>
                             </Table>
+                            </div>
                             <AsakoPagination page={page} setPage={setPage} pagination={pagination} />
                         </>
                     )}
