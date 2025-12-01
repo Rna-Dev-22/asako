@@ -3,7 +3,9 @@ import FormMultiSelect from "components/FormMultiSelect";
 import React, { useState, useEffect } from "react";
 import { Modal, Form, Row, Col, Spinner } from "react-bootstrap";
 import teamService from "services/teamService";
+import promotionService from "services/promotionService";
 import { formatPhoneNumberMGA } from "utils/phoneNumberFormatter";
+import Select from "react-select";
 
 const defaultForm = {
   last_name: '',
@@ -24,6 +26,11 @@ const CreateStudentModal = ({ show, setShow, onSave, projectId }) => {
 
   const [trainingOptions, setTrainingOptions] = useState([]);
   const [selectedTrainings, setSelectedTrainings] = useState([]);
+
+  const [promotionOptions, setPromotionOptions] = useState([]);
+  const [selectedPromotion, setSelectedPromotion] = useState(null);
+  const [loadingPromotions, setLoadingPromotions] = useState(false);
+
 
   useEffect(() => {
     if (show) {
@@ -48,10 +55,11 @@ const CreateStudentModal = ({ show, setShow, onSave, projectId }) => {
     setErrors(errors => ({ ...errors, [name]: undefined }));
   };
 
-  const handleTrainingsChange = (selected) => {
+  const handleTrainingsChange = async (selected) => {
     setSelectedTrainings(selected || []);
     const ids = (selected || []).map(o => o.value);
     setForm(f => ({ ...f, training_ids: ids }));
+    await loadPromotions(ids);
   };
 
   const handleSubmit = async (e) => {
@@ -71,7 +79,7 @@ const CreateStudentModal = ({ show, setShow, onSave, projectId }) => {
     }
 
     try {
-      await onSave({ ...form, project_id: projectId });
+      await onSave({ ...form, project_id: projectId, promotion_id: form.promotion_id || null  });
       setForm(defaultForm);
       setShow(false);
     } catch (error) {
@@ -90,6 +98,40 @@ const CreateStudentModal = ({ show, setShow, onSave, projectId }) => {
   };
 
   const showError = (field) => errors[field] && errors[field][0];
+
+  const loadPromotions = async (trainingIds) => {
+    if (!trainingIds.length) {
+      setPromotionOptions([]);
+      setSelectedPromotion(null);
+      return;
+    }
+
+    setLoadingPromotions(true);
+
+    try {
+      let allPromotions = [];
+
+      for (const tId of trainingIds) {
+        const promos = await promotionService.getPromotionsByTraining(tId, projectId);
+        
+        allPromotions.push(
+          ...promos.map(p => ({
+            value: p.id,
+            label: p.nom,
+            created_at: p.created_at
+          }))
+        );
+      }
+
+      allPromotions.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+      setPromotionOptions(allPromotions);
+    } catch (e) {
+      setPromotionOptions([]);
+    }
+
+    setLoadingPromotions(false);
+  };
 
   return (
     <Modal show={show} onHide={() => setShow(false)} centered dialogClassName="asako__modal new-member__modal" size="xl">
@@ -126,7 +168,7 @@ const CreateStudentModal = ({ show, setShow, onSave, projectId }) => {
                 required
               />
             </Col>
-            <Col md={12} className="mb-3">
+            <Col md={6} className="mb-3">
               <FormMultiSelect
                 name="training_ids"
                 label="Formations (multi-sélection)"
@@ -137,6 +179,37 @@ const CreateStudentModal = ({ show, setShow, onSave, projectId }) => {
                 handleChange={handleTrainingsChange}
                 error={showError("training_ids")}
               />
+            </Col>
+            <Col md={6} className="mb-3">
+              <Form.Group>
+                <Form.Label>
+                  <i className="bi bi-people-fill"></i> 
+                  <span>Promotion</span>
+                </Form.Label>
+
+                {loadingPromotions ? (
+                  <div className="d-flex align-items-center gap-2">
+                    <Spinner size="sm" /> Chargement des promotions...
+                  </div>
+                ) : (
+                  <Select
+                    name="promotion_id"
+                    placeholder="Sélectionner une promotion"
+                    options={promotionOptions}
+                    value={selectedPromotion}
+                    onChange={(selectedOption) => {
+                      setSelectedPromotion(selectedOption);
+                      setForm(f => ({ ...f, promotion_id: selectedOption?.value || null }));
+                    }}
+                    className={`${!!errors.promotion_id ? 'basic-multi-select form-has-error' : 'basic-multi-select'}`}
+                    classNamePrefix="select"
+                    isInvalid={!!errors.promotion_id}
+                  />
+                )}
+                {errors.promotion_id && (
+                  <p className="danger-color">{errors.promotion_id}</p>
+                )}
+              </Form.Group>
             </Col>
             <Col md={6} className="mb-3">
               <FormText
