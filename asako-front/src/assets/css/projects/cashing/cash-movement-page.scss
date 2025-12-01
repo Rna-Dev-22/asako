@@ -17,75 +17,76 @@
         align-items: center;
         flex-wrap: wrap;
 
-    h1 {
-      font-size: 2rem;
-      font-weight: 600;
-      color: #333;
-    }
-
-    .buttons-space {
-      display: flex;
-      gap: 1rem;
-      align-items: center;
-
-      button {
-        white-space: nowrap;
-        padding: 0.6rem 1.2rem;
-        font-size: 0.95rem;
-        border-radius: 6px;
-        cursor: pointer;
-      }
-    }
-  }
-
-  /* --- TABLETTES --- */
-  @include respond-to("md") {
-    margin-left: 0.8rem;
-
-    .page-header {
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 1rem;
-
-      h1 {
-        font-size: 1.6rem;
-      }
-
-      .buttons-space {
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 0.8rem;
-
-        button {
-          width: auto;
-          font-size: 0.9rem;
-          padding: 0.55rem 1rem;
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--font-color);
         }
-      }
-    }
-  }
 
-  /* --- MOBILES --- */
-  @include respond-to("sm") {
+        .buttons-space {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
 
-    margin-left: 0.5rem;
-    .page-header {
-      h1 {
-        font-size: 1.4rem;
-      }
-
-      .buttons-space {
-        flex-direction: column;
-        width: 100%;
-
-        button {
-          width: 100%;
-          text-align: center;
+            button {
+                white-space: nowrap;
+                padding: 0.6rem 1.2rem;
+                font-size: 0.95rem;
+                border-radius: 6px;
+                cursor: pointer;
+            }
         }
-      }
     }
-  }
+
+    /* --- TABLETTES --- */
+    @include respond-to("md") {
+        margin-left: 0.8rem;
+
+        .page-header {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 1rem;
+
+            h1 {
+                font-size: 1.6rem;
+            }
+
+            .buttons-space {
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 0.8rem;
+
+                button {
+                    width: auto;
+                    font-size: 0.9rem;
+                    padding: 0.55rem 1rem;
+                }
+            }
+        }
+    }
+
+    /* --- MOBILES --- */
+    @include respond-to("sm") {
+
+        margin-left: 0.5rem;
+
+        .page-header {
+            h1 {
+                font-size: 1.4rem;
+            }
+
+            .buttons-space {
+                flex-direction: column;
+                width: 100%;
+
+                button {
+                    width: 100%;
+                    text-align: center;
+                }
+            }
+        }
+    }
 }
 
 
@@ -153,18 +154,46 @@
 
 .cash-movement__card {
     .body {
-
         .cash-movement__table-wrapper {
             overflow-x: auto;
+            overflow-y: visible;
             width: 100%;
             -webkit-overflow-scrolling: touch;
+            max-height: 800px;
+            position: relative;
+
+            @include respond-to("md") {
+                max-height: 500px;
+            }
+
+            @include respond-to("sm") {
+                max-height: 400px;
+            }
         }
 
         .cash-movement__table {
-
             width: 100%;
-            border-collapse: collapse;
-      
+            border-collapse: separate;
+            border-spacing: 0;
+            min-width: 1400px;
+
+            thead {
+                position: sticky;
+                top: 0;
+                z-index: 10;
+                background-color: var(--font-color-light);
+
+                &::after {
+                    content: '';
+                    position: absolute;
+                    left: 0;
+                    bottom: 0;
+                    width: 100%;
+                    height: 2px;
+                    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1), transparent);
+                }
+            }
+
             tr {
                 width: inherit;
             }
@@ -175,16 +204,26 @@
                 text-align: center;
                 vertical-align: middle;
                 font-size: 0.95rem;
-                
+                border: 1px solid var(--neutral-color);
+                white-space: normal;
+                word-wrap: break-word;
+                overflow-wrap: break-word;
+
                 @include respond-to("sm") {
                     font-size: 0.85rem;
                     padding: 8px 10px;
                 }
             }
 
+            th {
+                background-color: var(--font-color-light);
+                font-weight: 600;
+            }
+
             td {
                 padding: 10px 15px 2px 15px;
-                height: 50px;
+                min-height: 50px;
+                background-color: var(--font-color-light);
             }
 
             .input-line {
@@ -202,108 +241,107 @@
             }
 
             .movement_date {
+                min-width: 90px;
                 width: 8%;
                 text-align: center;
-                @include respond-to("lg") {
-                    width: 90px;
-                }
             }
 
             .responsable {
-                width: 125px;
-                text-wrap: wrap;
-                @include respond-to("lg") {
-                    width: 130px;
-                }
+                min-width: 125px;
+                width: auto;
+                white-space: normal;
             }
 
             .cash_register {
-                width: 100px;
+                min-width: 100px;
+                width: auto;
                 text-align: center;
-                @include respond-to("lg") {
-                    width: 110px;
-                }
             }
 
             .type {
-                width: 80px;
+                min-width: 80px;
+                width: auto;
                 text-align: center;
-                @include respond-to("lg") {
-                    width: 85px;
-                }
 
                 .type_badge {
                     padding: 5px 10px;
-                    text-wrap: wrap;
+                    white-space: normal;
+                    display: inline-block;
                 }
             }
 
             .product {
-                width: 250px;
-                
-                @include respond-to("md") {
-                    width: 180px;
-                }
-
-                @include respond-to("sm") {
-                    width: 140px;
-                }
+                min-width: 250px;
+                max-width: 350px;
+                width: auto;
+                white-space: normal;
             }
 
             .product-wide {
+                min-width: 280px;
+                max-width: 400px;
                 width: 27%;
-                @include respond-to("lg") {
-                    width: 280px;
-                }
             }
 
             .supplier {
-                width: 110px;
-                text-wrap: wrap;
-                @include respond-to("lg") {
-                    width: 120px;
-                }
+                min-width: 110px;
+                width: auto;
+                white-space: normal;
             }
 
             .quantity {
-                width: 70px;
+                min-width: 70px;
+                width: auto;
                 text-align: end;
-                @include respond-to("lg") {
-                    width: 75px;
-                }
             }
 
             .unit_price {
-                width: 100px;
+                min-width: 100px;
+                width: auto;
                 text-align: end;
-                @include respond-to("lg") {
-                    width: 105px;
-                }
+            }
+
+            .discount_amount {
+                min-width: 100px;
+                width: auto;
+                text-align: end;
+            }
+
+            .discount_percentage {
+                min-width: 100px;
+                width: auto;
+                text-align: end;
             }
 
             .total_inflow {
-                width: 115px;
+                min-width: 115px;
+                width: auto;
                 text-align: end;
-                @include respond-to("lg") {
-                    width: 120px;
-                }
             }
 
             .total_outflow {
-                width: 115px;
+                min-width: 115px;
+                width: auto;
                 text-align: end;
-                @include respond-to("lg") {
-                    width: 120px;
-                }
             }
 
             .action {
-                width: 60px;
-                
+                min-width: 100px;
+                width: auto;
+
                 @include respond-to("sm") {
-                    width: 45px;
+                    min-width: 45px;
+                }
+
+                .action-buttons {
+                    display: flex;
+                    gap: 0.4rem;
+                    flex-wrap: nowrap;
+                    justify-content: center;
+
                 }
             }
+
         }
     }
 }
@@ -344,13 +382,13 @@
 
         button {
             width: 100%;
-            padding:  0.5rem;
+            padding: 0.5rem;
             font-size: 0.9rem;
         }
     }
 }
 
-.cash-parameter-link{
+.cash-parameter-link {
     color: var(--link-color);
     cursor: pointer;
 }
@@ -376,40 +414,41 @@
     }
 }
 
-.btn-filtre{
+.btn-filtre {
     height: 2.6rem;
 }
 
-.filter-search-input{
+.filter-search-input {
     border-right: unset !important;
     border-radius: 25px 0 0 25px !important;
 }
 
-.filter-search-button{
+.filter-search-button {
     border-left: unset !important;
     border-radius: 0 25px 25px 0 !important;
 }
 
 .cash-register-flow__card {
-  height: auto;
-
-  @include respond-to("md") {
     height: auto;
-    overflow-x: auto;
-  }
 
-  table {
-    width: 100%;
-    tr {
-      .balance {
-        text-align: end;
-      }
+    @include respond-to("md") {
+        height: auto;
+        overflow-x: auto;
     }
-  }
+
+    table {
+        width: 100%;
+
+        tr {
+            .balance {
+                text-align: end;
+            }
+        }
+    }
 }
 
 @include respond-to("sm") {
-    .card-caisse-projet{
+    .card-caisse-projet {
         margin-right: 30px !important;
     }
 }
