@@ -207,21 +207,17 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                 nombre: form.nombre === "" ? null : parseInt(form.nombre, 10)
             };
             const res = await productService.createProductitem(payload);
-
-            if (!selectedFile) {
-                notifyService.error("Veuillez sélectionner une image !");
-                setLoading(false);
-                return;
-            }
-
             const idProductItem = res.id;
-            const formData = new FormData();
-            formData.append("picture", selectedFile);
 
-            const doPicture = await productService.updatePinctureProductItem(
-                idProductItem,
-                formData
-            );
+            if (selectedFile) {
+                const formData = new FormData();
+                formData.append("picture", selectedFile);
+
+                await productService.updatePinctureProductItem(
+                    idProductItem,
+                    formData
+                );
+            }
 
             handleClose();
             notifyService.success("produit ajouter avec succès");
@@ -319,7 +315,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                             <div className="col-md-6 d-flex flex-column align-items-center justify-content-center">
                                 <div
                                     className="upload-container"
-                                    title="cliquez pour modifié"
+                                    title="Cliquer pour modifier"
                                     onClick={() => fileInputRef.current.click()}
                                 >
                                     {imagePreviewUrl ? (
