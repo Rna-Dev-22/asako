@@ -35,6 +35,7 @@ const StudentsListPage = () => {
         setOnLoad(true);
         teamService.getStudentsPaginated(projectId, page, perPage, filters)
             .then(res => {
+                console.log("Resultat get students",res);
                 setStudents(Array.isArray(res.data) ? res.data : []);
                 setPagination({
                     total: res.total || 0,
@@ -190,6 +191,7 @@ const StudentsListPage = () => {
                                     <th className="col-remark">Remarque</th>
                                     <th className="col-facebook">Facebook</th>
                                     <th className="col-formation">Formation</th>
+                                    <th className="col-promotion">Promotion</th>
                                     <th className="action">Action</th>
                                 </tr>
                             </thead>
