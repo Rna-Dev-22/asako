@@ -50,7 +50,7 @@ const ModifyStudentModal = ({
         const items = Array.isArray(res?.data) ? res.data : [];
         setTrainingOptions(items.map(t => ({ value: t.id, label: t.nom })));
       } catch {
-          setTrainingOptions([]);
+        setTrainingOptions([]);
       }
 
       try {
@@ -62,7 +62,7 @@ const ModifyStudentModal = ({
           last_name: s.last_name || "",
           first_name: s.first_name || "",
           phone: s.phone || "",
-          email: s.email || "",
+          email:"",
           birth_date: s.birth_date || "",
           remark: s.remark || "",
           facebook_name: s.facebook_name || "",
@@ -72,36 +72,36 @@ const ModifyStudentModal = ({
         });
 
         setSelectedTrainings(trainings.map(t => ({ value: t.id, label: t.nom })));
+
         if (trainings.length > 0) {
           setLoadingPromotions(true);
-          const options = [];
+          const groupedPromotions = [];
+          const preSelectedPromotions = [];
+
           for (const t of trainings) {
             const promos = await promotionService.getPromotionsByTraining(t.id, projectId);
-            promos.forEach(p => {
-              options.push({ value: p.id, label: `${t.nom} - ${p.nom}` });
-            });
+            if (promos.length > 0) {
+              groupedPromotions.push({
+                label: t.nom,
+                options: promos.map(p => {
+                  const option = { value: p.id, label: p.nom };
+                  if (p.students && p.students.find(st => st.id === student.id)) {
+                    preSelectedPromotions.push(option);
+                  }
+                  return option;
+                })
+              });
+            }
           }
-          options.sort((a, b) => a.label.localeCompare(b.label));
-          setPromotionOptions(options);
-          setSelectedPromotions([]);
+          setPromotionOptions(groupedPromotions);
+          setSelectedPromotions(preSelectedPromotions);
+          setForm(f => ({ ...f, promotion_ids: preSelectedPromotions.map(p => p.value) }));
           setLoadingPromotions(false);
         }
       } catch {
-          setForm({
-            last_name: student.last_name || "",
-            first_name: student.first_name || "",
-            phone: student.phone || "",
-            email: student.email || "",
-            birth_date: student.birth_date || "",
-            remark: student.remark || "",
-            facebook_name: student.facebook_name || "",
-            facebook_link: student.facebook_link || "",
-            training_ids: [],
-          });
-          setSelectedTrainings([]);
-          setPromotionOptions([]);
-          setSelectedPromotions([]);
-        }
+        setForm(prev => ({ ...prev, training_ids: [] }));
+        setSelectedTrainings([]);
+      }
     };
 
     bootstrap();
@@ -121,20 +121,22 @@ const ModifyStudentModal = ({
     if (ids.length > 0) {
       setLoadingPromotions(true);
       try {
-        const options = [];
+        const groupedPromotions = [];
         for (const tId of ids) {
           const training = trainingOptions.find(t => t.value === tId);
           const promos = await promotionService.getPromotionsByTraining(tId, projectId);
-          promos.forEach(p => {
-            options.push({ value: p.id, label: `${training?.label || "Formation"} - ${p.nom}` });
-          });
+          if (promos.length > 0) {
+            groupedPromotions.push({
+              label: training?.label || "Formation",
+              options: promos.map(p => ({ value: p.id, label: p.nom }))
+            });
+          }
         }
-        options.sort((a, b) => a.label.localeCompare(b.label));
-        setPromotionOptions(options);
+        setPromotionOptions(groupedPromotions);
         setSelectedPromotions([]);
         setForm(f => ({ ...f, promotion_ids: [] }));
       } catch {
-          setPromotionOptions([]);
+        setPromotionOptions([]);
       }
       setLoadingPromotions(false);
     } else {
@@ -166,11 +168,11 @@ const ModifyStudentModal = ({
     }
 
     try {
-      const updatedStudent = await teamService.updateStudent(projectId, student.id, form);
+      await teamService.updateStudent(projectId, student.id, form);
 
       if (form.promotion_ids && form.promotion_ids.length > 0) {
-        for (const pId of form.promotion_ids) {
-          await promotionService.addStudentToPromotion(pId, updatedStudent.id, projectId);
+        for (const promoId of form.promotion_ids) {
+          await promotionService.addStudentToPromotion(promoId, student.id, projectId);
         }
       }
 
@@ -179,15 +181,15 @@ const ModifyStudentModal = ({
       if (typeof loadData === "function") loadData();
 
     } catch (error) {
-        if (error.response && error.response.status ===422){
-          setErrors(f => ({ 
-                ...f,
-                email: ["Cette adresse e-mail est déjà utilisée par un autre apprenant."] 
-            }));
+      if (error.response && error.response.status ===422){
+        setErrors(f => ({ 
+          ...f,
+          email: ["Cette adresse e-mail est déjà utilisée par un autre apprenant."] 
+        }));
 
-        } else{
+      } else{
           setErrors({ general: "Erreur lors de l’ajout de l’apprenant." });
-        }
+      }
     } finally {
       setLoading(false);
     }
