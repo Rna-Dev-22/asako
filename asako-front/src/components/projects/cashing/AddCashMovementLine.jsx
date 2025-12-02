@@ -254,7 +254,7 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn }) => {
                 />
             </td>
             <td className="action">
-                <div className="asako-btn-group">
+                <div className="action-buttons">
                     <OverlayTrigger
                         placement="left"
                         delay={{ show: 250, hide: 400 }}
