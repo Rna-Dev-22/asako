@@ -31,7 +31,6 @@ const CreateStudentModal = ({ show, setShow, onSave, projectId }) => {
   const [selectedPromotion, setSelectedPromotion] = useState(null);
   const [loadingPromotions, setLoadingPromotions] = useState(false);
 
-
   useEffect(() => {
     if (show) {
       setForm(defaultForm);
