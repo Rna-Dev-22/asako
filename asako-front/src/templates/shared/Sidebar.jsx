@@ -240,35 +240,6 @@ const Sidebar = ({ setSidebarWidth }) => {
         </li>
 
         {/* Rémunération & Paramètre — Admin OU (Manager || Caissier) */}
-
-        {isFormation && (
-          <>
-            <li className={isPathActive(`/projects/${projectId}/teams/trainers`) ? 'nav-item active formateurs-item' : 'nav-item formateurs-item'}>
-              <Link className="nav-link" to={`/projects/${projectId}/teams/trainers`}>
-                <i className="bi bi-person-fill menu-icon"></i>
-                <span className="menu-title">Formateurs</span>
-              </Link>
-            </li>
-            <li className={isPathActive(`/projects/${projectId}/trainings`) ? 'nav-item active' : 'nav-item'}>
-              <Link className="nav-link" to={`/projects/${projectId}/trainings`}>
-                <i className="bi bi-mortarboard-fill menu-icon"></i>
-                <span className="menu-title">Formation</span>
-              </Link>
-            </li>
-            <li className={isPathActive(`/projects/${projectId}/students`) ? 'nav-item active' : 'nav-item'}>
-              <Link className="nav-link" to={`/projects/${projectId}/students`}>
-                <i className="bi bi-person-bounding-box menu-icon"></i>
-                <span className="menu-title">Apprenants</span>
-              </Link>
-            </li>
-            <li className={isPathActive(`/projects/${projectId}/parametre`) ? 'nav-item active' : 'nav-item'}>
-              <Link className="nav-link" to={`/projects/${projectId}/parametre`}>
-                <i className="bi bi-gear-fill menu-icon"></i>
-                <span className="menu-title">Paramètre</span>
-              </Link>
-            </li>
-          </>
-        )}
       </ul>
     </Collapse>
   </li>
