@@ -188,7 +188,7 @@ const ModifyStudentModal = ({
         }));
 
       } else{
-        setErrors({ general: "Erreur lors de l’ajout de l’apprenant." });
+          setErrors({ general: "Erreur lors de l’ajout de l’apprenant." });
       }
     } finally {
       setLoading(false);

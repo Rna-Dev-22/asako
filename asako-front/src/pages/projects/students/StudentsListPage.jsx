@@ -35,7 +35,6 @@ const StudentsListPage = () => {
         setOnLoad(true);
         teamService.getStudentsPaginated(projectId, page, perPage, filters)
             .then(res => {
-                console.log("Resultat get students",res);
                 setStudents(Array.isArray(res.data) ? res.data : []);
                 setPagination({
                     total: res.total || 0,
