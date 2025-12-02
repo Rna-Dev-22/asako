@@ -65,7 +65,6 @@ const PromotionDetailsPage = () => {
     setLoading(true);
     try {
       const data = await promotionService.getPromotion(promotionId, projectId);
-      console.log('Données de la promotion chargée :', data);
       setPromotion(data);
     } catch {
         setPromotion(null);

@@ -79,15 +79,29 @@ const CreateStudentModal = ({ show, setShow, onSave, projectId }) => {
     }
 
     try {
-      await onSave({ ...form, project_id: projectId, promotion_id: form.promotion_id || null  });
+      const newStudent = await onSave({
+        ...form,
+        project_id: projectId,
+        promotion_id: form.promotion_id || null
+      });
+
+      if (form.promotion_id && newStudent?.id) {
+        await promotionService.addStudentToPromotion(
+          form.promotion_id,
+          newStudent.id,
+          projectId
+        );
+      }
+
       setForm(defaultForm);
       setShow(false);
+
     } catch (error) {
         if (error.response && error.response.status ===422){
           setErrors(f => ({ 
-                ...f,
-                email: ["Cette adresse e-mail est déjà utilisée par un autre apprenant."] 
-            }));
+            ...f,
+            email: ["Cette adresse e-mail est déjà utilisée par un autre apprenant."] 
+          }));
 
         } else{
           setErrors({ general: "Erreur lors de l’ajout de l’apprenant." });
@@ -103,8 +117,12 @@ const CreateStudentModal = ({ show, setShow, onSave, projectId }) => {
     if (!trainingIds.length) {
       setPromotionOptions([]);
       setSelectedPromotion(null);
+      setForm(f => ({ ...f, promotion_id: null }));
       return;
     }
+
+    setSelectedPromotion(null);
+    setForm(f => ({ ...f, promotion_id: null }));
 
     setLoadingPromotions(true);
 
@@ -113,7 +131,7 @@ const CreateStudentModal = ({ show, setShow, onSave, projectId }) => {
 
       for (const tId of trainingIds) {
         const promos = await promotionService.getPromotionsByTraining(tId, projectId);
-        
+
         allPromotions.push(
           ...promos.map(p => ({
             value: p.id,
@@ -202,8 +220,7 @@ const CreateStudentModal = ({ show, setShow, onSave, projectId }) => {
                       setForm(f => ({ ...f, promotion_id: selectedOption?.value || null }));
                     }}
                     className={`${!!errors.promotion_id ? 'basic-multi-select form-has-error' : 'basic-multi-select'}`}
-                    classNamePrefix="select"
-                    isInvalid={!!errors.promotion_id}
+                    classNamePrefix="select"                   
                   />
                 )}
                 {errors.promotion_id && (
