@@ -217,6 +217,42 @@ const CashMovement = () => {
         return () => clearTimeout(debounceRef.current);
     }, [searchValue]);
 
+    const wrapperRef = useRef(null);
+    const topScrollRef = useRef(null);
+
+    const handleScrollSync = useCallback((scrolledElement) => {
+        const topDiv = topScrollRef.current;
+        const wrapperDiv = wrapperRef.current;
+
+        if (!topDiv || !wrapperDiv) return;
+
+        if (scrolledElement === topDiv) {
+            wrapperDiv.scrollLeft = topDiv.scrollLeft;
+        } else {
+            topDiv.scrollLeft = wrapperDiv.scrollLeft;
+        }
+    }, []);
+
+    useEffect(() => {
+        const topDiv = topScrollRef.current;
+        const tableElement = wrapperRef.current?.querySelector('.cash-movement__table');
+
+        if (topDiv && tableElement) {
+            const tableWidth = tableElement.scrollWidth;
+
+            topDiv.style.width = wrapperRef.current.clientWidth + 'px';
+            topDiv.scrollWidth = tableWidth;
+
+            const filler = topDiv.querySelector('.filler') || document.createElement('div');
+            filler.className = 'filler';
+            filler.style.width = tableWidth + 'px';
+            filler.style.height = '1px';
+            if (!topDiv.contains(filler)) {
+                topDiv.appendChild(filler);
+            }
+        }
+    }, [cashMovements.length]);
+
     return (
         <>
             <div className="row page-title-header">
@@ -327,54 +363,62 @@ const CashMovement = () => {
                         </div>
                     ) : (
                         <>
-                            <div className="cash-movement__table-wrapper">
-                            <Table bordered striped className="cash-movement__table ">
-                                <thead>
-                                    <tr>
-                                        <th className="movement_date">Date</th>
-                                        <th className="responsable">Responsable</th>
-                                        <th className="cash_register">Caisse</th>
-                                        <th className="type">Type</th>
-                                        <th className={`product ${isFormationProject ? 'product-wide' : ''}`}>Désignation</th>
-                                        {!hideSupplierColumn && <th>Fournisseur</th>}
-                                        <th className="quantity">Qte</th>
-                                        <th className="unit_price">PU</th>
-                                        <th className="discount_amount">Remise (Ar)</th>
-                                        <th className="discount_percentage">Remise (%)</th>
-                                        <th className="total_inflow">Entrée totale</th>
-                                        <th className="total_outflow">Sortie totale</th>
-                                        {admin && <th>Action</th>}
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {admin &&
-                                        <tr className="input-line">
-                                            <AddCashMovementLine
-                                                options={options}
-                                                loadData={loadData}
-                                                hideSupplierColumn={hideSupplierColumn}
-                                            />
-                                        </tr>
-                                    }
-                                    {cashMovements.length === 0 ? (
+                            <div ref={topScrollRef}
+                                className="cash-movement__scrollbar-top"
+                                onScroll={() => handleScrollSync(topScrollRef.current)}
+                            >
+                            </div>
+                            <div ref={wrapperRef}
+                                className="cash-movement__table-wrapper"
+                                onScroll={() => handleScrollSync(wrapperRef.current)}
+                            >
+                                <Table bordered striped className="cash-movement__table ">
+                                    <thead>
                                         <tr>
-                                            <td colSpan={hideSupplierColumn ? 12 : 13}>
-                                                Aucun mouvement
-                                            </td>
+                                            <th className="movement_date">Date</th>
+                                            <th className="responsable">Responsable</th>
+                                            <th className="cash_register">Caisse</th>
+                                            <th className="type">Type</th>
+                                            <th className={`product ${isFormationProject ? 'product-wide' : ''}`}>Désignation</th>
+                                            {!hideSupplierColumn && <th>Fournisseur</th>}
+                                            <th className="quantity">Qte</th>
+                                            <th className="unit_price">PU</th>
+                                            <th className="discount_amount">Remise (Ar)</th>
+                                            <th className="discount_percentage">Remise (%)</th>
+                                            <th className="total_inflow">Entrée totale</th>
+                                            <th className="total_outflow">Sortie totale</th>
+                                            {admin && <th>Action</th>}
                                         </tr>
-                                    ) : (
-                                        cashMovements.map((cashMovement) => (
-                                            <CashMovementLine
-                                                key={cashMovement.id}
-                                                cashMovement={cashMovement}
-                                                options={options}
-                                                loadData={loadData}
-                                                hideSupplierColumn={hideSupplierColumn}
-                                            />
-                                        ))
-                                    )}
-                                </tbody>
-                            </Table>
+                                    </thead>
+                                    <tbody>
+                                        {admin &&
+                                            <tr className="input-line">
+                                                <AddCashMovementLine
+                                                    options={options}
+                                                    loadData={loadData}
+                                                    hideSupplierColumn={hideSupplierColumn}
+                                                />
+                                            </tr>
+                                        }
+                                        {cashMovements.length === 0 ? (
+                                            <tr>
+                                                <td colSpan={hideSupplierColumn ? 12 : 13}>
+                                                    Aucun mouvement
+                                                </td>
+                                            </tr>
+                                        ) : (
+                                            cashMovements.map((cashMovement) => (
+                                                <CashMovementLine
+                                                    key={cashMovement.id}
+                                                    cashMovement={cashMovement}
+                                                    options={options}
+                                                    loadData={loadData}
+                                                    hideSupplierColumn={hideSupplierColumn}
+                                                />
+                                            ))
+                                        )}
+                                    </tbody>
+                                </Table>
                             </div>
                             <AsakoPagination page={page} setPage={setPage} pagination={pagination} />
                         </>
