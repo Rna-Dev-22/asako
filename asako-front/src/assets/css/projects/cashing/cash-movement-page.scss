@@ -154,6 +154,20 @@
 
 .cash-movement__card {
     .body {
+
+        .cash-movement__scrollbar-top {
+            overflow-x: scroll;
+            overflow-y: hidden;
+            width: 100%;
+        }
+
+        .cash-movement__scrollbar-top::before {
+            content: "";
+            display: block;
+            min-width: 1550px;
+            height: 1px;
+        }
+
         .cash-movement__table-wrapper {
             overflow-x: auto;
             overflow-y: visible;
