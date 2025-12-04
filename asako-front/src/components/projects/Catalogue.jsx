@@ -112,9 +112,10 @@ const CatalogueForm = () => {
 
     return (
         <>
-            <div className="bg-white rounded shadow-sm p-4 mt-3 d-flex justify-content-between align-items-center">
-                <div style={{flexGrow: 1, minWidth: 0}}>
+            <div className="bg-white p-4 d-flex justify-content-between align-items-center">
+                <div className="catalogue">
                     <h4>Catalogue pour le client</h4>
+                    <hr className="my-2" />
                     <div className="d-flex justify-content-between align-items-center">
                         <p className="mb-2 wrap">
                             Activez cette fonctionnalité afin que l’application génère automatiquement une

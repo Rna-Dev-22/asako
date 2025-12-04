@@ -15,7 +15,6 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class TaskController extends ConnectedController
 {
@@ -455,5 +454,43 @@ class TaskController extends ConnectedController
             return $this->responseWithErrorAndDefaultMessage($e);
         }
     }
-        
+
+    public function getMemberTaskHistoryPaginated(Request $request, int $projectId, int $memberId): JsonResponse
+    {
+
+        try {
+            $page = (int) $request->get('page', 1);
+            $perPage = (int) $request->get('per_page', 10);
+            $year = $request->get('year');
+            $month = $request->get('month');
+            $startDate = $request->get('start_date');
+            $endDate = $request->get('end_date');
+            $status = $request->get('status');
+            $isLate = $request->get('is_late');
+            $dueToday = $request->get('due_today');
+            $dueThisWeek = $request->get('due_this_week');
+            $hasNoDueDate = $request->get('has_no_due_date');
+            $filters = [
+                'year' => $year,
+                'month' => $month,
+                'start_date' => $startDate,
+                'end_date' => $endDate,
+                'status' => $status,
+                'is_late' => $isLate,
+                'due_today' => $dueToday,
+                'due_this_week' => $dueThisWeek,
+                'has_no_due_date' => $hasNoDueDate,
+            ];
+            $tasks = $this->taskService->getMemberTaskHistoryPaginated(
+                $projectId,
+                $memberId,
+                $perPage,
+                $page,
+                $filters
+            );
+            return response()->json($tasks);
+        } catch (\Exception $e) {
+            return $this->responseWithErrorAndDefaultMessage($e);
+        }
+    }
 }
