@@ -19,11 +19,11 @@ class PaymentRepository
         return StudentPayment::create($data);
     }
 
-    public function getPaymentHistory(int $studentId, int $trainingId)
+    public function getPaymentHistory(int $studentId, int $trainingId, int $promotionId)
     {
         return StudentPayment::where('student_id', $studentId)
             ->where('training_id', $trainingId)
-
+            ->where('promotion_id', $promotionId) 
             ->with(['recordedBy' => function ($query) {
                 $query->select('id', 'first_name', 'last_name');
             }]) 
@@ -50,14 +50,15 @@ class PaymentRepository
             });
     }
 
-    public function getTotalPaid(int $studentId, int $trainingId): float
+    public function getTotalPaid(int $studentId, int $trainingId, int $promotionId): float
     {
         return StudentPayment::where('student_id', $studentId)
             ->where('training_id', $trainingId)
+            ->where('promotion_id', $promotionId)
             ->sum('amount');
     }
 
-    public function findStudentsByPaymentStatus(int $trainingId, string $status, int $perPage = 10)
+    public function findStudentsByPaymentStatus(int $trainingId, int $promotionId, string $status, int $perPage = 10)
     {
         $training = Training::findOrFail($trainingId);
 
@@ -68,9 +69,10 @@ class PaymentRepository
                 'students.email',       
                 DB::raw('COALESCE(SUM(student_payments.amount), 0) as total_paid')
             )
-            ->leftJoin('student_payments', function ($join) use ($trainingId) {
+            ->leftJoin('student_payments', function ($join) use ($trainingId, $promotionId) {
                 $join->on('students.id', '=', 'student_payments.student_id')
-                    ->where('student_payments.training_id', '=', $trainingId);
+                    ->where('student_payments.training_id', '=', $trainingId)
+                    ->where('student_payments.promotion_id', '=', $promotionId);
             })
             ->groupBy(
                 'students.id',
@@ -87,8 +89,8 @@ class PaymentRepository
         } elseif ($status === 'partial') {
             $students->havingRaw('SUM(COALESCE(student_payments.amount, 0)) > 0 AND SUM(COALESCE(student_payments.amount, 0)) < ?', [$training->prix]);
         }
-        
-        $students = $students->paginate($perPage); 
+
+        $students = $students->paginate($perPage);
 
         return compact('training', 'students');
     }

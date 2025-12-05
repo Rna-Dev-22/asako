@@ -26,6 +26,7 @@ class PaymentController extends Controller
             $validatedData = $request->validate([
                 'student_id'      => 'required|integer',
                 'training_id'     => 'required|integer',
+                'promotion_id'    => 'required|integer',
                 'amount'          => 'required|numeric|min:0.01',
                 'payment_method'  => 'nullable|string|max:50',
                 'payment_note'    => 'nullable|string|max:255',
@@ -52,12 +53,11 @@ class PaymentController extends Controller
         }
     }
 
-    public function history(int $studentId, int $trainingId)
+    public function history(int $studentId, int $trainingId, int $promotionId)
     {
         try {
-            $payments = $this->paymentService->getPaymentHistory($studentId, $trainingId);
-
-            
+            $payments = $this->paymentService->getPaymentHistory($studentId, $trainingId, $promotionId);
+         
             return response()->json([
                 'message' => 'Historique des paiements récupéré avec succès',
                 'data' => $payments
@@ -70,14 +70,15 @@ class PaymentController extends Controller
         }
     }
 
-    public function getStudentsByPaymentStatus(Request $request, $trainingId): JsonResponse
+    public function getStudentsByPaymentStatus(Request $request, $trainingId, $promotionId): JsonResponse
     {
         try {
             $trainingId = (int) $trainingId;
+            $promotionId= (int) $promotionId;
             $status = $request->query('status', 'all');
             $perPage = $request->query('per_page', 10); 
 
-            $result = $this->paymentService->getStudentsByPaymentStatus($trainingId, $status, $perPage);
+            $result = $this->paymentService->getStudentsByPaymentStatus($trainingId,$promotionId, $status, $perPage);
             
             return response()->json([
                 'training' => $result['training'],
