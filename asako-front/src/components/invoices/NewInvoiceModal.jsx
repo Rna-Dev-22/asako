@@ -1,10 +1,15 @@
 import React, { useState, useMemo } from "react";
-import { Form, Button, Spinner, Row, Col, Table, Modal } from "react-bootstrap";
+import { Form, Button, Spinner, Row, Col, Table, Modal, InputGroup} from "react-bootstrap";
 import invoiceService from "services/invoiceService";
 import notifyService from "services/notifyService";
 import FormRequired from "components/FormRequired";
 import { formatMGA } from "utils/NumberFormatter";
+import SelectProductModal from "components/invoices/SelectProductModal";
 
+const stripHtmlTags = (str) => {
+  if (!str) return "";
+  return str.toString().replace(/<[^>]*>/g, "").trim();
+};
 
 export default function NewInvoiceModal({ projectId, show, onClose, onSuccess }) {
   
@@ -15,7 +20,7 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
     notes: "",
     signatory_name: "",
     signatory_position: "",
-    items: [ { designation: "", unit_price: "", quantity: 1, total: 0 } ],
+    items: [ { designation: "", unit_price: "", quantity: 1, total: 0, product_id: null, isFromProduct: false } ],
   };
     
   const [form, setForm] = useState(initialFormState);
@@ -23,6 +28,9 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
   const [error, setError] = useState("");
   const [validated, setValidated] = useState(false);
   const [clientInvalid, setClientInvalid] = useState(false);
+  const [showProductModal, setShowProductModal] = useState(false);
+  const [currentItemIndex, setCurrentItemIndex] = useState(null);
+
 
   const handleItemChange = (idx, field, value) => {
     const newItems = [...form.items];
@@ -32,6 +40,52 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
       const price = parseFloat(newItems[idx].unit_price) || 0;
       newItems[idx].total = quantity * price;
     }
+    if (field === "designation") {
+      newItems[idx].isFromProduct = false;
+      newItems[idx].product_id = null;
+    }
+    setForm({ ...form, items: newItems });
+  };
+
+  const openProductModal = (idx) => {
+    setCurrentItemIndex(idx);
+    setShowProductModal(true);
+  };
+
+  const handleSelectProduct = (product) => {
+    if (currentItemIndex !== null) {
+      const newItems = [...form.items];
+      const cleanDesignation = stripHtmlTags(
+        product.designation || product.name || ""
+      );
+
+      const unitPrice =
+        product.prix_vente ?? product.unit_price ?? product.price ?? 0;
+
+      newItems[currentItemIndex] = {
+        designation: cleanDesignation,      
+        unit_price: unitPrice || "",
+        quantity: product.quantity || 1,
+          total: (unitPrice || 0) * (product.quantity || 1),
+        product_id: product.id,
+        isFromProduct: true,
+      };
+
+      setForm({ ...form, items: newItems });
+      setCurrentItemIndex(null);
+    }
+  };
+
+  const resetItem = (idx) => {
+    const newItems = [...form.items];
+    newItems[idx] = {
+      designation: "",
+      unit_price: "",
+      quantity: 1,
+      total: 0,
+      product_id: null,
+      isFromProduct: false
+    };
     setForm({ ...form, items: newItems });
   };
 
@@ -124,7 +178,8 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
         items: form.items.map(item => ({
           designation: item.designation,
           unit_price: parseFloat(item.unit_price),
-          quantity: parseInt(item.quantity)
+          quantity: parseInt(item.quantity),
+          product_id: item.product_id || null
         }))
       };
       
@@ -142,8 +197,9 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
   };
 
   return (
+    <>
     <Modal 
-      show={show} 
+      show={show && !showProductModal} 
       onHide={handleCloseModal} 
       size="xl" 
       centered 
@@ -253,15 +309,25 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
                     <tbody>
                         {form.items.map((item, idx) => (
                             <tr key={idx}>
-                                <td>
+                                <td className="invoice-item-col-designation">
+                                  <InputGroup size="sm" className="invoice-item-designation-group">
                                     <Form.Control
-                                        type="text"
-                                        value={item.designation}
-                                        placeholder="Désignation"
-                                        onChange={e => handleItemChange(idx, "designation", e.target.value)}
-                                        required
-                                        size="sm"
+                                      type="text"
+                                      value={item.designation}
+                                      placeholder="Désignation"
+                                      onChange={e => handleItemChange(idx, "designation", e.target.value)}
+                                      required
                                     />
+                                    <Button
+                                      variant="outline-primary"
+                                      size="sm"
+                                      onClick={() => openProductModal(idx)}
+                                      title="Choisir un produit"
+                                      className="btn-product-select"
+                                    >
+                                      <i className="bi bi-box-seam"></i>
+                                    </Button>
+                                  </InputGroup>
                                 </td>
                                 <td>
                                     <Form.Control
@@ -368,5 +434,15 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
             </Form>
         </Modal.Body>
     </Modal>
+    <SelectProductModal
+        show={showProductModal}
+        onHide={() => {
+          setShowProductModal(false);
+          setCurrentItemIndex(null);
+        }}
+        projectId={projectId}
+        onSelectProduct={handleSelectProduct}
+      />
+  </>  
   );
 }
