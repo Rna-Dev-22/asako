@@ -1,9 +1,16 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { Modal, Button, Form, Spinner, Row, Col, Table } from "react-bootstrap";
+import { Modal, Button, Form, Spinner, Row, Col, Table, InputGroup} from "react-bootstrap";
 import invoiceService from "services/invoiceService";
 import notifyService from "services/notifyService";
 import FormRequired from "components/FormRequired";
 import { formatMGA } from "utils/NumberFormatter";
+import SelectProductModal from "components/invoices/SelectProductModal";
+
+const stripHtmlTags = (str) => {
+  if (!str) return "";
+  return str.toString().replace(/<[^>]*>/g, "").trim();
+};
+
 
 const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }) => {
   const [formData, setFormData] = useState({
@@ -20,6 +27,46 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
   const [error, setError] = useState("");
   const [validated, setValidated] = useState(false);
   const [clientInvalid, setClientInvalid] = useState(false);
+  const [showProductModal, setShowProductModal] = useState(false);
+  const [currentItemIndex, setCurrentItemIndex] = useState(null);
+
+  const openProductModal = (idx) => {
+    setCurrentItemIndex(idx);
+    setShowProductModal(true);
+  };
+  const handleSelectProduct = (product) => {
+    if (currentItemIndex !== null) {
+      const newItems = [...formData.items];
+
+      const cleanDesignation = stripHtmlTags(product.designation || product.name || "");
+
+      const unitPrice = product.prix_vente ?? product.unit_price ?? product.price ?? 0;
+
+      newItems[currentItemIndex] = {
+        designation: cleanDesignation,
+        unit_price: unitPrice || "",
+        quantity: product.quantity || 1,
+        total: (unitPrice || 0) * (product.quantity || 1),
+        product_id: product.id,
+        isFromProduct: true,
+      };
+
+      setFormData({ ...formData, items: newItems });
+      setCurrentItemIndex(null);
+    }
+  };
+  const resetItem = (idx) => {
+    const newItems = [...formData.items];
+    newItems[idx] = {
+      designation: "",
+      unit_price: "",
+      quantity: 1,
+      total: 0,
+      product_id: null,
+      isFromProduct: false,
+    };
+    setFormData({ ...formData, items: newItems });
+  };
 
   useEffect(() => {
     if (invoice && show) {
@@ -40,12 +87,21 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
         signatory_position: invoice.signatory_position || "",
         items: invoice.items && invoice.items.length > 0
           ? invoice.items.map(item => ({
-              designation: item.designation || "",
-              unit_price: item.unit_price || "",
-              quantity: item.quantity || 1,
-              total: (item.unit_price || 0) * (item.quantity || 1)
-            }))
-          : [{ designation: "", unit_price: "", quantity: 1, total: 0 }],
+            designation: stripHtmlTags(item.designation || ""),
+            unit_price: item.unit_price || "",
+            quantity: item.quantity || 1,
+            total: (item.unit_price || 0) * (item.quantity || 1),
+            product_id: item.product_id || null,
+            isFromProduct: !!item.product_id
+          }))
+        : [{ 
+          designation: "", 
+          unit_price: "", 
+          quantity: 1, 
+          total: 0,
+          product_id: null,
+          isFromProduct: false
+        }],
       });
       setError("");
       setValidated(false);
@@ -166,6 +222,7 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
           designation: item.designation,
           unit_price: parseFloat(item.unit_price),
           quantity: parseInt(item.quantity),
+          product_id: item.product_id || null
         }))
       };
 
@@ -186,8 +243,9 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
   };
 
   return (
+    <>
     <Modal 
-      show={show} 
+      show={show && !showProductModal} 
       onHide={handleModalClose} 
       size="xl" 
       centered 
@@ -196,7 +254,7 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
       {/* En-tête de la Modale */}
       <Modal.Header className="header">
         <Modal.Title as="h4">
-          <i className="bi bi-pencil-square me-2"></i>
+          <i className=" me-2"></i>
           Modifier la facture #{invoice?.reference}
         </Modal.Title>
         <i className="bi bi-x-lg close-icon" onClick={handleModalClose}></i>
@@ -310,15 +368,25 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
             <tbody>
               {formData.items.map((item, idx) => (
                 <tr key={idx}>
-                  <td>
-                    <Form.Control
-                      type="text"
-                      value={item.designation}
-                      placeholder="Désignation"
-                      onChange={e => handleItemChange(idx, "designation", e.target.value)}
-                      required
-                      size="sm"
-                    />
+                  <td className="invoice-item-col-designation">
+                    <InputGroup size="sm" className="invoice-item-designation-group">
+                      <Form.Control
+                        type="text"
+                        value={item.designation}
+                        placeholder="Désignation"
+                        onChange={e => handleItemChange(idx, "designation", e.target.value)}
+                        required
+                      />
+                      <Button
+                        variant="outline-primary"
+                        size="sm"
+                        onClick={() => openProductModal(idx)}
+                        title="Choisir un produit"
+                        className="btn-product-select"
+                      >
+                        <i className="bi bi-box-seam"></i>
+                      </Button>
+                    </InputGroup>
                   </td>
                   <td>
                     <Form.Control
@@ -429,6 +497,16 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
         </Form>
       </Modal.Body>
     </Modal>
+      <SelectProductModal
+        show={showProductModal}
+        onHide={() => {
+          setShowProductModal(false);
+          setCurrentItemIndex(null);
+        }}
+        projectId={projectId}
+        onSelectProduct={handleSelectProduct}
+      />
+    </>
   );
 };
 

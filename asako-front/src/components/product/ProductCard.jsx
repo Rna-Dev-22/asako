@@ -77,6 +77,9 @@ export default function ProductCard({ product, onEdit, onDelete }) {
             <Card.Body className="d-flex flex-column">
                 {product ? (
                     <>
+                        <Card.Subtitle className="product-code mb-1 text-muted">
+                            Code : <strong>{product.id}</strong>
+                        </Card.Subtitle>
                         <div
                             className="product-text-section"
                         >
