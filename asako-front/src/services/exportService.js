@@ -8,28 +8,23 @@ const exportService = {
      */
     exportMovementsPdf: async (projectId, filters = {}) => {
         try {
-            // 1. Faire l'appel API
             const response = await getAxiosInstance().get(
                 `v1/projects/${projectId}/cash-movements/export/pdf`,
                 {
-                    params: filters, // Les filtres deviennent des query params (?start_date=...&end_date=...)
-                    responseType: 'blob' // IMPORTANT : indique qu'on attend un fichier binaire
+                    params: filters, 
+                    responseType: 'blob' 
                 }
             );
             
-            // 2. Créer une URL temporaire pour le fichier
             const url = window.URL.createObjectURL(new Blob([response.data]));
             
-            // 3. Créer un lien invisible
             const link = document.createElement('a');
             link.href = url;
             link.setAttribute('download', `mouvements-caisse-${new Date().toISOString().split('T')[0]}.pdf`);
             
-            // 4. Simuler un clic pour télécharger
             document.body.appendChild(link);
             link.click();
             
-            // 5. Nettoyer
             link.remove();
             window.URL.revokeObjectURL(url);
         } catch (error) {
