@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { Card, Table } from "react-bootstrap";
 import cashingService from "services/cashingService";
 import AsakoPagination from "components/AsakoPagination.jsx";
+import ExportButtons from "components/ExportButtons.jsx"; // AJOUT
 import { formatMGA } from "utils/NumberFormatter";
 
 const CashRegisterFlow = (loadData) => {
@@ -38,15 +39,18 @@ const CashRegisterFlow = (loadData) => {
             .catch(error => console.error(error));
     }, [page, filter, projectId, loadData]);
 
-
-
     return (
         <>
             <Card className="mb-4 cash-register-flow__card">
                 <Card.Body>
-                    <Card.Title>
-                        <h4 className="semi-bold">Les Caisses du projet</h4>
-                    </Card.Title>
+                    {/* AJOUT : En-tête avec titre et bouton d'export */}
+                    <div className="d-flex justify-content-between align-items-center mb-3">
+                        <Card.Title>
+                            <h4 className="semi-bold mb-0">Les Caisses du projet</h4>
+                        </Card.Title>
+                        <ExportButtons type="registers" />
+                    </div>
+                    
                     <Table striped>
                         <thead>
                             <tr>
