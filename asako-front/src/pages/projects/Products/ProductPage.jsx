@@ -186,28 +186,28 @@ export default function ProductPage() {
         <>
             <div className="w-100">
                 <div className="d-flex flex-column mb-2">
-                    {activeCatalogue === catalogueActive && (
-                        <Button
-                            className="asako-btn asako-btn-primary w-100 mb-2"
-                            title="Voir le catalogue"
-                            onClick={handelCatalogue}
-                        >
-                            Voir le catalogue
-                        </Button>
-                    )}
                 </div>
                 <div className="d-flex justify-content-between align-items-center mb-4">
-                    <h1>Produits <strong>({totalCount})</strong></h1>
+                    <h1>Produits <span className="fw-bold mb-0 text-end text-purple">({totalCount})</span></h1>                  
                     <div className="d-flex gap-3">
                         <Button
-                            className="asako-btn asako-btn-primary mr-4"
+                            className="asako-btn asako-btn-primary mr-3"
                             onClick={() => setShowAdd(true)}
                         >
                             Ajouter un produit
                         </Button>
-                        <Button className="asako-btn-primary-reverse" onClick={() => setModal(true)}>
+                        <Button className="asako-btn-primary-reverse mr-3" onClick={() => setModal(true)}>
                             Gestion de type de produit
                         </Button>
+                        {activeCatalogue === catalogueActive && (
+                            <Button
+                                className="asako-btn-primary-reverse"
+                                title="Voir le catalogue"
+                                onClick={handelCatalogue}
+                            >
+                                Voir le catalogue
+                            </Button>
+                         )}
                     </div>
                 </div>
                 <div className="mb-3 d-flex justify-content-between align-items-center">
