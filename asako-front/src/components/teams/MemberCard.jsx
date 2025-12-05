@@ -278,7 +278,7 @@ const MemberCard = ({
                 ) : (
                   <>
                     <i className="bi bi-facebook" />{" "}
-                    Non renseigné
+                    {member?.contact?.facebook_username || "Non renseigné"}
                   </>
                 )}
               </p>
