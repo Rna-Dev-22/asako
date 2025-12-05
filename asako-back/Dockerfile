@@ -8,7 +8,12 @@ RUN apt-get update && apt-get install -y \
     zip \
     unzip \
     openssl \
-    && docker-php-ext-install zip pdo_mysql
+    libfreetype6-dev \
+    libjpeg62-turbo-dev \
+    libpng-dev \
+    && docker-php-ext-install zip pdo_mysql gd \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Installer Composer (depuis l'image officielle)
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
