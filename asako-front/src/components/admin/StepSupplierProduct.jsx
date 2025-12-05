@@ -17,11 +17,14 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
         name: null,
         description: "",
         notices: [],
-        unit_price: 0
+        unit_price: 0,
+        wholesale_price: 0,
+        wholesale_min_qty: 0 
     });
 
     const quillModule = quillConfig.getQuillModuleForProductSupplier;
     const quillFormat = quillConfig.getQuillFormatForProductSupplier;
+    const [localErrors, setLocalErrors] = useState({});
 
     const selectProductRef = useRef(null);
     const handleSelectChange = (selectedOption, actionMeta) => {
@@ -33,26 +36,46 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
-        setFormData({
+
+        const updatedFormData = {
             ...formData,
-            [name]: value,
-        });
+            [name]: value
+        };
+
+        setFormData(updatedFormData);
+
+        let newErrors = { ...localErrors };
+
+        if (name === "wholesale_price" || name === "unit_price") {
+            if (Number(updatedFormData.wholesale_price) > Number(updatedFormData.unit_price)) {
+                newErrors.wholesale_price = "Le prix de gros doit être inférieur au prix normal.";
+            } else {
+                delete newErrors.wholesale_price;
+            }
+        }
+
+        setLocalErrors(newErrors);
     };
 
     const handleAddProduct = () => {
         if (formData.name === null) return;
+        if (localErrors.wholesale_price) return;
         const product = {
             name: formData.name?.value || "",
             description: formData.description,
             notices: formData.notices,
-            unit_price: formData.unit_price
+            unit_price: formData.unit_price,
+            wholesale_price: formData.wholesale_price,
+            wholesale_min_qty: Number(formData.wholesale_min_qty)
         };
         setSupplierProductsData([...supplierProductsData, product]);
         setFormData({
             name: null,
             description: "",
             notices: [],
-            unit_price: 0
+            unit_price: 0,
+            wholesale_price: 0,
+            wholesale_min_qty: 0
         });
         selectProductRef.current.focus();
     }
@@ -101,6 +124,12 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
     const showError = (field) => {
         if (errors[field] && errors[field].length > 0) {
           return errors[field][0]; 
+        }
+        if (localErrors[field]) {
+        return localErrors[field];
+        }
+        if (errors[field]) {
+            return errors[field][0];
         }
         return null;
     };
@@ -173,7 +202,44 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
                                 </Form.Control.Feedback>
                             </InputGroup>
                         </Form.Group>
+                        <Form.Group controlId="StepSupplierInformationWholesalePrice" className="mb-2">
+                            <Form.Label>
+                                <span><i className="bi bi-box-seam"></i></span>
+                               &nbsp; Prix de gros
+                            </Form.Label>
 
+                            <InputGroup>
+                                <Form.Control
+                                    type="number"
+                                    placeholder="Prix de gros"
+                                    name="wholesale_price"
+                                    value={formData.wholesale_price}
+                                    onChange={handleInputChange}
+                                    min={0}
+                                    step={0.01}
+                                    isInvalid={!!showError('wholesale_price')}
+                                />
+                                <InputGroup.Text>Ar</InputGroup.Text>
+                                <Form.Control.Feedback type="invalid">
+                                    {showError('wholesale_price')}
+                                </Form.Control.Feedback>
+                            </InputGroup>
+                        </Form.Group>
+                        <Form.Group controlId="StepSupplierInformationWholesaleMinQty" className="mb-2">
+                            <Form.Label>
+                                <span><i className="bi bi-list-ol"></i></span>
+                                Nombre minimum pour prix de gros
+                            </Form.Label>
+                            <Form.Control
+                                type="number"
+                                placeholder="Nombre minimum"
+                                name="wholesale_min_qty"
+                                value={formData.wholesale_min_qty}
+                                onChange={handleInputChange}
+                                min={0}
+                                step={1}
+                            />
+                        </Form.Group>
                         <Form.Group controlId="NoticeForm" className="mb-3 form-notices">
                             <Form.Label>
                                 <span> 
@@ -212,11 +278,13 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
                                 <th className="name">Produit</th>
                                 <th className="description">Description</th>
                                 <th className="unit_price">Prix (Ar)</th>
+                                <th className="wholesale_price">Prix de gros (Ar)</th>
+                                <th className="wholesale_min_qty">Quantité min (Gros)</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {supplierProductsData.length === 0 && <tr><td colSpan={5} style={{textAlign: "center"}}>Veuillez ajouter un produit</td></tr>}
+                            {supplierProductsData.length === 0 && <tr><td colSpan={6} style={{textAlign: "center"}}>Veuillez ajouter un produit</td></tr>}
                             {supplierProductsData.map((product, index)=> 
                             <React.Fragment key={index}>
                                 <tr>
@@ -227,6 +295,8 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
                                         />
                                     </td>
                                     <td className="unit_price">{formatMGA(product.unit_price)}</td>
+                                    <td className="wholesale_price">{formatMGA(product.wholesale_price)}</td>
+                                    <td className="wholesale_min_qty">{product.wholesale_min_qty}</td>
                                     <td className="action-icons">
                                         <OverlayTrigger
                                         overlay={<Tooltip>{activeKey === index ? 'Cacher les avis' : 'Voir les avis'}</Tooltip>}
@@ -243,7 +313,7 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
                                 </tr>
                                 {activeKey === index && (
                                 <tr>
-                                    <td colSpan="4" className="notices">
+                                    <td colSpan="6" className="notices">
                                         <ul>
                                             {product.notices.map((notice, index) => <li key={index}>{notice}</li>)}
                                         </ul>

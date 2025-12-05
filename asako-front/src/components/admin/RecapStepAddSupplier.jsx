@@ -24,10 +24,12 @@ const RecapStepAddSupplier = ({ information, products }) => {
                                 <th className="description">Description</th>
                                 <th className="unit_price">Prix (Ar)</th>
                                 <th className="notices">Avis</th>
+                                <th className="wholesale_price">Prix de gros (Ar)</th>
+                                <th className="wholesale_min_qty">Quantité min (Gros)</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {products.length === 0 && <tr><td colSpan={5} style={{textAlign: 'center'}}>Aucun produit ajouté</td></tr>}
+                            {products.length === 0 && <tr><td colSpan={6} style={{textAlign: 'center'}}>Aucun produit ajouté</td></tr>}
                             {products.map((product, index)=> 
                             <tr key={index}>
                                 <td className="name">{product.name}</td>
@@ -42,6 +44,8 @@ const RecapStepAddSupplier = ({ information, products }) => {
                                         {product.notices.map((notice, index) => <li key={index}>{notice}</li>)}
                                     </ul>
                                 </td>
+                                <td className="wholesale_price">{formatMGA(product.wholesale_price)}</td>
+                                <td className="wholesale_min_qty">{product.wholesale_min_qty}</td>
                             </tr>
                             )}
                         </tbody>
