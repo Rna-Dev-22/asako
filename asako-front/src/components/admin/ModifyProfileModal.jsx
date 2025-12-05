@@ -87,7 +87,7 @@ const ModifyProfileModal = ({ show, onHide, user }) => {
   };
 
   return (
-    <Modal show={show} onHide={() => onHide(false)} centered size="md">
+    <Modal show={show} onHide={() => onHide(false)} centered size="xl">
       <Modal.Header className="modify-header-modal">
         <Modal.Title>
           <i className="bi bi-person-fill" style={{ marginRight: '10px' }} />

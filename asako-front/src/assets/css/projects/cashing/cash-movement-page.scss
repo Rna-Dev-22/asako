@@ -20,7 +20,7 @@
         h1 {
             font-size: 2rem;
             font-weight: 600;
-            color: #333;
+            color: var(--font-color);
         }
 
         .buttons-space {
@@ -155,14 +155,37 @@
 .cash-movement__card {
     .body {
 
+        .cash-movement__scrollbar-top {
+            overflow-x: scroll;
+            overflow-y: hidden;
+            width: 100%;
+        }
+
+        .cash-movement__scrollbar-top::before {
+            content: "";
+            display: block;
+            min-width: 1550px;
+            height: 1px;
+        }
+
         .cash-movement__table-wrapper {
             overflow-x: auto;
+            overflow-y: visible;
             width: 100%;
             -webkit-overflow-scrolling: touch;
+            max-height: 800px;
+            position: relative;
+
+            @include respond-to("md") {
+                max-height: 500px;
+            }
+
+            @include respond-to("sm") {
+                max-height: 400px;
+            }
         }
 
         .cash-movement__table {
-
             width: 100%;
             border-collapse: collapse;
 
@@ -183,9 +206,15 @@
                 }
             }
 
+            th {
+                background-color: var(--font-color-light);
+                font-weight: 600;
+            }
+
             td {
                 padding: 10px 15px 2px 15px;
-                height: 50px;
+                min-height: 50px;
+                background-color: var(--font-color-light);
             }
 
             .input-line {
@@ -203,6 +232,7 @@
             }
 
             .movement_date {
+                min-width: 90px;
                 width: 8%;
                 text-align: center;
 
@@ -221,7 +251,8 @@
             }
 
             .cash_register {
-                width: 100px;
+                min-width: 100px;
+                width: auto;
                 text-align: center;
 
                 @include respond-to("lg") {
@@ -230,7 +261,8 @@
             }
 
             .type {
-                width: 80px;
+                min-width: 80px;
+                width: auto;
                 text-align: center;
 
                 @include respond-to("lg") {
@@ -239,7 +271,8 @@
 
                 .type_badge {
                     padding: 5px 10px;
-                    text-wrap: wrap;
+                    white-space: normal;
+                    display: inline-block;
                 }
             }
 
@@ -256,6 +289,8 @@
             }
 
             .product-wide {
+                min-width: 280px;
+                max-width: 400px;
                 width: 27%;
 
                 @include respond-to("lg") {
@@ -273,7 +308,8 @@
             }
 
             .quantity {
-                width: 70px;
+                min-width: 70px;
+                width: auto;
                 text-align: end;
 
                 @include respond-to("lg") {
@@ -282,7 +318,20 @@
             }
 
             .unit_price {
-                width: 100px;
+                min-width: 100px;
+                width: auto;
+                text-align: end;
+            }
+
+            .discount_amount {
+                min-width: 100px;
+                width: auto;
+                text-align: end;
+            }
+
+            .discount_percentage {
+                min-width: 100px;
+                width: auto;
                 text-align: end;
 
                 @include respond-to("lg") {
@@ -291,7 +340,8 @@
             }
 
             .total_inflow {
-                width: 115px;
+                min-width: 115px;
+                width: auto;
                 text-align: end;
 
                 @include respond-to("lg") {
@@ -300,7 +350,8 @@
             }
 
             .total_outflow {
-                width: 115px;
+                min-width: 115px;
+                width: auto;
                 text-align: end;
 
                 @include respond-to("lg") {
@@ -312,9 +363,18 @@
                 width: 60px;
 
                 @include respond-to("sm") {
-                    width: 45px;
+                    min-width: 45px;
+                }
+
+                .action-buttons {
+                    display: flex;
+                    gap: 0.4rem;
+                    flex-wrap: nowrap;
+                    justify-content: center;
+
                 }
             }
+
         }
     }
 }
@@ -432,4 +492,13 @@
     .card-caisse-projet {
         margin-right: 30px !important;
     }
+}
+
+.input-group:focus-within .form-control,
+.input-group:focus-within .filter-search-button {
+    border-color: var(--primary-color);
+}
+
+.input-group .form-control:focus {
+    box-shadow: none;
 }

@@ -96,7 +96,7 @@ const NewClientsModal = ({ projectId, loadData, onLoad, clientToEdit = null }) =
         {clientToEdit ? "Modifier le client" : "Ajouter un nouveau client"}
       </button>
 
-      <Modal show={show} centered dialogClassName="asako__modal new-client__modal" size="lg">
+      <Modal show={show} centered dialogClassName="asako__modal new-client__modal" >
         <Modal.Header className="header">
           <Modal.Title>
             <h4>{clientToEdit ? "Modifier le client" : "Ajouter un nouveau client"}</h4>

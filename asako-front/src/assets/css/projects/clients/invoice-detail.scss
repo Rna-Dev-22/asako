@@ -81,3 +81,28 @@
     }
   }
 }
+.invoice-modal {
+  max-width: 800px !important;   
+}
+.product-modal {
+  max-width: 500px !important; 
+}
+
+@media (max-width: 768px) {
+  .invoice-modal {
+    max-width: 95% !important; 
+  }
+}
+
+.invoice-item-designation-group .btn-product-select {
+  white-space: nowrap;
+  padding-block: 0.1rem;  
+  padding-inline: 0.35rem;
+  font-size: 0.7rem;
+  line-height: 1;
+  height: auto;
+}
+.product-description p {
+  margin-bottom: 0;
+}
+

@@ -31,6 +31,18 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn }) => {
     const [addSupplier, setAddSupplier] = useState(true);
 
     useEffect(() => {
+        if (options.cash_registers?.length === 1) {
+            setFormData(prev => ({
+                ...prev,
+                cash_register_id: options.cash_registers[0].id
+            }));
+        }
+        if (options.members?.length === 1) {
+            setFormData(prev => ({
+                ...prev,
+                member_id: options.members[0].id
+            }));
+        }
         setOptionsMembers(options.members.map(member => ({ label: `${member.first_name} ${member.last_name}`, value: member.id })));
         setOptionsSuppliers(options.suppliers.map(supplier => ({ label: supplier.name, value: supplier.id })));
         setOptionsCashRegisters(options.cash_registers.map(cashRegister => ({ label: cashRegister.name, value: cashRegister.id })));
@@ -116,7 +128,7 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn }) => {
             const updatedFormData = {
                 ...prevData,
                 cash_movement_type_id: value,
-                supplier_id: canAddSupplier ? prevData.supplier_id : null 
+                supplier_id: canAddSupplier ? prevData.supplier_id : null
             };
             return updateFlow(updatedFormData);
         });
@@ -144,6 +156,7 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn }) => {
                     placeholder="Responsable"
                     handleChange={handleChange}
                     options={optionsMembers}
+                    disabled={options.members?.length === 1}
                     error={showError(errors, "member_id")}
                 />
             </td>
@@ -155,6 +168,7 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn }) => {
                     placeholder="Caisse"
                     handleChange={handleChange}
                     options={optionsCashRegisters}
+                    disabled={options.cash_registers?.length === 1}
                     error={showError(errors, "cash_register_id")}
                 />
             </td>
@@ -217,7 +231,7 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn }) => {
                 <FormText
                     formClass="input"
                     name="discount_amount"
-                    value={formData.discount_amount} 
+                    value={formData.discount_amount}
                     placeholder="Remise Ar"
                     handleChange={handleChange}
                     error={showError(errors, "discount_amount")}
@@ -227,7 +241,7 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn }) => {
                 <FormText
                     formClass="input"
                     name="discount_percentage"
-                    value={(formData.discount_percentage)} 
+                    value={(formData.discount_percentage)}
                     placeholder="Remise %"
                     handleChange={handleChange}
                     error={showError(errors, "discount_percentage")}
@@ -254,7 +268,7 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn }) => {
                 />
             </td>
             <td className="action">
-                <div className="asako-btn-group">
+                <div className="action-buttons">
                     <OverlayTrigger
                         placement="left"
                         delay={{ show: 250, hide: 400 }}

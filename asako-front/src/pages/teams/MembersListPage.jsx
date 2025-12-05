@@ -75,6 +75,7 @@ const MembersListPage = () => {
   const [members, setMembers] = useState([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [profilFilter, setProfilFilter] = useState("all");
   const [onAddLoad, setOnAddLoad] = useState(false);
   const [onLoad, setOnLoad] = useState(true);
 
@@ -159,6 +160,11 @@ const MembersListPage = () => {
       if (statusFilter === "active") return member.status === 1;
       if (statusFilter === "inactive") return member.status === 0;
       return true;
+    })
+    .filter((member) => {
+      if (profilFilter === "all") return true;
+      const memberProfilId = member.profil?.id ?? member.profil_id;
+      return memberProfilId === parseInt(profilFilter);
     });
 
 
@@ -199,9 +205,25 @@ const MembersListPage = () => {
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
               >
-                <option value="all">Tous</option>
+                <option value="all">Tous les statuts</option>
                 <option value="active">Actif</option>
                 <option value="inactive">Inactif</option>
+              </select>
+            </div>
+
+            {/* Filtre profil */}
+            <div className="profil-filter-container">
+              <select
+                className="form-control"
+                value={profilFilter}
+                onChange={(e) => setProfilFilter(e.target.value)}
+              >
+                <option value="all">Tous les profils</option>
+                {optionData.profils.map((profil) => (
+                  <option key={profil.value} value={profil.value}>
+                    {profil.label}
+                  </option>
+                ))}
               </select>
             </div>
 
