@@ -187,26 +187,7 @@
 
         .cash-movement__table {
             width: 100%;
-            border-collapse: separate;
-            border-spacing: 0;
-            min-width: 1400px;
-
-            thead {
-                position: sticky;
-                top: 0;
-                z-index: 10;
-                background-color: var(--font-color-light);
-
-                &::after {
-                    content: '';
-                    position: absolute;
-                    left: 0;
-                    bottom: 0;
-                    width: 100%;
-                    height: 2px;
-                    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1), transparent);
-                }
-            }
+            border-collapse: collapse;
 
             tr {
                 width: inherit;
@@ -218,10 +199,6 @@
                 text-align: center;
                 vertical-align: middle;
                 font-size: 0.95rem;
-                border: 1px solid var(--neutral-color);
-                white-space: normal;
-                word-wrap: break-word;
-                overflow-wrap: break-word;
 
                 @include respond-to("sm") {
                     font-size: 0.85rem;
@@ -258,24 +235,39 @@
                 min-width: 90px;
                 width: 8%;
                 text-align: center;
+
+                @include respond-to("lg") {
+                    width: 90px;
+                }
             }
 
             .responsable {
-                min-width: 125px;
-                width: auto;
-                white-space: normal;
+                width: 125px;
+                text-wrap: wrap;
+
+                @include respond-to("lg") {
+                    width: 130px;
+                }
             }
 
             .cash_register {
                 min-width: 100px;
                 width: auto;
                 text-align: center;
+
+                @include respond-to("lg") {
+                    width: 110px;
+                }
             }
 
             .type {
                 min-width: 80px;
                 width: auto;
                 text-align: center;
+
+                @include respond-to("lg") {
+                    width: 85px;
+                }
 
                 .type_badge {
                     padding: 5px 10px;
@@ -285,28 +277,44 @@
             }
 
             .product {
-                min-width: 250px;
-                max-width: 350px;
-                width: auto;
-                white-space: normal;
+                width: 250px;
+
+                @include respond-to("md") {
+                    width: 180px;
+                }
+
+                @include respond-to("sm") {
+                    width: 140px;
+                }
             }
 
             .product-wide {
                 min-width: 280px;
                 max-width: 400px;
                 width: 27%;
+
+                @include respond-to("lg") {
+                    width: 280px;
+                }
             }
 
             .supplier {
-                min-width: 110px;
-                width: auto;
-                white-space: normal;
+                width: 110px;
+                text-wrap: wrap;
+
+                @include respond-to("lg") {
+                    width: 120px;
+                }
             }
 
             .quantity {
                 min-width: 70px;
                 width: auto;
                 text-align: end;
+
+                @include respond-to("lg") {
+                    width: 75px;
+                }
             }
 
             .unit_price {
@@ -325,23 +333,34 @@
                 min-width: 100px;
                 width: auto;
                 text-align: end;
+
+                @include respond-to("lg") {
+                    width: 105px;
+                }
             }
 
             .total_inflow {
                 min-width: 115px;
                 width: auto;
                 text-align: end;
+
+                @include respond-to("lg") {
+                    width: 120px;
+                }
             }
 
             .total_outflow {
                 min-width: 115px;
                 width: auto;
                 text-align: end;
+
+                @include respond-to("lg") {
+                    width: 120px;
+                }
             }
 
             .action {
-                min-width: 100px;
-                width: auto;
+                width: 60px;
 
                 @include respond-to("sm") {
                     min-width: 45px;
@@ -430,6 +449,7 @@
 
 .btn-filtre {
     height: 2.6rem;
+    line-height: 1.5;
 }
 
 .filter-search-input {
@@ -440,6 +460,13 @@
 .filter-search-button {
     border-left: unset !important;
     border-radius: 0 25px 25px 0 !important;
+}
+
+.dropdown.btn-group {
+    .btn-filtre {
+        height: 2.7rem;
+        line-height: 1.5;
+    }
 }
 
 .cash-register-flow__card {

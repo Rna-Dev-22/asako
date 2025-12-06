@@ -13,6 +13,7 @@ import CashMovementModalFilter from "./CashMovementModalFilter.jsx";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes, faSearch } from "@fortawesome/free-solid-svg-icons";
 import "../../../assets/css/projects/cashing/cash-movement-page.scss";
+import ExportButtons from "components/ExportButtons.jsx";
 
 const CashMovement = () => {
     const history = useHistory();
@@ -328,12 +329,13 @@ const CashMovement = () => {
                             </Col>
                             <Col md="auto">
                                 <button
-                                    className="asako-btn asako-btn-primary btn-filtre"
+                                    className="asako-btn asako-btn-primary btn-filtre mr-5"
                                     onClick={() => setShowFilterModal(true)}
                                 >
                                     <i className="bi bi-funnel-fill mr-2"></i>
                                     Filtres avancés
                                 </button>
+                                <ExportButtons type="movements" filters={filters} />
                             </Col>
                         </Row>
                     </Card.Title>
