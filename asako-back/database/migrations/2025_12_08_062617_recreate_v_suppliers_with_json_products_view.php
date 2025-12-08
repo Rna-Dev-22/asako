@@ -33,9 +33,10 @@ return new class extends Migration
                     )
                 ) AS products
             FROM suppliers s
-            LEFT JOIN supplier_products sp ON sp.supplier_id = s.id
+            LEFT JOIN supplier_products sp ON sp.supplier_id = s.id AND sp.deleted_at IS NULL
             LEFT JOIN products p ON p.id = sp.product_id
             GROUP BY s.id, s.name, s.location, s.contact, s.opening_time, s.project_id;
+
         ");
 
     }
