@@ -56,8 +56,4 @@ class SupplierProductService
     public function create(array $data) {
         $this->supplierProductRepository->create($data);
     }
-
-    
-
-
 }
