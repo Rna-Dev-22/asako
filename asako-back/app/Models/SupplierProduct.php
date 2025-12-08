@@ -26,6 +26,8 @@ class SupplierProduct extends Model
         'notices' => 'array',
         'product_id' => 'integer',
         'supplier_id' => 'integer',
+        'unit_price' => 'integer',
+        'wholesale_price' => 'integer',
         'wholesale_min_qty' => 'integer'
     ];
 
