@@ -20,6 +20,8 @@ const AddSupplierProductModal = ({loadData, id}) => {
         name: null,
         description: "",
         unit_price: 0,
+        wholesale_price: 0,
+        wholesale_min_qty: 0,
         notices: []
     });
 
@@ -54,10 +56,22 @@ const AddSupplierProductModal = ({loadData, id}) => {
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
-        setFormData({
+        const updatedFormData = {
             ...formData,
             [name]: value,
-        });
+        };
+
+        let newErrors = { ...errors };
+        if (name === "wholesale_price" || name === "unit_price") {
+            if (Number(updatedFormData.wholesale_price) > Number(updatedFormData.unit_price)) {
+                newErrors.wholesale_price = "Le prix de gros doit être inférieur au prix normal.";
+            } else {
+                delete newErrors.wholesale_price;
+            }
+        }
+
+        setFormData(updatedFormData);
+        setErrors(newErrors);
     };
 
     const [show, setShow] = useState(false);
@@ -71,28 +85,46 @@ const AddSupplierProductModal = ({loadData, id}) => {
             name: null,
             description: "",
             unit_price: 0,
+            wholesale_price: 0,
+            wholesale_min_qty: 0,
             notices: []
         });
+        setErrors({});
     }
 
     const handleSubmit = async(e) => {
         e.preventDefault();
+
+        if (formData.wholesale_price > 0 && Number(formData.wholesale_price) > Number(formData.unit_price)) {
+            setErrors({
+                ...errors,
+                wholesale_price: ["Le prix de gros doit être inférieur au prix normal."]
+            });
+            return;
+        }
+        
         setLoadSubmit(true);
         const data = {
             supplier_id: id,
             name: formData.name?.value || "",
-            unit_price: formData.unit_price,
+            unit_price: Number(formData.unit_price) || 0,
+            wholesale_price: Number(formData.wholesale_price) || 0,
+            wholesale_min_qty: Number(formData.wholesale_min_qty) || 0,
             description: formData.description,
             notices: formData.notices,
             project_id: projectId
         }
+        
         supplierService.addSupplierProduct(data)
         .then(result => {
             loadData();
             initValue();
             handleClose();
         })
-        .catch(error => setErrors(error.response.data.errors))
+        .catch(error => {
+            console.error('Erreur lors de l\'ajout:', error);
+            setErrors(error.response?.data?.errors || {});
+        })
         .finally(() => setLoadSubmit(false));
     }
 
@@ -193,6 +225,50 @@ const AddSupplierProductModal = ({loadData, id}) => {
                                     {showError('unit_price')}
                                 </Form.Control.Feedback>
                             </InputGroup>
+                        </Form.Group>
+
+                        <Form.Group controlId="WholesalePriceForm" className="mb-2">
+                            <Form.Label>
+                                <span> <i className="bi bi-box-seam"></i> </span>
+                                Prix de gros
+                            </Form.Label>
+                            <InputGroup>
+                                <Form.Control
+                                    type="number"
+                                    name="wholesale_price"
+                                    placeholder="Prix de gros"
+                                    value={formData.wholesale_price}
+                                    onChange={handleInputChange}
+                                    min={0}
+                                    max={formData.unit_price} 
+                                    step={2}
+                                    isInvalid={!!errors.wholesale_price}
+                                />
+                                <InputGroup.Text>Ar</InputGroup.Text>
+                                <Form.Control.Feedback type="invalid">
+                                    {errors.wholesale_price}
+                                </Form.Control.Feedback>
+                            </InputGroup>
+                        </Form.Group>
+
+                        <Form.Group controlId="WholesaleMinQtyForm" className="mb-2">
+                            <Form.Label>
+                                <span> <i className="bi bi-list-ol"></i> </span>
+                                Quantité min (gros)
+                            </Form.Label>
+                            <Form.Control
+                                type="number"
+                                name="wholesale_min_qty"
+                                placeholder="Quantité minimale"
+                                value={formData.wholesale_min_qty}
+                                onChange={handleInputChange}
+                                min={0}
+                                step={1}
+                                isInvalid={!!showError('wholesale_min_qty')}
+                            />
+                            <Form.Control.Feedback type="invalid">
+                                {showError('wholesale_min_qty')}
+                            </Form.Control.Feedback>
                         </Form.Group>
 
                         <Form.Group controlId="NoticeForm" className="mb-3 form-notices">
