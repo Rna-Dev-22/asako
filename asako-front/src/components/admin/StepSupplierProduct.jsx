@@ -123,10 +123,10 @@ const StepSupplierProduct = ({supplierProductsData, setSupplierProductsData, err
 
     const showError = (field) => {
         if (errors[field] && errors[field].length > 0) {
-          return errors[field][0]; 
+            return errors[field][0]; 
         }
         if (localErrors[field]) {
-        return localErrors[field];
+            return localErrors[field];
         }
         if (errors[field]) {
             return errors[field][0];
