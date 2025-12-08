@@ -115,6 +115,8 @@ const SupplierDetailPage = () => {
                                     <tr>
                                         <th>Produit</th>
                                         <th className="unit_price">Prix (Ar)</th>
+                                        <th>Prix Gros (Ar)</th>
+                                        <th>Qté Min</th>
                                         <th>Description</th>
                                         <th>Avis</th>
                                         <th>Action</th>
@@ -122,45 +124,53 @@ const SupplierDetailPage = () => {
                                 </thead>
                                 <tbody>
                                     {supplier.products.map((product, index) =>
-                                        <tr key={product.id}>
+                                        <tr key={`${product.id}-${index}`}>
+                                            {productShowed === product.id ? 
+                                                <>
+                                                    <td colSpan={6} onClick={() => showProduct(product.id)} className="global_information">
+                                                        <p><strong>Produit:</strong> {product.name}</p>
 
-                                        {productShowed === product.id ? 
-                                            <>
-                                                <td colSpan={4} onClick={()=>showProduct(product.id)} className="global_information">
-                                                    <p><strong>Produit: </strong>{product.name}</p>
-                                                    <p>
-                                                        <strong>Description: </strong>
-                                                        <div
-                                                            dangerouslySetInnerHTML={{__html: product.description}}
-                                                        />
-                                                    </p>
-                                                    <p><strong>Prix: </strong>{product.unit_price.toLocaleString()}</p>
-                                                    <p><strong>Avis:</strong></p>
-                                                    <ul>
-                                                        {product.notices.map((notice, index) => <li key={index}>{notice}</li>)}
-                                                    </ul>
-                                                </td>
-                                                <td className="action">
-                                                    <div className="asako-btn-group">
-                                                        <UpdateSupplierProductModal
-                                                        oldData={product}
-                                                        supplier_id={supplier.id}
-                                                        loadData={loadData}
-                                                        update={handleUpdateProduct}
-                                                        productIndex={index}
-                                                        />
-                                                        <DeleteSupplierProductModal
-                                                        product={product}
-                                                        supplier={supplier}
-                                                        loadData={loadData}
-                                                        />
-                                                    </div>
-                                                </td>
-                                            </>
+                                                        <p>
+                                                            <strong>Description:</strong>
+                                                            <div dangerouslySetInnerHTML={{ __html: product.description }} />
+                                                        </p>
+
+                                                        <p><strong>Prix:</strong> {product.unit_price?.toLocaleString() ?? "—"}</p>
+
+                                                        <p><strong>Prix de gros:</strong> {product.wholesale_price?.toLocaleString() ?? "—"}</p>
+
+                                                        <p><strong>Qté min pour gros:</strong> {product.wholesale_min_qty ?? "—"}</p>
+
+                                                        <p><strong>Avis :</strong></p>
+                                                        <ul>
+                                                            {product.notices.map((notice, idx) => (
+                                                                <li key={idx}>{notice}</li>
+                                                            ))}
+                                                        </ul>
+                                                    </td>
+                                                    <td className="action">
+                                                        <div className="asako-btn-group">
+                                                            <UpdateSupplierProductModal
+                                                            oldData={product}
+                                                            supplier_id={supplier.id}
+                                                            loadData={loadData}
+                                                            update={handleUpdateProduct}
+                                                            productIndex={index}
+                                                            />
+                                                            <DeleteSupplierProductModal
+                                                            product={product}
+                                                            supplier={supplier}
+                                                            loadData={loadData}
+                                                            />
+                                                        </div>
+                                                    </td>
+                                                </>
                                             : 
                                             <>
                                                 <td onClick={()=>showProduct(product.id)} className="name">{product.name}</td>
                                                 <td onClick={()=>showProduct(product.id)} className="unit_price">{product.unit_price.toLocaleString()}</td>
+                                                <td onClick={() => showProduct(product.id)}>{product.wholesale_price?.toLocaleString() ?? "—"} </td>
+                                                <td onClick={() => showProduct(product.id)}>  {product.wholesale_min_qty ?? "—"} </td>
                                                 <td onClick={()=>showProduct(product.id)} className="description">
                                                     <div
                                                         dangerouslySetInnerHTML={{__html: product.description}}
