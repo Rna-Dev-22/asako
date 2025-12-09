@@ -15,6 +15,8 @@ class InvoiceResource extends JsonResource
             'reference' => $this->reference,
             'date' => $this->date ? $this->date->format('Y-m-d') : null,
             'client_name' => $this->client_name,
+            'client_phone' => $this->client_phone,
+            'client_id'   => $this->client_id,
             'total_amount' => (float) $this->total_amount,
             'paid_amount' => (float) $this->paid_amount,
             'remaining_amount' => (float) $this->remaining_amount,
