@@ -108,7 +108,14 @@ const InvoiceDetailPage = () => {
                 <h5 className="section-title">Informations Client & Projet</h5>
                 <Row>
                   <Col sm={6}>
-                    <p><strong>Client :</strong> {invoice.client_name || "Non renseigné"}</p>
+                   <p>
+                      <strong>Client :</strong> {invoice.client_name || "Non renseigné"}
+                   </p>
+                      {invoice.client_phone && (
+                        <p className="text-muted">
+                          <i className="bi bi-telephone-fill me-1"></i> {invoice.client_phone}
+                        </p>
+                      )}
                   </Col>
                   <Col sm={6}>
                     <p><strong>Société :</strong> {invoice.project_name}</p>

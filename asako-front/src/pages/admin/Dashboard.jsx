@@ -5,6 +5,7 @@ import dashboardService from "services/dashboardService";
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import "../../assets/css/admin/dashboard.scss";
+import orderService from "services/orderService";
 
 const Dashboard = () => {
   const {projectId} = useParams();
@@ -21,19 +22,25 @@ const Dashboard = () => {
     setProjectId(projectId);
     Promise.all([
       dashboardService.getValideYear(projectId),
-      dashboardService.getNbOrderInProject(projectId),
+      orderService.getFilteredTaskCardOrders(projectId, { page: 1, per_page: 9999 }),
+      orderService.getFilteredOrderByProject(projectId),
       dashboardService.getNbMemberInProject(projectId)
     ])
-    .then(([yearsResult, ordersResult, membersResult]) => {
-      setYears(yearsResult);
+    .then(([yearsResult, taskOrdersResult, customOrdersResult, membersResult]) => {
+      setYears(yearsResult);  
+      // Compter toutes les commandes (task + custom)
+      const taskOrdersCount = taskOrdersResult?.data?.length || 0;
+      const customOrdersCount = customOrdersResult?.data?.length || 0;
+      const totalOrders = taskOrdersCount + customOrdersCount;
+    
       setOverview(prev => ({
         ...prev,
-        orders: ordersResult,
+        orders: totalOrders,
         members: membersResult
       }));
     })
     .catch(error => console.log(error));
-  }, []);
+  }, [projectId]);
   
   useEffect(() => {
     dashboardService.getProfitsGraphe(projectId, selectedYear)
