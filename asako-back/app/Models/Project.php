@@ -20,6 +20,7 @@ class Project extends Model
         'catalogue_name',      
         'remuneration_type_id', 'deleted_at',
         'nif', 'stat', 'rcs', 'adress','phone_number', 'email',
+        'allowed_cash_movement_profiles'
     ];
 
     protected $casts = [
@@ -29,6 +30,7 @@ class Project extends Model
         'an_bolean_catalogue' => 'integer',
         'client_id' => 'integer',
         'show_oos'  => 'integer',
+         'allowed_cash_movement_profiles' => 'array',
     ];
 
     protected $hidden = [
