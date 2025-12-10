@@ -114,8 +114,7 @@ const CashMovement = () => {
             });
     }, [projectId, filters, page]);
 
-    // Chargement initial des options - UNE SEULE FOIS
-    useEffect(() => {
+    const loadOptions = useCallback(() => {
         cashingService.getCashMovementsOptionsByProject(projectId)
             .then(result => {
                 setOptions({
@@ -135,10 +134,13 @@ const CashMovement = () => {
                     }))
                 });
             })
-            .catch(error => console.error(error));
+            .catch(error => console.error('Error loading options:', error));
     }, [projectId]);
 
-    // Chargement initial des produits - UNE SEULE FOIS
+    useEffect(() => {
+        loadOptions();
+    }, [loadOptions, projectId]);
+
     useEffect(() => {
         cashingService.getAllDesignation(projectId)
             .then(result => {
