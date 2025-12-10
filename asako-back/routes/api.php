@@ -38,6 +38,7 @@ use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\FacebookPageController;
 use App\Http\Controllers\ProductItemPictureController;
+use App\Http\Controllers\ProjectSettingsController;
 use App\Http\Controllers\PromotionController;
 
 /*
