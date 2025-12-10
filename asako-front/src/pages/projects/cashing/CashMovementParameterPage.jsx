@@ -1,12 +1,15 @@
-import React from "react";
-import { Button, Card, Col, Row } from 'react-bootstrap';
+import React, { useState } from "react";
+import { Button, Card, Nav, Tab } from 'react-bootstrap';
 import CashRegisterCRUD from "components/projects/cashing/CashRegisterCRUD.jsx";
 import CashMovementTypeCRUD from "components/projects/cashing/CashMovementTypeCRUD.jsx";
+import AllowedProfilesSettings from "components/projects/cashing/AllowedProfilesSettings.jsx";
 import { Link } from "react-router-dom/cjs/react-router-dom.min";
 import "../../../assets/css/projects/cashing/cash-movement-parameter-page.scss";
 import "bootstrap-icons/font/bootstrap-icons.css";
 
 const CashMovementParameterPage = () => {
+
+    const [activeTab, setActiveTab] = useState('registers');
     return (
         <>
             <div className="row page-title-header">
@@ -22,22 +25,46 @@ const CashMovementParameterPage = () => {
                     Mouvement de caisse
                 </Button>
             </Link>
-            <Row className="cash-movement-parameter">
-                <Col xs={12} md={6} className="mb-4 mb-md-0">
-                    <Card className="card">
-                        <Card.Body className="body">
-                            <CashRegisterCRUD />
-                        </Card.Body>
-                    </Card>
-                </Col>
-                <Col xs={12} md={6}>
-                    <Card className="card">
-                        <Card.Body className="body">
-                            <CashMovementTypeCRUD />
-                        </Card.Body>
-                    </Card>
-                </Col>
-            </Row>
+
+            <Card className="card">
+                <Card.Body className="body">
+                    <Tab.Container activeKey={activeTab} onSelect={(k) => setActiveTab(k)}>
+                        <Nav variant="tabs" className="mb-4">
+                            <Nav.Item>
+                                <Nav.Link eventKey="registers">
+                                    <i className="bi bi-cash-stack me-2"></i>
+                                    Caisses
+                                </Nav.Link>
+                            </Nav.Item>
+                            <Nav.Item>
+                                <Nav.Link eventKey="types">
+                                    <i className="bi bi-tags me-2"></i>
+                                    Types de mouvement
+                                </Nav.Link>
+                            </Nav.Item>
+                            <Nav.Item>
+                                <Nav.Link eventKey="profiles">
+                                    <i className="bi bi-people me-2"></i>
+                                    Profils autorisés
+                                </Nav.Link>
+                            </Nav.Item>
+                        </Nav>
+
+                        <Tab.Content>
+                            <Tab.Pane eventKey="registers">
+                                <CashRegisterCRUD />
+                            </Tab.Pane>
+                            <Tab.Pane eventKey="types">
+                                <CashMovementTypeCRUD />
+                            </Tab.Pane>
+
+                            <Tab.Pane eventKey="profiles">
+                                <AllowedProfilesSettings/>
+                            </Tab.Pane>
+                        </Tab.Content>
+                    </Tab.Container>
+                </Card.Body>
+            </Card>
         </>
     );
 
