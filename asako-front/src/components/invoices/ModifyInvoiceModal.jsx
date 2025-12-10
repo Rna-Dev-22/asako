@@ -5,22 +5,25 @@ import notifyService from "services/notifyService";
 import FormRequired from "components/FormRequired";
 import { formatMGA } from "utils/NumberFormatter";
 import SelectProductModal from "components/invoices/SelectProductModal";
+import SelectClientModal from "components/invoices/SelectClientModal";
+import clientsService from "services/clientsService";
+
 
 const stripHtmlTags = (str) => {
   if (!str) return "";
   return str.toString().replace(/<[^>]*>/g, "").trim();
 };
 
-
 const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }) => {
   const [formData, setFormData] = useState({
     date: "",
     client_name: "",
+    client_phone: "",
     paid_amount: "",
     notes: "",
     signatory_name: "",
     signatory_position: "",
-    items: [{ designation: "", unit_price: "", quantity: 1, total: 0 }],
+    items: [{ designation: "", unit_price: "", quantity: 1, total: 0, product_id: null, isFromProduct: false }],
   });
 
   const [loading, setLoading] = useState(false);
@@ -30,16 +33,60 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
   const [showProductModal, setShowProductModal] = useState(false);
   const [currentItemIndex, setCurrentItemIndex] = useState(null);
 
+  // États pour la sélection de client
+  const [showClientModal, setShowClientModal] = useState(false);
+  const [selectedClient, setSelectedClient] = useState(null);
+  const [clientSuggestions, setClientSuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [allClients, setAllClients] = useState([]);
+
+  // Charger tous les clients au montage
+  useEffect(() => {
+    if (show && projectId) {
+      clientsService
+        .getClientsByProjectId(projectId)
+        .then((result) => {
+          const data = Array.isArray(result) ? result : (result?.data || []);
+          setAllClients(data);
+        })
+        .catch((err) => console.error("Erreur chargement clients:", err));
+    }
+  }, [show, projectId]);
+
+  // Suggestions de clients lors de la saisie
+  useEffect(() => {
+    if (selectedClient) {
+      setShowSuggestions(false);
+      return;
+    }
+
+    if (formData.client_name.trim().length > 0) {
+      const query = formData.client_name.toLowerCase();
+      const suggestions = allClients.filter((client) => {
+        const fullName = `${client.nom || ""} ${client.prenom || ""}`.toLowerCase();
+        return (
+          fullName.includes(query) ||
+          (client.email && client.email.toLowerCase().includes(query)) ||
+          (client.telephone && client.telephone.includes(query))
+        );
+      });
+      setClientSuggestions(suggestions.slice(0, 5));
+      setShowSuggestions(suggestions.length > 0);
+    } else {
+      setClientSuggestions([]);
+      setShowSuggestions(false);
+    }
+  }, [formData.client_name, allClients, selectedClient]);
+
   const openProductModal = (idx) => {
     setCurrentItemIndex(idx);
     setShowProductModal(true);
   };
+
   const handleSelectProduct = (product) => {
     if (currentItemIndex !== null) {
       const newItems = [...formData.items];
-
       const cleanDesignation = stripHtmlTags(product.designation || product.name || "");
-
       const unitPrice = product.prix_vente ?? product.unit_price ?? product.price ?? 0;
 
       newItems[currentItemIndex] = {
@@ -55,6 +102,7 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
       setCurrentItemIndex(null);
     }
   };
+
   const resetItem = (idx) => {
     const newItems = [...formData.items];
     newItems[idx] = {
@@ -68,6 +116,37 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
     setFormData({ ...formData, items: newItems });
   };
 
+  const handleSelectClientFromModal = (clientData) => {
+    setSelectedClient(clientData.client);
+    setFormData({ 
+      ...formData, 
+      client_name: clientData.name,
+      client_phone: clientData.client.telephone || ""
+    });
+    setShowSuggestions(false);
+  };
+
+  const handleSelectSuggestion = (client) => {
+    const fullName = `${client.nom || ""} ${client.prenom || ""}`.trim();
+    setSelectedClient(client);
+    setFormData({ 
+      ...formData, 
+      client_name: fullName,
+      client_phone: client.telephone || ""
+    });
+    setShowSuggestions(false);
+  };
+
+  const handleClearClient = () => {
+    setSelectedClient(null);
+    setFormData({ ...formData, client_name: "", client_phone: "" });
+    setShowSuggestions(false);
+  };
+
+  const openClientModal = () => {
+    setShowClientModal(true);
+  };
+
   useEffect(() => {
     if (invoice && show) {
       let formattedDate = "";
@@ -77,10 +156,16 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
           formattedDate = dateObj.toISOString().split("T")[0];
         }
       }
+      const matchingClient = invoice.client_id 
+        ? allClients.find(c => c.id === invoice.client_id)
+        : null;
+
+      setSelectedClient(matchingClient || null);
 
       setFormData({
         date: formattedDate,
         client_name: invoice.client_name || "",
+        client_phone: invoice.client_phone || (matchingClient?.telephone || ""),
         paid_amount: (invoice.paid_amount || 0).toString(),
         notes: invoice.notes || "",
         signatory_name: invoice.signatory_name || "",
@@ -106,7 +191,7 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
       setError("");
       setValidated(false);
     }
-  }, [invoice, show]);
+  }, [invoice, show, allClients]);
 
   const handleItemChange = (idx, field, value) => {
     const newItems = [...formData.items];
@@ -117,6 +202,11 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
       const price = parseFloat(newItems[idx].unit_price) || 0;
       newItems[idx].total = quantity * price;
     }
+
+    if (field === "designation") {
+      newItems[idx].isFromProduct = false;
+      newItems[idx].product_id = null;
+    }
     
     setFormData({ ...formData, items: newItems });
   };
@@ -124,7 +214,7 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
   const addItem = () => {
     setFormData({
       ...formData,
-      items: [...formData.items, { designation: "", unit_price: "", quantity: 1, total: 0 }],
+      items: [...formData.items, { designation: "", unit_price: "", quantity: 1, total: 0, product_id: null, isFromProduct: false }],
     });
   };
 
@@ -162,17 +252,22 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
     setClientInvalid(false);
   };
 
-
   const handleModalClose = () => {
     setFormData({
       date: "",
       client_name: "",
+      client_phone: "",
       paid_amount: "",
       notes: "",
-      items: [{ designation: "", unit_price: "", quantity: 1, total: 0 }],
+      signatory_name: "",
+      signatory_position: "",
+      items: [{ designation: "", unit_price: "", quantity: 1, total: 0, product_id: null, isFromProduct: false }],
     });
     setError("");
     setValidated(false);
+    setSelectedClient(null);
+    setClientSuggestions([]);
+    setShowSuggestions(false);
     handleClose();
   };
 
@@ -181,12 +276,6 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
     setError("");
     setValidated(true);
 
-    if (!formData.date || formData.items.some(i => !i.designation || i.unit_price === "" || i.quantity === "" || parseFloat(i.unit_price) < 0 || parseInt(i.quantity) <= 0)) {
-      setError("Remplis tous les champs obligatoires (désignation, PU ≥ 0 et quantité > 0)");
-      notifyService.error("Remplis tous les champs correctement.");
-      return;
-    }
-
     if (!formData.client_name || formData.client_name.trim() === "") {
       setError("Le nom du client est obligatoire.");
       setClientInvalid(true);
@@ -194,6 +283,12 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
       return;
     } else {
       setClientInvalid(false);
+    }
+
+    if (!formData.date || formData.items.some(i => !i.designation || i.unit_price === "" || i.quantity === "" || parseFloat(i.unit_price) < 0 || parseInt(i.quantity) <= 0)) {
+      setError("Remplis tous les champs obligatoires (désignation, PU ≥ 0 et quantité > 0)");
+      notifyService.error("Remplis tous les champs correctement.");
+      return;
     }
 
     if (totalAmount <= 0) {
@@ -214,6 +309,8 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
       const payload = {
         date: formData.date,
         client_name: formData.client_name || null,
+        client_id: selectedClient?.id || null,
+        client_phone: formData.client_phone || null,
         paid_amount: formData.paid_amount ? parseFloat(formData.paid_amount) : 0,
         notes: formData.notes || null,
         signatory_name: formData.signatory_name || null,
@@ -245,28 +342,25 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
   return (
     <>
     <Modal 
-      show={show && !showProductModal} 
+      show={show && !showProductModal && !showClientModal} 
       onHide={handleModalClose} 
       size="xl" 
       centered 
       dialogClassName="asako__modal invoice-modal"
     >
-      {/* En-tête de la Modale */}
       <Modal.Header className="header">
         <Modal.Title as="h4">
-          <i className=" me-2"></i>
           Modifier la facture #{invoice?.reference}
         </Modal.Title>
-        <i className="bi bi-x-lg close-icon" onClick={handleModalClose}></i>
+        <i className="bi bi-x-lg" onClick={handleModalClose}></i>
       </Modal.Header>
 
-      {/* Corps de la Modale */}
       <Modal.Body className="form p-4">
         {error && <div className="alert alert-danger">{error}</div>}
         
         <Form noValidate validated={validated} onSubmit={handleSubmit}>
           
-          {/* Infos générales */}
+          {/* Ligne 1 : Date et Nom du client */}
           <Row className="mb-4 gy-4">
             <Col md={6}>
               <Form.Group>
@@ -283,24 +377,106 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
               </Form.Group>
             </Col>
             <Col md={6}>
-              <Form.Group>
+              <Form.Group className="position-relative">
                 <Form.Label>
                   <i className="bi bi-person-fill me-2"></i>Nom du client <FormRequired />
                 </Form.Label>
-                <Form.Control
-                  type="text"
-                  name="client_name"
-                  value={formData.client_name}
-                  onChange={e => setFormData({ ...formData, client_name: e.target.value })}
-                  placeholder="Nom du client"
-                  required
-                  className={clientInvalid ? "is-invalid" : ""}
-                  onInvalid={handleClientInvalid}
-                  onInput={handleClientInput}
-                />
+                <InputGroup>
+                  <Form.Control
+                    type="text"
+                    name="client_name"
+                    value={formData.client_name}
+                    onChange={(e) => setFormData({ ...formData, client_name: e.target.value })}
+                    placeholder="Nom du client"
+                    required
+                    disabled={!!selectedClient}
+                    className={selectedClient ? "client-input-disabled" : "client-input-enabled"}
+                  />
+
+                  {!formData.client_name && !selectedClient && (
+                    <Button
+                      variant="outline-primary"
+                      onClick={openClientModal}
+                      title="Choisir un client dans la base"
+                    >
+                      <i className="bi bi-person-plus-fill"></i>
+                    </Button>
+                  )}
+
+                  {(formData.client_name || selectedClient) && (
+                    <Button
+                      variant="outline-secondary"
+                      onClick={handleClearClient}
+                      title="Effacer"
+                    >
+                      <i className="bi bi-x"></i>
+                    </Button>
+                  )}
+                </InputGroup>
+
+                {showSuggestions && !selectedClient && (
+                  <div className="client-suggestions-container">
+                    {clientSuggestions.map(client => (
+                      <div
+                        key={client.id}
+                        onClick={() => handleSelectSuggestion(client)}
+                        className="client-suggestion-item"
+                      >
+                        <div className="fw-bold">{`${client.nom || ""} ${client.prenom || ""}`.trim()}</div>
+                        <small className="text-muted">{client.email || client.telephone || ""}</small>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </Form.Group>
             </Col>
           </Row>
+
+          {/* Ligne 2 : Notes et Téléphone */}
+          <Row className="mb-4 gy-4">
+            <Col md={6}>
+              <Form.Group>
+                <Form.Label>
+                  <i className="bi bi-chat-left-text me-2"></i>Notes / Commentaires
+                </Form.Label>
+                <Form.Control
+                  as="textarea"
+                  name="notes"
+                  value={formData.notes}
+                  onChange={e => setFormData({ ...formData, notes: e.target.value })}
+                  placeholder="Remarques..."
+                />
+              </Form.Group>
+            </Col>
+            <Col md={6}>
+              <Form.Group>
+                <Form.Label>
+                  <i className="bi bi-telephone-fill me-2"></i>Numéro du client
+                </Form.Label>
+                <Form.Control
+                  type="text"
+                  name="client_phone"
+                  value={formData.client_phone}
+                  placeholder="Rempli automatiquement"
+                  disabled
+                  className="client-phone-disabled"
+                />
+                {formData.client_phone && (
+                  <small className="text-muted d-block mt-1">
+                    <i className="bi bi-info-circle me-1"></i>
+                    Numéro du client sélectionné
+                  </small>
+                )}
+                {!formData.client_phone && selectedClient && (
+                  <small className="text-warning d-block mt-1">
+                    <i className="bi bi-exclamation-triangle me-1"></i>
+                    Aucun numéro enregistré pour ce client
+                  </small>
+                )}
+              </Form.Group>
+            </Col>
+          </Row>
+          {/* Ligne 3 : Nom et Poste du signataire */}
           <Row className="mb-4 gy-4">
             <Col md={6}>
               <Form.Group>
@@ -327,24 +503,6 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
                   value={formData.signatory_position}
                   onChange={e => setFormData({ ...formData, signatory_position: e.target.value })}
                   placeholder="Ex : Directeur Administratif"
-                />
-              </Form.Group>
-            </Col>
-          </Row>
-
-          <Row className="mb-4">
-            <Col md={6}>
-              <Form.Group>
-                <Form.Label>
-                  <i className="bi bi-chat-left-text me-2"></i>Notes / Commentaires
-                </Form.Label>
-                <Form.Control
-                  as="textarea"
-                  rows={3}
-                  name="notes"
-                  value={formData.notes}
-                  onChange={e => setFormData({ ...formData, notes: e.target.value })}
-                  placeholder="Remarques..."
                 />
               </Form.Group>
             </Col>
@@ -497,15 +655,21 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
         </Form>
       </Modal.Body>
     </Modal>
-      <SelectProductModal
-        show={showProductModal}
-        onHide={() => {
-          setShowProductModal(false);
-          setCurrentItemIndex(null);
-        }}
-        projectId={projectId}
-        onSelectProduct={handleSelectProduct}
-      />
+    <SelectProductModal
+      show={showProductModal}
+      onHide={() => {
+        setShowProductModal(false);
+        setCurrentItemIndex(null);
+      }}
+      projectId={projectId}
+      onSelectProduct={handleSelectProduct}
+    />
+    <SelectClientModal
+      show={showClientModal}
+      onHide={() => setShowClientModal(false)}
+      projectId={projectId}
+      onSelectClient={handleSelectClientFromModal}
+    />
     </>
   );
 };

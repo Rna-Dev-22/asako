@@ -63,14 +63,16 @@
                     <p>Antananarivo,</p>
                     <p>Le {{ \Carbon\Carbon::parse($invoice->date)->locale('fr')->isoFormat('DD MMMM YYYY') }}</p>
                 </div>
-                <div class="client-ref-box">
-                    <p>{{ $invoice->client_name ?? 'Nom du client' }}</p>
-                    @if($invoice->client && $invoice->client->telephone)
-                    <p>{{ $invoice->client->telephone }}</p>
-                    @else
-                    <p>03X XX XXX XX</p>
-                    @endif
-                </div>
+               <div class="client-ref-box">
+                <p class="fw-bold mb-1">{{ $invoice->client_name }}</p>
+                    <p class="small text-muted">
+                        @if($invoice->client_phone)
+                            {{ $invoice->client_phone }}
+                        @else
+                            Numéro non renseigné
+                        @endif
+                    </p>
+               </div>
             </td>
         </tr>
     </table>
