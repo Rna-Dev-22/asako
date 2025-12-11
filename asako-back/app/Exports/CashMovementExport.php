@@ -35,18 +35,14 @@ class CashMovementExport implements FromCollection, WithHeadings, WithMapping, W
 
     /**
      * Récupère les données à exporter
-     * Utilise le service existant getFilteredCashMovementByProject
      */
     public function collection()
     {
-        // Récupérer les mouvements paginés
-        $paginatedMovements = $this->cashMovementService->getFilteredCashMovementByProject(
+        // Récupérer TOUS les mouvements filtrés (sans pagination)
+        return $this->cashMovementService->getAllFilteredCashMovementByProject(
             $this->filters, 
             $this->projectId
         );
-        
-        // Retourner la collection (Laravel Excel gère automatiquement la pagination)
-        return collect($paginatedMovements->items());
     }
 
     /**
@@ -93,20 +89,33 @@ class CashMovementExport implements FromCollection, WithHeadings, WithMapping, W
      */
     public function styles(Worksheet $sheet)
     {
-        return [
-            1 => [
-                'font' => ['bold' => true, 'size' => 12],
-                'fill' => [
-                    'fillType' => Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => 'E2E8F0']
-                ],
-                'borders' => [
-                    'allBorders' => [
-                        'borderStyle' => Border::BORDER_THIN
-                    ]
+        // Style des en-têtes
+        $sheet->getStyle('A1:J1')->applyFromArray([
+            'font' => ['bold' => true, 'size' => 12],
+            'fill' => [
+                'fillType' => Fill::FILL_SOLID,
+                'startColor' => ['rgb' => 'E2E8F0']
+            ],
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN
                 ]
+            ],
+            'alignment' => [
+                'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
             ]
-        ];
+        ]);
+
+        // Centrer les colonnes numériques (Quantité, Prix, Entrée, Sortie)
+        $lastRow = $sheet->getHighestRow();
+        $sheet->getStyle('G2:J' . $lastRow)->applyFromArray([
+            'alignment' => [
+                'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT,
+            ]
+        ]);
+
+        return [];
     }
 
     /**
@@ -125,11 +134,11 @@ class CashMovementExport implements FromCollection, WithHeadings, WithMapping, W
         return [
             'A' => 15,  // Date
             'B' => 25,  // Responsable
-            'C' => 15,  // Caisse
-            'D' => 15,  // Type
+            'C' => 20,  // Caisse
+            'D' => 25,  // Type
             'E' => 30,  // Produit
-            'F' => 15,  // Fournisseur
-            'G' => 15,   // Quantité
+            'F' => 20,  // Fournisseur
+            'G' => 10,  // Quantité
             'H' => 15,  // Prix Unitaire
             'I' => 15,  // Entrée Total
             'J' => 15,  // Sortie Total

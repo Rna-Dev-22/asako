@@ -9,6 +9,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\CashMovementExport;
 use App\Exports\CashRegisterExport;
+use Illuminate\Support\Facades\Log;
 
 class CashMovementExportController extends Controller
 {
@@ -28,6 +29,7 @@ class CashMovementExportController extends Controller
      */
     public function exportMovementsPdf(Request $request, $projectId)
     {
+
         // Récupérer les filtres depuis la requête
         $filters = $request->only([
             'start_date', 
@@ -39,29 +41,43 @@ class CashMovementExportController extends Controller
             'product'
         ]);
         
-        // Récupérer les mouvements filtrés (paginated)
-        $movementsPaginated = $this->cashMovementService->getFilteredCashMovementByProject($filters, $projectId);
-        
-        // Récupérer les données du dashboard (total inflow, outflow, profit)
-        $dashboardData = $this->cashRegisterService->getProjectTotalFlowById($projectId);
-        
-        $dashboard = [
-            'total_inflow' => $dashboardData->total_inflow ?? 0,
-            'total_outflow' => $dashboardData->total_outflow ?? 0,
-            'total_profit' => $dashboardData->total_profit ?? 0,
-        ];
-        
-        // Générer le PDF avec la vue Blade
-        $pdf = Pdf::loadView('exports.cash-movements-pdf', [
-            'movements' => $movementsPaginated->items(), // Récupérer les items de la pagination
-            'dashboard' => $dashboard,
-            'projectId' => $projectId,
-            'filters' => $filters
-        ]);
-        
-        return $pdf->download('mouvements-caisse-' . date('Y-m-d') . '.pdf');
-    }
+        $filters = array_filter($filters, function ($value, $key) {
+            return $value !== null && $value !== '';
+        }, ARRAY_FILTER_USE_BOTH);
 
+        try {
+            // 2. Récupérer TOUS les mouvements filtrés (sans pagination)
+            $movements = $this->cashMovementService->getAllFilteredCashMovementByProject($filters, $projectId);
+            
+            // 3. Récupérer les données du dashboard
+            $dashboardData = $this->cashRegisterService->getProjectTotalFlowById($projectId);
+            
+            $dashboard = [
+                'total_inflow' => $dashboardData->total_inflow ?? 0,
+                'total_outflow' => $dashboardData->total_outflow ?? 0,
+                'total_profit' => $dashboardData->total_profit ?? 0,
+            ];
+            
+            // 4. Générer le PDF avec la vue Blade
+            $pdf = Pdf::loadView('exports.cash-movements-pdf', [
+                'movements' => $movements,
+                'dashboard' => $dashboard,
+                'projectId' => $projectId,
+                'filters' => $filters
+            ]);
+            
+            // 5. Configuration et téléchargement
+            $pdf->setPaper('a4', 'landscape'); 
+              
+            return $pdf->download('mouvements-caisse-' . date('Y-m-d') . '.pdf');
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'error' => 'Une erreur interne du serveur est survenue lors de la préparation de l\'export.',
+                'exception' => $e->getMessage()
+            ], 500);
+        }
+    }
     /**
      * Export des mouvements de caisse en Excel
      */

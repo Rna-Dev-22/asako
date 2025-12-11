@@ -208,4 +208,14 @@ class CashMovementService
         ];
         return $data;
     }
+    /**
+     * Récupère tous les mouvements filtrés (sans pagination) pour l'export
+     * @param array $filter
+     * @param int $projectId
+     * @return Collection
+     */
+    public function getAllFilteredCashMovementByProject(array $filter, int $projectId): Collection
+    {
+        return $this->cashMovementRepository->findAllFilteredByProject($filter, $projectId);
+    }
 }
