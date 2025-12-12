@@ -156,16 +156,16 @@
     .body {
 
         .cash-movement__scrollbar-top {
-            overflow-x: scroll;
+            overflow-x: auto;
             overflow-y: hidden;
+            min-height: 17px;
+            margin-bottom: 8px;
             width: 100%;
-        }
 
-        .cash-movement__scrollbar-top::before {
-            content: "";
-            display: block;
-            min-width: 1550px;
-            height: 1px;
+            .filler {
+                height: 1px;
+                background: transparent;
+            }
         }
 
         .cash-movement__table-wrapper {
