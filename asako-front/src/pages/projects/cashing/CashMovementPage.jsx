@@ -236,25 +236,85 @@ const CashMovement = () => {
         }
     }, []);
 
-    useEffect(() => {
+    // Fonction pour mettre à jour les dimensions du scrollbar
+    const updateScrollbarDimensions = useCallback(() => {
         const topDiv = topScrollRef.current;
-        const tableElement = wrapperRef.current?.querySelector('.cash-movement__table');
+        const wrapperDiv = wrapperRef.current;
+        const tableElement = wrapperDiv?.querySelector('.cash-movement__table');
 
-        if (topDiv && tableElement) {
-            const tableWidth = tableElement.scrollWidth;
-
-            topDiv.style.width = wrapperRef.current.clientWidth + 'px';
-            topDiv.scrollWidth = tableWidth;
-
-            const filler = topDiv.querySelector('.filler') || document.createElement('div');
-            filler.className = 'filler';
-            filler.style.width = tableWidth + 'px';
-            filler.style.height = '1px';
-            if (!topDiv.contains(filler)) {
-                topDiv.appendChild(filler);
-            }
+        if (!topDiv || !wrapperDiv || !tableElement) {
+            return;
         }
-    }, [cashMovements.length]);
+
+        // Obtenir les dimensions
+        const wrapperWidth = wrapperDiv.clientWidth;
+        const tableWidth = tableElement.scrollWidth;
+
+        // Appliquer la largeur au conteneur scrollbar
+        topDiv.style.width = `${wrapperWidth}px`;
+        topDiv.style.overflowX = 'auto';
+        topDiv.style.overflowY = 'hidden';
+        topDiv.style.height = '17px';
+
+        // Créer ou récupérer le filler
+        let filler = topDiv.querySelector('.filler');
+
+        if (!filler) {
+            filler = document.createElement('div');
+            filler.className = 'filler';
+            filler.style.pointerEvents = 'none';
+            topDiv.appendChild(filler);
+        }
+
+        // Appliquer les dimensions au filler
+        filler.style.width = `${tableWidth}px`;
+        filler.style.height = '17px';
+        filler.style.background = 'transparent';
+    }, []);
+
+    // Mettre à jour quand les données changent
+    useEffect(() => {
+        // Délai pour s'assurer que le DOM est rendu
+        const timeoutId = setTimeout(() => {
+            updateScrollbarDimensions();
+        }, 100);
+
+        return () => clearTimeout(timeoutId);
+    }, [cashMovements, updateScrollbarDimensions]);
+
+    // Mettre à jour au redimensionnement
+    useEffect(() => {
+        const handleResize = () => {
+            updateScrollbarDimensions();
+        };
+
+        window.addEventListener('resize', handleResize);
+
+        // Mise à jour initiale
+        const timeoutId = setTimeout(updateScrollbarDimensions, 150);
+
+        return () => {
+            window.removeEventListener('resize', handleResize);
+            clearTimeout(timeoutId);
+        };
+    }, [updateScrollbarDimensions]);
+
+    // Observer les changements de taille
+    useEffect(() => {
+        const wrapperDiv = wrapperRef.current;
+        if (!wrapperDiv) return;
+
+        const resizeObserver = new ResizeObserver(() => {
+            updateScrollbarDimensions();
+        });
+
+        resizeObserver.observe(wrapperDiv);
+
+        return () => {
+            resizeObserver.disconnect();
+        };
+    }, [updateScrollbarDimensions]);
+
 
     return (
         <>
