@@ -12,6 +12,8 @@ const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
         name: "",
         description: "",
         unit_price: 0,
+        wholesale_price: 0,
+        wholesale_min_qty: 0,
         notices: []
     });
     const [loadSubmit, setLoadSubmit] = useState(false);
@@ -27,18 +29,32 @@ const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
             name: oldData.name || "",
             description: oldData.description || "",
             notices: oldData.notices,
-            unit_price: oldData.unit_price
+            unit_price: oldData.unit_price,
+            wholesale_price: oldData.wholesale_price || 0,
+            wholesale_min_qty: oldData.wholesale_min_qty || 0,
         });    
         setFormNotice("");
     }
 
     const handleChange = (e) => {
-        const {name, value} = e.target;
-        setFormData({
+        const { name, value } = e.target;
+        const updatedFormData = {
             ...formData,
             [name]: value
-        }); 
-    }
+        };
+
+        let newErrors = { ...errors };
+        if (name === "wholesale_price" || name === "unit_price") {
+            if (Number(updatedFormData.wholesale_price) > Number(updatedFormData.unit_price)) {
+                newErrors.wholesale_price = "Le prix de gros doit être inférieur au prix normal.";
+            } else {
+                delete newErrors.wholesale_price;
+            }
+        }
+
+        setFormData(updatedFormData);
+        setErrors(newErrors);
+    };
 
     const handleClose = () => {
         setShow(false);
@@ -48,7 +64,7 @@ const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
         e.preventDefault();
         setLoadSubmit(true);
         supplierService.updateSupplierProduct(formData, supplier_id, oldData.id)
-        .then(result => {
+        .then(() => {
             handleClose();
             loadData();
         })
@@ -116,7 +132,6 @@ const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
                             />
                         </Form.Group>
 
-
                         <Form.Group controlId="StepSupplierInformationUnitPrice" className="mb-2">
                             <Form.Label>
                                 <span> <i className="bi bi-credit-card"></i> </span>
@@ -139,6 +154,39 @@ const UpdateSupplierProductModal = ({oldData, supplier_id, loadData}) => {
                                     {showError('unit_price')}
                                 </Form.Control.Feedback>
                             </InputGroup>
+                        </Form.Group>
+
+                        <Form.Group controlId="WholesalePriceForm" className="mb-2">
+                            <Form.Label><i className="bi bi-box-seam"></i> Prix de gros</Form.Label>
+                            <InputGroup>
+                                <Form.Control
+                                    type="number"
+                                    name="wholesale_price"
+                                    value={formData.wholesale_price}
+                                    onChange={handleChange}
+                                    min={0}
+                                    max={formData.unit_price} 
+                                    step={2}
+                                    isInvalid={!!errors.wholesale_price}
+                                />
+                                <InputGroup.Text>Ar</InputGroup.Text>
+                                <Form.Control.Feedback type="invalid">
+                                    {errors.wholesale_price}
+                                </Form.Control.Feedback>
+                            </InputGroup>
+                        </Form.Group>
+                        <Form.Group controlId="WholesaleMinQtyForm" className="mb-2">
+                            <Form.Label><i className="bi bi-list-ol"></i> Quantité min (gros)</Form.Label>
+                            <Form.Control
+                                type="number"
+                                name="wholesale_min_qty"
+                                value={formData.wholesale_min_qty}
+                                onChange={handleChange}
+                                min={0}
+                                step={1}
+                                isInvalid={!!showError('wholesale_min_qty')}
+                            />
+                            <Form.Control.Feedback type="invalid">{showError('wholesale_min_qty')}</Form.Control.Feedback>
                         </Form.Group>
 
                         <Form.Group controlId="NoticeForm" className="mb-3 form-notices">

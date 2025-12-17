@@ -134,7 +134,6 @@ const ModifyClientModal = ({ client, loadData }) => {
         onHide={handleClose}
         centered
         dialogClassName="asako__modal modify-client__modal"
-        size="lg"
       >
         <Modal.Header className="header">
           <Modal.Title>

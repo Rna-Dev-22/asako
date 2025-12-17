@@ -16,6 +16,8 @@ class UpdateInvoiceRequest extends FormRequest
         return [
             'date' => 'sometimes|date',
             'client_name' => 'required|string|max:255',
+            'client_phone' => 'nullable|string|max:20', 
+            'client_id'   => 'nullable|exists:shop_clients,id',
             'total_amount' => 'sometimes|numeric|min:0',
             'paid_amount' => 'sometimes|numeric|min:0',
             'notes' => 'nullable|string',
