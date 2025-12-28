@@ -428,3 +428,8 @@ Route::middleware('auth:api')->prefix('promotions')->group(function () {
 Route::get('/test', function () {
     return response()->json(['message' => 'Bonjour']);
 });
+
+Route::prefix('v1/projects/{projectId}/')->group(function () {
+    Route::get('/cash-movements-settings', [ProjectSettingsController::class, 'getCashMovementSettings']);
+    Route::put('/cash-movements-allowed-profiles', [ProjectSettingsController::class, 'updateAllowedProfiles']);
+});
