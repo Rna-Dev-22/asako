@@ -436,8 +436,9 @@ Route::prefix('v1/projects/{projectId}')->group(function () {
 
 Route::prefix('v1/projects/{projectId}')->middleware('cors')->group(function () {
     Route::get('/cash-movements/export/pdf', [CashMovementExportController::class, 'exportMovementsPdf']);
-    Route::get('/cash-registers/export/pdf', [CashMovementExportController::class, 'exportRegistersPdf']);
-  
+    Route::get('/cash-registers/export/pdf', [CashMovementExportController::class, 'exportRegistersPdf']); 
+});
+
 Route::prefix('v1/projects/{projectId}')->group(function () {
     Route::get('/cash-movements-settings', [ProjectSettingsController::class, 'getCashMovementSettings']);
     Route::put('/cash-movements-allowed-profiles', [ProjectSettingsController::class, 'updateAllowedProfiles']);
