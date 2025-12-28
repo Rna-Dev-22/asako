@@ -437,9 +437,11 @@ Route::prefix('v1/projects/{projectId}/')->group(function () {
     // Export des mouvements
     Route::get('cash-movements/export/pdf', [CashMovementExportController::class, 'exportMovementsPdf']);
     Route::get('cash-movements/export/excel', [CashMovementExportController::class, 'exportMovementsExcel']);
-
-
+    
+    // Export des caisses
+    // Route::get('cash-registers/export/pdf', [CashMovementExportController::class, 'exportRegistersPdf']);
     Route::get('cash-registers/export/excel', [CashMovementExportController::class, 'exportRegistersExcel']);
+
 });
 
 Route::prefix('v1/projects/{projectId}')->middleware('cors')->group(function () {
