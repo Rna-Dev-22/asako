@@ -31,7 +31,7 @@
           font-size: 60px;
           color: var(--font-color);
 
-          @include respond-to("sm"){
+          @include respond-to("sm") {
             display: flex;
             justify-content: center;
           }
@@ -140,12 +140,12 @@
 
       .roles {
         width: 100%;
-        max-height: 160px; 
-        overflow-y: scroll; 
+        max-height: 160px;
+        overflow-y: scroll;
         padding-bottom: 5px;
         display: block;
-        flex-wrap: wrap; 
-        gap: 8px; 
+        flex-wrap: wrap;
+        gap: 8px;
         background-color: var(--primary-color-light);
         padding: 1em 1em 1em 1em;
         padding-right: -5px;
@@ -279,8 +279,8 @@
   background-color: var(--bg-light);
   color: var(--text-dark);
 
-  @media (max-width:1100px){
-    background-color:var(--primary-color-light) ;
+  @media (max-width:1100px) {
+    background-color: var(--primary-color-light);
     width: 200px;
     height: 80px;
     font-size: 36px;
@@ -316,7 +316,7 @@
 }
 
 .member-card-name {
-    display: block;
+  display: block;
 }
 
 .salary {
@@ -369,6 +369,10 @@
     .status-filter-container {
       max-width: 200px;
       margin: 10px 0;
+    }
+
+    .profil-filter-container {
+      max-width: 200px;
     }
   }
 }
@@ -497,15 +501,15 @@
   }
 }
 
-.mb-3{
-  @media (max-width: 768px){
+.mb-3 {
+  @media (max-width: 768px) {
     margin-bottom: 1rem !important;
     display: flex;
     justify-content: center;
     text-align: center;
   }
 
-  @media (min-width:768px) and (max-width:1100px){
+  @media (min-width:768px) and (max-width:1100px) {
     margin-bottom: 1rem !important;
     display: flex;
     justify-content: center;
@@ -520,20 +524,21 @@
 
 }
 
-.member-image{
-  @media (max-width: 768px){
+.member-image {
+  @media (max-width: 768px) {
     margin-top: 8px;
   }
 }
-.col-md-3{
 
-  @media (max-width: 768px){
+.col-md-3 {
+
+  @media (max-width: 768px) {
     display: flex;
     justify-content: center;
     align-items: center;
   }
 
-  @media (min-width:768px) and (max-width:1100px){
+  @media (min-width:768px) and (max-width:1100px) {
     flex: 0 0 50% !important;
     max-width: 50% !important;
     display: flex;
@@ -545,4 +550,4 @@
     flex: 0 0 33% !important;
     max-width: 33% !important;
   }
-}   
+}

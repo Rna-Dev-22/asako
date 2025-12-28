@@ -17,11 +17,18 @@ class SupplierProduct extends Model
         'description', 
         'notices',
         'unit_price',
+        'wholesale_price',     
+        'wholesale_min_qty',
         'deleted_at'
     ];
 
     protected $casts = [
         'notices' => 'array',
+        'product_id' => 'integer',
+        'supplier_id' => 'integer',
+        'unit_price' => 'integer',
+        'wholesale_price' => 'integer',
+        'wholesale_min_qty' => 'integer'
     ];
 
     protected $hidden = [

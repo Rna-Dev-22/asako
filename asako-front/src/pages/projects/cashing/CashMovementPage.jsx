@@ -115,8 +115,7 @@ const CashMovement = () => {
             });
     }, [projectId, filters, page]);
 
-    // Chargement initial des options - UNE SEULE FOIS
-    useEffect(() => {
+    const loadOptions = useCallback(() => {
         cashingService.getCashMovementsOptionsByProject(projectId)
             .then(result => {
                 setOptions({
@@ -136,10 +135,13 @@ const CashMovement = () => {
                     }))
                 });
             })
-            .catch(error => console.error(error));
+            .catch(error => console.error('Error loading options:', error));
     }, [projectId]);
 
-    // Chargement initial des produits - UNE SEULE FOIS
+    useEffect(() => {
+        loadOptions();
+    }, [loadOptions, projectId]);
+
     useEffect(() => {
         cashingService.getAllDesignation(projectId)
             .then(result => {
@@ -218,6 +220,102 @@ const CashMovement = () => {
         return () => clearTimeout(debounceRef.current);
     }, [searchValue]);
 
+    const wrapperRef = useRef(null);
+    const topScrollRef = useRef(null);
+
+    const handleScrollSync = useCallback((scrolledElement) => {
+        const topDiv = topScrollRef.current;
+        const wrapperDiv = wrapperRef.current;
+
+        if (!topDiv || !wrapperDiv) return;
+
+        if (scrolledElement === topDiv) {
+            wrapperDiv.scrollLeft = topDiv.scrollLeft;
+        } else {
+            topDiv.scrollLeft = wrapperDiv.scrollLeft;
+        }
+    }, []);
+
+    // Fonction pour mettre à jour les dimensions du scrollbar
+    const updateScrollbarDimensions = useCallback(() => {
+        const topDiv = topScrollRef.current;
+        const wrapperDiv = wrapperRef.current;
+        const tableElement = wrapperDiv?.querySelector('.cash-movement__table');
+
+        if (!topDiv || !wrapperDiv || !tableElement) {
+            return;
+        }
+
+        // Obtenir les dimensions
+        const wrapperWidth = wrapperDiv.clientWidth;
+        const tableWidth = tableElement.scrollWidth;
+
+        // Appliquer la largeur au conteneur scrollbar
+        topDiv.style.width = `${wrapperWidth}px`;
+        topDiv.style.overflowX = 'auto';
+        topDiv.style.overflowY = 'hidden';
+        topDiv.style.height = '17px';
+
+        // Créer ou récupérer le filler
+        let filler = topDiv.querySelector('.filler');
+
+        if (!filler) {
+            filler = document.createElement('div');
+            filler.className = 'filler';
+            filler.style.pointerEvents = 'none';
+            topDiv.appendChild(filler);
+        }
+
+        // Appliquer les dimensions au filler
+        filler.style.width = `${tableWidth}px`;
+        filler.style.height = '17px';
+        filler.style.background = 'transparent';
+    }, []);
+
+    // Mettre à jour quand les données changent
+    useEffect(() => {
+        // Délai pour s'assurer que le DOM est rendu
+        const timeoutId = setTimeout(() => {
+            updateScrollbarDimensions();
+        }, 100);
+
+        return () => clearTimeout(timeoutId);
+    }, [cashMovements, updateScrollbarDimensions]);
+
+    // Mettre à jour au redimensionnement
+    useEffect(() => {
+        const handleResize = () => {
+            updateScrollbarDimensions();
+        };
+
+        window.addEventListener('resize', handleResize);
+
+        // Mise à jour initiale
+        const timeoutId = setTimeout(updateScrollbarDimensions, 150);
+
+        return () => {
+            window.removeEventListener('resize', handleResize);
+            clearTimeout(timeoutId);
+        };
+    }, [updateScrollbarDimensions]);
+
+    // Observer les changements de taille
+    useEffect(() => {
+        const wrapperDiv = wrapperRef.current;
+        if (!wrapperDiv) return;
+
+        const resizeObserver = new ResizeObserver(() => {
+            updateScrollbarDimensions();
+        });
+
+        resizeObserver.observe(wrapperDiv);
+
+        return () => {
+            resizeObserver.disconnect();
+        };
+    }, [updateScrollbarDimensions]);
+
+
     return (
         <>
             <div className="row page-title-header">
@@ -276,7 +374,7 @@ const CashMovement = () => {
                                         disabled={isLoading || isSearching}
                                     >
                                         {isLoading || isSearching ? (
-                                            <Spinner animation="border" variant="primary" size="lg" />
+                                            <Spinner animation="border" variant="primary" size="sm" />
                                         ) : filters.product ? (
                                             <FontAwesomeIcon icon={faTimes} />
                                         ) : (
@@ -327,53 +425,63 @@ const CashMovement = () => {
                         </div>
                     ) : (
                         <>
-                            <Table bordered striped className="cash-movement__table">
-                                <thead>
-                                    <tr>
-                                        <th className="movement_date">Date</th>
-                                        <th className="responsable">Responsable</th>
-                                        <th className="cash_register">Caisse</th>
-                                        <th className="type">Type</th>
-                                        <th className={`product ${isFormationProject ? 'product-wide' : ''}`}>Désignation</th>
-                                        {!hideSupplierColumn && <th>Fournisseur</th>}
-                                        <th className="quantity">Qte</th>
-                                        <th className="unit_price">PU</th>
-                                        <th className="discount_amount">Remise (Ar)</th>
-                                        <th className="discount_percentage">Remise (%)</th>
-                                        <th className="total_inflow">Entrée totale</th>
-                                        <th className="total_outflow">Sortie totale</th>
-                                        {admin && <th>Action</th>}
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {admin &&
-                                        <tr className="input-line">
-                                            <AddCashMovementLine
-                                                options={options}
-                                                loadData={loadData}
-                                                hideSupplierColumn={hideSupplierColumn}
-                                            />
-                                        </tr>
-                                    }
-                                    {cashMovements.length === 0 ? (
+                            <div ref={topScrollRef}
+                                className="cash-movement__scrollbar-top"
+                                onScroll={() => handleScrollSync(topScrollRef.current)}
+                            >
+                            </div>
+                            <div ref={wrapperRef}
+                                className="cash-movement__table-wrapper"
+                                onScroll={() => handleScrollSync(wrapperRef.current)}
+                            >
+                                <Table bordered striped className="cash-movement__table ">
+                                    <thead>
                                         <tr>
-                                            <td colSpan={hideSupplierColumn ? 12 : 13}>
-                                                Aucun mouvement
-                                            </td>
+                                            <th className="movement_date">Date</th>
+                                            <th className="responsable">Responsable</th>
+                                            <th className="cash_register">Caisse</th>
+                                            <th className="type">Type</th>
+                                            <th className={`product ${isFormationProject ? 'product-wide' : ''}`}>Désignation</th>
+                                            {!hideSupplierColumn && <th>Fournisseur</th>}
+                                            <th className="quantity">Qte</th>
+                                            <th className="unit_price">PU</th>
+                                            <th className="discount_amount">Remise (Ar)</th>
+                                            <th className="discount_percentage">Remise (%)</th>
+                                            <th className="total_inflow">Entrée totale</th>
+                                            <th className="total_outflow">Sortie totale</th>
+                                            {admin && <th>Action</th>}
                                         </tr>
-                                    ) : (
-                                        cashMovements.map((cashMovement) => (
-                                            <CashMovementLine
-                                                key={cashMovement.id}
-                                                cashMovement={cashMovement}
-                                                options={options}
-                                                loadData={loadData}
-                                                hideSupplierColumn={hideSupplierColumn}
-                                            />
-                                        ))
-                                    )}
-                                </tbody>
-                            </Table>
+                                    </thead>
+                                    <tbody>
+                                        {admin &&
+                                            <tr className="input-line">
+                                                <AddCashMovementLine
+                                                    options={options}
+                                                    loadData={loadData}
+                                                    hideSupplierColumn={hideSupplierColumn}
+                                                />
+                                            </tr>
+                                        }
+                                        {cashMovements.length === 0 ? (
+                                            <tr>
+                                                <td colSpan={hideSupplierColumn ? 12 : 13}>
+                                                    Aucun mouvement
+                                                </td>
+                                            </tr>
+                                        ) : (
+                                            cashMovements.map((cashMovement) => (
+                                                <CashMovementLine
+                                                    key={cashMovement.id}
+                                                    cashMovement={cashMovement}
+                                                    options={options}
+                                                    loadData={loadData}
+                                                    hideSupplierColumn={hideSupplierColumn}
+                                                />
+                                            ))
+                                        )}
+                                    </tbody>
+                                </Table>
+                            </div>
                             <AsakoPagination page={page} setPage={setPage} pagination={pagination} />
                         </>
                     )}

@@ -179,20 +179,31 @@ class CashMovementService
     }
 
     /**
-     * getAllCashMovementOptionByProject Récupèpre toutes les options nécessaires à l'écriture d'un mouvement de caisse
-     *
-     * @param  mixed $projectId
+     * Récupère toutes les options nécessaires à l'écriture d'un mouvement de caisse.
+     * @param int $projectId
      * @return array
+     *
      */
     public function getAllCashMovementOptionByProject(int  $projectId): array
     {
         $suppliers = $this->supplierService->getAllSupplierByProject($projectId);
-        $members = $this->userService->getMembersByProject($projectId);
+        $allMembers = $this->userService->getMembersByProject($projectId);
         $cashMovementTypes = $this->cashMovementTypeService->getAllCashMovementTypeByProject($projectId);
         $cashRegisters = $this->cashRegisterService->getAllByProject($projectId);
+
+        $filteredMembers = $allMembers;
+
+        if ($project && $project->allowed_cash_movement_profiles && count($project->allowed_cash_movement_profiles) > 0) {
+            $filteredMembers = $allMembers->filter(function ($member) use ($project) {
+                return in_array($member->profil_id, $project->allowed_cash_movement_profiles);
+            });
+
+            $filteredMembers = $filteredMembers->values();
+        }
+
         $data = [
             'suppliers' => $suppliers,
-            'members' => $members,
+            'members' => $filteredMembers,
             'cash_movements_types' => $cashMovementTypes,
             'cash_registers' => $cashRegisters
         ];

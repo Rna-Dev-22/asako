@@ -1,8 +1,7 @@
-import React from "react";
+
+import React, { useState, useEffect } from "react";
 import { Card, Button } from "react-bootstrap";
 import productService from "services/productService";
-import { useState } from "react";
-import { useEffect } from "react";
 import "../../assets/styles/components/_productCard.scss"
 import { formatMGA } from "utils/NumberFormatter";
 import utilService from "services/utilService";
@@ -31,52 +30,49 @@ export default function ProductCard({ product, onEdit, onDelete }) {
             fetchNom();
         }
 
+        setIsLoadingImage(true);
+        setUrlImage(null);
+
         if (product?.picture) {
-            setImageExist(true);
+            utilService.getFile(product.picture)
+                .then((result) => {
+                    setUrlImage(result);
+                })
+                .catch(() => {
+                    setUrlImage(null);
+                })
+                .finally(() => {
+                    setIsLoadingImage(false);
+                });
+        } else {
+            setIsLoadingImage(false);
         }
     }, [product]);
 
-    useEffect(() => {
-        setIsLoadingImage(true); 
-        setUrlImage(null);
-
-        if (imageExist && product.picture) {
-            utilService.getFile(product.picture)
-            .then(result => {
-                setUrlImage(result);
-                setIsLoadingImage(false); 
-            })
-            .catch(error =>{
-                console.error(error);
-                setUrlImage(null);
-                setIsLoadingImage(false); 
-            });
-        } else {
-            setUrlImage(null);
-            setIsLoadingImage(false);
-        }
-    }, [product.picture, imageExist]);
-
-    let finalImageUrl = "null";
-    if (isLoadingImage) {
-        finalImageUrl = DEFAULT_IMAGE_PATH;
-    } else {
-        finalImageUrl = urlImage ? urlImage : DEFAULT_IMAGE_PATH;
-    }
+    const finalImg = urlImage ? urlImage : DefaultProductImage;
 
     return (
         <Card className="product-card shadow-sm border-0 mb-4">
-             <div className="product-image-wrapper-admin">
-                <img
-                    src={finalImageUrl}
-                    className={(imageExist && urlImage) ? "upload-preview-admin" : "product-image-admin"}
-                />
+            <div className="product-image-wrapper-admin">
+                {isLoadingImage ? (
+                    <div className="skeleton-loader"></div>
+                ) : (
+                    <img
+                        src={finalImg}
+                        className={urlImage ? "upload-preview-admin" : "product-image-admin"}
+                        alt="product"
+                    />
+                )}
+
                 <span className="product-name">{nomTypeProduit}</span>
-            </div> 
+            </div>
 
             <Card.Body className="d-flex flex-column">
                 {product ? (
                     <>
+                        <Card.Subtitle className="product-code mb-1 text-muted">
+                            Code : <strong>{product.id}</strong>
+                        </Card.Subtitle>
                         <div
                             className="product-text-section"
                         >

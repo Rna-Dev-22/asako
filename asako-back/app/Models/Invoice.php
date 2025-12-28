@@ -17,6 +17,8 @@ class Invoice extends Model
         'reference',
         'date',
         'client_name',
+        'client_phone',
+        'client_id',
         'total_amount',
         'paid_amount',
         'remaining_amount',

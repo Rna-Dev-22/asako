@@ -14,20 +14,33 @@ const initialFormationFromStudent = (student) => {
   return "";
 };
 
+const initialPromotionsFromStudent = (student) => {
+  if (Array.isArray(student?.promotions) && student.promotions.length > 0) {
+    const names = student.promotions.map(p => p?.nom).filter(Boolean);
+    if (names.length > 0) return names.join("\n");
+  }
+  return "";
+};
+
 const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
   const [showFullRemark, setShowFullRemark] = useState(false);
   const [remarkOverflow, setRemarkOverflow] = useState(false);
   const remarkRef = useRef(null);
+
   const phoneText = (student.phone ?? "").toString().trim();
   const emailText = (student.email ?? "").toString().trim();
   const remarkText = (student.remark ?? "").toString().trim();
-
   const fullName = `${student.last_name ?? ""} ${student.first_name ?? ""}`.trim() || "Non renseigné";
 
   const [formationText, setFormationText] = useState(initialFormationFromStudent(student));
   const [showFullFormation, setShowFullFormation] = useState(false);
   const [formationOverflow, setFormationOverflow] = useState(false);
   const formationRef = useRef(null);
+
+  const [promotionsText, setPromotionsText] = useState(initialPromotionsFromStudent(student));
+  const [showFullPromotions, setShowFullPromotions] = useState(false);
+  const [promotionsOverflow, setPromotionsOverflow] = useState(false);
+  const promotionsRef = useRef(null);
 
   useEffect(() => {
     let disposed = false;
@@ -54,6 +67,28 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
   }, [formationText, projectId, student?.id, student?.trainings_count]);
 
   useEffect(() => {
+    let disposed = false;
+    const needFetch =
+      !promotionsText &&
+      student?.id &&
+      (!Array.isArray(student?.promotions) || student.promotions.length === 0);
+
+    if (needFetch && projectId && student?.id) {
+      (async () => {
+        try {
+          const detail = await teamService.getStudentById(projectId, student.id);
+          const promotions = Array.isArray(detail?.promotions) ? detail.promotions : [];
+          const names = promotions.map(p => p?.nom).filter(Boolean).join("\n");
+          if (!disposed) setPromotionsText(names || "");
+        } catch {
+          if (!disposed) setPromotionsText("");
+        }
+      })();
+    }
+    return () => { disposed = true; };
+  }, [promotionsText, projectId, student?.id]);
+
+  useEffect(() => {
     if (!remarkText) {
       setRemarkOverflow(false);
       return;
@@ -77,8 +112,21 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
     }
   }, [formationText, showFullFormation]);
 
+  useEffect(() => {
+    if (!promotionsText) { setPromotionsOverflow(false); return; }
+    if (promotionsRef.current) {
+      const el = promotionsRef.current;
+      const lineHeight = parseFloat(getComputedStyle(el).lineHeight) || DEFAULT_LINE_HEIGHT_PX;
+      setPromotionsOverflow(el.scrollHeight > lineHeight * MAX_REMARK_LINES + OVERFLOW_TOLERANCE);
+    }
+  }, [promotionsText, showFullPromotions]);
+
   const formationList = formationText
     ? formationText.split("\n").map(f => f.trim()).filter(Boolean)
+    : [];
+
+  const promotionsList = promotionsText 
+    ? promotionsText.split("\n").map(p => p.trim()).filter(Boolean) 
     : [];
 
   return (
@@ -188,6 +236,27 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
             ? <span className="text-muted">Chargement…</span>
             : <span className="text-muted">Non renseigné</span>
         )}
+      </td>
+      <td className="td-promotion no-break-text">
+        {promotionsList.length > 0 ? (
+          <>
+            <div ref={promotionsRef} className={!showFullPromotions ? "remark-three-lines" : "remark-full-lines"}>
+              {promotionsList.map((p, idx) => <div key={idx}>- {p}</div>)}
+            </div>
+            {promotionsOverflow && !showFullPromotions && (      
+              <div className="d-flex justify-content-center">
+                <button 
+                  className="voir-plus-btn" 
+                  type="button" 
+                  onClick={() => setShowFullPromotions(true)}
+                >
+                  Voir plus
+                </button>
+              </div>
+            )}
+            {showFullPromotions && <div className="d-flex justify-content-center"><button className="voir-plus-btn" type="button" onClick={() => setShowFullPromotions(false)}>Voir moins</button></div>}
+          </>
+        ) : <span className="text-muted">Non renseigné</span>}
       </td>
       <td className="action">
         <div className="asako-btn-group justify-content-center">

@@ -43,7 +43,6 @@ const CashRegisterFlow = (loadData) => {
         <>
             <Card className="mb-4 cash-register-flow__card">
                 <Card.Body>
-                    {/* AJOUT : En-tête avec titre et bouton d'export */}
                     <div className="d-flex justify-content-between align-items-center mb-3">
                         <Card.Title>
                             <h4 className="semi-bold mb-0">Les Caisses du projet</h4>

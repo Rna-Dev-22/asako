@@ -250,12 +250,12 @@ const MemberCard = ({
                 Statut : {isActif ? "Actif" : "Inactif"}
               </p>
 
-                {member?.start_date && (
-  <p className="start-date">
-    <i className="bi bi-calendar-event-fill" />{" "}
-    {formatFrenchDate(member.start_date)}
-  </p>
-)}
+              {member?.start_date && (
+                <p className="start-date">
+                  <i className="bi bi-calendar-event-fill" />{" "}
+                  {formatFrenchDate(member.start_date)}
+                </p>
+              )}
 
               <p className="mail-container">
                 <i className="bi bi-envelope-fill" />{" "}
@@ -264,9 +264,9 @@ const MemberCard = ({
               <p>
                 {member?.contact?.facebook_username ? (
                   <>
-                    <i className="bi bi-facebook ms-2" />
+                    <i className="bi bi-facebook" /> {}
                     <a
-                      className="ms-2"
+                      className="ms-4"
                       href={member?.contact?.facebook_link}
                       target="_blank"
                       rel="noopener noreferrer"

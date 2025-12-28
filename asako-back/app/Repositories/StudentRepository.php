@@ -90,6 +90,7 @@ class StudentRepository
                 ->orWhereRaw("LOWER(COALESCE(facebook_link,'')) LIKE ?", ["%{$fb}%"]);
             });
         }
+        $query ->with(['promotions']);
 
         return $query
             ->orderBy('last_name', 'asc')

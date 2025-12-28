@@ -76,10 +76,11 @@ const StudentsListPage = () => {
 
     const handleAdd = async (data) => {
         try {
-            await teamService.createStudent(projectId, data);
+            const res = await teamService.createStudent(projectId, data);
             toast.success("Apprenant ajouté !");
             loadData();
             setShowCreate(false);
+            return res;
         } catch (error) {
             if (error.response?.status !== 422) {
                 toast.error("Erreur lors de l'ajout.");
@@ -189,6 +190,7 @@ const StudentsListPage = () => {
                                     <th className="col-remark">Remarque</th>
                                     <th className="col-facebook">Facebook</th>
                                     <th className="col-formation">Formation</th>
+                                    <th className="col-promotion">Promotion</th>
                                     <th className="action">Action</th>
                                 </tr>
                             </thead>

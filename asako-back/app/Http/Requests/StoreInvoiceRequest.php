@@ -16,6 +16,8 @@ class StoreInvoiceRequest extends FormRequest
         return [
             'date' => 'required|date',
             'client_name' => 'required|string|max:255',
+            'client_phone' => 'nullable|string|max:20', 
+            'client_id'   => 'nullable|exists:shop_clients,id',
             'paid_amount' => 'nullable|numeric|min:0',
             'notes' => 'nullable|string',
             'items' => 'required|array|min:1',
