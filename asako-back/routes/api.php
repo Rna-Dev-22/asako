@@ -38,6 +38,7 @@ use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\FacebookPageController;
 use App\Http\Controllers\ProductItemPictureController;
+use App\Http\Controllers\ProjectSettingsController;
 use App\Http\Controllers\PromotionController;
 
 /*
@@ -426,4 +427,9 @@ Route::middleware('auth:api')->prefix('promotions')->group(function () {
 
 Route::get('/test', function () {
     return response()->json(['message' => 'Bonjour']);
+});
+
+Route::prefix('v1/projects/{projectId}/')->group(function () {
+    Route::get('/cash-movements-settings', [ProjectSettingsController::class, 'getCashMovementSettings']);
+    Route::put('/cash-movements-allowed-profiles', [ProjectSettingsController::class, 'updateAllowedProfiles']);
 });

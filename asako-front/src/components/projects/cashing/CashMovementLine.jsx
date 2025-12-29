@@ -230,7 +230,7 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
                         />
                     </td>
                     <td className="action-input">
-                        <div className="asako-btn-group">
+                        <div className="action-buttons">
                             <button className="asako-btn-icon asako-btn-primary" onClick={() => handleUpdate()}>
                                 <i className="bi bi-check2-all"></i>
                             </button>
@@ -264,7 +264,7 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
                     <td className="total_outflow">{formatMGA(cashMovement.total_outflow)}</td>
                     {admin &&
                         <td className="action">
-                            <div className="asako-btn-group">
+                            <div className="action-buttons">
                                 <OverlayTrigger
                                     placement="left"
                                     delay={{ show: 250, hide: 400 }}
