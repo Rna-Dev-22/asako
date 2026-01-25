@@ -9,7 +9,7 @@ const EditPromotionModal = ({ show, onClose, promotion, onSave, isSaving }) => {
     if (promotion) {
       console.log("promotion:", promotion);
       setName(promotion.nom || '');
-      setRentree(promotion.rentree.split('T')[0] || '');
+      setRentree(promotion.rentree ? promotion.rentree.split('T')[0] : '');
     }
   }, [promotion]);
 
