@@ -67,7 +67,7 @@ const PromotionTable = ({
                   </div>
                 </td>
                 <td>
-                  {new Date(p.rentree).toLocaleDateString()}
+                  { p.rentree ? new Date(p.rentree).toLocaleDateString() : "Non renseignée"}
                 </td>
                 <td>
                   <div className="d-flex gap-2 justify-content-center">
