@@ -11,7 +11,7 @@ export const getDueDateStatus = (dueDatetime, isDone = false) => {
         return { status: "not-defined", badgeColor: "secondary", label: "", className: "no-date" };
     }
 
-    if (isDone == 1 || isDone == true) {
+    if (isDone === 1 || isDone) {
         return { status: "done", badgeColor: "success", label: "Terminée", className: "is-complete "};
     }
 

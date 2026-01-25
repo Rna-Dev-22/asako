@@ -312,32 +312,6 @@ const TrainingsPage = () => {
                   />
                 </div>
 
-                {/* Date après le */}
-                <div className="col-md-3 mb-2">
-                  <label htmlFor="start_date">Date après le</label>
-                  <input
-                    type="date"
-                    className="form-control"
-                    id="start_date"
-                    name="start_date"
-                    value={filters.start_date}
-                    onChange={handleChangeFilter}
-                  />
-                </div>
-
-                {/* Date avant le */}
-                <div className="col-md-3 mb-2">
-                  <label htmlFor="end_date">Date avant le</label>
-                  <input
-                    type="date"
-                    className="form-control"
-                    id="end_date"
-                    name="end_date"
-                    value={filters.end_date}
-                    onChange={handleChangeFilter}
-                  />
-                </div>
-
                 {/* Type de formation */}
                 <div className="col-md-3 mb-2">
                   <label htmlFor="training_type_id">Type</label>

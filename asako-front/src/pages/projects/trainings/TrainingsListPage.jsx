@@ -53,10 +53,8 @@ const TrainingsListPage = ({
                 <th className="description">Description</th>
                 <th className="duree_seance">Séance</th>
                 <th className="duree_formation">Durée</th>
-                <th className="rentre">Rentrée</th>
                 <th className="prix">Prix</th>
                 <th className="type">Type</th>
-                <th className="avantages">Avantages</th>
                 <th className="action">Action</th>
               </tr>
             </thead>

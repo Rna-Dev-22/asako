@@ -34,7 +34,7 @@ const PromotionTable = ({
       <thead>
         <tr>
           <th className="nom">Nom</th>
-          <th>Date de création</th>
+          <th>Rentrée</th>
           <th className="text-center">Actions</th>
         </tr>
       </thead>
@@ -66,7 +66,9 @@ const PromotionTable = ({
                     {p.nom}
                   </div>
                 </td>
-                <td>{new Date(p.created_at).toLocaleDateString()}</td>
+                <td>
+                  { p.rentree ? new Date(p.rentree).toLocaleDateString() : "Non renseignée"}
+                </td>
                 <td>
                   <div className="d-flex gap-2 justify-content-center">
                     <button

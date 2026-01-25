@@ -9,7 +9,6 @@ import FormToggle from "components/FormToggle.jsx";
 import projectService from "services/projectService";
 import notifyService from "services/notifyService";
 import salaireFixeApi from "services/salaireFixeService";
-import { formatFrenchDate } from "utils/DateFormatter";
 import { formatPhoneNumberMGA } from "utils/phoneNumberFormatter";
 
 const ModifyMemberModal = ({

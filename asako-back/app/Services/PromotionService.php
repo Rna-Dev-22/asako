@@ -20,7 +20,7 @@ class PromotionService
 
     public function create($trainingId, $data)
     {
-        return $this->promotionRepository->createPromotion($trainingId, $data['nom']);
+        return $this->promotionRepository->createPromotion($trainingId, $data['nom'], $data['rentree'] ?? null);
     }
 
     public function show($promotionId)
@@ -40,7 +40,7 @@ class PromotionService
 
     public function update($promotionId, $data)
     {
-        return $this->promotionRepository->updatePromotion($promotionId, $data['nom']);
+        return $this->promotionRepository->updatePromotion($promotionId, $data['nom'], $data['rentree'] ?? null);
     }
 
     public function delete($promotionId)

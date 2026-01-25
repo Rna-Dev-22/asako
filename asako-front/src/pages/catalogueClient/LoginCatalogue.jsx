@@ -9,8 +9,6 @@ export default function LoginCatalogue() {
         window.history.back(); 
     };
 
-    const { catalogueGlobal, setCatalogueGlobal } = useCatalogue();
-
     return (
         <div className="auth-page">
             <CatalogueAuthSidebar />

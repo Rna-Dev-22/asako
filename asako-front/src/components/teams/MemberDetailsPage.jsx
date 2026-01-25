@@ -578,7 +578,7 @@ const MemberProfilePage = () => {
             <Tab eventKey="social" title="Réseaux">
               <p><strong>Facebook :</strong> {member.contact?.facebook_username || "—"}</p>
               {member.contact?.facebook_link && (
-                <a href={member.contact.facebook_link} target="_blank" rel="noreferrer">
+                <a href={member.contact.facebook_link} target="_blank" rel="noopener noreferrer">
                   Voir le profil Facebook
                 </a>
               )}

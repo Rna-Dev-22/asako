@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
 import RemoveTrainingModal from "./RemoveTrainingModal";
-import { formatFrenchDate } from "utils/DateFormatter";
 import { formatMGA } from "utils/NumberFormatter";
 
 const MAX_LINES = 3;
@@ -10,12 +9,6 @@ const DEFAULT_LINE_HEIGHT = 20;
 
 const formatNumber = (num) =>
   typeof num === "number" ? num.toLocaleString("fr-FR") : num;
-
-function isReallyEmpty(html) {
-  if (!html) return true;
-  const text = html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, '').trim();
-  return text.length === 0;
-}
 
 const TrainingLine = ({
   training,
@@ -28,30 +21,24 @@ const TrainingLine = ({
     description: false,
     duree_seance: false,
     duree_formation: false,
-    rentre: false,
     prix: false,
     type: false,
-    avantages: false,
   });
   const [overflow, setOverflow] = useState({
     nom: false,
     description: false,
     duree_seance: false,
     duree_formation: false,
-    rentre: false,
     prix: false,
     type: false,
-    avantages: false,
   });
   const refs = {
     nom: useRef(null),
     description: useRef(null),
     duree_seance: useRef(null),
     duree_formation: useRef(null),
-    rentre: useRef(null),
     prix: useRef(null),
     type: useRef(null),
-    avantages: useRef(null),
   };
 
   const checkOverflow = (key) => {
@@ -67,20 +54,15 @@ const TrainingLine = ({
       description: checkOverflow("description"),
       duree_seance: checkOverflow("duree_seance"),
       duree_formation: checkOverflow("duree_formation"),
-      rentre: checkOverflow("rentre"),
       prix: checkOverflow("prix"),
       type: checkOverflow("type"),
-      avantages: checkOverflow("avantages"),
     });
   }, [
     training, show.nom, show.description, show.duree_seance, show.duree_formation,
-    show.rentre, show.prix, show.type, show.avantages
+    show.prix, show.type
   ]);
 
   function CellText({ value, cellKey, isHtml }) {
-    if (cellKey === "avantages" && isReallyEmpty(value)) {
-      return <span className="text-muted">Non renseigné</span>;
-    }
     const className = [
       "td-three-lines",
       show[cellKey] ? "show-all" : ""
@@ -142,17 +124,11 @@ const TrainingLine = ({
       <td className="text-end">
         <CellText value={formatNumber(training.duree_formation)} cellKey="duree_formation" />
       </td>
-      <td className="rentre">
-        <CellText value={formatFrenchDate(training.rentre)} cellKey="rentre" />
-      </td>
       <td className="text-end text-right">
         <CellText value={formatMGA(training.prix)} cellKey="prix" />
       </td>
       <td className="type">
         <CellText value={training.training_type ? training.training_type.nom_type : ""} cellKey="type" />
-      </td>
-      <td className="avantages">
-        <CellText value={training.avantages} cellKey="avantages" isHtml />
       </td>
       <td className="action">
         <div className="asako-btn-group">

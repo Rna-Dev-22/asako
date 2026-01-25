@@ -24,10 +24,10 @@ const promotionService = {
   /**
    * 🔹 Créer une nouvelle promotion dans une formation
    */
-  createPromotion: async (nom,trainingId, projectId) => {
+  createPromotion: async (nom, trainingId, projectId, rentree) => {
     const cfg = withProjectHeader(projectId);
 
-    const payload = { nom };
+    const payload = { nom, rentree };
 
     const res = await getAxiosInstance().post(
       `/trainings/${trainingId}/promotions`,
@@ -90,9 +90,9 @@ const promotionService = {
   /**
    * 🔹 Modifier une promotion existante
    */
-  updatePromotion: async (promotionId, nom, projectId) => {
+  updatePromotion: async (promotionId, nom, projectId, rentree) => {
     const cfg = withProjectHeader(projectId);
-    const payload = { nom };
+    const payload = { nom, rentree };
 
     const res = await getAxiosInstance().put(
       `/promotions/${promotionId}`, 

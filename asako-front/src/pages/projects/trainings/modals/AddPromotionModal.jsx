@@ -3,14 +3,16 @@ import { Modal, Spinner } from "react-bootstrap";
 
 const AddPromotionModal = ({ show, onClose, onSave }) => {
   const [name, setName] = useState("");
+  const [date, setDate] = useState("");
   const [saving, setSaving] = useState(false);
 
   const handleSave = async () => {
     if (!name.trim()) return;
     setSaving(true);
-    await onSave(name);
+    await onSave(name, date);
     setSaving(false);
     setName("");
+    setDate("");
   };
 
   return (
@@ -30,6 +32,13 @@ const AddPromotionModal = ({ show, onClose, onSave }) => {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Ex : Développement Web - Promo 2025"
+        />
+        <label className="form-label">Rentrée</label>
+        <input
+          type="date"
+          className="form-control"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
         />
       </Modal.Body>
 

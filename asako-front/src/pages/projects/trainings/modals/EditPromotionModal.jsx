@@ -4,20 +4,21 @@ import { Modal, Button, Form, Spinner } from 'react-bootstrap';
 
 const EditPromotionModal = ({ show, onClose, promotion, onSave, isSaving }) => {
   const [name, setName] = useState('');
+  const [rentree, setRentree] = useState('');
   useEffect(() => {
     if (promotion) {
+      console.log("promotion:", promotion);
       setName(promotion.nom || '');
+      setRentree(promotion.rentree ? promotion.rentree.split('T')[0] : '');
     }
   }, [promotion]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (name.trim() && promotion.nom !== name.trim()) {
-      onSave(promotion.id, name.trim());
+    if (name.trim()) {
+      onSave(promotion.id, name.trim(), rentree);
     }
   };
-
-  const isNameUnchangedOrEmpty = !name.trim() || name.trim() === promotion?.nom;
 
   return (
     <Modal show={show} onHide={onClose} centered dialogClassName="asako__modal" size="md" >
@@ -39,6 +40,14 @@ const EditPromotionModal = ({ show, onClose, promotion, onSave, isSaving }) => {
               autoFocus
               required
             />
+            <Form.Label>Rentrée</Form.Label>
+            <Form.Control
+              type="date"
+              value={rentree}
+              onChange={(e) => setRentree(e.target.value)}
+              disabled={isSaving}
+              required
+            />
           </Form.Group>
         </Modal.Body>
         
@@ -49,7 +58,7 @@ const EditPromotionModal = ({ show, onClose, promotion, onSave, isSaving }) => {
           <button 
             className="asako-btn asako-btn-primary"
             type="submit" 
-            disabled={isSaving || isNameUnchangedOrEmpty}
+            disabled={ isSaving }
           >
             {isSaving ? (
               <>

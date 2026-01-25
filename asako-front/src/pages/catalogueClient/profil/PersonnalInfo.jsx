@@ -8,7 +8,6 @@ import "../../../assets/styles/components/_profilClient.scss";
 import LaodingPersonnalInfo from "./LaodingPersonnalInfo";
 import OtpValidationModal from "./OtpValidationModal";
 import notifyService from "services/notifyService";
-import clientsService from "services/clientsService";
 
 const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
     const [isEditing, setIsEditing] = useState(false);
@@ -23,7 +22,7 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
     const [otpError, setOtpError] = useState(null);
     const [resendTimer, setResendTimer] = useState(0); 
     const [canResend, setCanResend] = useState(false);
-    const [successMessage, setSuccessMessage] = useState(null);
+    const [setSuccessMessage] = useState(null);
 
     const maxContact = 13;
     const minContact = 10;
@@ -92,7 +91,7 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
             newErrors.contact = "Veuillez introduire soit 03... (10 chiffres) soit +261... (13 caractères) pour votre contact.";
         }
 
-        if(profilData.mail!=tempData.mail){
+        if(profilData.mail!==tempData.mail){
         const cheCkmail = await CataLogueService.checkMailUserExist(tempData.mail);
         if(cheCkmail.data.exists)
             {
@@ -129,10 +128,9 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
             setIsLoadingProfil(true)
             const response = await CataLogueService.updateProfileInfo(tempData);
             const mailExiste = await CataLogueService.checkMail({
-                "email": profilData.mail
-            }
-            )
-            const nomclient = tempData.first_name + " " + tempData.last_name;
+                    "email": profilData.mail
+                }
+            );
             if (response.data.otp_verification_required) {
                 setOtpRequired(true);
                 startResendTimer();
@@ -214,7 +212,7 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
 
         setLoading(true);
         try {
-            const response = await CataLogueService.confirmOtp(otpCode); 
+            await CataLogueService.confirmOtp(otpCode); 
             setOtpRequired(false); 
             setOtpCode(""); 
 
