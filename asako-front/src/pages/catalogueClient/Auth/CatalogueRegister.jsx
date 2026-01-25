@@ -8,7 +8,7 @@ import { useCatalogue } from 'routes/CatalogueContext';
 import utilService from 'services/utilService';
 
 const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMailDefault }) => {
-    const { catalogueGlobal, setCatalogueGlobal } = useCatalogue();
+    const { catalogueGlobal } = useCatalogue();
     const history = useHistory();
 
     const [passwordVisible, setPasswordVisible] = useState(false);
@@ -99,7 +99,7 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
             setMailDefault(formData.mail);
             setPasswordDefautl(formData.password);
 
-            if (catalogueGlobal != "") {
+            if (catalogueGlobal !== "") {
                 history.push(`/catalogue/${catalogueGlobal}`);
             }
             else {
@@ -107,7 +107,6 @@ const CatalogueRegister = ({ toggleForm, setIsLogin, setPasswordDefautl, setMail
             }
 
         } catch (error) {
-            console.error("❌ Erreur API :", error);
             const message = error.response?.data?.message || "Cet email possède déjà un compte.";
             setErrorMessage(message);
         } finally {

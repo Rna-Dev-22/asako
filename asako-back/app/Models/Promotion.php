@@ -15,6 +15,11 @@ class Promotion extends Model
     protected $fillable = [
         'training_id',
         'nom',
+        'rentree',
+    ];
+
+    protected $casts = [
+        'rentree' => 'date',
     ];
 
     public function training()
