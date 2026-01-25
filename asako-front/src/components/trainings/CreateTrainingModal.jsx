@@ -14,7 +14,6 @@ const CreateTrainingModal = ({ show, onClose, onSave }) => {
         description: "",
         duree_seance: "",
         duree_formation: "",
-        rentre: "",
         prix: "",
         avantages: "",
         training_type_id: "",
@@ -37,7 +36,6 @@ const CreateTrainingModal = ({ show, onClose, onSave }) => {
                 description: "",
                 duree_seance: "",
                 duree_formation: "",
-                rentre: "",
                 prix: "",
                 avantages: "",
                 training_type_id: "",
@@ -55,7 +53,6 @@ const CreateTrainingModal = ({ show, onClose, onSave }) => {
             "description",
             "duree_seance",
             "duree_formation",
-            "rentre",
             "prix",
             "training_type_id"
         ];
@@ -196,17 +193,6 @@ const CreateTrainingModal = ({ show, onClose, onSave }) => {
                                                 placeholder="Durée totale de la formation"
                                             />
                                             <Form.Control.Feedback type="invalid">{showError("duree_formation")}</Form.Control.Feedback>
-                                        </Form.Group>
-                                        <Form.Group className="mb-3">
-                                            <Form.Label>Date de rentrée <FormRequired /></Form.Label>
-                                            <Form.Control
-                                                type="date"
-                                                name="rentre"
-                                                value={formData.rentre}
-                                                onChange={handleChange}
-                                                isInvalid={!!showError("rentre")}
-                                            />
-                                            <Form.Control.Feedback type="invalid">{showError("rentre")}</Form.Control.Feedback>
                                         </Form.Group>
                                         <Form.Group className="mb-3">
                                             <Form.Label>Prix <FormRequired /></Form.Label>

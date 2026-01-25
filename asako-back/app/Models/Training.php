@@ -20,7 +20,6 @@ class Training extends Model
         'description',
         'duree_seance',
         'duree_formation',
-        'rentre',           
         'prix',             
         'avantages',
         'training_type_id'
@@ -30,7 +29,7 @@ class Training extends Model
         'project_id' => 'integer',
     ];
 
-    protected $dates = ['deleted_at', 'rentre'];
+    protected $dates = ['deleted_at'];
 
     public function project()
     {
