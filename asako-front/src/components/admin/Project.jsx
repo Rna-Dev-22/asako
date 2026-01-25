@@ -1,15 +1,13 @@
 import React from "react";
 
 import '../../assets/css/admin/project.scss';
-import { useHistory } from "react-router-dom";
 import ModifyProjectModal from "./ModifyProjectModal.jsx";
 import DeleteProjectModal from "./DeleteProjectModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import { Card } from "react-bootstrap";
 
 const Project = ({ data, loadData, projectIndex, remove, update }) => {
-    const { setProfil, isThisProfilAdmin, setProjectId } = useProfil(); 
-    const history = useHistory();
+    const { setProfil, setProjectId } = useProfil(); 
     const chooseProject = () => {
         setProfil({
             id: data.profil_id,

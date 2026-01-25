@@ -125,14 +125,6 @@ class TrainingRepository
             });
         }
 
-        if (!empty($filters['start_date'])) {
-            $query->whereDate('rentre', '>=', $filters['start_date']);
-        }
-
-        if (!empty($filters['end_date'])) {
-            $query->whereDate('rentre', '<=', $filters['end_date']);
-        }
-
         if (!empty($filters['prix_min'])) {
             $query->where('prix', '>=', $filters['prix_min']);
         }

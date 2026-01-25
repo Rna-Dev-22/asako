@@ -7,12 +7,9 @@ import { formatMGA } from "utils/NumberFormatter";
 import utilService from "services/utilService";
 import DefaultProductImage from "../../assets/images/default-product.jpg";
 
-const DEFAULT_IMAGE_PATH = DefaultProductImage; 
-
 export default function ProductCard({ product, onEdit, onDelete }) {
     const [nomTypeProduit, setNomTypeProduit] = useState("");
     const [urlImage, setUrlImage] = useState("null");
-    const [imageExist, setImageExist] = useState(false);
     const [isLoadingImage, setIsLoadingImage] = useState(true);
 
     useEffect(() => {
