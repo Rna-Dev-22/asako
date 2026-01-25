@@ -97,12 +97,12 @@ const TrainingDetailPage = () => {
   const handleOpenEditModal = (promotion) => { setPromotionToEdit(promotion); setShowEditModal(true); };
   const handleCloseEditModal = () => { setShowEditModal(false); setPromotionToEdit(null); };
 
-  const savePromotion = async (name) => {
+  const savePromotion = async (name, rentree) => {
     if (!name.trim()) return toast.error("Nom requis !");
     setSavingPromotion(true);
 
     try {
-      const apiResponse = await promotionService.createPromotion(name, trainingId, projectId);
+      const apiResponse = await promotionService.createPromotion(name, trainingId, projectId, rentree);
       const newPromotion = apiResponse?.promotion || apiResponse;
 
       if (newPromotion && newPromotion.id) {
@@ -135,12 +135,12 @@ const TrainingDetailPage = () => {
     }
   };
 
-  const handleSavePromotion = async (promotionId, newName) => {
+  const handleSavePromotion = async (promotionId, newName, newRentree) => {
     setIsEditingSaving(true);
     try {
-      await promotionService.updatePromotion(promotionId, newName, projectId);
+      await promotionService.updatePromotion(promotionId, newName, projectId, newRentree);
       setPromotions(prev =>
-        prev.map(p => p.id === promotionId ? { ...p, nom: newName } : p)
+        prev.map(p => p.id === promotionId ? { ...p, nom: newName, rentree: newRentree } : p)
       );
       toast.success("Nom de la promotion mis à jour !");
       setShowEditModal(false);
@@ -209,7 +209,7 @@ const TrainingDetailPage = () => {
               onClick={() => setSortOrder(prev => (prev === 'desc' ? 'asc' : 'desc'))}
             >
               <i className={`bi me-2 ${sortOrder === 'desc' ? 'bi-arrow-down' : 'bi-arrow-up'}`}></i> 
-              Date Création
+              Rentrée
             </button>
 
             <button className="btn-formation" onClick={() => setShowAddPromotionModal(true)}>Ajouter une promotion</button>

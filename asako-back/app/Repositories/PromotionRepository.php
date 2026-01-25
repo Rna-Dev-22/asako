@@ -13,11 +13,12 @@ class PromotionRepository
         return Training::with('promotions.students')->findOrFail($trainingId)->promotions;
     }
 
-    public function createPromotion($trainingId, $nom)
+    public function createPromotion($trainingId, $nom, $rentree = null)
     {
         return Promotion::create([
             'training_id' => $trainingId,
             'nom' => $nom,
+            'rentree' => $rentree,
         ]);
     }
 
@@ -66,10 +67,11 @@ class PromotionRepository
         return $promotion->load('students');
     }
 
-    public function updatePromotion($promotionId, $nom)
+    public function updatePromotion($promotionId, $nom, $rentree = null)
     {
         $promotion = Promotion::findOrFail($promotionId);
         $promotion->nom = $nom;
+        $promotion->rentree = $rentree;
         $promotion->save();
 
         return $promotion;

@@ -7,7 +7,7 @@ import { useHistory } from "react-router-dom";
 import { useCatalogue } from 'routes/CatalogueContext';
 
 const CatalogueLogin = ({ toggleForm, mailDefault, passwordDefautl }) => {
-    const { catalogueGlobal, setCatalogueGlobal } = useCatalogue();
+    const { catalogueGlobal } = useCatalogue();
     const history = useHistory();
 
     const [formData, setFormData] = useState({

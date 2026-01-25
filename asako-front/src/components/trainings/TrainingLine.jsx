@@ -10,12 +10,6 @@ const DEFAULT_LINE_HEIGHT = 20;
 const formatNumber = (num) =>
   typeof num === "number" ? num.toLocaleString("fr-FR") : num;
 
-function isReallyEmpty(html) {
-  if (!html) return true;
-  const text = html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, '').trim();
-  return text.length === 0;
-}
-
 const TrainingLine = ({
   training,
   onEdit,

@@ -8,12 +8,10 @@ import EditProductModal from "components/product/EditProductModal";
 import DeleteProductModal from "components/product/DeleteProductModal";
 import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 import {
-    Container,
     Row,
     Col,
     Button,
     Form,
-    InputGroup,
     Pagination
 } from "react-bootstrap";
 import ProductModal from "components/product/ProductModal";
@@ -24,7 +22,7 @@ export default function ProductPage() {
     const { projectId } = useParams();
     const [projectName, setProjectName] = useState(null);
 
-    const [products, setProducts] = useState([]);
+    const [setProducts] = useState([]);
     const [loading, setLoading] = useState(false);
 
     const [query, setQuery] = useState("");
@@ -40,8 +38,6 @@ export default function ProductPage() {
     const [activeCatalogue, setActivateCatalogue] = useState(false);
     const [catalogueName, setCatalogueName] = useState("");
     const catalogueActive = 1;
-
-    const history = useHistory();
 
     useEffect(() => {
         const t = setTimeout(() => setDebouncedQuery(query.trim().toLowerCase()), 2000);
