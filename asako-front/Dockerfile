@@ -1,5 +1,5 @@
 # Utiliser l'image officielle Node.js
-FROM node:16
+FROM node:18
 
 # Définir le répertoire de travail
 WORKDIR /usr/src/app
@@ -7,6 +7,8 @@ WORKDIR /usr/src/app
 RUN npm config set fetch-retry-maxtimeout 120000 \
  && npm config set fetch-retry-mintimeout 20000 \
  && npm config set fetch-retries 5
+
+ENV NODE_OPTIONS=--openssl-legacy-provider
 
 # Copier les fichiers de package et installer les dépendances
 COPY package*.json ./
