@@ -2,7 +2,7 @@ name: CI - Asa'ko Docker
 
 on:
   pull_request:
-    branches: [ "preprod", "release" ]
+    branches: [ "preprod", "preprod-v2", "release" ]
 
 jobs:
   ci:

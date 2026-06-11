@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - preprod
+      - preprod-v2
       - release
 
 jobs:
