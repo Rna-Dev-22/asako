@@ -73,6 +73,17 @@ const CashMovementModalFilter = ({
             </Col>
             <Col md={3}>
               <FormMultiSelect
+                name="suppliers"
+                label="Fournisseur"
+                options={filterOptions.suppliers}
+                handleChange={handleChangeMultipleFilter}
+                placeholder="Sélectionner un fournisseur"
+                formClass="multi-select"
+                value={selectedFilters.suppliers}
+              />
+            </Col>
+            <Col md={3}>
+              <FormMultiSelect
                 name="cash_movements_types"
                 label="Type de Mouvement"
                 options={filterOptions.cash_movements_types}
