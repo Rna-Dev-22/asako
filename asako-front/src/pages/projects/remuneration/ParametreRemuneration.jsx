@@ -12,7 +12,8 @@ import AddProjectId from "components/projects/projectbyId/AddProjectId";
 import CatalogueForm from "components/projects/Catalogue";
 import ModifyProjectModal from "components/admin/ModifyProjectModal";
 import ProjectLoader from "components/admin/ProjectLoader";
-
+import CashRegisterCRUD from "components/projects/cashing/CashRegisterCRUD.jsx";
+import CashMovementParameterPage from "../cashing/CashMovementParameterPage";
 
 const ParametreRemuneration = () => {
   const { projectId } = useParams();
@@ -252,6 +253,12 @@ const ParametreRemuneration = () => {
     </div>
   );
 
+  // --- RENDU DU CONTENU DE L'ONGLET CAISSE ---
+  const renderCashTab = () => (
+    <div className="bg-white rounded shadow-sm p-4">
+        <CashMovementParameterPage />
+    </div>
+  )
   return (
     <div className="row">
       <div className="col-12">
@@ -259,21 +266,28 @@ const ParametreRemuneration = () => {
 
         <Card className="shadow-lg border-0 rounded-4">
           <Card.Body>
-            <Tabs defaultActiveKey="project" className="mb-3" justify>
-              {/* ONGLET 1: PROJET */}
+            <Tabs defaultActiveKey="registers" className="mb-3" justify>
+
+              {/* ONGLET 1: CAISSE */}
+              <Tab eventKey="registers" title={<><i className="bi bi-cash-stack me-2"></i> Caisse</>}>
+                {renderCashTab()}
+              </Tab>
+
+              {/* ONGLET 2: PROJET */}
               <Tab eventKey="project" title={<><i className="bi bi-folder-fill me-2"></i> Projet</>}>
                 {renderProjectTab()}
               </Tab>
 
-              {/* ONGLET 2: CATALOGUE */}
+              {/* ONGLET 3: CATALOGUE */}
               <Tab eventKey="catalogue" title={<><i className="bi bi-grid-fill me-2"></i> Catalogue</>}>
                 {renderCatalogueTab()}
               </Tab>
 
-              {/* ONGLET 3: RÉMUNÉRATION */}
+              {/* ONGLET 4: RÉMUNÉRATION */}
               <Tab eventKey="remuneration" title={<><i className="bi bi-cash-stack me-2"></i> Rémunération</>}>
                 {renderRemunerationTab()}
               </Tab>
+
             </Tabs>
           </Card.Body>
         </Card>

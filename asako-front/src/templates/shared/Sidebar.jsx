@@ -171,28 +171,10 @@ const Sidebar = ({ setSidebarWidth }) => {
   {/* ✅ Caisse */}
   {canShowCaisseSidebar && canSeeCaisse && (
     <li className={isPathActive(`/projects/${projectId}/cash-movements`) ? 'nav-item active' : 'nav-item'}>
-      <div
-        className={menuState.cashMovements ? 'nav-link menu-expanded' : 'nav-link'}
-        onClick={() => toggleMenuState('cashMovements')}
-      >
+      <Link className="nav-link" to={`/projects/${projectId}/cash-movements/flows`}>
         <i className="bi bi-wallet-fill menu-icon"></i>
         <span className="menu-title">Caisse</span>
-        <i className="menu-arrow"></i>
-      </div>
-      <Collapse in={menuState.cashMovements}>
-        <ul className="nav flex-column sub-menu">
-          <li className="nav-item">
-            <Link className="nav-link" to={`/projects/${projectId}/cash-movements/flows`}>
-              Mouvement de caisse
-            </Link>
-          </li>
-          <li className="nav-item">
-            <Link className="nav-link" to={`/projects/${projectId}/cash-movements/parameters`}>
-              Paramétrage des caisses
-            </Link>
-          </li>
-        </ul>
-      </Collapse>
+      </Link>
     </li>
   )}
 
