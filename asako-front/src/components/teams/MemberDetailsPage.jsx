@@ -83,7 +83,7 @@ const TaskHistoryTab = ({ projectId, memberId }) => {
         memberId,
         params
       );
-
+      
       if (isMountedRef.current) {
         setTasks({
           data: response.data || [],
@@ -181,6 +181,11 @@ const TaskHistoryTab = ({ projectId, memberId }) => {
     );
   };
 
+  const stripHtml = (html) => {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+      return doc.body.textContent || '';
+    };
+
   return (
     <div className="task-history-wrapper">
       <div
@@ -263,8 +268,8 @@ const TaskHistoryTab = ({ projectId, memberId }) => {
                       <strong>{task.task_name}</strong>
                       {task.task_description && (
                         <div className="text-muted small mt-1">
-                          {task.task_description.substring(0, 100)}
-                          {task.task_description.length > 100 ? "..." : ""}
+                          {stripHtml(task.task_description).substring(0, 100)}
+                          {stripHtml(task.task_description).length > 100 ? "..." : ""}
                         </div>
                       )}
                     </td>
