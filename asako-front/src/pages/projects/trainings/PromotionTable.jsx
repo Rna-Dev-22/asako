@@ -37,7 +37,6 @@ const PromotionTable = ({
           <th>Rentrée</th>
           <th className="text-center">Apprenants</th>
           <th className="text-center">Actions</th>
-
         </tr>
       </thead>
       <tbody>
@@ -72,7 +71,9 @@ const PromotionTable = ({
                   { p.rentree ? new Date(p.rentree).toLocaleDateString() : "Non renseignée"}
                 </td>
                 <td className="text-center">
-                  {p.students ? p.students.length : 0}
+                  <span className="badge bg-secondary fs-6">
+                    {p.students ? p.students.length : 0}
+                  </span>
                 </td>
                 <td>
                   <div className="d-flex gap-2 justify-content-center">
