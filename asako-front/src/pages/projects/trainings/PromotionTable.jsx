@@ -35,13 +35,14 @@ const PromotionTable = ({
         <tr>
           <th className="nom">Nom</th>
           <th>Rentrée</th>
+          <th className="text-center">Apprenants</th>
           <th className="text-center">Actions</th>
         </tr>
       </thead>
       <tbody>
         {isTableEmpty ? (
           <tr>
-            <td colSpan="3" className="text-center text-muted p-4">
+            <td colSpan="4" className="text-center text-muted p-4">
               Aucune promotion trouvée.
             </td>
           </tr>
@@ -68,6 +69,11 @@ const PromotionTable = ({
                 </td>
                 <td>
                   { p.rentree ? new Date(p.rentree).toLocaleDateString() : "Non renseignée"}
+                </td>
+                <td className="text-center">
+                  <span className="badge bg-secondary fs-6">
+                    {p.students ? p.students.length : 0}
+                  </span>
                 </td>
                 <td>
                   <div className="d-flex gap-2 justify-content-center">
