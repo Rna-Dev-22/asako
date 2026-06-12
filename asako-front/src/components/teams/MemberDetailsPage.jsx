@@ -263,7 +263,6 @@ const TaskHistoryTab = ({ projectId, memberId }) => {
                       <strong>{task.task_name}</strong>
                       {task.task_description && (
                         <div className="text-muted small mt-1">
-                          {console.log("ity no description tao"+ task.task_description)}
                           {task.task_description.substring(0, 100)}
                           {task.task_description.length > 100 ? "..." : ""}
                         </div>

@@ -268,10 +268,10 @@ code {
 }
 .custom-tabs {
     .nav-link {
-        color: #555;
+        color: var(--secondary-color);
 
         &.active {
-            background-color: #e5e5e5;
+            background-color: var(--bg-button-task-hover);
         }
     }
 }
