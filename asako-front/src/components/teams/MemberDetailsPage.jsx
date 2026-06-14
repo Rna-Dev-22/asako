@@ -6,6 +6,7 @@ import { Spinner, Alert, Card, Tabs, Tab, Badge, Image, Table, Pagination, Form 
 import "../../assets/css/teams/members-list.scss";
 import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 import { formatDateTime, formatFrenchDate } from "utils/DateFormatter";
+import { stripHtml } from "utils/stripHtml";
 
 // ========================================
 // FILTRES PAR DÉFAUT
@@ -180,11 +181,6 @@ const TaskHistoryTab = ({ projectId, memberId }) => {
       <Badge bg="warning" text="dark"> En cours </Badge>
     );
   };
-
-  const stripHtml = (html) => {
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-      return doc.body.textContent || '';
-    };
 
   return (
     <div className="task-history-wrapper">
