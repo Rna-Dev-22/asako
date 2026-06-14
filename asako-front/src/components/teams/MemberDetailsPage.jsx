@@ -6,6 +6,7 @@ import { Spinner, Alert, Card, Tabs, Tab, Badge, Image, Table, Pagination, Form 
 import "../../assets/css/teams/members-list.scss";
 import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 import { formatDateTime, formatFrenchDate } from "utils/DateFormatter";
+import { stripHtml } from "utils/stripHtml";
 
 // ========================================
 // FILTRES PAR DÉFAUT
