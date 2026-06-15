@@ -43,7 +43,8 @@ const CashMovement = () => {
     });
     const [filterOptions, setFilterOptions] = useState({
         cash_registers: [],
-        cash_movements_types: []
+        cash_movements_types: [],
+        suppliers: []
     });
     // DÉFINI L'ÉTAT INITIAL DES FILTRES 
     const initialFiltersState = {
@@ -51,18 +52,21 @@ const CashMovement = () => {
         end_date: "",
         cash_registers: [],
         cash_movements_types: [],
+        suppliers: [],
         product: ""
     };
 
     const initialSelectedFiltersState = {
         cash_registers: [],
         cash_movements_types: [],
+        suppliers: [],
     };
     const [filters, setFilters] = useState({
         start_date: "",
         end_date: "",
         cash_registers: [],
         cash_movements_types: [],
+        suppliers: [],
         product: "",
         initialFiltersState
     });
@@ -70,6 +74,7 @@ const CashMovement = () => {
     const [selectedFilters, setSelectedFilters] = useState({
         cash_registers: [],
         cash_movements_types: [],
+        suppliers: [],
         initialSelectedFiltersState
     });
 
@@ -132,6 +137,10 @@ const CashMovement = () => {
                     cash_movements_types: result.cash_movements_types.map(cashMovementType => ({
                         label: cashMovementType.name,
                         value: cashMovementType.id
+                    })),
+                    suppliers: result.suppliers.map(supplier => ({
+                        label: supplier.name,
+                        value: supplier.id
                     }))
                 });
             })
@@ -194,8 +203,9 @@ const CashMovement = () => {
     // Mémorisation stricte des options
     const memorizedFilterOptions = useMemo(() => ({
         cash_registers: filterOptions.cash_registers || [],
-        cash_movements_types: filterOptions.cash_movements_types || []
-    }), [filterOptions.cash_registers, filterOptions.cash_movements_types]);
+        cash_movements_types: filterOptions.cash_movements_types || [],
+        suppliers: filterOptions.suppliers || []
+    }), [filterOptions.cash_registers, filterOptions.cash_movements_types, filterOptions.suppliers]);
 
     const hideSupplierColumn = projectType === FORMATION;
     const isFormationProject = projectType === FORMATION;

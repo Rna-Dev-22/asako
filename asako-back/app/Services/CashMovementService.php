@@ -154,7 +154,9 @@ class CashMovementService
         $netCash = max(0, $grossCash - $totalDiscount);
 
         $cashToRecord = round($netCash, self::CURRENCY_DECIMALS);
+
         unset($data['total_inflow'], $data['total_outflow']);
+
         if ($cashMovementType->movement < CashMovementType::CASH_MOVEMENT_TYPE_DEFINITION) {
             $data['total_inflow'] = 0;
             $data['total_outflow'] = $cashToRecord;
@@ -164,6 +166,7 @@ class CashMovementService
         }
         $this->cashMovementRepository->update($data, $cashMovementId);
     }
+
     /**
      * deleteCashMovement Supprimer un mouvement de caisse
      *
@@ -181,10 +184,8 @@ class CashMovementService
      * @return array
      *
      */
-    public function getAllCashMovementOptionByProject(int $projectId): array
+    public function getAllCashMovementOptionByProject(int  $projectId): array
     {
-        $project = Project::find($projectId);
-
         $suppliers = $this->supplierService->getAllSupplierByProject($projectId);
         $allMembers = $this->userService->getMembersByProject($projectId);
         $cashMovementTypes = $this->cashMovementTypeService->getAllCashMovementTypeByProject($projectId);
@@ -207,5 +208,15 @@ class CashMovementService
             'cash_registers' => $cashRegisters
         ];
         return $data;
+    }
+    /**
+     * Récupère tous les mouvements filtrés (sans pagination) pour l'export
+     * @param array $filter
+     * @param int $projectId
+     * @return Collection
+     */
+    public function getAllFilteredCashMovementByProject(array $filter, int $projectId): Collection
+    {
+        return $this->cashMovementRepository->findAllFilteredByProject($filter, $projectId);
     }
 }
