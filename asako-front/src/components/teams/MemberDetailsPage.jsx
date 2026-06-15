@@ -6,6 +6,7 @@ import { Spinner, Alert, Card, Tabs, Tab, Badge, Image, Table, Pagination, Form 
 import "../../assets/css/teams/members-list.scss";
 import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 import { formatDateTime, formatFrenchDate } from "utils/DateFormatter";
+import { stripHtml } from "utils/stripHtml";
 
 // ========================================
 // FILTRES PAR DÉFAUT
@@ -83,7 +84,7 @@ const TaskHistoryTab = ({ projectId, memberId }) => {
         memberId,
         params
       );
-
+      
       if (isMountedRef.current) {
         setTasks({
           data: response.data || [],
@@ -263,8 +264,8 @@ const TaskHistoryTab = ({ projectId, memberId }) => {
                       <strong>{task.task_name}</strong>
                       {task.task_description && (
                         <div className="text-muted small mt-1">
-                          {task.task_description.substring(0, 100)}
-                          {task.task_description.length > 100 ? "..." : ""}
+                          {stripHtml(task.task_description).substring(0, 100)}
+                          {stripHtml(task.task_description).length > 100 ? "..." : ""}
                         </div>
                       )}
                     </td>
