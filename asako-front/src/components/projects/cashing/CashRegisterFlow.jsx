@@ -39,58 +39,41 @@ const CashRegisterFlow = (loadData) => {
             .catch(error => console.error(error));
     }, [page, filter, projectId, loadData]);
 
-    }, [page, filter, projectId, loadData]);
-
-    const isEmpty = !loading && cashRegisterData.length === 0;
-
     return (
-        <Card className="mb-4 cash-register-flow__card">
-            <Card.Body>
-                {/* AJOUT : En-tête avec titre et bouton d'export */}
-                <div className="d-flex justify-content-between align-items-center mb-3">
-                    <Card.Title>
-                        <h4 className="semi-bold mb-0">Les Caisses du projet</h4>
-                    </Card.Title>
-                    <ExportButtons type="registers" />
-                </div>
+        <>
+            <Card className="mb-4 cash-register-flow__card">
+                <Card.Body>
+                    <div className="d-flex justify-content-between align-items-center mb-3">
+                        <Card.Title>
+                            <h4 className="semi-bold mb-0">Les Caisses du projet</h4>
+                        </Card.Title>
+                        <ExportButtons type="registers" />
+                    </div>
 
-                <Table striped>
-                    <thead>
-                        <tr>
-                            <th onClick={handleChangeOrder('name')} className="name">
-                                Caisse
-                                {filter.orderBy === 'name' &&
-                                    (filter.order === 'asc'
-                                        ? <i className="bi bi-caret-down-fill"></i>
-                                        : <i className="bi bi-caret-up-fill"></i>
-                                    )
-                                }
-                            </th>
-                            <th onClick={handleChangeOrder('total_profit')} className="balance">
-                                Balance
-                                {filter.orderBy === 'total_profit' &&
-                                    (filter.order === 'asc'
-                                        ? <i className="bi bi-caret-down-fill"></i>
-                                        : <i className="bi bi-caret-up-fill"></i>
-                                    )
-                                }
-                            </th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {isEmpty && (
+                    <Table striped>
+                        <thead>
                             <tr>
                                 <th onClick={handleChangeOrder('name')} className="name">
                                     Caisse
-                                    {filter.orderBy === 'name' ? (filter.order === 'asc' ? <i className="bi bi-caret-down-fill"></i> : <i className="bi bi-caret-up-fill"></i>) : ''}
+                                    {filter.orderBy === 'name' &&
+                                        (filter.order === 'asc'
+                                            ? <i className="bi bi-caret-down-fill"></i>
+                                            : <i className="bi bi-caret-up-fill"></i>
+                                        )
+                                    }
                                 </th>
                                 <th onClick={handleChangeOrder('total_profit')} className="balance">
                                     Balance
-                                    {filter.orderBy === 'total_profit' ? (filter.order === 'asc' ? <i className="bi bi-caret-down-fill"></i> : <i className="bi bi-caret-up-fill"></i>) : ''}
+                                    {filter.orderBy === 'total_profit' &&
+                                        (filter.order === 'asc'
+                                            ? <i className="bi bi-caret-down-fill"></i>
+                                            : <i className="bi bi-caret-up-fill"></i>
+                                        )
+                                    }
                                 </th>
                             </tr>
                         </thead>
+
                         <tbody>
                             {cashRegisterData.length === 0 && <tr><td colSpan={2} style={{ textAlign: 'center' }}>Aucun Caisse</td></tr>}
                             {cashRegisterData.map(cashRegister =>
