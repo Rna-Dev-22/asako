@@ -1,0 +1,28 @@
+.modal-header {
+    background-color: var(--font-color-light);
+    border-bottom: 2px solid var(--border-color);
+    color: var(--font-color-light);
+
+    i {
+        color: var(--font-color-light);
+        cursor: pointer;
+    }
+}
+
+.modal-title i {
+    color: var(--font-color-light);
+}
+
+.form-check {
+    display: flex;
+    align-items: center;
+}
+
+.form-check-label {
+    margin-bottom: 0;
+}
+
+.form-check-input:checked {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}

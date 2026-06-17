@@ -6,6 +6,7 @@ use App\Models\CashMovement;
 use App\Models\VCashMovementsLib;
 use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Ramsey\Uuid\Type\Integer;
 
 class CashMovementRepository
@@ -19,20 +20,23 @@ class CashMovementRepository
         $this->vCashMovementLib = $vCashMovementLib;
     }
 
-    public function findById (int $cashMovementId) : VCashMovementsLib {
+    public function findById (int $cashMovementId): VCashMovementsLib
+    {
         return $this->vCashMovementLib->find($cashMovementId);
     }
 
-    public function findAllProductsByProject(int $projectId) {
+    public function findAllProductsByProject(int $projectId)
+    {
         return $this->vCashMovementLib
             ->where('project_id', $projectId)
             ->select('product')
             ->distinct()
             ->orderBy('product')
-            ->pluck('product'); 
+            ->pluck('product');
     }
 
-    public function findFilteredByProject(array $filters, int $projectId) : LengthAwarePaginator {
+    public function findFilteredByProject(array $filters, int $projectId): LengthAwarePaginator
+    {
         $query = $this->vCashMovementLib->where('project_id', $projectId);
         if (isset($filters['member_id'])) {
             $query->where('member_id', $filters['member_id']);
@@ -45,18 +49,18 @@ class CashMovementRepository
         } else {
             if (isset($filters['start_date'])) {
                 $query->where('movement_date', '>=', $filters['start_date']);
-            } else if (isset($filters['end_date'])){
+            } else if (isset($filters['end_date'])) {
                 $query->where('movement_date', '<=', $filters['end_date']);
             }
         }
         if (isset($filters['product']) && !empty($filters['product'])) {
             $query->where('product', 'like', '%' . $filters['product'] . '%');
         }
-    
-    $normalizeToArray = function($val) {
-        if ($val === null) return [];
-        return is_array($val) ? $val : [$val];
-    };
+
+        $normalizeToArray = function ($val) {
+            if ($val === null) return [];
+            return is_array($val) ? $val : [$val];
+        };
 
         if (isset($filters['members'])) {
             $query->whereIn('member_id', $normalizeToArray($filters['members']));
@@ -98,22 +102,50 @@ class CashMovementRepository
         if (isset($filters['project_id'])) {
             $query->where('project_id', $filters['project_id']);
         }
-        $query->orderBy('movement_date', 'desc')->orderBy('id','desc');
+        $query->orderBy('movement_date', 'desc')->orderBy('id', 'desc');
         return $query->paginate(CashMovement::CASH_MOVEMENT_PAGINATION);
     }
-        
+
     /**
      * findByCashRegisterId Récupère tous les mouvements dans une caisse
      *
      * @param  mixed $cashRegisterId
      * @return LengthAwarePaginator
      */
-    public function findByCashRegisterId($cashRegisterId) : LengthAwarePaginator {
+    public function findByCashRegisterId($cashRegisterId): LengthAwarePaginator
+    {
         return $this->vCashMovementLib
-        ->where(['cash_register_id' => $cashRegisterId])
-        ->orderBy('movement_date', 'desc')
-        ->orderBy('id' ,'desc')
-        ->paginate(CashMovement::CASH_MOVEMENT_PAGINATION);
+            ->where(['cash_register_id' => $cashRegisterId])
+            ->orderBy('movement_date', 'desc')
+            ->orderBy('id', 'desc')
+            ->paginate(CashMovement::CASH_MOVEMENT_PAGINATION);
+    }
+
+    /**
+     * Récupère tous les mouvements filtrés (sans pagination)
+     *
+     * @param array $filter
+     * @param int $projectId
+     * @return Collection
+     */
+    public function findAllFilteredByProject(array $filter, int $projectId): Collection
+    {
+        $query = VCashMovementsLib::where('project_id', $projectId);
+
+        // Filtre par date de début
+        if (!empty($filter['start_date'])) {
+            $query->where('movement_date', '>=', $filter['start_date']);
+        }
+
+        // Filtre par date de fin
+        if (!empty($filter['end_date'])) {
+            $query->where('movement_date', '<=', $filter['end_date']);
+        }
+
+        // Tri par date décroissante
+        $query->orderBy('movement_date', 'desc');
+
+        return $query->get();
     }
 
     /**
@@ -122,24 +154,26 @@ class CashMovementRepository
      * @param  mixed $projectId
      * @return LengthAwarePaginator
      */
-    public function findByProjectId($projectId) : LengthAwarePaginator {
+    public function findByProjectId($projectId): LengthAwarePaginator
+    {
         return $this->vCashMovementLib
-        ->where(['project_id' => $projectId])
-        ->orderBy('movement_date', 'desc')
-        ->orderBy('id' ,'desc')
-        ->paginate(CashMovement::CASH_MOVEMENT_PAGINATION);
+            ->where(['project_id' => $projectId])
+            ->orderBy('movement_date', 'desc')
+            ->orderBy('id', 'desc')
+            ->paginate(CashMovement::CASH_MOVEMENT_PAGINATION);
     }
-    
+
     /**
      * create Ajoute un nouveau mouvement de caisse
      *
      * @param  mixed $data
      * @return CashMovement
      */
-    public function create(array $data) : CashMovement {
+    public function create(array $data): CashMovement
+    {
         return $this->model->create($data);
     }
-    
+
     /**
      * update Met à jour un mouvement de caisse
      *
@@ -147,18 +181,20 @@ class CashMovementRepository
      * @param  mixed $cashMovementId
      * @return void
      */
-    public function update(array $data, int $cashMovementId) : void {
+    public function update(array $data, int $cashMovementId): void
+    {
         $cashMovement = $this->model->findOrFail($cashMovementId);
         $cashMovement->update($data);
     }
-            
+
     /**
      * delete Supprimer un mouvement de caisse
      *
      * @param  mixed $cashMovementId
      * @return void
      */
-    public function delete($cashMovementId) : void {
+    public function delete($cashMovementId): void
+    {
         $cashMovement = $this->model->findOrFail($cashMovementId);
         $cashMovement->update(['deleted_at' => Carbon::now()]);
     }

@@ -188,6 +188,7 @@
         .cash-movement__table {
             width: 100%;
             border-collapse: separate;
+            // border-collapse: collapse;
             border-spacing: 0;
             min-width: 1400px;
 
@@ -258,24 +259,40 @@
                 min-width: 90px;
                 width: 8%;
                 text-align: center;
+                // @include respond-to("lg") {
+                //     width: 90px;
+                // }
             }
 
             .responsable {
                 min-width: 125px;
                 width: auto;
                 white-space: normal;
+                // text-wrap: wrap;
+
+                // @include respond-to("lg") {
+                //     width: 130px;
+                // }
             }
 
             .cash_register {
                 min-width: 100px;
                 width: auto;
                 text-align: center;
+
+                // @include respond-to("lg") {
+                //     width: 110px;
+                // }
             }
 
             .type {
                 min-width: 80px;
                 width: auto;
                 text-align: center;
+
+                // @include respond-to("lg") {
+                //     width: 85px;
+                // }
 
                 .type_badge {
                     padding: 5px 10px;
@@ -289,24 +306,45 @@
                 max-width: 350px;
                 width: auto;
                 white-space: normal;
+                //  width: 250px;
+
+                // @include respond-to("md") {
+                //     width: 180px;
+                // }
+
+                // @include respond-to("sm") {
+                //     width: 140px;
+                // }
             }
 
             .product-wide {
                 min-width: 280px;
                 max-width: 400px;
                 width: 27%;
+                // @include respond-to("lg") {
+                //     width: 280px;
+                // }
             }
 
             .supplier {
                 min-width: 110px;
                 width: auto;
                 white-space: normal;
+                // text-wrap: wrap;
+
+                // @include respond-to("lg") {
+                //     width: 120px;
+                // }
             }
 
             .quantity {
                 min-width: 70px;
                 width: auto;
                 text-align: end;
+
+                // @include respond-to("lg") {
+                //     width: 75px;
+                // }
             }
 
             .unit_price {
@@ -325,23 +363,35 @@
                 min-width: 100px;
                 width: auto;
                 text-align: end;
+
+                // @include respond-to("lg") {
+                //     width: 105px;
+                // }
             }
 
             .total_inflow {
                 min-width: 115px;
                 width: auto;
                 text-align: end;
+
+                // @include respond-to("lg") {
+                //     width: 120px;
+                // }
             }
 
             .total_outflow {
                 min-width: 115px;
                 width: auto;
                 text-align: end;
+                //  @include respond-to("lg") {
+                //     width: 120px;
+                // }
             }
 
             .action {
                 min-width: 100px;
                 width: auto;
+                // width: 60px;
 
                 @include respond-to("sm") {
                     min-width: 45px;
@@ -429,7 +479,13 @@
 }
 
 .btn-filtre {
-    height: 2.6rem;
+    height: 2.7rem;
+    line-height: 1.5;
+}
+
+.btn-export {
+    height: 2.6rem !important;
+    line-height: 1.5;
 }
 
 .filter-search-input {
@@ -441,6 +497,13 @@
     border-left: unset !important;
     border-radius: 0 25px 25px 0 !important;
 }
+
+// .dropdown.btn-group {
+//     .btn-filtre {
+//         height: 2.7rem;
+//         line-height: 1.5;
+//     }
+// }
 
 .cash-register-flow__card {
     height: auto;

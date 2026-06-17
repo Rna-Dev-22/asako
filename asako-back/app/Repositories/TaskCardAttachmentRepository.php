@@ -4,7 +4,6 @@ namespace App\Repositories;
 
 use App\Models\TaskCardAttachment;
 use App\Models\VTaskCardAttachmentsLib;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
 class TaskCardAttachmentRepository
@@ -31,7 +30,8 @@ class TaskCardAttachmentRepository
     }
 
     public function findByCardId(int $cardId) : Collection {
-        return $this->modelLib->where(['task_card_id' => $cardId])
+        return $this->model
+        ->where(['task_card_id' => $cardId])
         ->orderBy('send_at', 'desc')
         ->get();
     }
