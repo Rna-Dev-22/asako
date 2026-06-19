@@ -22,7 +22,7 @@ export default function ProductPage() {
     const { projectId } = useParams();
     const [projectName, setProjectName] = useState(null);
 
-    const [setProducts] = useState([]);
+    const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(false);
 
     const [query, setQuery] = useState("");
