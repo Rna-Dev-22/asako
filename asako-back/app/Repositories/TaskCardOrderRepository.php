@@ -28,8 +28,8 @@ class TaskCardOrderRepository
             $search = $filters['search'];
 
             $idSearch = null;
-            if (preg_match('/^CMD-(\d+)$/i', $search, $matches)) {
-                $idSearch = $matches[1];
+            if (preg_match('/\d+/', $search, $matches)) {
+                $idSearch = $matches[0];
             }
 
             $query->where(function ($q) use ($search, $idSearch) {
@@ -41,6 +41,7 @@ class TaskCardOrderRepository
 
                 if ($idSearch) {
                     $q->orWhere('id', $idSearch);
+                    $q->orWhere('id', 'like', "%{$idSearch}%");
                 }
                 
                 $q->orWhereHas('taskCard', function ($q) use ($search) {
@@ -51,6 +52,7 @@ class TaskCardOrderRepository
                     $q->where('title', 'like', "%{$search}%");
                 });
             });
+            
         }
 
         return $query->paginate($filters['per_page'] ?? 10);
