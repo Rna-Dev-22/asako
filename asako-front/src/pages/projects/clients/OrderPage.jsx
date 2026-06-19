@@ -118,13 +118,8 @@ const OrderPage = () => {
         setIsLoading(true); 
         try {
             const result = await orderService.getFilteredTaskCardOrders(projectId, taskFilters);
-            let data = result.data || [];
-
-            if (taskFilters.payment_status !== "all") {
-                const paid = taskFilters.payment_status === "paid";
-                data = data.filter((order) => order.is_paid === paid);
-            }
-
+            const data = result.data || [];
+            
             setTaskCardOrders(data);
             setTaskPagination(result); 
         } catch (error) {
@@ -136,65 +131,66 @@ const OrderPage = () => {
     }, [projectId, taskFilters]);
 
 
-        const fetchAllOrders = async () => {
-            setIsLoading(true);
+   const fetchAllOrders = async () => {
+        setIsLoading(true);
+        try {
+            const hasColumnFilter = taskFilters.task_column_ids && taskFilters.task_column_ids.length > 0;
+            const hasSearch = taskFilters.search && taskFilters.search.trim() !== '';
 
-            try {
-                const hasColumnFilter = taskFilters.task_column_ids && taskFilters.task_column_ids.length > 0;
-
-                if (hasColumnFilter) {
-                    const result = await orderService.getFilteredTaskCardOrders(projectId, taskFilters);
-                    let taskOrders = (result?.data || []).map(o => ({
-                        ...o,
-                        quantite: o.quantite ?? '-',
-                        source: "task",
-                    }));
-
-                    if (taskFilters.payment_status !== "all") {
-                        const paid = taskFilters.payment_status === "paid";
-                        taskOrders = taskOrders.filter((order) => order.is_paid === paid);
-                    }
-
-                    setAllOrders(taskOrders);
-                    setTaskPagination(result);
-                } else {
-                    const [taskResult, customResult] = await Promise.all([
-                        orderService.getFilteredTaskCardOrders(projectId, taskFilters),
-                        orderService.getFilteredOrderByProject(projectId),
-                    ]);
-
-                    let taskOrders = (taskResult?.data || []).map(o => ({
-                        ...o,
-                        quantite: o.quantite ?? '-',
-                        source: "task",
-                    }));
-
-                    const customOrders = (customResult?.data || []).map(o => ({
-                        ...o,
-                        task_column_title: "Non liée à une tâche",
-                        task_card_id: null,
-                        source: "custom",
-                    }));
-
-                    let combined = [...taskOrders, ...customOrders];
-
-                    if (taskFilters.payment_status !== "all") {
-                        const paid = taskFilters.payment_status === "paid";
-                        combined = combined.filter(order => Boolean(order.is_paid) === paid);
-                    }
-
-
-                    setAllOrders(combined);
-                    setCurrentPage(1);
-                    setTaskPagination(taskResult);
+            if (hasColumnFilter || hasSearch) {
+                const result = await orderService.getFilteredTaskCardOrders(projectId, taskFilters);
+                let taskOrders = (result?.data || []).map(o => ({
+                    ...o,
+                    quantite: o.quantite ?? '-',
+                    source: "task",
+                }));
+                if (taskFilters.payment_status !== 'all') {
+                    taskOrders = taskOrders.filter(o => 
+                        taskFilters.payment_status === 'paid' ? o.is_paid : !o.is_paid
+                    );
                 }
-            } catch (err) {
-                console.error("Erreur lors du chargement combiné :", err);
-                setAllOrders([]);
-            } finally {
-                setIsLoading(false);
+
+                setAllOrders(taskOrders);
+                setTaskPagination(result);
+
+            } else {
+                const [taskResult, customResult] = await Promise.all([
+                    orderService.getFilteredTaskCardOrders(projectId, taskFilters),
+                    orderService.getFilteredOrderByProject(projectId),
+                ]);
+
+                let taskOrders = (taskResult?.data || []).map(o => ({
+                    ...o,
+                    quantite: o.quantite ?? '-',
+                    source: "task",
+                }));
+
+                let customOrdersList = (customResult?.data || []).map(o => ({
+                    ...o,
+                    task_column_title: "Non liée à une tâche",
+                    task_card_id: null,
+                    source: "custom",
+                }));
+
+                let combined = [...taskOrders, ...customOrdersList];
+
+                if (taskFilters.payment_status !== 'all') {
+                    combined = combined.filter(o =>
+                        taskFilters.payment_status === 'paid' ? o.is_paid : !o.is_paid
+                    );
+                }
+
+                setAllOrders(combined);
+                setCurrentPage(1);
+                setTaskPagination(taskResult);
             }
-        };
+        } catch (err) {
+            console.error("Erreur lors du chargement combiné :", err);
+            setAllOrders([]);
+        } finally {
+            setIsLoading(false);
+        }
+    };
 
     useEffect(() => {
         fetchAllOrders();
@@ -315,7 +311,7 @@ const OrderPage = () => {
                         <input
                             type="text"
                             className="form-control"
-                            placeholder="Rechercher par Référence (CMD-ID) ou Nom..."
+                            placeholder="Rechercher par Référence (CMD-ID)"
                             value={taskFilters.search}
                             onChange={(e) => setTaskFilters({ ...taskFilters, search: e.target.value, page: 1 })}
                         />

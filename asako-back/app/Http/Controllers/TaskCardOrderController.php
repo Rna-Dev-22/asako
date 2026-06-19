@@ -25,8 +25,10 @@ class TaskCardOrderController extends Controller
     {
         $filters = [
             'task_column_ids' => request()->input('task_column_ids'),
-            'search' => request()->input('search'),
-            'per_page' => request()->input('per_page', 10),
+            'search'          => request()->input('search'),
+            'per_page'        => request()->input('per_page', 10),
+            'page'            => request()->input('page', 1),
+            'payment_status'  => request()->input('payment_status', 'all'),
         ];
 
         $orders = $this->taskCardOrderRepository->getOrdersByProject($projectId, $filters);

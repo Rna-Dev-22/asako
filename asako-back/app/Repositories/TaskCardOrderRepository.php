@@ -20,39 +20,20 @@ class TaskCardOrderRepository
             $ids = is_string($filters['task_column_ids'])
                 ? explode(',', $filters['task_column_ids'])
                 : $filters['task_column_ids'];
-
             $query->whereIn('task_column_id', $ids);
         }
 
         if (!empty($filters['search'])) {
-            $search = $filters['search'];
-
+            $search = trim($filters['search']);
             $idSearch = null;
+
             if (preg_match('/\d+/', $search, $matches)) {
                 $idSearch = $matches[0];
             }
 
-            $query->where(function ($q) use ($search, $idSearch) {
-                $q->where('client_name', 'like', "%{$search}%")
-                  ->orWhere('product_type', 'like', "%{$search}%")
-                  ->orWhere('delivery_location', 'like', "%{$search}%")
-                  ->orWhere('price', 'like', "%{$search}%")
-                  ->orWhere('quantite', 'like', "%{$search}%");
-
-                if ($idSearch) {
-                    $q->orWhere('id', $idSearch);
-                    $q->orWhere('id', 'like', "%{$idSearch}%");
-                }
-                
-                $q->orWhereHas('taskCard', function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%");
-                })
-
-                ->orWhereHas('taskColumn', function ($q) use ($search) {
-                    $q->where('title', 'like', "%{$search}%");
-                });
-            });
-            
+            if ($idSearch !== null) {
+                $query->whereRaw("CAST(id AS CHAR) LIKE ?", ["%{$idSearch}%"]);
+            }
         }
 
         return $query->paginate($filters['per_page'] ?? 10);
