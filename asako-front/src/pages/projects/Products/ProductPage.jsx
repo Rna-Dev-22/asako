@@ -197,7 +197,7 @@ export default function ProductPage() {
                         </Button>
                         {activeCatalogue === catalogueActive && (
                             <Button
-                                className="asako-btn-primary-reverse"
+                                className="asako-btn asako-btn-primary mr-3"
                                 title="Voir le catalogue"
                                 onClick={handelCatalogue}
                             >
