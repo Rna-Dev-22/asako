@@ -22,7 +22,6 @@ const Navbar = ({ changeSize, fullWidth }) => {
   const loadProjects = () => {
   projectService.getClientConnectedProject()
     .then(async result => {
-      setProjects(result.projects);
       // On récupère l'ID du projetType pour chaque projet
       const projectsWithType = await Promise.all(
         result.projects.map(async (p) => {
@@ -37,7 +36,7 @@ const Navbar = ({ changeSize, fullWidth }) => {
       const projectIdFromUrl = match ? parseInt(match[1], 10) : null;
 
       if (projectIdFromUrl) {
-        const selected = result.projects.find(p => p.id === projectIdFromUrl);
+        const selected = projectsWithType.find(p => p.id === projectIdFromUrl);
         if (selected) {
           setCurrentProject(selected);
         }
@@ -46,7 +45,7 @@ const Navbar = ({ changeSize, fullWidth }) => {
     })
     .catch(error => console.error(error))
     .finally(() => setLoading(false));
-};
+  };
 
 
   useEffect(() => {
@@ -110,7 +109,7 @@ const Navbar = ({ changeSize, fullWidth }) => {
               projects.length > 0 ? (
               <Dropdown className="project-selector">
                 <Dropdown.Toggle variant="outline-dark" id="project-dropdown" className="d-flex align-items-center project-toggle border-0">
-                  <i className="bi bi-kanban me-2"></i>
+                  <i className={`icon mr-2 ${currentProject ? (projectTypeIcons[currentProject.project_type_id] || 'bi bi-question-circle') : 'bi bi-kanban'} default-color`}></i>
                   <span className="project-name">
                     {currentProject ? currentProject.name : "Sélectionnez un projet"}
                   </span>
