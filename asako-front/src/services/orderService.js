@@ -144,16 +144,16 @@ const orderService = {
     },
     
     getFilteredTaskCardOrders: async (projectId, filters = {}) => {
-    try {
-        const params = { ...filters };
-        if (Array.isArray(filters.task_column_ids)) {
-            params.task_column_ids = filters.task_column_ids.join(',');
-        }
-
-        const response = await getAxiosInstance().get(`v1/projects/${projectId}/task-card-orders`, {
-            params,
-        });
-        return response.data;
+        try {
+            const params = { ...filters };
+            if (Array.isArray(filters.task_column_ids)) {
+                params.task_column_ids = filters.task_column_ids.join(',');
+            }
+            const response = await getAxiosInstance().get(
+                `v1/projects/${projectId}/task-card-orders`, 
+                { params }
+            );
+            return response.data;
         } catch (error) {
             console.error("Erreur lors du filtrage des TaskCardOrders :", error);
             throw error;
