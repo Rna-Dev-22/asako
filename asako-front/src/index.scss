@@ -266,7 +266,15 @@ code {
 .purple-color {
   color: var(--primary-color);
 }
+.custom-tabs {
+    .nav-link {
+        color: var(--secondary-color);
 
+        &.active {
+            background-color: var(--bg-button-task-hover);
+        }
+    }
+}
 // animation
 @keyframes fadeIn {
   0% {

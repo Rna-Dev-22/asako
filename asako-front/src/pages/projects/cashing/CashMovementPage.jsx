@@ -182,18 +182,14 @@ const CashMovement = () => {
     }, []);
 
     const redirectToParameter = useCallback(() => {
-        history.push('parameters');
-    }, [history]);
+        history.push(`/projects/${projectId}/parametre`);
+    }, [history, projectId]);
 
     useEffect(() => {
         if (!projectType) {
             getProjectType();
         }
     }, [projectType, getProjectType]);
-
-    const redirectToCashParameters = useCallback(() => {
-        history.push(`/projects/${projectId}/cash-movements/parameters`);
-    }, [history, projectId]);
 
     // Mémorisation stricte des options
     const memorizedFilterOptions = useMemo(() => ({
@@ -322,21 +318,12 @@ const CashMovement = () => {
                 <div className="col-12">
                     <div className="page-header d-flex justify-content-between align-items-center">
                         <h1>Caisses</h1>
-                        <div className="d-flex buttons-space">
-                            <button
-                                className="asako-btn-primary-reverse "
-                                onClick={() => history.push(`/projects/${projectId}/cash-movements/parameters`)}
-                            >
-                                Paramètres de caisse
-                            </button>
-                            <button
-                                className="btn-billetage"
-                                onClick={() => setShowBilletageModal(true)}
-                            >
-                                Billetage
-                            </button>
-                        </div>
-
+                        <button
+                            className="btn-billetage"
+                            onClick={() => setShowBilletageModal(true)}
+                        >
+                            Billetage
+                        </button>
                     </div>
 
                 </div>
