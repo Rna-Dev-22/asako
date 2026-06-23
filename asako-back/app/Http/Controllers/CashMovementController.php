@@ -34,7 +34,7 @@ class CashMovementController extends ConnectedController
             $data = $this->cashMovementService->getCashMovementByCashRegisterId($cashRegisterId);
             return response()->json($data, 200);
         } catch (\Exception $e) {
-            return responseWithErrorAndDefaultMessage($e);
+            return response()->json(['message' => $e->getMessage()]);
         }
     }
 
@@ -43,7 +43,7 @@ class CashMovementController extends ConnectedController
             $data = $this->cashMovementService->getCashMovementById($cashMovementId);
             return response()->json($data, 200);
         } catch (\Exception $e) {
-            return responseWithErrorAndDefaultMessage($e);
+            return response()->json(['message' => $e->getMessage()]);
         }
     }
 
@@ -67,7 +67,7 @@ class CashMovementController extends ConnectedController
             $data = $this->cashMovementService->getAllCashMovementOptionByProject($projectId);
             return response()->json($data, 200);
         } catch (\Exception $e) {
-            return responseWithErrorAndDefaultMessage($e);
+            return response()->json(['message' => $e->getMessage()]);
         }
     }
 
@@ -82,7 +82,7 @@ class CashMovementController extends ConnectedController
             $data = $this->cashMovementService->getCashMovementByProjectId($projectId);
             return response()->json($data);
         } catch (\Exception $e) {
-            return responseWithErrorAndDefaultMessage($e);
+            return response()->json(['message' => $e->getMessage()]);
         }
     }
     
@@ -100,7 +100,7 @@ class CashMovementController extends ConnectedController
                 'data' => $movement,
             ], http::HTTP_CREATED);
         } catch (Throwable $e) {
-            return responseWithErrorAndDefaultMessage($e); // gère code/trace/logs
+            return response()->json(['message' => $e->getMessage()]);
         }
     }
 

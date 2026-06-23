@@ -186,6 +186,7 @@ class CashMovementService
      */
     public function getAllCashMovementOptionByProject(int  $projectId): array
     {
+        $project = Project::find($projectId);
         $suppliers = $this->supplierService->getAllSupplierByProject($projectId);
         $allMembers = $this->userService->getMembersByProject($projectId);
         $cashMovementTypes = $this->cashMovementTypeService->getAllCashMovementTypeByProject($projectId);
