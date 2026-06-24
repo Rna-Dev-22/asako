@@ -22,7 +22,7 @@ export default function ProductPage() {
     const { projectId } = useParams();
     const [projectName, setProjectName] = useState(null);
 
-    const [setProducts] = useState([]);
+    const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(false);
 
     const [query, setQuery] = useState("");
@@ -197,7 +197,7 @@ export default function ProductPage() {
                         </Button>
                         {activeCatalogue === catalogueActive && (
                             <Button
-                                className="asako-btn-primary-reverse"
+                                className="asako-btn asako-btn-primary mr-3"
                                 title="Voir le catalogue"
                                 onClick={handelCatalogue}
                             >
