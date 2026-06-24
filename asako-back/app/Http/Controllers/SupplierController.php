@@ -148,7 +148,7 @@ class SupplierController extends ConnectedController
             $suppliers = $this->supplierService->getSupplierByProducts($data);
             return response()->json($suppliers);
         } catch (\Exception $e) {
-            return response()->json([], 500);
+            return response()->json($e->getMessage(), 500); 
         }
     }
     
