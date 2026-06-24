@@ -38,14 +38,16 @@ class SupplierRepository
      * @return Collection
      */
     public function findByProduct(array $products) : LengthAwarePaginator {
-        $data = $this->vSuppliersWithProducts
-            ->select('id', 'name', 'contact', 'location', 'opening_time', 'products')
-            ->whereIn('product_id', $products)
-            ->groupBy('id', 'name', 'contact', 'location', 'opening_time', 'products')
+        $data = $this->vSuppliersWithJsonProducts
+            ->select('id', 'name', 'contact', 'location', 'opening_time', 'products', 'project_id')
+            ->whereIn('id', function($query) use ($products) {
+                $query->select('supplier_id')
+                    ->from('v_supplier_products_active')
+                    ->whereIn('product_id', $products);
+            })
+            ->groupBy('id', 'name', 'contact', 'location', 'opening_time', 'products', 'project_id')
             ->paginate(Supplier::SUPPLIER_PAGINATION);
-
         $this->transformProducts($data);
-
         return $data;
     }
     
@@ -77,13 +79,11 @@ class SupplierRepository
      */
     public function findByProjectId(int $projectId) : LengthAwarePaginator {
         $data = $this->vSuppliersWithJsonProducts
-            ->where(['project_id' => $projectId])
-            ->select('id', 'name', 'contact', 'location', 'opening_time', 'products')
-            ->groupBy('id', 'name', 'contact', 'location', 'opening_time', 'products')
+            ->where('project_id', $projectId)
+            ->select('id', 'name', 'contact', 'location', 'opening_time', 'products', 'project_id')
+            ->groupBy('id', 'name', 'contact', 'location', 'opening_time', 'products', 'project_id')
             ->paginate(Supplier::SUPPLIER_PAGINATION);
-
         $this->transformProducts($data);
-
         return $data;
     }
     
