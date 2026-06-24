@@ -22,7 +22,6 @@ export default function ProductPage() {
     const { projectId } = useParams();
     const [projectName, setProjectName] = useState(null);
 
-    const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(false);
 
     const [query, setQuery] = useState("");
@@ -59,25 +58,8 @@ export default function ProductPage() {
         }
     }, [projectId]);
 
-    const fetchProducts = async () => {
-        setLoading(true);
-        try {
-            let data = [];
-            if (productService.getProductitembyidproject(projectId)) {
-                data = await productService.getProductitembyidproject(projectId);
-            }
-            setProducts(Array.isArray(data) ? data : []);
-        } catch (err) {
-            console.error("Erreur fetchProducts:", err);
-            alert("Erreur lors de la récupération des produits");
-        } finally {
-            setLoading(false);
-        }
-    };
-
     useEffect(() => {
         if (!projectId) return;
-        fetchProducts();
         fetchProjectName();
     }, [projectId]);
 
