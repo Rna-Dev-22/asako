@@ -93,10 +93,11 @@ class SupplierService
      * @return Collection
      */
     public function getSupplierByProducts(array $data) : LengthAwarePaginator {
-        if (count($data['products']) === 0) {
-            return $this->supplierRepository->findByProjectId($data['project_id']);
+        $products = array_map('intval', $data['products'] ?? []);
+        if (count($products) === 0) { 
+            return $this->supplierRepository->findByProjectId((int) $data['project_id']);
         }
-        return $this->supplierRepository->findByProduct($data['products']);
+        return $this->supplierRepository->findByProduct($products); 
     }
 
     public function getAllSupplierByProject(int $projectId) : Collection {
