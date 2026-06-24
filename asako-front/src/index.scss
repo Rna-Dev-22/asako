@@ -226,6 +226,12 @@ code {
   }
 }
 
+.product-modal {
+    table tbody td span p {
+        margin-bottom: 0;
+    }
+}
+
 .close-modal{
   cursor: pointer;
 }
