@@ -127,14 +127,14 @@ export default function SelectProductModal({ show, onHide, projectId, onSelectPr
                             {products.map((product) => (
                                 <tr key={product.id}>
                                     <td className="fw-bold">#{product.id}</td>
-                                    <td>
+                                    <td className="text-center">
                                         <span
                                             dangerouslySetInnerHTML={{
                                                 __html: product.designation || product.name || "N/A",
                                             }}
                                         />
                                     </td>
-                                    <td className="text-end">
+                                    <td className="text-center">
                                         {product.prix_vente != null
                                             ? `${formatMGA(product.prix_vente)} Ar`
                                             : "N/A"}
