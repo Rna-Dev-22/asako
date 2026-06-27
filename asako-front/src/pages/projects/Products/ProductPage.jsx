@@ -22,7 +22,6 @@ export default function ProductPage() {
     const { projectId } = useParams();
     const [projectName, setProjectName] = useState(null);
 
-    const [setProducts] = useState([]);
     const [loading, setLoading] = useState(false);
 
     const [query, setQuery] = useState("");
@@ -59,26 +58,9 @@ export default function ProductPage() {
         }
     }, [projectId]);
 
-    const fetchProducts = async () => {
-        setLoading(true);
-        try {
-            let data = [];
-            if (productService.getProductitembyidproject(projectId)) {
-                data = await productService.getProductitembyidproject(projectId);
-            }
-            setProducts(Array.isArray(data) ? data : []);
-        } catch (err) {
-            console.error("Erreur fetchProducts:", err);
-            alert("Erreur lors de la récupération des produits");
-        } finally {
-            setLoading(false);
-        }
-    };
-
     useEffect(() => {
         if (!projectId) return;
-        fetchProducts();
-        fetchProjectName(projectId);
+        fetchProjectName();
     }, [projectId]);
 
     const fetchProjectName = async (projectId) => {
@@ -197,7 +179,7 @@ export default function ProductPage() {
                         </Button>
                         {activeCatalogue === catalogueActive && (
                             <Button
-                                className="asako-btn-primary-reverse"
+                                className="asako-btn asako-btn-primary mr-3"
                                 title="Voir le catalogue"
                                 onClick={handelCatalogue}
                             >
