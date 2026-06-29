@@ -1,43 +1,17 @@
-import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import React from "react";
 import { Card, Table } from "react-bootstrap";
-import cashingService from "services/cashingService";
 import AsakoPagination from "components/AsakoPagination.jsx";
 import ExportButtons from "components/ExportButtons.jsx"; // AJOUT
 import { formatMGA } from "utils/NumberFormatter";
 
-const CashRegisterFlow = (loadData) => {
-    const { projectId } = useParams();
-    const [page, setPage] = useState(1);
-    const [pagination, setPagination] = useState({
-        per_page: 1,
-        total: 0,
-        current_page: 1,
-        last_page: 1
-    });
-    const [cashRegisterData, setCashRegisterData] = useState([]);
-
-    const [filter, setFilter] = useState({
-        order: "asc",
-        orderBy: "name"
-    });
-
+const CashRegisterFlow = ({cashRegisterData, paginationCashRegister, pageCashRegister, filterCashRegister, setFilterCashRegister, setPageCashRegister}) => {
     const handleChangeOrder = (field) => () => {
-        setFilter({
-            ...filter,
-            order: field !== filter.orderBy ? 'asc' : filter.order === 'asc' ? 'desc' : 'asc',
+        setFilterCashRegister({
+            ...filterCashRegister,
+            order: field !== filterCashRegister.orderBy ? 'asc' : filterCashRegister.order === 'asc' ? 'desc' : 'asc',
             orderBy: field,
         });
     };
-
-    useEffect(() => {
-        cashingService.getCashRegistersFlowByProjectAndName(projectId, filter, page)
-            .then(result => {
-                setCashRegisterData(result.data);
-                setPagination(result);
-            })
-            .catch(error => console.error(error));
-    }, [page, filter, projectId, loadData]);
 
     return (
         <>
@@ -85,7 +59,7 @@ const CashRegisterFlow = (loadData) => {
                         </tbody>
                     </Table>
                 </Card.Body>
-                <AsakoPagination page={page} setPage={setPage} pagination={pagination} />
+                <AsakoPagination page={pageCashRegister} setPage={setPageCashRegister} pagination={paginationCashRegister} />
             </Card>
         </>
     );
