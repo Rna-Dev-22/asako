@@ -13,7 +13,6 @@ const ProjectLayout = ({ children }) => {
   const {
     setProjectType,
     projectType,
-    isAdmin,
     loadMyRoles,
   } = useProfil();
 
@@ -39,10 +38,9 @@ const ProjectLayout = ({ children }) => {
   useEffect(() => {
     if (!projectId) return;
     Promise.all([
-      isAdmin(projectId),
       loadMyRoles(projectId),
     ]).catch(() => {});
-  }, [projectId, isAdmin, loadMyRoles]);
+  }, [projectId, loadMyRoles]);
 
   useEffect(() => {
     setSidebarWidth(needSidebar() ? SIDEBAR_WIDTH : SIDEBAR_CLOSED_WIDTH);

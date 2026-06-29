@@ -8,7 +8,6 @@ const projectService = {
     return response.data;
   },
 
-  /** Récupère tous les types de projets */
   getAllTypeProject: async () => {
     const response = await getAxiosInstance().get(`/v1/projects/types`);
     return response.data;
