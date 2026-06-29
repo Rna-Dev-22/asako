@@ -71,7 +71,6 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn, onMovement
         }
         cashingService.addCashMovement(dataToSend, projectId)
         .then(() => {
-            console.log("exec addCashMovement");
             loadData();
             onMovementAdded();
         })
