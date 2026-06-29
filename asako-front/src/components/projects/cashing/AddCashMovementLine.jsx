@@ -6,7 +6,7 @@ import { useParams } from "react-router-dom";
 import { showError } from "utils/error";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
 
-const AddCashMovementLine = ({ options, loadData, hideSupplierColumn }) => {
+const AddCashMovementLine = ({ options, loadData, hideSupplierColumn, onMovementAdded }) => {
     const { projectId } = useParams();
     const [formData, setFormData] = useState({
         movement_date: new Date().toISOString().split('T')[0],
@@ -70,9 +70,9 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn }) => {
             delete dataToSend.supplier_id;
         }
         cashingService.addCashMovement(dataToSend, projectId)
-        .then(result => {
+        .then(() => {
             loadData();
-            initValue();
+            onMovementAdded();
         })
         .catch(error => setErrors(error.response.data.errors));
     };
