@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, useHistory } from "react-router-dom";
 import { Card, Col, Row } from "react-bootstrap";
 import ModifyClientModal from "./ModifyClientModal.jsx";
@@ -9,21 +9,29 @@ import "../../assets/css/clients/clients-list.scss";
 const ClientsCard = ({ client = {}, loadData }) => {
   const { projectId } = useParams();
   const history = useHistory();
-  const { isAdmin, isManager, isCaissier } = useProfil();
+  const { isAdminOrManagerOrCaissier } = useProfil();
 
-  const canModify = Boolean(isAdmin || isManager || isCaissier);
+  const [canModify, setCanModify] = useState(false);
+
+  useEffect(() => {
+    const check = async () => {
+      const result = await isAdminOrManagerOrCaissier(projectId);
+      setCanModify(result);
+    };
+
+    check();
+  }, [projectId, isAdminOrManagerOrCaissier]);
   
   const navigateToClientDetails = () => {
-  if (client?.id) {
-    history.push({
-      pathname: `/projects/${projectId}/clients/${client.id}`,
-      state: { client } 
-    });
-  } else {
-    console.warn("Client ID undefined, impossible de naviguer");
-  }
-};
-
+    if (client?.id) {
+      history.push({
+        pathname: `/projects/${projectId}/clients/${client.id}`,
+        state: { client } 
+      });
+    } else {
+      console.warn("Client ID undefined, impossible de naviguer");
+    }
+  };
 
   const isClickable = client?.id ? 'is-clickable' : '';
 
