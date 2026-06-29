@@ -17,13 +17,12 @@ import ExportButtons from "components/ExportButtons.jsx";
 
 const CashMovement = () => {
     const history = useHistory();
-    const { isAdmin } = useProfil();
     const { projectId } = useParams();
     const [cashMovements, setCashMovements] = useState([]);
     const [page, setPage] = useState(1);
     const [showBilletageModal, setShowBilletageModal] = useState(false);
     const [showFilterModal, setShowFilterModal] = useState(false);
-    const { projectType, getProjectType } = useProfil();
+    const { isAdmin, projectType, getProjectType } = useProfil();
     const FORMATION = 1;
     const debounceRef = useRef(null);
     const [isLoading, setIsLoading] = useState(true);
