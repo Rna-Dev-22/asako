@@ -7,6 +7,7 @@ import Sign from './pages/client/home/Sign.jsx';
 import ProjectRoute from './routes/ProjectRoute.jsx';
 import DefinePassword from 'pages/client/home/DefinePassword.jsx';
 import { ProfilProvider } from 'contexts/ProfilContext.jsx';
+import { ProjectLookupProvider } from "contexts/ProjectLookupContext.jsx";
 import ProjectPage from 'pages/admin/ProjectPage.jsx';
 import "bootstrap-icons/font/bootstrap-icons.css";
 import './App.scss';
@@ -26,25 +27,24 @@ export default function App() {
     <> 
       <ProfilProvider>
         <CatalogueProvider>
-        <ToastContainer limit={3}/>
-        <Switch>
-            <Route path="/home" component={ Home } />
-            <Route path="/members/define-password/:token" component={ DefinePassword } />
-            <Route path="/login" component={ Login } />
-            <Route path="/sign" component={ Sign } />
-            <Route exact path="/projects/choose" component={ProjectPage} />
-            <Route path="/catalogue" component={CatalogueRoute} />
-            <Route path="/catalogue-profil" component={CatalogueDetail} />
-            <Route path="/projects/:projectId" component={ProjectRoute} />
-            <Route path="/forgot-password" component={ForgotPassword} />
-            <Route path="/VerifyCode" component={VerifyCode} />
-            <Route path="/reset-password" component={ResetPassword} />
-            <Route path="/projects/:projectId/members/:memberId" component={MemberDetailsPage} />
-            <Route path="/catalogue/:name" component={Catalogue} />
-            <Route path="/projects/:projectId" component={ProjectRoute} />
-            <Route path="/DefinePassword" component={DefinePassword} />
-            <Redirect to="/home"/>  
-        </Switch>
+          <ToastContainer limit={3}/>
+          <ProjectLookupProvider>
+            <Switch>
+                <Route path="/home" component={ Home } />
+                <Route path="/members/define-password/:token" component={ DefinePassword } />
+                <Route path="/login" component={ Login } />
+                <Route path="/sign" component={ Sign } />
+                <Route exact path="/projects/choose" component={ProjectPage} />
+                <Route path="/catalogue" component={CatalogueRoute} />
+                <Route path="/catalogue-profil" component={CatalogueDetail} />
+                <Route path="/projects/:projectId" component={ProjectRoute} />
+                <Route path="/forgot-password" component={ForgotPassword} />
+                <Route path="/VerifyCode" component={VerifyCode} />
+                <Route path="/reset-password" component={ResetPassword} />
+                <Route path="/DefinePassword" component={DefinePassword} />
+                <Redirect to="/home"/>  
+            </Switch>
+          </ProjectLookupProvider>
         </CatalogueProvider>
       </ProfilProvider>
     </>

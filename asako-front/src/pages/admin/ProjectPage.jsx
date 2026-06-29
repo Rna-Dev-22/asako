@@ -65,11 +65,10 @@ const ProjectPage = () => {
                         projects.map((project, index) => (
                             <Col md={3} key={project.id} className="mb-4">
                                 <Project 
-                                    data={project} 
-                                    loadData={loadData} 
-                                    remove={handleRemove} 
-                                    update={handleUpdate}
-                                    projectIndex={index}
+                                    data={ project }
+                                    remove={ handleRemove } 
+                                    update={ handleUpdate }
+                                    projectIndex={ index }
                                 />
                             </Col>
                         ))

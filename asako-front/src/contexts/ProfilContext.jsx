@@ -31,6 +31,63 @@ export const ProfilProvider = ({ children }) => {
     },
   });
 
+  let userCache = null;
+  let userPromise = null;
+
+  const getUser = async () => {
+    if (userCache) return userCache;
+
+    if (!userPromise) {
+      userPromise = clientService.me()
+        .then(user => {
+          userCache = user;
+          setUserInfo(user);
+          return user;
+        })
+        .finally(() => {
+          userPromise = null;
+        });
+    }
+
+    return userPromise;
+  };
+
+  const rolesCache = {};
+  const rolesPromise = {};
+  const loadMyRoles = useCallback(async (projectIdParam) => {
+    const pid = projectIdParam ?? getProjectId();
+    if (!pid) {
+        return [];
+    }
+    // cache mémoire
+    if (rolesCache[pid]) {
+        return rolesCache[pid];
+    }
+    // une requête est déjà en cours
+    if (rolesPromise[pid]) {
+        return rolesPromise[pid];
+    }
+    rolesPromise[pid] = (async () => {
+      try {
+          const user = await getUser();
+          const ids = await projectService.getUserRoles(user.id, pid);
+          const norm = Array.isArray(ids)
+              ? ids.map(Number).filter(Number.isFinite)
+              : [];
+          rolesCache[pid] = norm;
+          setRoles(norm);
+          setRolesByProject(prev => ({
+              ...prev,
+              [pid]: norm
+          }));
+          return norm;
+      } finally {
+          delete rolesPromise[pid];
+      }
+    })();
+    return rolesPromise[pid];
+  }, []);
+
   const setProjectId = (projectId) => {
     sessionStorage.setItem('AsakoProject', projectId);
   };
@@ -64,19 +121,6 @@ export const ProfilProvider = ({ children }) => {
     }
   }, []);
 
-  const loadUser = async () => {
-    if (userInfo.id === undefined && clientService.connected()) {
-      try {
-        const result = await clientService.me();
-        setUserInfo(result);
-        return result;
-      } catch (error) {
-        console.error("Erreur lors du chargement de l'utilisateur:", error);
-      }
-    }
-    return userInfo;
-  };
-
   const isMe = async (user_id) => {
     return user_id === userInfo.id;
   };
@@ -86,7 +130,7 @@ export const ProfilProvider = ({ children }) => {
       const checkUserProfile = async (projId) => {
         setOnCheckAdmin(true);
         try {
-          const user = await loadUser();
+          const user = await getUser();
           const result = await projectService.getUserProfil(user.id, projId);
           setProfil({
             id: result?.profil_id,
@@ -123,36 +167,6 @@ export const ProfilProvider = ({ children }) => {
     return Number(profil_id) === Number(PROFIL_ADMIN_ID);
   };
 
-  const loadMyRoles = useCallback(
-    async (projectIdParam) => {
-      const pid = projectIdParam ?? getProjectId();
-      if (!pid) {
-        setRoles([]);
-        return [];
-      }
-
-      if (rolesByProject[pid]) {
-        setRoles(rolesByProject[pid]);
-        return rolesByProject[pid];
-      }
-
-      try {
-        const user = await loadUser();
-        const ids = await projectService.getUserRoles(user.id, pid);
-        const norm = Array.isArray(ids) ? ids.map(n => Number(n)).filter(Number.isFinite) : [];
-        setRoles(norm);
-        setRolesByProject(prev => ({ ...prev, [pid]: norm }));
-        return norm;
-      } catch (e) {
-        console.error("Erreur loadMyRoles:", e);
-        setRoles([]);
-        setRolesByProject(prev => ({ ...prev, [pid]: [] }));
-        return [];
-      }
-    },
-    
-    [rolesByProject, loadUser]
-  );
 
   const hasRole = async (roleId, projectIdParam) => {
     const list = await loadMyRoles(projectIdParam);
@@ -163,12 +177,12 @@ export const ProfilProvider = ({ children }) => {
   const isCaissier = async (projectIdParam) => hasRole(ROLE_CAISSIER_ID, projectIdParam);
 
   const isAdminOrManagerOrCaissier = async (projectIdParam) => {
-    const [a, m, c] = await Promise.all([
+    const [admin, manager, caissier] = await Promise.all([
       isAdmin(projectIdParam),
       isManager(projectIdParam),
       isCaissier(projectIdParam),
     ]);
-    return a || m || c;
+    return admin || manager || caissier;
   };
 
   return (
@@ -176,7 +190,6 @@ export const ProfilProvider = ({ children }) => {
       profil,
       setProfil,
       isThisProfilAdmin,
-      isAdmin,
     
       roles, 
       loadMyRoles,

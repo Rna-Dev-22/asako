@@ -4,13 +4,16 @@ import projectService from "services/projectService";
 import ReactQuill from "react-quill";
 import quillConfig from "config/quillConfig";
 import FormRequired from "components/FormRequired";
-import '../../assets/css/admin/project.scss';
-import 'react-quill/dist/quill.snow.css';
 import notifyService from "services/notifyService";
 import { formatPhoneNumberMGA } from "utils/phoneNumberFormatter";
+import { useProjectLookup } from "contexts/ProjectLookupContext";
+import '../../assets/css/admin/project.scss';
+import 'react-quill/dist/quill.snow.css';
 
-const ModifyProjectModal = ({data, loadData, update}) => {
+const ModifyProjectModal = ({data, update}) => {
     const initialData = data;
+    const { types } = useProjectLookup();
+
     const [name, setName] = useState(data.name);
     const [description, setDescription] = useState(data.description);
     const [type, setType] = useState(data.project_type_id);
@@ -34,35 +37,19 @@ const ModifyProjectModal = ({data, loadData, update}) => {
     const quillModule = quillConfig.getQuillModuleForProject();
     const quillFormat = quillConfig.getQuillFormatForProject();
       
-    const [types, setTypes] = useState([]);
     useEffect(() => {
-        projectService.getAllTypeProject()
-        .then(result => {
-            setTypes(result);
-            if (data && Object.keys(data).length > 0) {
-                let typeId = data.project_type_id?.toString() || "";
-                if (!typeId && data.project_type) {
-                    const foundType = result.find(t => t.name === data.project_type);
-                    typeId = foundType ? foundType.id.toString() : "";
-                }
-                setType(typeId);
-            }
-        })
-        .catch(error => console.error("Error fetching project types:", error));
-
         if (data && Object.keys(data).length > 0) {
-        setName(data.name || "");
-        setDescription(data.description || "");
-        setType(data.project_type_id?.toString() || "");
-        setNif(data.nif || "");
-        setStat(data.stat || "");
-        setRcs(data.rcs || "");
-        setAdress(data.adress || "");
-        setPhoneNumber(data.phone_number || "");
-        setEmail(data.email || "");
-
-    }
-}, [data]);
+            setName(data.name || "");
+            setDescription(data.description || "");
+            setType(data.project_type_id?.toString() || "");
+            setNif(data.nif || "");
+            setStat(data.stat || "");
+            setRcs(data.rcs || "");
+            setAdress(data.adress || "");
+            setPhoneNumber(data.phone_number || "");
+            setEmail(data.email || "");
+        }
+    }, [data]);
    
     const [show, setShow] = useState(false);
 
@@ -81,20 +68,20 @@ const ModifyProjectModal = ({data, loadData, update}) => {
     };
 
     const initValue = () => {
-        setName(data.name);
-        setDescription(data.description);
+        setName(data.name || "");
+        setDescription(data.description || "");
         let typeId = data.project_type_id?.toString() || "";
         if (!typeId && data.project_type) {
             const foundType = types.find(t => t.name === data.project_type);
             typeId = foundType ? foundType.id.toString() : "";
         }
-        setType(typeId);
-        setNif(data.nif);
-        setStat(data.stat);
-        setRcs(data.rcs);
-        setAdress(data.adress);
-        setPhoneNumber(data.phone_number);
-        setEmail(data.email);
+        setType(typeId || "");
+        setNif(data.nif || "");
+        setStat(data.stat || "");
+        setRcs(data.rcs || "");
+        setAdress(data.adress || "");
+        setPhoneNumber(data.phone_number || "");
+        setEmail(data.email || "");
         setErrors({
             name: [],
             description: [],

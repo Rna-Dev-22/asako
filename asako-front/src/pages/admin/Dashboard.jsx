@@ -3,9 +3,8 @@ import { Card, Col, Dropdown, Row } from "react-bootstrap";
 import { Bar } from "react-chartjs-2";
 import dashboardService from "services/dashboardService";
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
-import { useProfil } from "contexts/ProfilContext.jsx";
-import "../../assets/css/admin/dashboard.scss";
 import orderService from "services/orderService";
+import "../../assets/css/admin/dashboard.scss";
 
 const Dashboard = () => {
   const {projectId} = useParams();
@@ -16,10 +15,8 @@ const Dashboard = () => {
     orders: 0
   })
   const [years, setYears] = useState([]);
-  const { setProjectId } = useProfil(); 
 
   useEffect(() => {
-    setProjectId(projectId);
     Promise.all([
       dashboardService.getValideYear(projectId),
       orderService.getFilteredTaskCardOrders(projectId, { page: 1, per_page: 9999 }),
@@ -44,8 +41,8 @@ const Dashboard = () => {
   
   useEffect(() => {
     dashboardService.getProfitsGraphe(projectId, selectedYear)
-    .then(result => setProfitsOverview(result))
-    .catch(error => console.error(error));
+      .then(result => setProfitsOverview(result))
+      .catch(error => console.error(error));
   }, [selectedYear]);
 
 
