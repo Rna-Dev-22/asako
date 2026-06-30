@@ -29,21 +29,11 @@ const CashRegisterFlow = ({cashRegisterData, paginationCashRegister, pageCashReg
                             <tr>
                                 <th onClick={handleChangeOrder('name')} className="name">
                                     Caisse
-                                    {filter.orderBy === 'name' &&
-                                        (filter.order === 'asc'
-                                            ? <i className="bi bi-caret-down-fill"></i>
-                                            : <i className="bi bi-caret-up-fill"></i>
-                                        )
-                                    }
+                                    {filterCashRegister.orderBy === 'name' ? (filterCashRegister.order === 'asc' ? <i className="bi bi-caret-down-fill"></i> : <i className="bi bi-caret-up-fill"></i>) : ''}
                                 </th>
                                 <th onClick={handleChangeOrder('total_profit')} className="balance">
                                     Balance
-                                    {filter.orderBy === 'total_profit' &&
-                                        (filter.order === 'asc'
-                                            ? <i className="bi bi-caret-down-fill"></i>
-                                            : <i className="bi bi-caret-up-fill"></i>
-                                        )
-                                    }
+                                    {filterCashRegister.orderBy === 'total_profit' ? (filterCashRegister.order === 'asc' ? <i className="bi bi-caret-down-fill"></i> : <i className="bi bi-caret-up-fill"></i>) : ''}
                                 </th>
                             </tr>
                         </thead>
