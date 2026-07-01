@@ -7,7 +7,7 @@ import "../../assets/styles/components/_productmodal.scss";
 import notifyService from "services/notifyService";
 import CustomAlertModal from "components/CustomAlertModal";
 
-export default function ProductModal({ show, onHide, projectId, NameProject, simpleOneHide, simpleOneShow }) {
+export default function ProductModal({ show, onHide, projectId, simpleOneHide, simpleOneShow }) {
     const [loading, setLoading] = useState(false);
     const [products, setProducts] = useState([]);
     const [query, setQuery] = useState("");
@@ -111,7 +111,7 @@ export default function ProductModal({ show, onHide, projectId, NameProject, sim
         <>
             <Modal show={show} onHide={onHide} >
                 <Modal.Header className="text-white">
-                    <Modal.Title>Gestion de type de produit dans {NameProject}</Modal.Title>
+                    <Modal.Title>Gestion de type de produit</Modal.Title>
                     <i className="bi bi-x-lg fs-4 ms-auto close-button-custom" onClick={onHide}></i>
                 </Modal.Header>
                 <Modal.Body>
