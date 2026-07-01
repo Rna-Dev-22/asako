@@ -122,13 +122,13 @@ const PromotionDetailsPage = () => {
   if (loading) return <div className="container">Chargement...</div>;
   if (!promotion) return <div className="container">Promotion introuvable.</div>;
 
-  const updateStudentPayment = (studentId, newTotalPaid) => {
+  const updateStudentPayment = (studentId, newTotalPaid, lastPaymentDate) => {
     setPromotion(prev => {
       if (!prev) return prev;
 
       const updatedStudents = prev.students.map(s => {
         if (s.id === studentId) {
-          return { ...s, total_paid_amount: newTotalPaid };
+          return { ...s, total_paid_amount: newTotalPaid, last_payment_date: lastPaymentDate };
         }
         return s;
       });
