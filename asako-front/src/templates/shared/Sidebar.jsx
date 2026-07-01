@@ -10,7 +10,6 @@ const Sidebar = ({ setSidebarWidth }) => {
   const {
     getProjectId,
     projectType,
-    isAdmin,
     isAdminOrManagerOrCaissier,
     profil,
     roles,
@@ -44,14 +43,14 @@ const Sidebar = ({ setSidebarWidth }) => {
 
     (async () => {
       try {
-        const [isAdm, canSeeAMC] = await Promise.all([
-          isAdmin(projectId),
+        const [canSeeAMC] = await Promise.all([
           isAdminOrManagerOrCaissier(projectId),
         ]);
         if (cancelled) return;
-        setAdmin(!!isAdm);
-        setCanRemAndParam(!!canSeeAMC);
-        setCanSeeCaisse(!!canSeeAMC);
+
+        setAdmin(canSeeAMC)
+        setCanRemAndParam(canSeeAMC);
+        setCanSeeCaisse(canSeeAMC);
       } catch (_) {
         // noop
       } finally {
@@ -60,7 +59,7 @@ const Sidebar = ({ setSidebarWidth }) => {
     })();
 
     return () => { cancelled = true; };
-  }, [projectId, isAdmin, isAdminOrManagerOrCaissier]);
+  }, [projectId, isAdminOrManagerOrCaissier]);
 
 
   const toggleMenuState = (menuStateKey) => {

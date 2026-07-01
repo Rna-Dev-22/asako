@@ -12,18 +12,17 @@ import CashMovementModalBilletage from "./CashMovementModalBilletage.jsx";
 import CashMovementModalFilter from "./CashMovementModalFilter.jsx";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes, faSearch } from "@fortawesome/free-solid-svg-icons";
-import "../../../assets/css/projects/cashing/cash-movement-page.scss";
 import ExportButtons from "components/ExportButtons.jsx";
+import "../../../assets/css/projects/cashing/cash-movement-page.scss";
 
 const CashMovement = () => {
     const history = useHistory();
-    const { isAdmin } = useProfil();
     const { projectId } = useParams();
     const [cashMovements, setCashMovements] = useState([]);
     const [page, setPage] = useState(1);
     const [showBilletageModal, setShowBilletageModal] = useState(false);
     const [showFilterModal, setShowFilterModal] = useState(false);
-    const { projectType, getProjectType } = useProfil();
+    const { isAdmin, projectType, getProjectType } = useProfil();
     const FORMATION = 1;
     const debounceRef = useRef(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -75,11 +74,56 @@ const CashMovement = () => {
 
     const [admin, setAdmin] = useState(false);
     const [products, setProducts] = useState([]);
+
+    const [dashboard, setDashboard] = useState({
+        total_inflow: 0,
+        total_outflow: 0,
+        total_profit: 0,
+    });
+
+    const [filterCashRegister, setFilterCashRegister] = useState({
+        order: "asc",
+        orderBy: "name"
+    });
+    const [pageCashRegister, setPageCashRegister] = useState(1);
+    const [cashRegisterData, setCashRegisterData] = useState([]);
+    const [paginationCashRegister, setPaginationCashRegister] = useState({
+        per_page: 1,
+        total: 0,
+        current_page: 1,
+        last_page: 1
+    });
+
+    const loadDashboard = useCallback(() => {
+        Promise.all([
+            cashingService.getProjectFlow(projectId),
+            cashingService.getCashRegistersFlowByProjectAndName(projectId, filterCashRegister, pageCashRegister)
+        ])
+            .then(([dashboardData, cashRegisterData]) => {
+                setDashboard({
+                    total_inflow: dashboardData.total_inflow ?? 0,
+                    total_outflow: dashboardData.total_outflow ?? 0,
+                    total_profit: dashboardData.total_profit ?? 0,
+                });
+                setCashRegisterData(cashRegisterData.data);
+                setPaginationCashRegister(cashRegisterData);
+            })
+            .catch((error) => {
+                console.error(error);
+            });
+    }, [projectId, pageCashRegister, filterCashRegister ]);
+
+    useEffect(() => {
+        loadDashboard();
+    }, [loadDashboard]);
+
     useEffect(() => {
         isAdmin(projectId)
             .then(result => setAdmin(result))
             .catch(error => console.log(error));
     }, [projectId, isAdmin]);
+
+    
 
     const handleChangeFilter = useCallback((event) => {
         const { name, value } = event.target;
@@ -330,10 +374,19 @@ const CashMovement = () => {
             </div>
             <Row>
                 <Col md={8}>
-                    <CashRegisterFlow loadData={loadData} />
+                    <CashRegisterFlow
+                        cashRegisterData={ cashRegisterData }
+                        paginationCashRegister={ paginationCashRegister }
+                        pageCashRegister={ pageCashRegister }
+                        filterCashRegister={ filterCashRegister }
+                        setFilterCashRegister={ setFilterCashRegister }
+                        setPageCashRegister={ setPageCashRegister }
+                    />
                 </Col>
                 <Col md={4}>
-                    <CashMovementDashboard loadData={loadData} />
+                    <CashMovementDashboard 
+                        dashboard={dashboard}
+                    />
                 </Col>
             </Row>
 
@@ -447,6 +500,7 @@ const CashMovement = () => {
                                                 <AddCashMovementLine
                                                     options={options}
                                                     loadData={loadData}
+                                                    onMovementAdded={loadDashboard}
                                                     hideSupplierColumn={hideSupplierColumn}
                                                 />
                                             </tr>

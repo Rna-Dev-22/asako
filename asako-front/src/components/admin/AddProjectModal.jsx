@@ -8,6 +8,7 @@ import FormRequired from "components/FormRequired";
 import 'react-quill/dist/quill.snow.css';
 import notifyService from "services/notifyService";
 import {formatPhoneNumberMGA} from "utils/phoneNumberFormatter";
+import { useProjectLookup } from "contexts/ProjectLookupContext";
 
 const AddProjectModal = ({loadData}) => {
     const [name, setName] = useState("");
@@ -40,33 +41,13 @@ const AddProjectModal = ({loadData}) => {
     const quillModule = quillConfig.getQuillModuleForProject();
     const quillFormat = quillConfig.getQuillFormatForProject();
 
-    const [types, setTypes] = useState([]);
-    const [remunerationTypes, setRemunerationTypes] = useState([]);
+    const { types, remunerationTypes } = useProjectLookup();
+
     const [loadingLookups, setLoadingLookups] = useState(false);
     const [lookupError, setLookupError] = useState("");
 
     const history = useHistory();
 
-    useEffect(() => {
-        const fetchLookups = async () => {
-            try {
-                setLoadingLookups(true);
-                setLookupError("");
-
-                const projectTypes = await projectService.getAllTypeProject();
-                setTypes(projectTypes || []);
-
-                const rtypes = await projectService.getAllRemunerationTypes();
-                setRemunerationTypes(rtypes || []);
-            } catch (e) {
-                console.error(e);
-                setLookupError("Impossible de charger les listes (types & rémunérations).");
-            } finally {
-                setLoadingLookups(false);
-            }
-        };
-        fetchLookups();
-    }, []);
 
     const handleClose = () => {
         setErrors({});

@@ -12,7 +12,7 @@ import "../../assets/css/clients/clients-list.scss";
 
 const ClientsListPage = () => {
   const { projectId } = useParams();
-  const { isAdmin, isManager, isCaissier } = useProfil();
+  const { isAdminOrManagerOrCaissier } = useProfil();
 
   const [canAdd, setCanAdd] = useState(false);
   const [clients, setClients] = useState([]);
@@ -23,26 +23,12 @@ const ClientsListPage = () => {
   const clearSearch = () => setSearch(""); 
 
   useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        const [a, m, c] = await Promise.all([
-          isAdmin(projectId),
-          isManager(projectId),
-          isCaissier(projectId),
-        ]);
-        if (!mounted) return;
-        setCanAdd(Boolean(a || m || c));
-      } catch (e) {
-        console.error(e);
-        if (!mounted) return;
-        setCanAdd(false);
-      }
-    })();
-    return () => {
-      mounted = false;
+    const check = async () => {
+      const result = await isAdminOrManagerOrCaissier(projectId);
+      setCanAdd(result);
     };
-  }, [projectId, isAdmin, isManager, isCaissier]);
+    check();
+  }, [projectId, isAdminOrManagerOrCaissier]);
 
   
 const loadData = useCallback(() => {

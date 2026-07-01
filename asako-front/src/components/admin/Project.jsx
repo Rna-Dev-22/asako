@@ -1,13 +1,16 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 
 import '../../assets/css/admin/project.scss';
 import ModifyProjectModal from "./ModifyProjectModal.jsx";
 import DeleteProjectModal from "./DeleteProjectModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import { Card } from "react-bootstrap";
+import projectService from "services/projectService";
+
 
 const Project = ({ data, loadData, projectIndex, remove, update }) => {
     const { setProfil, setProjectId } = useProfil(); 
+    const [ project, setProject ] = useState({});
     const chooseProject = () => {
         setProfil({
             id: data.profil_id,
@@ -25,6 +28,20 @@ const Project = ({ data, loadData, projectIndex, remove, update }) => {
         update(data, projectIndex)
     }
 
+    useEffect(() => {
+        loadDataProject();
+    }, []);
+
+    const loadDataProject = (() => {
+        if(data.id){
+            projectService.getProjectById(data.id)
+                .then(( project ) => {
+                    setProject(project);
+                })
+                .catch(error => console.error(error));
+        }
+    })
+
     return (
         <>
             <Card className="project">
@@ -39,8 +56,14 @@ const Project = ({ data, loadData, projectIndex, remove, update }) => {
                 <Card.Footer>
                     {/* {isThisProfilAdmin(data.profil_id) && */}
                     <>
-                        <ModifyProjectModal data={data} loadData={loadData} update={handleUpdate}/>
-                        <DeleteProjectModal data={data} remove={handleRemove}/>
+                        <ModifyProjectModal
+                            data={project}
+                            update={handleUpdate}
+                        />
+                        <DeleteProjectModal 
+                            data={data} 
+                            remove={handleRemove}
+                        />
                     </> 
                     {/* } */}
                 </Card.Footer>

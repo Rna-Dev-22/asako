@@ -17,37 +17,20 @@ const MembersListPage = () => {
   const { projectId } = useParams();
   const location = useLocation();
   const isTrainersRoute = location.pathname.includes("/teams/trainers");
-
-  const { isAdmin, isManager, isCaissier } = useProfil();
-
+  const { isAdminOrManagerOrCaissier } = useProfil();
   const [canAdd, setCanAdd] = useState(false);
   const [canSeeAllSalaries, setCanSeeAllSalaries] = useState(false);
   const [remType, setRemType] = useState(null);
 
   useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        const [a, m, c] = await Promise.all([
-          isAdmin(projectId),
-          isManager(projectId),
-          isCaissier(projectId),
-        ]);
-        if (!mounted) return;
-        const allowed = Boolean(a || m || c);
-        setCanAdd(allowed);
-        setCanSeeAllSalaries(allowed);
-      } catch (e) {
-        console.error(e);
-        if (!mounted) return;
-        setCanAdd(false);
-        setCanSeeAllSalaries(false);
-      }
-    })();
-    return () => {
-      mounted = false;
+    const check = async () => {
+      const result = await isAdminOrManagerOrCaissier(projectId);
+      setCanAdd(result);
+      setCanSeeAllSalaries(result);
     };
-  }, [projectId, isAdmin, isManager, isCaissier]);
+
+    check();
+  }, [projectId, isAdminOrManagerOrCaissier]);
 
   // Charger le type de rémunération du projet 1 seule fois
   useEffect(() => {
