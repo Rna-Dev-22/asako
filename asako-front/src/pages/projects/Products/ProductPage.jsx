@@ -20,7 +20,6 @@ import "../../../assets/styles/components/_searchproduct.scss";
 
 export default function ProductPage() {
     const { projectId } = useParams();
-    const [projectName, setProjectName] = useState(null);
 
     const [loading, setLoading] = useState(false);
 
@@ -57,20 +56,6 @@ export default function ProductPage() {
                 .catch(err => console.error(err));
         }
     }, [projectId]);
-
-    useEffect(() => {
-        if (!projectId) return;
-        fetchProjectName();
-    }, [projectId]);
-
-    const fetchProjectName = async () => {
-        try {
-            const projectData = await projectService.getProjectById(projectId);
-            setProjectName(projectData.name);
-        } catch (err) {
-            console.error("Erreur fetchProjectName:", err);
-        }
-    };
 
     const fetchFiltered = async () => {
         setLoading(true);
@@ -294,7 +279,6 @@ export default function ProductPage() {
                     show={showModal}
                     onHide={closeProjectModal}
                     projectId={projectId}
-                    NameProject={projectName}
                     simpleOneHide={simpleCloseModal}
                     simpleOneShow={() => setModal(true)}
                 />
