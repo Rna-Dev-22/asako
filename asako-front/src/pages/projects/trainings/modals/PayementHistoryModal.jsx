@@ -35,14 +35,14 @@ const PaymentHistoryModal = ({ studentId, trainingId, promotionId, projectId }) 
 
   return (
     <>
-      <Button
+      <button
         size="sm"
         onClick={handleOpen}
-        className="asako-btn asako-btn-primary btn-history d-flex align-items-center justify-content-center"
+        className="asako-btn-icon asako-btn-primary"
         title="Voir l'historique des paiements"
       >
         <i className="bi bi-clock-history icon-history"></i>
-      </Button>
+      </button>
 
       <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal" size="lg">
         <Modal.Header className="header">
