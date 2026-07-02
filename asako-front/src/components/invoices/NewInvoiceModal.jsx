@@ -522,16 +522,18 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
                                     >
                                         <i className="bi bi-dash-circle"></i>
                                     </Button>
-                                    {idx === form.items.length - 1 && (
-                                        <Button variant="success" size="sm" onClick={addItem}>
-                                            <i className="bi bi-plus-circle"></i>
-                                        </Button>
-                                    )}
                                 </td>
                             </tr>
                         ))}
                     </tbody>
                 </Table>
+                <Button 
+                  variant="outline-primary"
+                  onClick={addItem}
+                >
+                  <i className="bi bi-plus-circle btn-icon-spacer"></i>
+                  Ajouter désignation
+                </Button>
                 <Row className="justify-content-end mb-4">
                     <Col md={6}>
                         <Table borderless className="mb-0 summary-table">

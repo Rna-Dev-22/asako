@@ -584,17 +584,18 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
                     >
                       <i className="bi bi-dash-circle"></i>
                     </Button>
-                    {idx === formData.items.length - 1 && (
-                      <Button variant="success" size="sm" onClick={addItem}>
-                        <i className="bi bi-plus-circle"></i>
-                      </Button>
-                    )}
                   </td>
                 </tr>
               ))}
             </tbody>
           </Table>
-
+          <Button 
+            variant="outline-primary"
+            onClick={addItem}
+          >
+            <i className="bi bi-plus-circle btn-icon-spacer"></i>
+            Ajouter désignation
+          </Button>
           {/* Récapitulatif et Paiement */}
           <Row className="justify-content-end mb-4">
             <Col md={6}>
