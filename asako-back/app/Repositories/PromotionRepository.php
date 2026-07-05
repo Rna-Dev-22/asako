@@ -48,9 +48,7 @@ class PromotionRepository
                 ->where('promotion_id', $promotion->id)
                 ->latest('payment_date')
                 ->first();
-
             $student->last_payment_date = $lastPayment ? $lastPayment->payment_date : null;
-
             return $student;
         });
 

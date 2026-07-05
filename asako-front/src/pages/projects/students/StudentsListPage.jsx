@@ -195,7 +195,7 @@ const StudentsListPage = () => {
                             <tbody>
                                 {onLoad ? (
                                     <tr>
-                                        <td colSpan={8} className="text-center py-4">
+                                        <td colSpan={7} className="text-center py-4">
                                             <Spinner animation="border" size="sm" className="me-2" />
                                             Chargement des apprenants...
                                         </td>
