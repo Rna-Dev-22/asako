@@ -190,14 +190,13 @@ const StudentsListPage = () => {
                                     <th className="col-remark">Remarque</th>
                                     <th className="col-facebook">Facebook</th>
                                     <th className="col-formation">Formation</th>
-                                    <th className="col-promotion">Promotion</th>
                                     <th className="action">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {onLoad ? (
                                     <tr>
-                                        <td colSpan={8} className="text-center py-4">
+                                        <td colSpan={7} className="text-center py-4">
                                             <Spinner animation="border" size="sm" className="me-2" />
                                             Chargement des apprenants...
                                         </td>
