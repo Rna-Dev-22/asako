@@ -134,7 +134,7 @@ export default function SelectProductModal({ show, onHide, projectId, onSelectPr
                                             }}
                                         />
                                     </td>
-                                    <td className="text-align right">
+                                    <td className="text-right">
                                         {product.prix_vente != null
                                             ? `${formatMGA(product.prix_vente)}`
                                             : "N/A"}
