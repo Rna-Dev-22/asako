@@ -10,6 +10,7 @@ import { useProfil } from "contexts/ProfilContext.jsx";
 import AsakoPagination from "components/AsakoPagination.jsx";
 import SupplierCardLoader from "components/suppliers/SupplierCardLoader.jsx";
 import '../../assets/css/admin/supplier-page.scss';
+import '../../assets/styles/components/_searchproduct.scss';
 
 const SupplierPage = () => {
     const { projectId } = useParams();
@@ -29,6 +30,13 @@ const SupplierPage = () => {
     const [suppliers, setSuppliers] = useState([]);
     const [productIds, setProductIds] = useState([]);
     const [admin, setAdmin] = useState(false);
+    const [search, setSearch] = useState("");
+    const [debouncedSearch, setDebouncedSearch] = useState("");
+
+    useEffect(() => {
+        const timer = setTimeout(() => setDebouncedSearch(search), 500);
+        return () => clearTimeout(timer);
+    }, [search]);
 
     useEffect(() => {
         isAdmin(projectId)
@@ -55,7 +63,7 @@ const SupplierPage = () => {
 
     const changeSupplier = useCallback((newPage, init = false) => {
         setOnLoading(true);
-        supplierService.getSupplierByProductsPaginated(productIds, newPage, projectId)
+        supplierService.getSupplierByProductsPaginated(productIds, newPage, projectId, debouncedSearch)
         .then(result => {
             if (init) {
                 setTotalSupplier(result.total);
@@ -66,7 +74,12 @@ const SupplierPage = () => {
         })
         .catch(error => console.error(error))
         .finally(() => setOnLoading(false));
-    }, [productIds, projectId]);
+    }, [productIds, projectId, debouncedSearch]);
+
+    useEffect(() => {
+        setPage(1);
+        changeSupplier(1);
+    }, [debouncedSearch]);
     
     useEffect(() => {
         changeSupplier(page, true);
@@ -88,8 +101,6 @@ const SupplierPage = () => {
         setPage(1);
     }
 
-
-
     return (
         <>
             <div className="suppliers-container">
@@ -97,6 +108,25 @@ const SupplierPage = () => {
                     <div className="col-12">
                         <div className="page-header">
                             <h1>Fournisseur</h1>
+                            <div className="products-search-box">
+                                <div className="products-search-wrapper">
+                                    {search.length === 0 && (
+                                        <i className="bi bi-search search-icon" />
+                                    )}
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        placeholder="Rechercher un fournisseur..."
+                                        value={search}
+                                        onChange={(e) => setSearch(e.target.value)}
+                                    />
+                                    {search.length > 0 && (
+                                        <button className="clear-search-btn" onClick={() => setSearch("")}>
+                                            <i className="bi bi-x clear-icon" />
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
