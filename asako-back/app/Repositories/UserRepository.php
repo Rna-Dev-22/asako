@@ -14,7 +14,7 @@ use App\Models\VUsersWithProfilInProject;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
-
+use Illuminate\Support\Facades\Log;
 
 class UserRepository
 {
@@ -107,6 +107,12 @@ class UserRepository
     /** Liste non paginée */
     public function findByProject(int $projectId, ?int $year = null, ?int $month = null): Collection
     {
+        Log::info('[UserRepository.findByProject] Début', [
+            'projectId' => $projectId,
+            'year' => $year,
+            'month' => $month
+        ]);
+
         $now   = now();
         $year  = $year  ?: (int) $now->year;
         $month = $month ?: (int) $now->month;
@@ -116,18 +122,22 @@ class UserRepository
             ->from('v_users_with_roles as v')
             ->where('v.project_id', $projectId);
 
-        // join project_user_roles to get status
-        $q->leftJoin('project_user_roles as pur', function ($join) use ($projectId) {
-            $join->on('pur.user_id', '=', 'v.id')
-                ->where('pur.project_id', '=', $projectId)
-                ->whereNull('pur.deleted_at');
+        // Sous-requête pour project_user_roles (1 ligne par user_id)
+        $purSub = DB::table('project_user_roles')
+            ->select('user_id', 'project_id', 'status', DB::raw('MAX(start_date) as start_date'))
+            ->where('project_id', $projectId)
+            ->whereNull('deleted_at')
+            ->groupBy('user_id', 'project_id', 'status');
+
+        $q->leftJoinSub($purSub, 'pur', function ($join) {
+            $join->on('pur.user_id', '=', 'v.id');
         });
 
         $sfMonth = DB::table('salaire_fixes as s')
             ->select('s.user_id', 's.project_id', DB::raw('MAX(s.id) as id'))
             ->where('s.project_id', $projectId)
             ->whereMonth('s.created_at', $month)
-            ->whereYear('s.created_at',  $year)
+            ->whereYear('s.created_at', $year)
             ->groupBy('s.user_id', 's.project_id');
 
         $q->leftJoinSub($sfMonth, 'sf_last', function ($join) {
@@ -140,7 +150,7 @@ class UserRepository
         $rfMonth = DB::table('remunerations_fixes as r')
             ->select('r.user_id', 'r.project_id', 'r.year', 'r.month', DB::raw('MAX(r.id) as id'))
             ->where('r.project_id', $projectId)
-            ->where('r.year',  $year)
+            ->where('r.year', $year)
             ->where('r.month', $month)
             ->groupBy('r.user_id', 'r.project_id', 'r.year', 'r.month');
 
@@ -168,7 +178,7 @@ class UserRepository
         ]);
 
         // Ajout de ce GROUP BY pour éviter les doublons
-        $q->groupBy(
+        $q->groupBy([
             'v.id',
             'v.first_name',
             'v.last_name',
@@ -176,20 +186,23 @@ class UserRepository
             'v.contact',
             'v.profil_id',
             'v.profil',
+            'pur.start_date',
             'v.project_id',
             'sf.salaire',
-            'pur.start_date',
             'pur.status',
             'rf.id',
             'rf.cash_movement_id'
-        );
+        ]);
 
         $q->orderBy('v.first_name', 'asc')->orderBy('v.last_name', 'asc');
 
-        // Charger les rôles APRÈS pour éviter les doublons
         $users = $q->get();
 
-        // Charger les rôles pour chaque utilisateur
+        Log::info('[UserRepository.findByProject] Résultat', [
+            'count' => $users->count(),
+            'ids' => $users->pluck('id')->toArray()
+        ]);
+
         $userIds = $users->pluck('id')->unique()->toArray();
 
         $rolesData = DB::table('project_user_roles as pur')
@@ -201,7 +214,6 @@ class UserRepository
             ->get()
             ->groupBy('user_id');
 
-        // Attacher les rôles à chaque utilisateur
         foreach ($users as $user) {
             $userRoles = $rolesData->get($user->id, collect());
             $user->roles = $userRoles->map(function ($role) {
@@ -213,7 +225,6 @@ class UserRepository
         }
 
         return $users;
-        
     }
 
     /** Liste paginée avec filtre */
@@ -223,23 +234,31 @@ class UserRepository
         int $perPage = User::USER_PAGINATION
     ): LengthAwarePaginator {
 
+        Log::info('[UserRepository.findFilteredAndPaginatedByProject] Début', [
+            'projectId' => $projectId,
+            'filters' => $filters,
+            'perPage' => $perPage
+        ]);
+
         $year  = (int)($filters['year'] ?? now()->year);
         $month = (int)($filters['month'] ?? now()->month);
 
-        // Base : tous les membres du projet
         $q = $this->vUsersWithRoles
             ->newQuery()
             ->from('v_users_with_roles as v')
             ->where('v.project_id', $projectId);
 
-        // join project_user_roles to get status
-        $q->leftJoin('project_user_roles as pur', function ($join) use ($projectId) {
-            $join->on('pur.user_id', '=', 'v.id')
-                ->where('pur.project_id', '=', $projectId)
-                ->whereNull('pur.deleted_at');
+        // Sous-requête pour project_user_roles (1 ligne par user_id)
+        $purSub = DB::table('project_user_roles')
+            ->select('user_id', 'project_id', 'status', DB::raw('MAX(start_date) as start_date'))
+            ->where('project_id', $projectId)
+            ->whereNull('deleted_at')
+            ->groupBy('user_id', 'project_id', 'status');
+
+        $q->leftJoinSub($purSub, 'pur', function ($join) {
+            $join->on('pur.user_id', '=', 'v.id');
         });
 
-        // Filtre par nom
         if (!empty($filters['name'])) {
             $name = trim($filters['name']);
             $q->where(function ($w) use ($name) {
@@ -248,12 +267,10 @@ class UserRepository
             });
         }
 
-        // Filtre par profils
         if (!empty($filters['profils']) && is_array($filters['profils'])) {
             $q->whereIn('v.profil_id', $filters['profils']);
         }
 
-        // Filtre par rôles
         if (!empty($filters['roles']) && is_array($filters['roles'])) {
             $q->where(function ($w) use ($filters) {
                 foreach ($filters['roles'] as $roleName) {
@@ -262,56 +279,130 @@ class UserRepository
             });
         }
 
-        // Filtre par status si présent (active/inactive)
         if (isset($filters['status']) && $filters['status'] !== '' && $filters['status'] !== null) {
-            // allow '1' or '0' or 'active'/'inactive'
             $status = $filters['status'];
             if ($status === 'active') $status = 1;
             if ($status === 'inactive') $status = 0;
             $q->whereRaw('COALESCE(pur.status, 1) = ?', [(int)$status]);
         }
 
-        // Salaire fixe du mois
-        $q->leftJoin('salaire_fixes as sf', function ($join) use ($projectId, $year, $month) {
-            $join->on('sf.user_id', '=', 'v.id')
-                ->where('sf.project_id', '=', $projectId)
-                ->whereMonth('sf.created_at', '=', $month)
-                ->whereYear('sf.created_at', '=', $year);
+        // Sous-requête salaire fixe
+        $sfMonth = DB::table('salaire_fixes as s')
+            ->select('s.user_id', 's.project_id', DB::raw('MAX(s.id) as id'))
+            ->where('s.project_id', $projectId)
+            ->whereMonth('s.created_at', '=', $month)
+            ->whereYear('s.created_at', '=', $year)
+            ->groupBy('s.user_id', 's.project_id');
+
+        $q->leftJoinSub($sfMonth, 'sf_last', function ($join) {
+            $join->on('sf_last.user_id', '=', 'v.id')
+                ->on('sf_last.project_id', '=', 'v.project_id');
+        })->leftJoin('salaire_fixes as sf', function ($join) {
+            $join->on('sf.id', '=', 'sf_last.id');
         });
 
-        // Rémunération fixe (paiement effectif du mois)
-        $q->leftJoin('remunerations_fixes as rf', function ($join) use ($projectId, $year, $month) {
-            $join->on('rf.user_id', '=', 'v.id')
-                ->where('rf.project_id', '=', $projectId)
-                ->where('rf.year', '=', $year)
-                ->where('rf.month', '=', $month);
+        // Sous-requête rémunération fixe
+        $rfMonth = DB::table('remunerations_fixes as r')
+            ->select('r.user_id', 'r.project_id', 'r.year', 'r.month', DB::raw('MAX(r.id) as id'))
+            ->where('r.project_id', $projectId)
+            ->where('r.year', '=', $year)
+            ->where('r.month', '=', $month)
+            ->groupBy('r.user_id', 'r.project_id', 'r.year', 'r.month');
+
+        $q->leftJoinSub($rfMonth, 'rf_last', function ($join) {
+            $join->on('rf_last.user_id', '=', 'v.id')
+                ->on('rf_last.project_id', '=', 'v.project_id');
+        })->leftJoin('remunerations_fixes as rf', function ($join) {
+            $join->on('rf.id', '=', 'rf_last.id');
         });
 
-        // Sélection des colonnes
         $q->select([
-            'v.*',
+            'v.id',
+            'v.first_name',
+            'v.last_name',
+            'v.mail',
+            'v.contact',
+            'v.profil_id',
+            'v.profil',
+            'v.project_id',
+            'pur.start_date',
             DB::raw('COALESCE(sf.salaire, 0) as salaire'),
             DB::raw('COALESCE(rf.prime, 0) as prime'),
             DB::raw('COALESCE(rf.penalite, 0) as penalite'),
-            DB::raw('COALESCE(rf.salaire_total, COALESCE(sf.salaire,0)) as salaire_total'),
-            // status from project_user_roles
+            DB::raw('COALESCE(rf.salaire_total, COALESCE(sf.salaire, 0)) as salaire_total'),
             DB::raw('COALESCE(pur.status, 1) as status'),
             DB::raw('rf.id as remuneration_fixe_id'),
             DB::raw('rf.cash_movement_id'),
-            DB::raw('rf.created_at as paiement_date')
+            DB::raw('rf.created_at as paiement_date'),
+        ]);
+
+        // GROUP BY complet pour éviter les doublons et l'erreur ONLY_FULL_GROUP_BY
+        $q->groupBy([
+            'v.id',
+            'v.first_name',
+            'v.last_name',
+            'v.mail',
+            'v.contact',
+            'v.profil_id',
+            'v.profil',
+            'v.project_id',
+            'pur.start_date',
+            'sf.salaire',
+            'rf.prime',
+            'rf.penalite',
+            'rf.salaire_total',
+            'pur.status',
+            'rf.id',
+            'rf.cash_movement_id',
+            'rf.created_at'
         ]);
 
         $q->orderBy('v.first_name', 'asc')->orderBy('v.last_name', 'asc');
 
-        return $q->paginate($perPage);
+        $paginated = $q->paginate($perPage);
+
+        Log::info('[UserRepository.findFilteredAndPaginatedByProject] Résultat paginé', [
+            'total' => $paginated->total(),
+            'current_page' => $paginated->currentPage(),
+            'last_page' => $paginated->lastPage(),
+            'count' => $paginated->count(),
+            'per_page' => $paginated->perPage(),
+            'ids' => $paginated->pluck('id')->toArray()
+        ]);
+
+        // Rôles chargés séparément après pagination
+        $userIds = $paginated->pluck('id')->unique()->toArray();
+
+        if (!empty($userIds)) {
+            $rolesData = DB::table('project_user_roles as pur')
+                ->join('roles as r', 'r.id', '=', 'pur.role_id')
+                ->where('pur.project_id', $projectId)
+                ->whereIn('pur.user_id', $userIds)
+                ->whereNull('pur.deleted_at')
+                ->select('pur.user_id', 'r.id as role_id', 'r.name as role_name')
+                ->get()
+                ->groupBy('user_id');
+
+            foreach ($paginated as $user) {
+                $userRoles = $rolesData->get($user->id, collect());
+                $user->roles = $userRoles->map(function ($role) {
+                    return (object)[
+                        'id' => $role->role_id,
+                        'name' => $role->role_name
+                    ];
+                })->values();
+            }
+        }
+
+        Log::info('[UserRepository.findFilteredAndPaginatedByProject] Terminé', [
+            'total_final' => $paginated->total()
+        ]);
+
+        return $paginated;
     }
 
     /**
      * Récupère le profil actuel d'un utilisateur dans un projet
-     *
-     * @param int $userId
-     * @param int $projectId
-     * @return int|null
      */
     public function getCurrentProfilIdInProject(int $userId, int $projectId): ?int
     {
@@ -324,10 +415,6 @@ class UserRepository
 
     /**
      * Récupère le statut actuel d'un utilisateur dans un projet
-     *
-     * @param int $userId
-     * @param int $projectId
-     * @return int|null
      */
     public function getCurrentStatusInProject(int $userId, int $projectId): ?int
     {
@@ -340,10 +427,6 @@ class UserRepository
 
     /**
      * Récupère l'utilisateur avec ses relations chargées pour un projet
-     *
-     * @param int $userId
-     * @param int $projectId
-     * @return User|null
      */
     public function findByIdWithProjectRelations(int $userId, int $projectId): ?User
     {
@@ -353,7 +436,6 @@ class UserRepository
             return null;
         }
 
-        // Charger les rôles pour ce projet uniquement
         $user->load(['roles' => function ($query) use ($projectId) {
             $query->wherePivot('project_id', $projectId)
                 ->wherePivotNull('deleted_at');
@@ -364,11 +446,6 @@ class UserRepository
 
     /**
      * Met à jour l'utilisateur et le status du membre dans le projet si fourni
-     *
-     * @param array $data
-     * @param int $userId
-     * @param int $projectId
-     * @return void
      */
     public function update(array $data, int $userId, int $projectId): void
     {
@@ -382,14 +459,12 @@ class UserRepository
         }
 
         if (!empty($userFields)) {
-            // if password present, hash it
             if (isset($userFields['password'])) {
                 $userFields['password'] = Hash::make($userFields['password']);
             }
             $user->update($userFields);
         }
 
-        // Mise à jour du statut si fourni
         if (array_key_exists('status', $data)) {
             $this->projectUserRole
                 ->newQuery()
@@ -401,7 +476,6 @@ class UserRepository
                 ]);
         }
 
-        // Mise à jour du profil si fourni
         if (array_key_exists('profil_id', $data)) {
             $profilId = $data['profil_id'] ? (int)$data['profil_id'] : null;
 
@@ -418,24 +492,20 @@ class UserRepository
                         ]
                     );
             } else {
-                // Si profil_id est null, soft delete
                 DB::table('project_user_profils')
                     ->where('user_id', $userId)
                     ->where('project_id', $projectId)
-                    ->update(['deleted_at' => now()],);
+                    ->update(['deleted_at' => now()]);
             }
         }
 
-        // Mise à jour des rôles si fourni
         if (array_key_exists('roles', $data) && is_array($data['roles'])) {
-            // Soft delete tous les anciens rôles
             $this->projectUserRole
                 ->newQuery()
                 ->where('user_id', $userId)
                 ->where('project_id', $projectId)
                 ->update(['deleted_at' => now()]);
 
-            // Insérer ou réactiver les nouveaux rôles
             foreach ($data['roles'] as $roleId) {
                 DB::table('project_user_roles')
                     ->updateOrInsert(
@@ -537,12 +607,7 @@ class UserRepository
             }
         });
     }
-    /**
-     * Recherche les utilisateurs par nom, prénom ou contact
-     *
-     * @param string $query
-     * @return \Illuminate\Support\Collection
-     */
+
     public function searchUsers(string $query)
     {
         return User::where('first_name', 'like', "%{$query}%")
