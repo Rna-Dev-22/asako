@@ -40,8 +40,8 @@ class SupplierRepository
     public function findByProduct(array $products, string $search = '') : LengthAwarePaginator {
         $query = $this->vSuppliersWithJsonProducts
             ->select('id', 'name', 'contact', 'location', 'opening_time', 'products', 'project_id')
-            ->whereIn('id', function($q) use ($products) {
-                $q->select('supplier_id')
+            ->whereIn('id', function($subQuery) use ($products) {
+                $subQuery->select('supplier_id')
                 ->from('v_supplier_products_active')
                 ->whereIn('product_id', $products);
             });
