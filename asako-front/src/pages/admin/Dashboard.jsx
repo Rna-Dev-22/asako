@@ -5,6 +5,7 @@ import dashboardService from "services/dashboardService";
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
 import orderService from "services/orderService";
 import "../../assets/css/admin/dashboard.scss";
+import { formatNumber } from "utils/formatNumber";
 
 const Dashboard = () => {
   const {projectId} = useParams();
@@ -115,7 +116,17 @@ const Dashboard = () => {
         }]
       },
     };
-    
+
+  const totalBenefice = profitsOverview
+  .filter(item => item.total_profit > 0)
+  .reduce((sum, item) => sum + item.total_profit, 0);
+
+  const totalPerte = profitsOverview
+      .filter(item => item.total_profit < 0)
+      .reduce((sum, item) => sum + item.total_profit, 0);
+
+  const netResult = totalBenefice + totalPerte;
+
     return (
         <div className="dashboard-container">
         <div className="row page-title-header">
@@ -149,6 +160,58 @@ const Dashboard = () => {
                   </div>
                 </div>
               </div>
+              <Col md={12} className="mb-4">
+                  <Row>
+                      <Col md={4} className="grid-margin stretch-card">
+                          <div className="card">
+                              <div className="card-body pb-0">
+                                  <div className="d-flex justify-content-between align-items-center">
+                                      <h4 className="card-title-asako text-muted mb-0 text-uppercase">Total Bénéfices</h4>
+                                      <i className="bi bi-arrow-up-circle-fill fs-4" style={{ color: 'var(--primary-color)' }}></i>
+                                  </div>
+                                  <h3 className="font-weight-medium mb-4" style={{ color: 'var(--primary-color)' }}>
+                                      {formatNumber(totalBenefice)} Ar
+                                  </h3>
+                              </div>
+                          </div>
+                      </Col>
+                      <Col md={4} className="grid-margin stretch-card">
+                          <div className="card">
+                              <div className="card-body pb-0">
+                                  <div className="d-flex justify-content-between align-items-center">
+                                      <h4 className="card-title-asako text-muted mb-0 text-uppercase">Total Pertes</h4>
+                                      <i className="bi bi-arrow-down-circle-fill fs-4" style={{ color: 'var(--danger-color)' }}></i>
+                                  </div>
+                                  <h3 className="font-weight-medium mb-4" style={{ color: 'var(--danger-color)' }}>
+                                      {formatNumber(Math.abs(totalPerte))} Ar
+                                  </h3>
+                              </div>
+                          </div>
+                      </Col>
+                      <Col md={4} className="grid-margin stretch-card">
+                          <div className="card">
+                              <div className="card-body pb-0">
+                                  <div className="d-flex justify-content-between align-items-center">
+                                      <h4 className="card-title-asako text-muted mb-0 text-uppercase">
+                                          {netResult >= 0 ? "Bénéfice Net" : "Perte Nette"}
+                                      </h4>
+                                      <i
+                                          className={`bi fs-4 ${netResult >= 0 ? 'bi-graph-up-arrow' : 'bi-graph-down-arrow'}`}
+                                          style={{ color: netResult >= 0 ? 'var(--primary-color)' : 'var(--danger-color)' }}
+                                      ></i>
+                                  </div>
+                                  <h3
+                                      className="font-weight-medium mb-4"
+                                      style={{ color: netResult >= 0 ? 'var(--primary-color)' : 'var(--danger-color)' }}
+                                  >
+                                      {netResult < 0 ? '-' : ''}
+                                      {formatNumber(Math.abs(netResult))} Ar
+                                  </h3>
+                              </div>
+                          </div>
+                      </Col>
+                  </Row>
+              </Col>
               <Col md={12} className="grid-margin chart-section">
                 <Card>
                   <Card.Body>
