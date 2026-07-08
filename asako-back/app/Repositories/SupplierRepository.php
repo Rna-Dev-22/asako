@@ -37,16 +37,24 @@ class SupplierRepository
      * @param array $products la liste des identifiants des produits
      * @return Collection
      */
-    public function findByProduct(array $products) : LengthAwarePaginator {
-        $data = $this->vSuppliersWithJsonProducts
+    public function findByProduct(array $products, string $search = '') : LengthAwarePaginator {
+        $query = $this->vSuppliersWithJsonProducts
             ->select('id', 'name', 'contact', 'location', 'opening_time', 'products', 'project_id')
-            ->whereIn('id', function($query) use ($products) {
-                $query->select('supplier_id')
-                    ->from('v_supplier_products_active')
-                    ->whereIn('product_id', $products);
-            })
+            ->whereIn('id', function($subQuery) use ($products) {
+                $subQuery->select('supplier_id')
+                ->from('v_supplier_products_active')
+                ->whereIn('product_id', $products);
+            });
+
+        if (!empty($search)) {
+            $query->where('name', 'LIKE', "%{$search}%");
+        }
+
+        $data = $query
             ->groupBy('id', 'name', 'contact', 'location', 'opening_time', 'products', 'project_id')
+            ->orderBy('name', 'asc')
             ->paginate(Supplier::SUPPLIER_PAGINATION);
+
         $this->transformProducts($data);
         return $data;
     }
@@ -77,12 +85,20 @@ class SupplierRepository
      * @param  mixed $projectId
      * @return LengthAwarePaginator
      */
-    public function findByProjectId(int $projectId) : LengthAwarePaginator {
-        $data = $this->vSuppliersWithJsonProducts
+    public function findByProjectId(int $projectId, string $search = '') : LengthAwarePaginator {
+        $query = $this->vSuppliersWithJsonProducts
             ->where('project_id', $projectId)
-            ->select('id', 'name', 'contact', 'location', 'opening_time', 'products', 'project_id')
+            ->select('id', 'name', 'contact', 'location', 'opening_time', 'products', 'project_id');
+
+        if (!empty($search)) {
+            $query->where('name', 'LIKE', "%{$search}%");
+        }
+
+        $data = $query
             ->groupBy('id', 'name', 'contact', 'location', 'opening_time', 'products', 'project_id')
+            ->orderBy('name', 'asc')
             ->paginate(Supplier::SUPPLIER_PAGINATION);
+
         $this->transformProducts($data);
         return $data;
     }

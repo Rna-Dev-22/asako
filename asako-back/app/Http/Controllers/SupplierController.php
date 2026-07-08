@@ -142,13 +142,14 @@ class SupplierController extends ConnectedController
      * @return JsonResponse
      */
     public function getSupplierByProducts(Request $request) : JsonResponse {
-        $data['products'] = json_decode($request->input('products'));
+        $data['products'] = json_decode($request->input('products'), true);
         $data['project_id'] = $request->input('project_id');
+        $data['search'] = $request->input('search', '');
         try {
             $suppliers = $this->supplierService->getSupplierByProducts($data);
             return response()->json($suppliers);
         } catch (\Exception $e) {
-            return response()->json($e->getMessage(), 500); 
+            return response()->json($e->getMessage(), 500);
         }
     }
     

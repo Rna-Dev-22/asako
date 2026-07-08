@@ -9,6 +9,7 @@ import { INITIAL_PAGE, PAGE_SIZE_LIST, TABLE_COLS_APPRENANT } from './helpers/co
 import { renderFacebookCell } from "./helpers/renderFacebookCell";
 import { formatDate, formatTime, formatCurrency } from 'utils/pipes/formatter';
 import PaymentHistoryModal from "./modals/PayementHistoryModal";
+import DeleteStudentFromPromotionModal from "./modals/DeleteStudentFromPromotionModal";
 import '../../../assets/css/projects/trainings/training-list-page.scss';
 import '../../../assets/css/projects/students/students-list-page.scss';
 
@@ -74,6 +75,17 @@ const PromotionDetailsPage = () => {
     }
   }, [promotionId, projectId]);
 
+
+  const removeStudentFromState = useCallback((studentId) => {
+      setPromotion(prev => {
+          if (!prev) return prev;
+          return {
+              ...prev,
+              students: prev.students.filter(s => s.id !== studentId)
+          };
+      });
+  }, []);
+
   useEffect(() => { loadPromotion(); }, [loadPromotion]);
 
   const filteredStudents = useMemo(() => {
@@ -111,13 +123,13 @@ const PromotionDetailsPage = () => {
   if (loading) return <div className="container">Chargement...</div>;
   if (!promotion) return <div className="container">Promotion introuvable.</div>;
 
-  const updateStudentPayment = (studentId, newTotalPaid) => {
+  const updateStudentPayment = (studentId, newTotalPaid, lastPaymentDate) => {
     setPromotion(prev => {
       if (!prev) return prev;
 
       const updatedStudents = prev.students.map(s => {
         if (s.id === studentId) {
-          return { ...s, total_paid_amount: newTotalPaid };
+          return { ...s, total_paid_amount: newTotalPaid, last_payment_date: lastPaymentDate };
         }
         return s;
       });
@@ -281,13 +293,24 @@ const PromotionDetailsPage = () => {
                             : <span className="text-muted">Aucun paiement</span>
                           }
                         </td>
-                        <td className="d-flex align-item-center justify-content-center">
-                          <PaymentHistoryModal
-                            studentId={s.id}        
-                            trainingId={trainingId}  
-                            promotionId={promotionId} 
-                            projectId={projectId}   
-                          />
+                        <td>
+                          <div className="d-flex align-items-center justify-content-center gap-2">
+                              <PaymentHistoryModal
+                                  studentId={s.id}
+                                  trainingId={trainingId}
+                                  promotionId={promotionId}
+                                  projectId={projectId}
+                              />
+                              <DeleteStudentFromPromotionModal
+                                  studentId={s.id}
+                                  studentFullname={s.last_name + " " + s.first_name}
+                                  trainingId={trainingId}
+                                  promotionId={promotionId}
+                                  promotion={promotion}
+                                  projectId={projectId}
+                                  onDone={() => removeStudentFromState(s.id)}
+                              />
+                          </div>
                         </td>
                       </tr>
                     );

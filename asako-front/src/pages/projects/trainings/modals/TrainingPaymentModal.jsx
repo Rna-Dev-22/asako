@@ -139,12 +139,6 @@ const TrainingPaymentModal = ({ show, onClose, trainingId, projectId,promotionId
         promotionId
       );
 
-      if (onUpdateStudentPayment) {
-        const newTotalPaid = totalPaid + amount;
-        onUpdateStudentPayment(selectedStudent.id, newTotalPaid);
-      }
-      toast.success('Paiement enregistré avec succès.');
-
       const res = await paymentService.getPaymentHistory(selectedStudent.id, trainingId, promotionId, projectId);
       setPaymentHistory(res.payments || []);
       setFinancialStatus({
@@ -153,6 +147,17 @@ const TrainingPaymentModal = ({ show, onClose, trainingId, projectId,promotionId
         reste: res.reste || 0,
       });
       setPaymentFields(prev => ({ ...INITIAL_PAYMENT_FIELDS, date: getCurrentDateLocal() }));
+
+      const lastDate = res.payments?.length > 0 
+      ? res.payments[res.payments.length - 1].payment_date 
+      : new Date().toISOString();
+
+      if (onUpdateStudentPayment) {
+        const newTotalPaid = totalPaid + amount;
+        onUpdateStudentPayment(selectedStudent.id, newTotalPaid, lastDate);
+      }
+      toast.success('Paiement enregistré avec succès.');
+
 
     } catch (e) {
       console.error('Erreur paiement:', e);
