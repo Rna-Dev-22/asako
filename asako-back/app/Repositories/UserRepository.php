@@ -41,7 +41,7 @@ class UserRepository
         $this->vTaskCardMemberLib = $vTaskCardMemberLib;
     }
 
-    private function buildPurSubQuery(int $projectId)
+    private function buildStatusForMember(int $projectId)
     {
         return DB::table('project_user_roles')
             ->select('user_id', 'project_id', 'status', DB::raw('MAX(start_date) as start_date'))
@@ -151,7 +151,7 @@ class UserRepository
             ->from('v_users_with_roles as v')
             ->where('v.project_id', $projectId);
 
-        $q->leftJoinSub($this->buildPurSubQuery($projectId), 'pur', function ($join) {
+        $q->leftJoinSub($this->buildStatusForMember($projectId), 'pur', function ($join) {
             $join->on('pur.user_id', '=', 'v.id');
         });
 
@@ -223,7 +223,7 @@ class UserRepository
             ->from('v_users_with_roles as v')
             ->where('v.project_id', $projectId);
 
-        $q->leftJoinSub($this->buildPurSubQuery($projectId), 'pur', function ($join) {
+        $q->leftJoinSub($this->buildStatusForMember($projectId), 'pur', function ($join) {
             $join->on('pur.user_id', '=', 'v.id');
         });
 
