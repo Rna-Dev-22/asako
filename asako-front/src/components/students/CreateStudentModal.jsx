@@ -141,7 +141,6 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
           projectId
         );
       }
-
       toast.success("Apprenant ajouté !");
       if (onDone) onDone();
       setForm(defaultForm);

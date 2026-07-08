@@ -76,9 +76,7 @@ const StudentsListPage = () => {
 
     const handleAdd = async (data) => {
         try {
-            await teamService.createStudent(projectId, data);
-            toast.success("Apprenant ajouté !");
-            loadData();
+            const res = await teamService.createStudent(projectId, data);
             setShowCreate(false);
         } catch (error) {
             if (error.response?.status !== 422) {
@@ -232,6 +230,7 @@ const StudentsListPage = () => {
                 show={showCreate}
                 setShow={setShowCreate}
                 onSave={handleAdd}
+                onDone={loadData}
                 projectId={projectId}
             />
             {editStudent && (
