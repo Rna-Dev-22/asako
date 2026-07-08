@@ -14,7 +14,7 @@ use App\Models\VUsersWithProfilInProject;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
+
 
 class UserRepository
 {
@@ -41,7 +41,7 @@ class UserRepository
         $this->vTaskCardMemberLib = $vTaskCardMemberLib;
     }
 
-    private function buildStatusForMember(int $projectId)
+    private function buildPurSubQuery(int $projectId)
     {
         return DB::table('project_user_roles')
             ->select('user_id', 'project_id', 'status', DB::raw('MAX(start_date) as start_date'))
@@ -142,12 +142,6 @@ class UserRepository
     /** Liste non paginée */
     public function findByProject(int $projectId, ?int $year = null, ?int $month = null): Collection
     {
-        Log::info('[UserRepository.findByProject] Début', [
-            'projectId' => $projectId,
-            'year' => $year,
-            'month' => $month
-        ]);
-
         $now   = now();
         $year  = $year  ?: (int) $now->year;
         $month = $month ?: (int) $now->month;
@@ -157,13 +151,7 @@ class UserRepository
             ->from('v_users_with_roles as v')
             ->where('v.project_id', $projectId);
 
-        $purSub = DB::table('project_user_roles')
-            ->select('user_id', 'project_id', 'status', DB::raw('MAX(start_date) as start_date'))
-            ->where('project_id', $projectId)
-            ->whereNull('deleted_at')
-            ->groupBy('user_id', 'project_id', 'status');
-
-        $q->leftJoinSub($purSub, 'pur', function ($join) {
+        $q->leftJoinSub($this->buildPurSubQuery($projectId), 'pur', function ($join) {
             $join->on('pur.user_id', '=', 'v.id');
         });
 
@@ -227,12 +215,6 @@ class UserRepository
         int $perPage = User::USER_PAGINATION
     ): LengthAwarePaginator {
 
-        Log::info('[UserRepository.findFilteredAndPaginatedByProject] Début', [
-            'projectId' => $projectId,
-            'filters' => $filters,
-            'perPage' => $perPage
-        ]);
-
         $year  = (int)($filters['year'] ?? now()->year);
         $month = (int)($filters['month'] ?? now()->month);
 
@@ -241,7 +223,7 @@ class UserRepository
             ->from('v_users_with_roles as v')
             ->where('v.project_id', $projectId);
 
-        $q->leftJoinSub($this->buildStatusForMember($projectId), 'pur', function ($join) {
+        $q->leftJoinSub($this->buildPurSubQuery($projectId), 'pur', function ($join) {
             $join->on('pur.user_id', '=', 'v.id');
         });
 
@@ -322,67 +304,11 @@ class UserRepository
             DB::raw('rf.created_at as paiement_date'),
         ]);
 
-        // GROUP BY complet pour éviter les doublons et l'erreur ONLY_FULL_GROUP_BY
-        $q->groupBy([
-            'v.id',
-            'v.first_name',
-            'v.last_name',
-            'v.mail',
-            'v.contact',
-            'v.profil_id',
-            'v.profil',
-            'v.project_id',
-            'pur.start_date',
-            'sf.salaire',
-            'rf.prime',
-            'rf.penalite',
-            'rf.salaire_total',
-            'pur.status',
-            'rf.id',
-            'rf.cash_movement_id',
-            'rf.created_at'
-        ]);
-
         $q->orderBy('v.first_name', 'asc')->orderBy('v.last_name', 'asc');
 
         $paginated = $q->paginate($perPage);
 
-        Log::info('[UserRepository.findFilteredAndPaginatedByProject] Résultat paginé', [
-            'total' => $paginated->total(),
-            'current_page' => $paginated->currentPage(),
-            'last_page' => $paginated->lastPage(),
-            'count' => $paginated->count(),
-            'per_page' => $paginated->perPage(),
-            'ids' => $paginated->pluck('id')->toArray()
-        ]);
-
-        // Rôles chargés séparément après pagination
-        $userIds = $paginated->pluck('id')->unique()->toArray();
-
-        if (!empty($userIds)) {
-            $rolesData = DB::table('project_user_roles as pur')
-                ->join('roles as r', 'r.id', '=', 'pur.role_id')
-                ->where('pur.project_id', $projectId)
-                ->whereIn('pur.user_id', $userIds)
-                ->whereNull('pur.deleted_at')
-                ->select('pur.user_id', 'r.id as role_id', 'r.name as role_name')
-                ->get()
-                ->groupBy('user_id');
-
-            foreach ($paginated as $user) {
-                $userRoles = $rolesData->get($user->id, collect());
-                $user->roles = $userRoles->map(function ($role) {
-                    return (object)[
-                        'id' => $role->role_id,
-                        'name' => $role->role_name
-                    ];
-                })->values();
-            }
-        }
-
-        Log::info('[UserRepository.findFilteredAndPaginatedByProject] Terminé', [
-            'total_final' => $paginated->total()
-        ]);
+        $this->loadRolesForUsers($paginated, $projectId);
 
         return $paginated;
     }
