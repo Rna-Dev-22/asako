@@ -6,6 +6,7 @@ import teamService from "services/teamService";
 import promotionService from "services/promotionService";
 import { formatPhoneNumberMGA } from "utils/phoneNumberFormatter";
 import Select from "react-select";
+import { toast } from "react-toastify";
 
 const defaultForm = {
   last_name: '',
@@ -19,7 +20,7 @@ const defaultForm = {
   training_ids: [],
 };
 
-const CreateStudentModal = ({ show, setShow, onSave, projectId }) => {
+const CreateStudentModal = ({ show, setShow, onSave,onDone, projectId }) => {
   const [form, setForm] = useState(defaultForm);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -91,7 +92,8 @@ const CreateStudentModal = ({ show, setShow, onSave, projectId }) => {
           projectId
         );
       }
-
+      toast.success("Apprenant ajouté !");
+      if (onDone) onDone();
       setForm(defaultForm);
       setShow(false);
 
