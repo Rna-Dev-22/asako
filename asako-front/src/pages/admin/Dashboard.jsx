@@ -5,6 +5,7 @@ import dashboardService from "services/dashboardService";
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
 import orderService from "services/orderService";
 import "../../assets/css/admin/dashboard.scss";
+import { formatNumber } from "utils/formatNumber";
 
 const Dashboard = () => {
   const {projectId} = useParams();
@@ -126,17 +127,6 @@ const Dashboard = () => {
 
   const netResult = totalBenefice + totalPerte;
 
-  const formatNumber = (value) => {
-      const abs = Math.abs(value);
-      if (abs >= 1_000_000_000) {
-          return new Intl.NumberFormat('fr-FR', {
-              notation: 'compact',
-              compactDisplay: 'short',
-              maximumFractionDigits: 1
-          }).format(value);
-      }
-      return value.toLocaleString('fr-FR');
-  };
     return (
         <div className="dashboard-container">
         <div className="row page-title-header">
