@@ -23,7 +23,7 @@ class ProductRepository
      */
     public function findByProjectId(int $projectId) : Collection
     {
-        return $this->model->where(['project_id' => $projectId])->get();
+        return $this->model->where(['project_id' => $projectId])->orderBy('name', 'asc')->get();
     }
 
     /**
