@@ -118,12 +118,12 @@ const Dashboard = () => {
     };
 
   const totalBenefice = profitsOverview
-  .filter(item => item.total_profit > 0)
-  .reduce((sum, item) => sum + item.total_profit, 0);
+    .filter(item => Number(item.total_profit) > 0)
+    .reduce((sum, item) => sum + Number(item.total_profit), 0);
 
-  const totalPerte = profitsOverview
-      .filter(item => item.total_profit < 0)
-      .reduce((sum, item) => sum + item.total_profit, 0);
+const totalPerte = profitsOverview
+    .filter(item => Number(item.total_profit) < 0)
+    .reduce((sum, item) => sum + Number(item.total_profit), 0);
 
   const netResult = totalBenefice + totalPerte;
 
