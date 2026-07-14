@@ -26,6 +26,7 @@ class Student extends Model
 
     protected $casts = [ 
         'project_id' => 'integer',
+        'id' => 'integer',
     ];
 
     /**
