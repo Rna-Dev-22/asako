@@ -11,7 +11,7 @@ const initialFormationFromStudent = (student) => {
         return student.trainings.map(t => {
             const promos = Array.isArray(student?.promotions)
                 ? student.promotions
-                    .filter(p => p?.training_id === t?.id)
+                    .filter(p => Number(p?.training_id) === Number(t?.id))
                     .map(p => p?.nom)
                     .filter(Boolean)
                 : [];
@@ -67,7 +67,7 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
           const promotions = Array.isArray(detail?.promotions) ? detail.promotions : [];
           const text = trainings.map(t => {
             const promos = promotions
-              .filter(p => p?.training_id === t?.id)
+              .filter(p => Number(p?.training_id) === Number(t?.id))
               .map(p => p?.nom)
               .filter(Boolean);
             return promos.length > 0 ? `${t?.nom} (${promos.join(', ')})` : t?.nom;

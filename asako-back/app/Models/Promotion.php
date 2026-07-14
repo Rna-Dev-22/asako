@@ -20,6 +20,8 @@ class Promotion extends Model
 
     protected $casts = [
         'rentree' => 'date',
+        'id' => 'integer',
+        'training_id' => 'integer',
     ];
 
     public function training()
