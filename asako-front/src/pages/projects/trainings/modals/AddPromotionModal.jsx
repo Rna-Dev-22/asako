@@ -4,15 +4,17 @@ import { Modal, Spinner } from "react-bootstrap";
 const AddPromotionModal = ({ show, onClose, onSave }) => {
   const [name, setName] = useState("");
   const [date, setDate] = useState("");
+  const [prix, setPrix] = useState("");
   const [saving, setSaving] = useState(false);
 
   const handleSave = async () => {
     if (!name.trim()) return;
     setSaving(true);
-    await onSave(name, date);
+    await onSave(name, date, prix ? parseInt(prix) : null);
     setSaving(false);
     setName("");
     setDate("");
+    setPrix("");
   };
 
   return (
@@ -39,6 +41,15 @@ const AddPromotionModal = ({ show, onClose, onSave }) => {
           className="form-control"
           value={date}
           onChange={(e) => setDate(e.target.value)}
+        />
+        <label className="form-label">Prix (Ar)</label>
+        <input
+            type="number"
+            className="form-control"
+            value={prix}
+            onChange={(e) => setPrix(e.target.value)}
+            placeholder="Ex : 1390000"
+            min="0"
         />
       </Modal.Body>
 
