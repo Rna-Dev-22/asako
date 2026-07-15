@@ -13,13 +13,17 @@ class Promotion extends Model
     protected $table = 'promotions';
 
     protected $fillable = [
-        'training_id',
-        'nom',
-        'rentree',
+    'training_id',
+    'nom',
+    'rentree',
+    'prix',
     ];
 
     protected $casts = [
         'rentree' => 'date',
+        'id' => 'integer',
+        'training_id' => 'integer',
+        'prix' => 'integer',
     ];
 
     public function training()

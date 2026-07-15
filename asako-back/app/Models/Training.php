@@ -15,14 +15,13 @@ class Training extends Model
     protected $table = 'training';
 
     protected $fillable = [
-        'project_id',
-        'nom',
-        'description',
-        'duree_seance',
-        'duree_formation',
-        'prix',             
-        'avantages',
-        'training_type_id'
+    'project_id',
+    'nom',
+    'description',
+    'duree_seance',
+    'duree_formation',
+    'avantages',
+    'training_type_id'
     ];
 
     protected $casts = [ 
