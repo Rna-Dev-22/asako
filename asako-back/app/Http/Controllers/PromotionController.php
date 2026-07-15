@@ -25,6 +25,7 @@ class PromotionController extends Controller
     {
         $request->validate([
             'nom' => 'required|string|max:255',
+            'prix' => 'nullable|integer|min:0',
         ]);
 
         $promotion = $this->service->create($trainingId, $request->all());
@@ -72,7 +73,11 @@ class PromotionController extends Controller
 
     public function update(Request $request, $promotionId)
     {
-        $request->validate(['nom' => 'required|string|max:255']);
+        $request->validate([
+            'nom' => 'required|string|max:255',
+            'prix' => 'nullable|integer|min:0',
+        ]);
+
         $promotion = $this->service->update($promotionId, $request->all());
 
         return response()->json([
