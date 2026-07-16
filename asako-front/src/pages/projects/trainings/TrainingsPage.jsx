@@ -45,8 +45,6 @@ const TrainingsPage = () => {
     nom: '',
     start_date: '',
     end_date: '',
-    prix_min: '',
-    prix_max: '',
     training_type_id: '',
     project_id: '',
   });
@@ -182,8 +180,6 @@ const TrainingsPage = () => {
       nom: '',
       start_date: '',
       end_date: '',
-      prix_min: '',
-      prix_max: '',
       training_type_id: '',
       project_id: projectId ?? '',
     });
@@ -333,33 +329,6 @@ const TrainingsPage = () => {
                   </Form.Group>
                 </div>
 
-                {/* Prix minimum */}
-                <div className="col-md-3 mb-2">
-                  <label htmlFor="prix_min">Prix min</label>
-                  <input
-                    type="number"
-                    placeholder="Prix minimum"
-                    className="form-control"
-                    id="prix_min"
-                    name="prix_min"
-                    value={filters.prix_min}
-                    onChange={handleChangeFilter}
-                  />
-                </div>
-
-                {/* Prix maximum */}
-                <div className="col-md-3 mb-2">
-                  <label htmlFor="prix_max">Prix max</label>
-                  <input
-                    type="number"
-                    placeholder="Prix maximum"
-                    className="form-control"
-                    id="prix_max"
-                    name="prix_max"
-                    value={filters.prix_max}
-                    onChange={handleChangeFilter}
-                  />
-                </div>
                 <div className="col-md-3 mb-2"></div>
                 <div className="col-md-3 mb-2 d-flex align-items-end">
                   <button
