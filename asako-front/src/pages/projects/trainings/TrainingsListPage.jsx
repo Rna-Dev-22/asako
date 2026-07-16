@@ -5,7 +5,7 @@ import "../../../assets/css/projects/trainings/training-list-page.scss";
 import TrainingLine from "components/trainings/TrainingLine";
 import { useHistory, useRouteMatch } from "react-router-dom";
 
-const COL_COUNT = 9;
+const COL_COUNT = 6;
 
 const TrainingsListPage = ({
   trainings,
@@ -53,7 +53,6 @@ const TrainingsListPage = ({
                 <th className="description">Description</th>
                 <th className="duree_seance">Séance</th>
                 <th className="duree_formation">Durée</th>
-                <th className="prix">Prix</th>
                 <th className="type">Type</th>
                 <th className="action">Action</th>
               </tr>

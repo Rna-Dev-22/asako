@@ -35,6 +35,7 @@ const PromotionTable = ({
         <tr>
           <th className="nom">Nom</th>
           <th>Rentrée</th>
+          <th className="text-center">Prix (Ar)</th>
           <th className="text-center">Apprenants</th>
           <th className="text-center">Actions</th>
         </tr>
@@ -75,6 +76,9 @@ const PromotionTable = ({
                     {p.students ? p.students.length : 0}
                   </span>
                 </td>
+                  <td className="text-end">
+                    {p.prix ? p.prix.toLocaleString('fr-FR') : <span className="text-muted">Non renseigné</span>}
+                  </td>
                 <td>
                   <div className="d-flex gap-2 justify-content-center">
                     <button
