@@ -14,7 +14,6 @@ const CreateTrainingModal = ({ show, onClose, onSave }) => {
         description: "",
         duree_seance: "",
         duree_formation: "",
-        prix: "",
         avantages: "",
         training_type_id: "",
     });
@@ -36,7 +35,6 @@ const CreateTrainingModal = ({ show, onClose, onSave }) => {
                 description: "",
                 duree_seance: "",
                 duree_formation: "",
-                prix: "",
                 avantages: "",
                 training_type_id: "",
             });
@@ -53,7 +51,6 @@ const CreateTrainingModal = ({ show, onClose, onSave }) => {
             "description",
             "duree_seance",
             "duree_formation",
-            "prix",
             "training_type_id"
         ];
         const newErrors = {};
@@ -193,20 +190,6 @@ const CreateTrainingModal = ({ show, onClose, onSave }) => {
                                                 placeholder="Durée totale de la formation"
                                             />
                                             <Form.Control.Feedback type="invalid">{showError("duree_formation")}</Form.Control.Feedback>
-                                        </Form.Group>
-                                        <Form.Group className="mb-3">
-                                            <Form.Label>Prix <FormRequired /></Form.Label>
-                                            <Form.Control
-                                                type="number"
-                                                name="prix"
-                                                min={0}
-                                                step={1}
-                                                value={formData.prix}
-                                                onChange={handleChange}
-                                                isInvalid={!!showError("prix")}
-                                                placeholder="Prix de la formation en ariary"
-                                            />
-                                            <Form.Control.Feedback type="invalid">{showError("prix")}</Form.Control.Feedback>
                                         </Form.Group>
                                         <Form.Group className="mb-3">
                                             <Form.Label>Type de formation <FormRequired /></Form.Label>
