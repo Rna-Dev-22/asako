@@ -21,7 +21,6 @@ const TrainingLine = ({
     description: false,
     duree_seance: false,
     duree_formation: false,
-    prix: false,
     type: false,
   });
   const [overflow, setOverflow] = useState({
@@ -29,7 +28,6 @@ const TrainingLine = ({
     description: false,
     duree_seance: false,
     duree_formation: false,
-    prix: false,
     type: false,
   });
   const refs = {
@@ -37,7 +35,6 @@ const TrainingLine = ({
     description: useRef(null),
     duree_seance: useRef(null),
     duree_formation: useRef(null),
-    prix: useRef(null),
     type: useRef(null),
   };
 
@@ -54,12 +51,10 @@ const TrainingLine = ({
       description: checkOverflow("description"),
       duree_seance: checkOverflow("duree_seance"),
       duree_formation: checkOverflow("duree_formation"),
-      prix: checkOverflow("prix"),
       type: checkOverflow("type"),
     });
   }, [
-    training, show.nom, show.description, show.duree_seance, show.duree_formation,
-    show.prix, show.type
+    training, show.nom, show.description, show.duree_seance, show.duree_formation, show.type
   ]);
 
   function CellText({ value, cellKey, isHtml }) {
@@ -123,9 +118,6 @@ const TrainingLine = ({
       </td>
       <td className="text-end">
         <CellText value={formatNumber(training.duree_formation)} cellKey="duree_formation" />
-      </td>
-      <td className="text-end text-right">
-        <CellText value={formatMGA(training.prix)} cellKey="prix" />
       </td>
       <td className="type">
         <CellText value={training.training_type ? training.training_type.nom_type : ""} cellKey="type" />
