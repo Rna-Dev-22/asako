@@ -287,60 +287,49 @@ const TrainingsPage = () => {
           </div>
 
           <div className="card-body">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setPage(DEFAULT_PAGE);
-              }}
-            >
-              <div className="row">
-                {/* Nom ou description */}
-                <div className="col-md-3 mb-2">
-                  <label htmlFor="nom">Nom ou Description</label>
-                  <input
-                    type="text"
-                    placeholder="Rechercher par nom ou description"
-                    className="form-control"
-                    id="nom"
-                    name="nom"
-                    value={filters.nom}
-                    onChange={handleChangeFilter}
-                  />
-                </div>
+            <form onSubmit={(e) => { e.preventDefault(); setPage(DEFAULT_PAGE); }}>
+                <div className="row g-3 align-items-end">
+                    <div className="col-md-5">
+                        <label htmlFor="nom" className="form-label">Nom ou Description</label>
+                        <input
+                            type="text"
+                            placeholder="Rechercher par nom ou description"
+                            className="form-control"
+                            id="nom"
+                            name="nom"
+                            value={filters.nom}
+                            onChange={handleChangeFilter}
+                        />
+                    </div>
 
-                {/* Type de formation */}
-                <div className="col-md-3 mb-2">
-                  <label htmlFor="training_type_id">Type</label>
-                  <Form.Group className="mb-3">
-                    <FormSelect
-                      name="training_type_id"
-                      id="training_type_id"
-                      placeholder="Sélectionner un type"
-                      value={filters.training_type_id}
-                      error={null}
-                      options={trainingTypes.map((type) => ({
-                        label: type.nom_type,
-                        value: type.id,
-                      }))}
-                      handleChange={({ target: { name, value } }) =>
-                        setFilters((prev) => ({ ...prev, [name]: value }))
-                      }
-                    />
-                  </Form.Group>
-                </div>
+                    <div className="col-md-5">
+                        <label htmlFor="training_type_id" className="form-label">Type</label>
+                        <FormSelect
+                            name="training_type_id"
+                            id="training_type_id"
+                            placeholder="Sélectionner un type"
+                            value={filters.training_type_id}
+                            error={null}
+                            options={trainingTypes.map((type) => ({
+                                label: type.nom_type,
+                                value: type.id,
+                            }))}
+                            handleChange={({ target: { name, value } }) =>
+                                setFilters((prev) => ({ ...prev, [name]: value }))
+                            }
+                        />
+                    </div>
 
-                <div className="col-md-3 mb-2"></div>
-                <div className="col-md-3 mb-2 d-flex align-items-end">
-                  <button
-                    type="button"
-                    className="btn btn-secondary w-100"
-                    onClick={resetFilters}
-                  >
-                    Effacer les filtres
-                  </button>
+                    <div className="col-md-2">
+                        <button
+                            type="button"
+                            className="btn btn-secondary w-100"
+                            onClick={resetFilters}
+                        >
+                            Effacer les filtres
+                        </button>
+                    </div>
                 </div>
-
-              </div>
             </form>
           </div>
         </div>
