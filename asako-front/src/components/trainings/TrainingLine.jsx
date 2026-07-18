@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
 import RemoveTrainingModal from "./RemoveTrainingModal";
-import { formatMGA } from "utils/NumberFormatter";
 
 const MAX_LINES = 3;
 const OVERFLOW_MARGIN_PX = 2;
@@ -113,40 +112,41 @@ const TrainingLine = ({
       <td className="description">
         <CellText value={training.description} cellKey="description" isHtml />
       </td>
-      <td className="text-end">
+      <td className="text-right">
         <CellText value={formatNumber(training.duree_seance)} cellKey="duree_seance" />
       </td>
-      <td className="text-end">
+      <td className="text-right">
         <CellText value={formatNumber(training.duree_formation)} cellKey="duree_formation" />
       </td>
       <td className="type">
         <CellText value={training.training_type ? training.training_type.nom_type : ""} cellKey="type" />
       </td>
       <td className="action">
-        <div className="asako-btn-group">
-          <OverlayTrigger placement="left" overlay={<Tooltip id="tooltip-modifier">Modifier</Tooltip>}>
-            <button className="asako-btn-icon asako-btn-primary" onClick={() => onEdit(training)}>
-              <i className="bi bi-pencil-fill"></i>
-            </button>
-          </OverlayTrigger>
-          <OverlayTrigger placement="top" overlay={<Tooltip id="tooltip-effacer">Effacer</Tooltip>}>
-            <button className="asako-btn-icon asako-btn-danger" onClick={() => setShowRemoveModal(true)}>
-              <i className="bi bi-trash-fill"></i>
-            </button>
-          </OverlayTrigger>
+        <div className="d-flex justify-content-center">
+            <div className="asako-btn-group">
+                <OverlayTrigger placement="left" overlay={<Tooltip id="tooltip-modifier">Modifier</Tooltip>}>
+                    <button className="asako-btn-icon asako-btn-primary" onClick={() => onEdit(training)}>
+                        <i className="bi bi-pencil-fill"></i>
+                    </button>
+                </OverlayTrigger>
+                <OverlayTrigger placement="top" overlay={<Tooltip id="tooltip-effacer">Effacer</Tooltip>}>
+                    <button className="asako-btn-icon asako-btn-danger" onClick={() => setShowRemoveModal(true)}>
+                        <i className="bi bi-trash-fill"></i>
+                    </button>
+                </OverlayTrigger>
+            </div>
         </div>
 
         <RemoveTrainingModal
-          training={training}
-          onDelete={() => {
-            onDelete(training);
-            setShowRemoveModal(false);
-          }}
-          show={showRemoveModal}
-          setShow={setShowRemoveModal}
+            training={training}
+            onDelete={() => {
+                onDelete(training);
+                setShowRemoveModal(false);
+            }}
+            show={showRemoveModal}
+            setShow={setShowRemoveModal}
         />
-
-      </td>
+    </td>
     </tr>
   );
 };
