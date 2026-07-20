@@ -27,7 +27,7 @@ class CreateProjectRequest extends FormRequest
         $userId = $this->user()->id;
         return [
             'name' => 'required',
-            'description' => 'nullable|string',
+            'description' => 'required|string',
             'project_type_id' => 'required',
             'remuneration_type_id' => 'nullable','integer','exists:remuneration_types,id',
             'nif' => [
@@ -76,6 +76,7 @@ class CreateProjectRequest extends FormRequest
         return [
             'client_id.required' => 'Identifiant du client nécessaire',
             'name.required' => 'Nom du projet manquant',
+            'description.required' => 'Description du projet nécessaire',
             'project_type_id.required' => 'Le type du projet est nécessaire',
             'nif.unique' => "Ce NIF est déjà utilisé par un autre compte.",
             'stat.unique' => "Ce STAT est déjà utilisé par un autre projet.",
