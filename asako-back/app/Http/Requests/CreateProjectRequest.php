@@ -27,7 +27,7 @@ class CreateProjectRequest extends FormRequest
         $userId = $this->user()->id;
         return [
             'name' => 'required',
-            'description' => 'required',
+            'description' => 'required|string',
             'project_type_id' => 'required',
             'remuneration_type_id' => 'required','integer','exists:remuneration_types,id',
             'nif' => [
