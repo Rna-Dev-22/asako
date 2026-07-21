@@ -121,16 +121,8 @@ class TrainingRepository
         if (!empty($filters['nom'])) {
             $query->where(function ($q) use ($filters) {
                 $q->where('nom', 'like', '%' . $filters['nom'] . '%')
-                  ->orWhere('description', 'like', '%' . $filters['nom'] . '%');
+                ->orWhere('description', 'like', '%' . $filters['nom'] . '%');
             });
-        }
-
-        if (!empty($filters['prix_min'])) {
-            $query->where('prix', '>=', $filters['prix_min']);
-        }
-
-        if (!empty($filters['prix_max'])) {
-            $query->where('prix', '<=', $filters['prix_max']);
         }
 
         if (!empty($filters['training_type_id'])) {
@@ -138,8 +130,8 @@ class TrainingRepository
         }
 
         return $query->withCount('students')
-                     ->orderByDesc('created_at')
-                     ->paginate($perPage);
+                    ->orderByDesc('created_at')
+                    ->paginate($perPage);
     }
     
     public function findWithStudentsPaginated(int $trainingId, int $perPage = 10)

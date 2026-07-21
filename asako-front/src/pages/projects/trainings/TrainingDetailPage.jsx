@@ -97,21 +97,19 @@ const TrainingDetailPage = () => {
   const handleOpenEditModal = (promotion) => { setPromotionToEdit(promotion); setShowEditModal(true); };
   const handleCloseEditModal = () => { setShowEditModal(false); setPromotionToEdit(null); };
 
-  const savePromotion = async (name, rentree) => {
+  const savePromotion = async (name, rentree, prix) => {
     if (!name.trim()) return toast.error("Nom requis !");
     setSavingPromotion(true);
-
     try {
-      const apiResponse = await promotionService.createPromotion(name, trainingId, projectId, rentree);
+      const apiResponse = await promotionService.createPromotion(
+          name, trainingId, projectId, rentree, prix
+      );
       const newPromotion = apiResponse?.promotion || apiResponse;
-
       if (newPromotion && newPromotion.id) {
-        setPromotions(prev => [newPromotion, ...prev]);
+          setPromotions(prev => [newPromotion, ...prev]);
       }
-
       toast.success("Promotion ajoutée !");
       setShowAddPromotionModal(false);
-
     } catch {
         toast.error("Erreur lors de l'ajout.");
     } finally {
@@ -135,18 +133,22 @@ const TrainingDetailPage = () => {
     }
   };
 
-  const handleSavePromotion = async (promotionId, newName, newRentree) => {
+  const handleSavePromotion = async (promotionId, newName, newRentree, newPrix) => {
     setIsEditingSaving(true);
     try {
-      await promotionService.updatePromotion(promotionId, newName, projectId, newRentree);
-      setPromotions(prev =>
-        prev.map(p => p.id === promotionId ? { ...p, nom: newName, rentree: newRentree } : p)
+      await promotionService.updatePromotion(
+          promotionId, newName, projectId, newRentree, newPrix
       );
-      toast.success("Nom de la promotion mis à jour !");
+      setPromotions(prev =>
+          prev.map(p => p.id === promotionId
+              ? { ...p, nom: newName, rentree: newRentree, prix: newPrix }
+              : p
+          )
+      );
+      toast.success("Promotion mise à jour !");
       setShowEditModal(false);
       setPromotionToEdit(null);
     } catch (err) {
-        console.error(err);
         toast.error("Erreur lors de la mise à jour de la promotion.");
     } finally {
         setIsEditingSaving(false);

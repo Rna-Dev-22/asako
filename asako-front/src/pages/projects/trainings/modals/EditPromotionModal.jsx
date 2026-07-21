@@ -5,18 +5,20 @@ import { Modal, Button, Form, Spinner } from 'react-bootstrap';
 const EditPromotionModal = ({ show, onClose, promotion, onSave, isSaving }) => {
   const [name, setName] = useState('');
   const [rentree, setRentree] = useState('');
+  const [prix, setPrix] = useState('');
   useEffect(() => {
     if (promotion) {
       console.log("promotion:", promotion);
       setName(promotion.nom || '');
       setRentree(promotion.rentree ? promotion.rentree.split('T')[0] : '');
+      setPrix(promotion.prix ?? '');
     }
   }, [promotion]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
     if (name.trim()) {
-      onSave(promotion.id, name.trim(), rentree);
+        onSave(promotion.id, name.trim(), rentree, prix ? parseInt(prix) : null);
     }
   };
 
@@ -47,6 +49,15 @@ const EditPromotionModal = ({ show, onClose, promotion, onSave, isSaving }) => {
               onChange={(e) => setRentree(e.target.value)}
               disabled={isSaving}
               required
+            />
+            <Form.Label>Prix (Ar)</Form.Label>
+            <Form.Control
+              type="number"
+              value={prix}
+              onChange={(e) => setPrix(e.target.value)}
+              disabled={isSaving}
+              placeholder="Ex : 1390000"
+              min="0"
             />
           </Form.Group>
         </Modal.Body>

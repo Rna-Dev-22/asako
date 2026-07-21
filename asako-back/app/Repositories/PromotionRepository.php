@@ -13,12 +13,13 @@ class PromotionRepository
         return Training::with('promotions.students')->findOrFail($trainingId)->promotions;
     }
 
-    public function createPromotion($trainingId, $nom, $rentree = null)
+    public function createPromotion($trainingId, $nom, $rentree = null, $prix = null)
     {
         return Promotion::create([
             'training_id' => $trainingId,
             'nom' => $nom,
             'rentree' => $rentree,
+            'prix' => $prix,
         ]);
     }
 
@@ -28,17 +29,15 @@ class PromotionRepository
             'students.trainings',
             'students.promotions.training'
         ])->findOrFail($promotionId);
-        
-        $training = Training::find($promotion->training_id);
-        $trainingPrice = $training ? $training->prix : 0;
 
-        $promotion->students->transform(function ($student) use ($promotion, $trainingPrice) {
-            $student->training_price = $trainingPrice;
+        $promotionPrice = $promotion->prix ?? 0;
+
+        $promotion->students->transform(function ($student) use ($promotion, $promotionPrice) {
+            $student->training_price = $promotionPrice;
             $student->total_paid_amount = StudentPayment::where('student_id', $student->id)
                 ->where('training_id', $promotion->training_id)
                 ->where('promotion_id', $promotion->id)
                 ->sum('amount');
-                
             $lastPayment = StudentPayment::where('student_id', $student->id)
                 ->where('training_id', $promotion->training_id)
                 ->where('promotion_id', $promotion->id)
@@ -67,13 +66,13 @@ class PromotionRepository
         return $promotion->load('students');
     }
 
-    public function updatePromotion($promotionId, $nom, $rentree = null)
+    public function updatePromotion($promotionId, $nom, $rentree = null, $prix = null)
     {
         $promotion = Promotion::findOrFail($promotionId);
         $promotion->nom = $nom;
         $promotion->rentree = $rentree;
+        $promotion->prix = $prix;
         $promotion->save();
-
         return $promotion;
     }
 
