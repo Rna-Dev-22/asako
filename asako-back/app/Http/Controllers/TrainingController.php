@@ -41,14 +41,14 @@ class TrainingController extends Controller
         }
 
         $validated = $request->validate([
-        'project_id' => 'required|exists:projects,id',
-        'nom' => 'required|string',
-        'description' => 'required|string',
-        'duree_seance' => 'required|string',
-        'duree_formation' => 'required|string',
-        'avantages' => 'nullable|string',
-        'training_type_id' => 'required|exists:training_types,id',
-    ]);
+            'project_id' => 'required|exists:projects,id',
+            'nom' => 'required|string',
+            'description' => 'required|string',
+            'duree_seance' => 'required|string',
+            'duree_formation' => 'required|string',
+            'avantages' => 'nullable|string',
+            'training_type_id' => 'required|exists:training_types,id',
+        ]);
 
         return $this->trainingService->createTraining($validated);
     }
