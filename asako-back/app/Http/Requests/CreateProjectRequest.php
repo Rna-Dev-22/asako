@@ -27,47 +27,47 @@ class CreateProjectRequest extends FormRequest
         $userId = $this->user()->id;
         return [
             'name' => 'required',
-            'description' => 'required',
+            'description' => 'required|string',
             'project_type_id' => 'required',
-            'remuneration_type_id' => 'required','integer','exists:remuneration_types,id',
+            'remuneration_type_id' => 'nullable','integer','exists:remuneration_types,id',
             'nif' => [
-            'nullable',
-            'string',
-            'max:50',
-            Rule::unique('projects')
-                ->where(function ($query) use ($userId) {
-                    return $query->where('client_id', '!=', $userId);
-                })
+                'nullable',
+                'string',
+                'max:50',
+                Rule::unique('projects')
+                    ->where(function ($query) use ($userId) {
+                        return $query->where('client_id', '!=', $userId);
+                    })
             ],
             'stat' => [
-            'nullable',
-            'string',
-            'max:50',
-            Rule::unique('projects')
-                ->where(function ($query) use ($userId) {
-                    return $query->where('client_id', '!=', $userId);
-                })
+                'nullable',
+                'string',
+                'max:50',
+                Rule::unique('projects')
+                    ->where(function ($query) use ($userId) {
+                        return $query->where('client_id', '!=', $userId);
+                    })
             ],
             'rcs' => [
-            'nullable',
-            'string',
-            'max:50',
-            Rule::unique('projects')
-                ->where(function ($query) use ($userId) {
-                    return $query->where('client_id', '!=', $userId);
-                })
+                'nullable',
+                'string',
+                'max:50',
+                Rule::unique('projects')
+                    ->where(function ($query) use ($userId) {
+                        return $query->where('client_id', '!=', $userId);
+                    })
             ],
-            'adress'=> 'required|string|max:250',
+            'adress'=> 'nullable|string|max:250',
             'phone_number' => [
-            'required',
-            'string',
-            'max:20',
-            'regex:/^(\s?(?:20|3[2-48])\s?\d{2}\s?\d{3}\s?\d{2}|0(?:20|3[2-48])\s?\d{2}\s?\d{3}\s?\d{2})$/',
+                'required',
+                'string',
+                'max:20',
+                'regex:/^(\s?(?:20|3[2-48])\s?\d{2}\s?\d{3}\s?\d{2}|0(?:20|3[2-48])\s?\d{2}\s?\d{3}\s?\d{2})$/',
             ],
             'email' => [
-            'required',
-            'email',
-            'max:250',
+                'required',
+                'email',
+                'max:250',
             ]
         ];
     }
@@ -81,7 +81,6 @@ class CreateProjectRequest extends FormRequest
             'nif.unique' => "Ce NIF est déjà utilisé par un autre compte.",
             'stat.unique' => "Ce STAT est déjà utilisé par un autre projet.",
             'rcs.unique' => "Ce RCS est déjà utilisé par un autre projet.",
-            'adress.required'=> "L'adresse est requis",
             'phone_number.required'=> 'Le numero de téléphone est requis',
             'phone_number.regex' => 'Le format du numéro de téléphone est invalide. Utilisez le format local de 10 chiffres (ex: 033 33 333 33 ou 020 00 000 00)',
             'email.email' => "Le format de l'email est invalide",
