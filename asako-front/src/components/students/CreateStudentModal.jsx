@@ -17,7 +17,7 @@ const defaultForm = {
   remark: '',
   facebook_name: '',
   facebook_link: '',
-  training_promotion_rows: [{ training_id: null, promotion_id: null }], // ← nouvelle structure
+  training_promotion_rows: [{ training_id: null, promotion_id: null }],
 };
 
 const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
@@ -54,10 +54,10 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
   };
 
   const addTrainingRow = () => {
-    setForm(f => ({
-      ...f,
+    setForm(formation => ({
+      ...formation,
       training_promotion_rows: [
-        ...f.training_promotion_rows,
+        ...formation.training_promotion_rows,
         { training_id: null, promotion_id: null }
       ]
     }));
@@ -65,9 +65,9 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
 
   const removeTrainingRow = (idx) => {
     if (form.training_promotion_rows.length <= 1) return;
-    setForm(f => ({
-      ...f,
-      training_promotion_rows: f.training_promotion_rows.filter((_, i) => i !== idx)
+    setForm(formation => ({
+      ...formation,
+      training_promotion_rows: formation.training_promotion_rows.filter((_, i) => i !== idx)
     }));
     setPromotionsByRow(prev => {
       const updated = { ...prev };
@@ -79,7 +79,7 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
   const handleTrainingChange = async (idx, selectedOption) => {
     const rows = [...form.training_promotion_rows];
     rows[idx] = { training_id: selectedOption?.value || null, promotion_id: null };
-    setForm(f => ({ ...f, training_promotion_rows: rows }));
+    setForm(formation => ({ ...formation, training_promotion_rows: rows }));
 
     if (!selectedOption) {
       setPromotionsByRow(prev => ({ ...prev, [idx]: [] }));
@@ -91,7 +91,7 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
       const promos = await promotionService.getPromotionsByTraining(selectedOption.value, projectId);
       setPromotionsByRow(prev => ({
         ...prev,
-        [idx]: promos.map(p => ({ value: p.id, label: p.nom }))
+        [idx]: promos.map(promotion => ({ value: promotion.id, label: promotion.nom }))
       }));
     } catch {
       setPromotionsByRow(prev => ({ ...prev, [idx]: [] }));
@@ -103,7 +103,7 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
   const handlePromotionChange = (idx, selectedOption) => {
     const rows = [...form.training_promotion_rows];
     rows[idx] = { ...rows[idx], promotion_id: selectedOption?.value || null };
-    setForm(f => ({ ...f, training_promotion_rows: rows }));
+    setForm(formation => ({ ...formation, training_promotion_rows: rows }));
   };
 
   const handleSubmit = async (e) => {
@@ -124,7 +124,7 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
 
     try {
       const training_ids = form.training_promotion_rows
-        .filter(r => r.training_id)
+        .filter(row => row.training_id)
         .map(r => r.training_id);
 
       const newStudent = await onSave({
@@ -133,7 +133,7 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
         project_id: projectId,
       });
 
-      const promotionRows = form.training_promotion_rows.filter(r => r.promotion_id);
+      const promotionRows = form.training_promotion_rows.filter(row => row.promotion_id);
       for (const row of promotionRows) {
         await promotionService.addStudentToPromotion(
           row.promotion_id,
@@ -148,8 +148,8 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
       setShow(false);
     } catch (error) {
       if (error.response && error.response.status === 422) {
-        setErrors(f => ({
-          ...f,
+        setErrors(form => ({
+          ...form,
           email: ["Cette adresse e-mail est déjà utilisée par un autre apprenant."]
         }));
       } else {
@@ -197,7 +197,7 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
                 required
               />
             </Col>
-            <Col md={12} className="mb-2">
+            <Col md={6} className="mb-3">
               <Form.Label>
                   <i className="bi bi-collection-fill"></i> <span>Formations & Promotions <FormRequired /></span>
               </Form.Label>
@@ -207,7 +207,7 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
                 <tr>
                   <th>Formation <FormRequired /></th>
                   <th>Promotion <FormRequired /></th>
-                  <th className="text-center" style={{ width: '60px' }}>Action</th>
+                  <th className="action">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -217,7 +217,7 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
                       <Select
                         placeholder="Sélectionner une formation"
                         options={trainingOptions}
-                        value={trainingOptions.find(o => o.value === row.training_id) || null}
+                        value={trainingOptions.find(option => option.value === row.training_id) || null}
                         onChange={(selected) => handleTrainingChange(idx, selected)}
                         classNamePrefix="select"
                         isClearable
@@ -232,7 +232,7 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
                         <Select
                           placeholder="Sélectionner une promotion"
                           options={promotionsByRow[idx] || []}
-                          value={(promotionsByRow[idx] || []).find(o => o.value === row.promotion_id) || null}
+                          value={(promotionsByRow[idx] || []).find(option => option.value === row.promotion_id) || null}
                           onChange={(selected) => handlePromotionChange(idx, selected)}
                           classNamePrefix="select"
                           isClearable
@@ -241,7 +241,7 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
                         />
                       )}
                     </td>
-                    <td className="text-center align-middle">
+                    <td className="action">
                       <button
                         type="button"
                         className="asako-btn-icon asako-btn-danger"
