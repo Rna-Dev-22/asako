@@ -144,13 +144,6 @@
       text-wrap: wrap;
     }
 
-    .action {
-      width: 10%;
-      min-width: 50px;
-      padding: 10px 6px !important;
-      text-align: center;
-    }
-
     @media (max-width: 1400px) {
 
       .description,
@@ -176,7 +169,6 @@
       }
     }
   }
-
   .asako-btn-group {
     display: flex;
     justify-content: center;
@@ -185,7 +177,12 @@
     flex-wrap: nowrap;
   }
 }
-
+.action {
+  width: 10%;
+  min-width: 50px;
+  padding: 10px 6px !important;
+  text-align: center;
+}
 .asako-btn-icon {
   flex-shrink: 0;
   display: inline-flex;
