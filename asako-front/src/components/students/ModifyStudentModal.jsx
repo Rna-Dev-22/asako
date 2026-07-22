@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { Modal, Form, Row, Col, Spinner } from "react-bootstrap";
+import { Modal, Form, Row, Col, Spinner, Table, Button } from "react-bootstrap";
 import teamService from "services/teamService";
 import promotionService from "services/promotionService";
 import FormText from "components/FormText.jsx";
-import FormMultiSelect from "components/FormMultiSelect";
 import Select from "react-select";
 import { formatPhoneNumberMGA } from "utils/phoneNumberFormatter";
+import FormRequired from "components/FormRequired";
 
 const defaultForm = {
   last_name: '',
@@ -16,8 +16,7 @@ const defaultForm = {
   remark: '',
   facebook_name: '',
   facebook_link: '',
-  training_ids: [],
-  promotion_ids: [] 
+  training_promotion_rows: [{ training_id: null, promotion_id: null }],
 };
 
 const ModifyStudentModal = ({
@@ -33,18 +32,17 @@ const ModifyStudentModal = ({
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
 
-  const [trainingOptions, setTrainingOptions] = useState([]);
   const [selectedTrainings, setSelectedTrainings] = useState([]);
 
-  const [promotionOptions, setPromotionOptions] = useState([]);
-  const [selectedPromotions, setSelectedPromotions] = useState([]);
-  const [loadingPromotions, setLoadingPromotions] = useState(false);
+  const [trainingOptions, setTrainingOptions] = useState([]);
+  const [promotionsByRow, setPromotionsByRow] = useState({});
+  const [loadingPromotionsByRow, setLoadingPromotionsByRow] = useState({});
   
   useEffect(() => {
     const bootstrap = async () => {
       if (!show || !student) return;
-
       setErrors({});
+
       try {
         const res = await teamService.getTrainingOptions(1000, projectId);
         const items = Array.isArray(res?.data) ? res.data : [];
@@ -57,50 +55,41 @@ const ModifyStudentModal = ({
         const detail = await teamService.getStudentById(projectId, student.id);
         const s = detail || student;
         const trainings = Array.isArray(s?.trainings) ? s.trainings : [];
+        const promotions = Array.isArray(s?.promotions) ? s.promotions : [];
 
         setForm({
           last_name: s.last_name || "",
           first_name: s.first_name || "",
           phone: s.phone || "",
-          email:"",
+          email: s.email || "",
           birth_date: s.birth_date || "",
           remark: s.remark || "",
           facebook_name: s.facebook_name || "",
           facebook_link: s.facebook_link || "",
-          training_ids: trainings.map(t => t.id),
-          promotion_ids: [] 
+          training_promotion_rows: trainings.length > 0
+            ? trainings.map(training => {
+                const promo = promotions.find(promotion => Number(promotion.training_id) === Number(training.id));
+                return {
+                  training_id: training.id,
+                  promotion_id: promo?.id || null
+                };
+              })
+            : [{ training_id: null, promotion_id: null }]
         });
 
-        setSelectedTrainings(trainings.map(t => ({ value: t.id, label: t.nom })));
-
-        if (trainings.length > 0) {
-          setLoadingPromotions(true);
-          const groupedPromotions = [];
-          const preSelectedPromotions = [];
-
-          for (const t of trainings) {
-            const promos = await promotionService.getPromotionsByTraining(t.id, projectId);
-            if (promos.length > 0) {
-              groupedPromotions.push({
-                label: t.nom,
-                options: promos.map(p => {
-                  const option = { value: p.id, label: p.nom };
-                  if (p.students && p.students.find(st => st.id === student.id)) {
-                    preSelectedPromotions.push(option);
-                  }
-                  return option;
-                })
-              });
-            }
+        const newPromotionsByRow = {};
+        for (let i = 0; i < trainings.length; i++) {
+          try {
+            const promos = await promotionService.getPromotionsByTraining(trainings[i].id, projectId);
+            newPromotionsByRow[i] = promos.map(promotion => ({ value: promotion.id, label: promotion.nom }));
+          } catch {
+            newPromotionsByRow[i] = [];
           }
-          setPromotionOptions(groupedPromotions);
-          setSelectedPromotions(preSelectedPromotions);
-          setForm(f => ({ ...f, promotion_ids: preSelectedPromotions.map(p => p.value) }));
-          setLoadingPromotions(false);
         }
+        setPromotionsByRow(newPromotionsByRow);
+
       } catch {
-        setForm(prev => ({ ...prev, training_ids: [] }));
-        setSelectedTrainings([]);
+        setForm(prev => ({ ...prev, training_promotion_rows: [{ training_id: null, promotion_id: null }] }));
       }
     };
 
@@ -113,50 +102,65 @@ const ModifyStudentModal = ({
     setErrors((prev) => ({ ...prev, [name]: undefined }));
   };
 
-  const handleTrainingsChange = async (selected) => {
-    setSelectedTrainings(selected || []);
-    const ids = (selected || []).map(o => o.value);
-    setForm(prev => ({ ...prev, training_ids: ids }));
+  const addTrainingRow = () => {
+    setForm(form => ({
+      ...form,
+      training_promotion_rows: [
+        ...form.training_promotion_rows,
+        { training_id: null, promotion_id: null }
+      ]
+    }));
+  };
 
-    if (ids.length > 0) {
-      setLoadingPromotions(true);
-      try {
-        const groupedPromotions = [];
-        for (const tId of ids) {
-          const training = trainingOptions.find(t => t.value === tId);
-          const promos = await promotionService.getPromotionsByTraining(tId, projectId);
-          if (promos.length > 0) {
-            groupedPromotions.push({
-              label: training?.label || "Formation",
-              options: promos.map(p => ({ value: p.id, label: p.nom }))
-            });
-          }
-        }
-        setPromotionOptions(groupedPromotions);
-        setSelectedPromotions([]);
-        setForm(f => ({ ...f, promotion_ids: [] }));
-      } catch {
-        setPromotionOptions([]);
-      }
-      setLoadingPromotions(false);
-    } else {
-        setPromotionOptions([]);
-        setSelectedPromotions([]);
-        setForm(f => ({ ...f, promotion_ids: [] }));
+  const removeTrainingRow = (idx) => {
+    if (form.training_promotion_rows.length <= 1) return;
+    setForm(form => ({
+      ...form,
+      training_promotion_rows: form.training_promotion_rows.filter((_, i) => i !== idx)
+    }));
+    setPromotionsByRow(prev => {
+      const updated = { ...prev };
+      delete updated[idx];
+      return updated;
+    });
+  };
+
+  const handleTrainingChange = async (idx, selectedOption) => {
+    const rows = [...form.training_promotion_rows];
+    rows[idx] = { training_id: selectedOption?.value || null, promotion_id: null };
+    setForm(form => ({ ...form, training_promotion_rows: rows }));
+
+    if (!selectedOption) {
+      setPromotionsByRow(prev => ({ ...prev, [idx]: [] }));
+      return;
+    }
+
+    setLoadingPromotionsByRow(prev => ({ ...prev, [idx]: true }));
+    try {
+      const promos = await promotionService.getPromotionsByTraining(selectedOption.value, projectId);
+      setPromotionsByRow(prev => ({
+        ...prev,
+        [idx]: promos.map(promo => ({ value: promo.id, label: promo.nom }))
+      }));
+    } catch {
+      setPromotionsByRow(prev => ({ ...prev, [idx]: [] }));
+    } finally {
+      setLoadingPromotionsByRow(prev => ({ ...prev, [idx]: false }));
     }
   };
 
-  const handlePromotionChange = (selected) => {
-    setSelectedPromotions(selected || []);
-    setForm(f => ({ ...f, promotion_ids: (selected || []).map(p => p.value) }));
+  const handlePromotionChange = (idx, selectedOption) => {
+    const rows = [...form.training_promotion_rows];
+    rows[idx] = { ...rows[idx], promotion_id: selectedOption?.value || null };
+    setForm(form => ({ ...form, training_promotion_rows: rows }));
   };
 
-  const handleSubmit = async (e) => {
+ const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setErrors({})
+    setErrors({});
 
-    let validationErrors = {};
+    const validationErrors = {};
     if (!form.last_name.trim()) validationErrors.last_name = "Veuillez remplir ce champ";
     if (!form.first_name.trim()) validationErrors.first_name = "Veuillez remplir ce champ";
     if (!form.birth_date) validationErrors.birth_date = "Veuillez remplir ce champ";
@@ -168,12 +172,18 @@ const ModifyStudentModal = ({
     }
 
     try {
-      await teamService.updateStudent(projectId, student.id, form);
+      const training_ids = form.training_promotion_rows
+        .filter(row => row.training_id)
+        .map(row => row.training_id);
 
-      if (form.promotion_ids && form.promotion_ids.length > 0) {
-        for (const promoId of form.promotion_ids) {
-          await promotionService.addStudentToPromotion(promoId, student.id, projectId);
-        }
+      await teamService.updateStudent(projectId, student.id, {
+        ...form,
+        training_ids,
+      });
+
+      const promotionRows = form.training_promotion_rows.filter(row => row.promotion_id);
+      for (const row of promotionRows) {
+        await promotionService.addStudentToPromotion(row.promotion_id, student.id, projectId);
       }
 
       setShow(false);
@@ -181,14 +191,13 @@ const ModifyStudentModal = ({
       if (typeof loadData === "function") loadData();
 
     } catch (error) {
-      if (error.response && error.response.status ===422){
-        setErrors(f => ({ 
+      if (error.response && error.response.status === 422) {
+        setErrors(f => ({
           ...f,
-          email: ["Cette adresse e-mail est déjà utilisée par un autre apprenant."] 
+          email: ["Cette adresse e-mail est déjà utilisée par un autre apprenant."]
         }));
-
-      } else{
-          setErrors({ general: "Erreur lors de l’ajout de l’apprenant." });
+      } else {
+        setErrors({ general: "Erreur lors de la modification de l'apprenant." });
       }
     } finally {
       setLoading(false);
@@ -232,41 +241,72 @@ const ModifyStudentModal = ({
                 required
               />
             </Col>
-            <Col md={12} className="mb-3">
-              <FormMultiSelect
-                name="training_ids"
-                label="Formations (multi-sélection)"
-                classIcon="bi bi-collection"
-                placeholder="Sélectionner une ou plusieurs formations"
-                value={selectedTrainings}
-                options={trainingOptions}
-                handleChange={handleTrainingsChange}
-                error={showError("training_ids")}
-              />
+            <Col md={12} className="mb-2">
+              <Form.Label>
+                <i className="bi bi-collection-fill"></i> <span>Formations & Promotions</span>
+              </Form.Label>
             </Col>
-            <Col md={12} className="mb-3">
-              <Form.Group>
-                <Form.Label>
-                  <i className="bi bi-people-fill"></i> Promotions
-                </Form.Label>
-                {loadingPromotions ? (
-                  <div className="d-flex align-items-center gap-2">
-                    <Spinner size="sm" /> Chargement des promotions...
-                  </div>
-                ) : (
-                  <Select
-                    isMulti
-                    name="promotion_ids"
-                    placeholder="Sélectionner les promotions"
-                    options={promotionOptions}
-                    value={selectedPromotions}
-                    onChange={handlePromotionChange}
-                    className={`${!!errors.promotion_ids ? 'basic-multi-select form-has-error' : 'basic-multi-select'}`}
-                    classNamePrefix="select"
-                  />
-                )}
-                {errors.promotion_ids && <p className="danger-color">{errors.promotion_ids}</p>}
-              </Form.Group>
+            <Table bordered hover size="sm" className="mb-2">
+              <thead>
+                <tr>
+                  <th>Formation <FormRequired /></th>
+                  <th>Promotion <FormRequired /></th>
+                  <th className="action">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {form.training_promotion_rows.map((row, idx) => (
+                  <tr key={idx}>
+                    <td>
+                      <Select
+                        placeholder="Sélectionner une formation"
+                        options={trainingOptions}
+                        value={trainingOptions.find(o => o.value === row.training_id) || null}
+                        onChange={(selected) => handleTrainingChange(idx, selected)}
+                        classNamePrefix="select"
+                        isClearable
+                      />
+                    </td>
+                    <td>
+                      {loadingPromotionsByRow[idx] ? (
+                        <div className="d-flex align-items-center gap-2 p-2">
+                          <Spinner size="sm" /> Chargement...
+                        </div>
+                      ) : (
+                        <Select
+                          placeholder="Sélectionner une promotion"
+                          options={promotionsByRow[idx] || []}
+                          value={(promotionsByRow[idx] || []).find(o => o.value === row.promotion_id) || null}
+                          onChange={(selected) => handlePromotionChange(idx, selected)}
+                          classNamePrefix="select"
+                          isClearable
+                          isDisabled={!row.training_id}
+                          noOptionsMessage={() => "Aucune promotion disponible"}
+                        />
+                      )}
+                    </td>
+                    <td className="action">
+                      <button
+                        type="button"
+                        className="asako-btn-icon asako-btn-danger"
+                        onClick={() => removeTrainingRow(idx)}
+                        disabled={form.training_promotion_rows.length <= 1}
+                      >
+                        <i className="bi bi-dash-circle"></i>
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+            <Col xs={12} className="mb-3 d-flex justify-content-start">
+              <Button
+                variant="outline-primary"
+                onClick={addTrainingRow}
+              >
+                <i className="bi bi-plus-circle btn-icon-spacer"></i>
+                Ajouter une formation
+              </Button>
             </Col>
             <Col md={6} className="mb-3">
               <FormText
