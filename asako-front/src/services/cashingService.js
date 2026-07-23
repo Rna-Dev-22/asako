@@ -17,6 +17,7 @@ const cashingService = {
         const params = {
             cash_registers: filter.cash_registers,
             cash_movement_types: filter.cash_movements_types,
+            suppliers: filter.suppliers,
             start_date: filter.start_date,
             end_date: filter.end_date,
             product:filter.product,
