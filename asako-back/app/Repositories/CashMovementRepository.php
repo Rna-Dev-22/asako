@@ -76,7 +76,7 @@ class CashMovementRepository
             $query->where('product', 'like', '%' . $filters['product'] . '%');
         }
         if (isset($filters['supplier_id'])) {
-            $query->whereIn('supplier_id', $normalizeToArray($filters['supplier_id']));
+            $query->where('supplier_id', $normalizeToArray($filters['supplier_id']));
         }
         if (isset($filters['suppliers'])) {
             $query->whereIn('supplier_id', $normalizeToArray($filters['suppliers']));
