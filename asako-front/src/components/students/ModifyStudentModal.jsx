@@ -7,6 +7,8 @@ import Select from "react-select";
 import { formatPhoneNumberMGA } from "utils/phoneNumberFormatter";
 import FormRequired from "components/FormRequired";
 
+const MAX_TRAINING_OPTIONS = 1000;
+
 const defaultForm = {
   last_name: '',
   first_name: '',
@@ -45,7 +47,7 @@ const ModifyStudentModal = ({
 
         let loadedTrainingOptions = [];
         try {
-            const res = await teamService.getTrainingOptions(1000, projectId);
+            const res = await teamService.getTrainingOptions(MAX_TRAINING_OPTIONS, projectId);
             const items = Array.isArray(res?.data) ? res.data : [];
             loadedTrainingOptions = items.map(training => ({ value: training.id, label: training.nom }));
             setTrainingOptions(loadedTrainingOptions);
