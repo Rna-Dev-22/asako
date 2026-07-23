@@ -40,57 +40,90 @@ const ModifyStudentModal = ({
   
   useEffect(() => {
     const bootstrap = async () => {
-      if (!show || !student) return;
-      setErrors({});
+        if (!show || !student) return;
+        setErrors({});
 
-      try {
-        const res = await teamService.getTrainingOptions(1000, projectId);
-        const items = Array.isArray(res?.data) ? res.data : [];
-        setTrainingOptions(items.map(t => ({ value: t.id, label: t.nom })));
-      } catch {
-        setTrainingOptions([]);
-      }
-
-      try {
-        const detail = await teamService.getStudentById(projectId, student.id);
-        const s = detail || student;
-        const trainings = Array.isArray(s?.trainings) ? s.trainings : [];
-        const promotions = Array.isArray(s?.promotions) ? s.promotions : [];
-
-        setForm({
-          last_name: s.last_name || "",
-          first_name: s.first_name || "",
-          phone: s.phone || "",
-          email: s.email || "",
-          birth_date: s.birth_date || "",
-          remark: s.remark || "",
-          facebook_name: s.facebook_name || "",
-          facebook_link: s.facebook_link || "",
-          training_promotion_rows: trainings.length > 0
-            ? trainings.map(training => {
-                const promo = promotions.find(promotion => Number(promotion.training_id) === Number(training.id));
-                return {
-                  training_id: training.id,
-                  promotion_id: promo?.id || null
-                };
-              })
-            : [{ training_id: null, promotion_id: null }]
-        });
-
-        const newPromotionsByRow = {};
-        for (let i = 0; i < trainings.length; i++) {
-          try {
-            const promos = await promotionService.getPromotionsByTraining(trainings[i].id, projectId);
-            newPromotionsByRow[i] = promos.map(promotion => ({ value: promotion.id, label: promotion.nom }));
-          } catch {
-            newPromotionsByRow[i] = [];
-          }
+        let loadedTrainingOptions = [];
+        try {
+            const res = await teamService.getTrainingOptions(1000, projectId);
+            const items = Array.isArray(res?.data) ? res.data : [];
+            loadedTrainingOptions = items.map(training => ({ value: training.id, label: training.nom }));
+            setTrainingOptions(loadedTrainingOptions);
+        } catch {
+            setTrainingOptions([]);
         }
-        setPromotionsByRow(newPromotionsByRow);
 
-      } catch {
-        setForm(prev => ({ ...prev, training_promotion_rows: [{ training_id: null, promotion_id: null }] }));
-      }
+        try {
+          const detail = await teamService.getStudentById(projectId, student.id);
+          const s = detail || student;
+          const trainings = Array.isArray(s?.trainings) ? s.trainings : [];
+          const promotions = Array.isArray(s?.promotions) ? s.promotions : [];
+
+          setForm({
+            last_name: s.last_name || "",
+            first_name: s.first_name || "",
+            phone: s.phone || "",
+            email: s.email || "",
+            birth_date: s.birth_date || "",
+            remark: s.remark || "",
+            facebook_name: s.facebook_name || "",
+            facebook_link: s.facebook_link || "",
+            training_promotion_rows: (() => {
+                if (trainings.length > 0) {
+                    return trainings.map(training => {
+                        const promo = promotions.find(
+                            promotion => Number(promotion.training_id) === Number(training.id)
+                        );
+                        return {
+                            training_id: training.id,
+                            promotion_id: promo?.id || null
+                        };
+                    });
+                }
+                if (promotions.length > 0) {
+                    return promotions.map(promo => ({
+                        training_id: promo.training?.id || promo.training_id || null,
+                        promotion_id: promo.id || null
+                    }));
+                }
+                return [{ training_id: null, promotion_id: null }];
+            })()
+          });
+
+          const newPromotionsByRow = {};
+
+          if (trainings.length > 0) {
+              for (let i = 0; i < trainings.length; i++) {
+                  try {
+                      const promos = await promotionService.getPromotionsByTraining(trainings[i].id, projectId);
+                      newPromotionsByRow[i] = promos.map(p => ({ value: p.id, label: p.nom }));
+                  } catch {
+                      newPromotionsByRow[i] = [];
+                  }
+              }
+          } else if (promotions.length > 0) {
+              for (let i = 0; i < promotions.length; i++) {
+                  const trainingId = promotions[i].training?.id || promotions[i].training_id;
+                  if (trainingId) {
+                      try {
+                          const promos = await promotionService.getPromotionsByTraining(trainingId, projectId);
+                          newPromotionsByRow[i] = promos.map(promo => ({ value: promo.id, label: promo.nom }));
+                      } catch {
+                          newPromotionsByRow[i] = [];
+                      }
+                  }
+              }
+          }
+
+          setPromotionsByRow(newPromotionsByRow);
+
+        } catch (e) {
+            console.error('Erreur bootstrap:', e);
+            setForm(prev => ({
+                ...prev,
+                training_promotion_rows: [{ training_id: null, promotion_id: null }]
+            }));
+        }
     };
 
     bootstrap();
