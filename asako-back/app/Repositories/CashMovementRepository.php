@@ -78,6 +78,9 @@ class CashMovementRepository
         if (isset($filters['supplier_id'])) {
             $query->whereIn('supplier_id', $normalizeToArray($filters['supplier_id']));
         }
+        if (isset($filters['suppliers'])) {
+            $query->whereIn('supplier_id', $normalizeToArray($filters['suppliers']));
+        }
         if (isset($filters['quantity'])) {
             $query->where('quantity', $filters['quantity']);
         }
