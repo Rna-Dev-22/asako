@@ -4,18 +4,18 @@ namespace App\Services;
 
 use App\Models\StudentPayment;
 use App\Repositories\PaymentRepository;
-use App\Repositories\TrainingRepository;
+use App\Repositories\PromotionRepository;
 use Illuminate\Support\Facades\Auth;
 
 class PaymentService
 {
     protected $paymentRepository;
-    protected $trainingRepository;
+    protected $promotionRepository;
 
-    public function __construct(PaymentRepository $paymentRepository, TrainingRepository $trainingRepository)
+    public function __construct(PaymentRepository $paymentRepository, PromotionRepository $promotionRepository)
     {
         $this->paymentRepository = $paymentRepository;
-        $this->trainingRepository = $trainingRepository;
+        $this->promotionRepository = $promotionRepository;
     }
 
     /**
@@ -24,7 +24,7 @@ class PaymentService
      */
     public function createPayment(array $data)
     {
-        $training = $this->trainingRepository->findById($data['training_id']);
+        $training = $this->promotionRepository->findById($data['training_id']);
         $trainingCost = $training->prix ?? 0;
 
         $totalPaid = $this->paymentRepository->getTotalPaid(
@@ -58,7 +58,7 @@ class PaymentService
         $payments = $this->paymentRepository->getPaymentHistory($studentId, $trainingId, $promotionId);
         $totalPaid = $this->paymentRepository->getTotalPaid($studentId, $trainingId, $promotionId);
 
-        $training = $this->trainingRepository->findById($trainingId);
+        $training = $this->promotionRepository->findById($trainingId);
         $trainingCost = $training->prix ?? 0;
 
         $reste = max($trainingCost - $totalPaid, 0);
