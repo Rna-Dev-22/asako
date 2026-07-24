@@ -13,6 +13,11 @@ class PromotionRepository
         return Training::with('promotions.students')->findOrFail($trainingId)->promotions;
     }
 
+    public function findById(int $promotionId): Promotion
+    {
+        return Promotion::findOrFail($promotionId);
+    }
+
     public function createPromotion($trainingId, $nom, $rentree = null, $prix = null)
     {
         return Promotion::create([
