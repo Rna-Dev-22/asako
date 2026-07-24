@@ -32,7 +32,7 @@ class StudentRepository
 
     public function find($id)
     {
-        return Student::with(['trainings'])->find($id);
+        return Student::with(['trainings', 'promotions.training'])->find($id);
     }
 
     public function update($id, array $data)
