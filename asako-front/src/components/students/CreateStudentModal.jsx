@@ -3,6 +3,7 @@ import FormMultiSelect from "components/FormMultiSelect";
 import React, { useState, useEffect } from "react";
 import { Modal, Form, Row, Col, Spinner, Table, Button } from "react-bootstrap";
 import teamService from "services/teamService";
+import promotionService from "services/promotionService";
 import { formatPhoneNumberMGA } from "utils/phoneNumberFormatter";
 import Select from "react-select";
 import { toast } from "react-toastify";
@@ -141,10 +142,12 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
           projectId
         );
       }
+
       toast.success("Apprenant ajouté !");
       if (onDone) onDone();
       setForm(defaultForm);
       setShow(false);
+
     } catch (error) {
       if (error.response && error.response.status === 422) {
         setErrors(form => ({
