@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { Card, Table, Button, OverlayTrigger, Tooltip, Badge } from "react-bootstrap";
+import { Card, Table, Button, OverlayTrigger, Tooltip, Badge, Spinner } from "react-bootstrap";
 import { useHistory, useParams } from "react-router-dom";
 import invoiceService from "services/invoiceService";
 import AsakoPagination from "components/AsakoPagination.jsx";
@@ -22,6 +22,7 @@ const InvoiceListPage = () => {
   const [showModifyModal, setShowModifyModal] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [showCreateModal, setShowCreateModal] = useState(false); 
+  const [loadDownload, setLoadDownload] = useState(null);
 
   const fetchInvoices = useCallback(async () => {
     setIsLoading(true);
@@ -74,11 +75,15 @@ const InvoiceListPage = () => {
   };
 
   const handleDownloadPdf = async (invoiceId) => {
+    if (loadDownload) return;
+    setLoadDownload(invoiceId);
     try {
       await invoiceService.downloadInvoicePDF(projectId, invoiceId);
     } catch (err) {
       console.error("Erreur lors du téléchargement du PDF :", err);
       alert("Impossible de télécharger le PDF.");
+    } finally{
+      setLoadDownload(null);
     }
   };
 
@@ -178,12 +183,15 @@ const InvoiceListPage = () => {
 
                       {/* Bouton Télécharger PDF */}
                       <OverlayTrigger placement="top" overlay={<Tooltip>Télécharger PDF</Tooltip>}>
+                      {loadDownload === invoice.id ?<Spinner animation="border" size="sm" className="me-2" />:
+                        (
                         <button
                           className="asako-btn-icon asako-btn-success me-2"
                           onClick={() => handleDownloadPdf(invoice.id)}
                         >
                           <i className="bi bi-download"></i>
-                        </button>
+                        </button>)
+                      }
                       </OverlayTrigger>
 
                       {/* Bouton Supprimer */}
