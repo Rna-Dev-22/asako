@@ -32,7 +32,7 @@ class StudentRepository
 
     public function find($id)
     {
-        return Student::with(['trainings'])->find($id);
+        return Student::with(['trainings', 'promotions.trainings'])->find($id);
     }
 
     public function update($id, array $data)
@@ -90,6 +90,7 @@ class StudentRepository
                 ->orWhereRaw("LOWER(COALESCE(facebook_link,'')) LIKE ?", ["%{$fb}%"]);
             });
         }
+        $query->with(['trainings', 'promotions.training']); 
 
         return $query
             ->orderBy('last_name', 'asc')

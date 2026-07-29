@@ -35,6 +35,7 @@ const PromotionTable = ({
         <tr>
           <th className="nom">Nom</th>
           <th>Rentrée</th>
+          <th className="text-center">Prix (Ar)</th>
           <th className="text-center">Apprenants</th>
           <th className="text-center">Actions</th>
         </tr>
@@ -70,10 +71,11 @@ const PromotionTable = ({
                 <td>
                   { p.rentree ? new Date(p.rentree).toLocaleDateString() : "Non renseignée"}
                 </td>
-                <td className="text-center">
-                  <span className="badge bg-secondary fs-6">
+                <td className="text-right">
+                  {p.prix ? p.prix.toLocaleString('fr-FR') : <span className="text-muted">Non renseigné</span>}
+                </td>
+                <td className="text-right">
                     {p.students ? p.students.length : 0}
-                  </span>
                 </td>
                 <td>
                   <div className="d-flex gap-2 justify-content-center">

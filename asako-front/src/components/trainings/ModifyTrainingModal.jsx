@@ -12,7 +12,6 @@ const ModifyTrainingModal = ({ show, onClose, onSave, training = {}, trainingTyp
         description: "",
         duree_seance: "",
         duree_formation: "",
-        prix: "",
         avantages: "",
         training_type_id: "",
     });
@@ -27,7 +26,6 @@ const ModifyTrainingModal = ({ show, onClose, onSave, training = {}, trainingTyp
                 description: training.description || "",
                 duree_seance: training.duree_seance || "",
                 duree_formation: training.duree_formation || "",
-                prix: training.prix || "",
                 avantages: training.avantages || "",
                 training_type_id: training.training_type_id || training.training_type?.id || "",
             });
@@ -130,7 +128,6 @@ const ModifyTrainingModal = ({ show, onClose, onSave, training = {}, trainingTyp
                                         { name: "nom", label: "Nom de la formation", type: "text" },
                                         { name: "duree_seance", label: "Durée de la séance", type: "text" },
                                         { name: "duree_formation", label: "Durée de la formation", type: "text" },
-                                        { name: "prix", label: "Prix", type: "number" },
                                     ].map(({ name, label, type }) => (
                                         <Form.Group key={name} className="mb-3">
                                             <Form.Label>{label} <FormRequired /></Form.Label>

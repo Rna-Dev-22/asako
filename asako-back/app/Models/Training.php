@@ -20,7 +20,6 @@ class Training extends Model
         'description',
         'duree_seance',
         'duree_formation',
-        'prix',             
         'avantages',
         'training_type_id'
     ];

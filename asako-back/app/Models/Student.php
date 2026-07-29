@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\StudentTraining;
-use APp\Models\PromotionStudent;
+use App\Models\PromotionStudent;
 
 class Student extends Model
 {
@@ -26,6 +26,7 @@ class Student extends Model
 
     protected $casts = [ 
         'project_id' => 'integer',
+        'id' => 'integer',
     ];
 
     /**

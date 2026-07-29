@@ -16,10 +16,14 @@ class Promotion extends Model
         'training_id',
         'nom',
         'rentree',
+        'prix',
     ];
 
     protected $casts = [
         'rentree' => 'date',
+        'id' => 'integer',
+        'training_id' => 'integer',
+        'prix' => 'integer',
     ];
 
     public function training()

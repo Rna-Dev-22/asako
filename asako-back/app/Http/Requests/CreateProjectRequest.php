@@ -27,7 +27,7 @@ class CreateProjectRequest extends FormRequest
         $userId = $this->user()->id;
         return [
             'name' => 'required',
-            'description' => 'required',
+            'description' => 'required|string',
             'project_type_id' => 'required',
             'remuneration_type_id' => 'required','integer','exists:remuneration_types,id',
             'nif' => [
@@ -59,15 +59,15 @@ class CreateProjectRequest extends FormRequest
             ],
             'adress'=> 'required|string|max:250',
             'phone_number' => [
-            'required',
-            'string',
-            'max:20',
-            'regex:/^(\s?(?:20|3[2-48])\s?\d{2}\s?\d{3}\s?\d{2}|0(?:20|3[2-48])\s?\d{2}\s?\d{3}\s?\d{2})$/',
+                'required',
+                'string',
+                'max:20',
+                'regex:/^(\s?(?:20|3[2-48])\s?\d{2}\s?\d{3}\s?\d{2}|0(?:20|3[2-48])\s?\d{2}\s?\d{3}\s?\d{2})$/',
             ],
             'email' => [
-            'required',
-            'email',
-            'max:250',
+                'required',
+                'email',
+                'max:250',
             ]
         ];
     }

@@ -45,8 +45,6 @@ const TrainingsPage = () => {
     nom: '',
     start_date: '',
     end_date: '',
-    prix_min: '',
-    prix_max: '',
     training_type_id: '',
     project_id: '',
   });
@@ -182,8 +180,6 @@ const TrainingsPage = () => {
       nom: '',
       start_date: '',
       end_date: '',
-      prix_min: '',
-      prix_max: '',
       training_type_id: '',
       project_id: projectId ?? '',
     });
@@ -291,87 +287,49 @@ const TrainingsPage = () => {
           </div>
 
           <div className="card-body">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setPage(DEFAULT_PAGE);
-              }}
-            >
-              <div className="row">
-                {/* Nom ou description */}
-                <div className="col-md-3 mb-2">
-                  <label htmlFor="nom">Nom ou Description</label>
-                  <input
-                    type="text"
-                    placeholder="Rechercher par nom ou description"
-                    className="form-control"
-                    id="nom"
-                    name="nom"
-                    value={filters.nom}
-                    onChange={handleChangeFilter}
-                  />
-                </div>
+            <form onSubmit={(e) => { e.preventDefault(); setPage(DEFAULT_PAGE); }}>
+                <div className="row g-3 align-items-end">
+                    <div className="col-md-5">
+                        <label htmlFor="nom" className="form-label">Nom ou Description</label>
+                        <input
+                            type="text"
+                            placeholder="Rechercher par nom ou description"
+                            className="form-control"
+                            id="nom"
+                            name="nom"
+                            value={filters.nom}
+                            onChange={handleChangeFilter}
+                        />
+                    </div>
 
-                {/* Type de formation */}
-                <div className="col-md-3 mb-2">
-                  <label htmlFor="training_type_id">Type</label>
-                  <Form.Group className="mb-3">
-                    <FormSelect
-                      name="training_type_id"
-                      id="training_type_id"
-                      placeholder="Sélectionner un type"
-                      value={filters.training_type_id}
-                      error={null}
-                      options={trainingTypes.map((type) => ({
-                        label: type.nom_type,
-                        value: type.id,
-                      }))}
-                      handleChange={({ target: { name, value } }) =>
-                        setFilters((prev) => ({ ...prev, [name]: value }))
-                      }
-                    />
-                  </Form.Group>
-                </div>
+                    <div className="col-md-5">
+                        <label htmlFor="training_type_id" className="form-label">Type</label>
+                        <FormSelect
+                            name="training_type_id"
+                            id="training_type_id"
+                            placeholder="Sélectionner un type"
+                            value={filters.training_type_id}
+                            error={null}
+                            options={trainingTypes.map((type) => ({
+                                label: type.nom_type,
+                                value: type.id,
+                            }))}
+                            handleChange={({ target: { name, value } }) =>
+                                setFilters((prev) => ({ ...prev, [name]: value }))
+                            }
+                        />
+                    </div>
 
-                {/* Prix minimum */}
-                <div className="col-md-3 mb-2">
-                  <label htmlFor="prix_min">Prix min</label>
-                  <input
-                    type="number"
-                    placeholder="Prix minimum"
-                    className="form-control"
-                    id="prix_min"
-                    name="prix_min"
-                    value={filters.prix_min}
-                    onChange={handleChangeFilter}
-                  />
+                    <div className="col-md-2">
+                        <button
+                            type="button"
+                            className="btn btn-secondary w-100"
+                            onClick={resetFilters}
+                        >
+                            Effacer les filtres
+                        </button>
+                    </div>
                 </div>
-
-                {/* Prix maximum */}
-                <div className="col-md-3 mb-2">
-                  <label htmlFor="prix_max">Prix max</label>
-                  <input
-                    type="number"
-                    placeholder="Prix maximum"
-                    className="form-control"
-                    id="prix_max"
-                    name="prix_max"
-                    value={filters.prix_max}
-                    onChange={handleChangeFilter}
-                  />
-                </div>
-                <div className="col-md-3 mb-2"></div>
-                <div className="col-md-3 mb-2 d-flex align-items-end">
-                  <button
-                    type="button"
-                    className="btn btn-secondary w-100"
-                    onClick={resetFilters}
-                  >
-                    Effacer les filtres
-                  </button>
-                </div>
-
-              </div>
             </form>
           </div>
         </div>

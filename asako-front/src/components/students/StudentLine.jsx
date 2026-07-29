@@ -7,31 +7,54 @@ const MAX_REMARK_LINES = 3;
 const OVERFLOW_TOLERANCE = 2;
 
 const initialFormationFromStudent = (student) => {
-  if (Array.isArray(student?.trainings) && student.trainings.length > 0) {
-    const names = student.trainings.map(t => t?.nom).filter(Boolean);
-    if (names.length > 0) return names.join("\n");
-  }
-  return "";
+    if (Array.isArray(student?.trainings) && student.trainings.length > 0) {
+        return student.trainings.map(t => {
+            const promos = Array.isArray(student?.promotions)
+                ? student.promotions
+                    .filter(p => Number(p?.training_id) === Number(t?.id))
+                    .map(p => p?.nom)
+                    .filter(Boolean)
+                : [];
+            return promos.length > 0
+                ? `${t?.nom} (${promos.join(', ')})`
+                : t?.nom;
+        }).filter(Boolean).join("\n");
+    }
+
+    if (Array.isArray(student?.promotions) && student.promotions.length > 0) {
+        return student.promotions.map(p => {
+            const trainingNom = p?.training?.nom;
+            if (!trainingNom) return null;
+            return `${trainingNom} (${p?.nom})`;
+        }).filter(Boolean).join("\n");
+    }
+
+    return "";
 };
 
 const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
   const [showFullRemark, setShowFullRemark] = useState(false);
   const [remarkOverflow, setRemarkOverflow] = useState(false);
   const remarkRef = useRef(null);
+
+  const [showFullFormation, setShowFullFormation] = useState(false);
+  const [formationOverflow, setFormationOverflow] = useState(false);
+  const formationRef = useRef(null);
+
+  const [formationText, setFormationText] = useState(() => initialFormationFromStudent(student));
+
   const phoneText = (student.phone ?? "").toString().trim();
   const emailText = (student.email ?? "").toString().trim();
   const remarkText = (student.remark ?? "").toString().trim();
 
   const fullName = `${student.last_name ?? ""} ${student.first_name ?? ""}`.trim() || "Non renseigné";
 
-  const [formationText, setFormationText] = useState(initialFormationFromStudent(student));
-  const [showFullFormation, setShowFullFormation] = useState(false);
-  const [formationOverflow, setFormationOverflow] = useState(false);
-  const formationRef = useRef(null);
+  useEffect(() => {
+    setFormationText(initialFormationFromStudent(student));
+  }, [student]);
 
   useEffect(() => {
     let disposed = false;
-
     const needFetch =
       !formationText &&
       student?.id &&
@@ -42,14 +65,20 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
         try {
           const detail = await teamService.getStudentById(projectId, student.id);
           const trainings = Array.isArray(detail?.trainings) ? detail.trainings : [];
-          const names = trainings.map(t => t?.nom).filter(Boolean).join("\n");
-          if (!disposed) setFormationText(names || "");
+          const promotions = Array.isArray(detail?.promotions) ? detail.promotions : [];
+          const text = trainings.map(t => {
+            const promos = promotions
+              .filter(p => Number(p?.training_id) === Number(t?.id))
+              .map(p => p?.nom)
+              .filter(Boolean);
+            return promos.length > 0 ? `${t?.nom} (${promos.join(', ')})` : t?.nom;
+          }).filter(Boolean).join("\n");
+          if (!disposed) setFormationText(text || "");
         } catch {
           if (!disposed) setFormationText("");
         }
       })();
     }
-
     return () => { disposed = true; };
   }, [formationText, projectId, student?.id, student?.trainings_count]);
 
@@ -66,10 +95,7 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
   }, [remarkText, showFullRemark]);
 
   useEffect(() => {
-    if (!formationText) {
-      setFormationOverflow(false);
-      return;
-    }
+    if (!formationText) { setFormationOverflow(false); return; }
     if (formationRef.current) {
       const el = formationRef.current;
       const lineHeight = parseFloat(getComputedStyle(el).lineHeight) || DEFAULT_LINE_HEIGHT_PX;
@@ -96,36 +122,17 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
       <td className="td-remark">
         {remarkText ? (
           <>
-            <div
-              ref={remarkRef}
-              className={
-                !showFullRemark 
-                ? "remark-three-lines"
-                : "remark-full-lines"
-              }
-            >
+            <div ref={remarkRef} className={!showFullRemark ? "remark-three-lines" : "remark-full-lines"}>
               {remarkText}
             </div>
             {remarkOverflow && !showFullRemark && (
               <div className="d-flex justify-content-center">
-                <button
-                  className="voir-plus-btn"
-                  type="button"
-                  onClick={() => setShowFullRemark(true)}
-                >
-                  Voir plus
-                </button>
+                <button className="voir-plus-btn" type="button" onClick={() => setShowFullRemark(true)}>Voir plus</button>
               </div>
             )}
             {showFullRemark && (
               <div className="d-flex justify-content-center">
-                <button
-                  className="voir-plus-btn"
-                  type="button"
-                  onClick={() => setShowFullRemark(false)}
-                >
-                  Voir moins
-                </button>
+                <button className="voir-plus-btn" type="button" onClick={() => setShowFullRemark(false)}>Voir moins</button>
               </div>
             )}
           </>
@@ -135,12 +142,7 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
       </td>
       <td className="td-facebook">
         {student.facebook_link && student.facebook_name ? (
-          <a
-            href={student.facebook_link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="student-facebook-link"
-          >
+          <a href={student.facebook_link} target="_blank" rel="noopener noreferrer" className="student-facebook-link">
             {student.facebook_name}
           </a>
         ) : student.facebook_name ? (
@@ -152,34 +154,19 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
       <td className="td-formation no-break-text">
         {formationList.length > 0 ? (
           <>
-            <div
-              ref={formationRef}
-              className={!showFullFormation ? "remark-three-lines" : "remark-full-lines"}
-            >
+            <div ref={formationRef} className={!showFullFormation ? "remark-three-lines" : "remark-full-lines"}>
               {formationList.map((f, idx) => (
                 <div key={idx}>- {f}</div>
               ))}
             </div>
             {formationOverflow && !showFullFormation && (
               <div className="d-flex justify-content-center">
-                <button
-                  className="voir-plus-btn"
-                  type="button"
-                  onClick={() => setShowFullFormation(true)}
-                >
-                  Voir plus
-                </button>
+                <button className="voir-plus-btn" type="button" onClick={() => setShowFullFormation(true)}>Voir plus</button>
               </div>
             )}
             {showFullFormation && (
               <div className="d-flex justify-content-center">
-                <button
-                  className="voir-plus-btn"
-                  type="button"
-                  onClick={() => setShowFullFormation(false)}
-                >
-                  Voir moins
-                </button>
+                <button className="voir-plus-btn" type="button" onClick={() => setShowFullFormation(false)}>Voir moins</button>
               </div>
             )}
           </>
@@ -191,27 +178,13 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
       </td>
       <td className="action">
         <div className="asako-btn-group justify-content-center">
-          <OverlayTrigger
-            placement="left"
-            overlay={<Tooltip id="tooltip-modifier">Modifier</Tooltip>}
-          >
-            <button
-              className="asako-btn-icon asako-btn-primary"
-              onClick={() => onEdit(student)}
-              type="button"
-            >
+          <OverlayTrigger placement="left" overlay={<Tooltip id="tooltip-modifier">Modifier</Tooltip>}>
+            <button className="asako-btn-icon asako-btn-primary" onClick={() => onEdit(student)} type="button">
               <i className="bi bi-pencil-fill"></i>
             </button>
           </OverlayTrigger>
-          <OverlayTrigger
-            placement="top"
-            overlay={<Tooltip id="tooltip-supprimer">Supprimer</Tooltip>}
-          >
-            <button
-              className="asako-btn-icon asako-btn-danger"
-              onClick={() => onRemove(student)}
-              type="button"
-            >
+          <OverlayTrigger placement="top" overlay={<Tooltip id="tooltip-supprimer">Supprimer</Tooltip>}>
+            <button className="asako-btn-icon asako-btn-danger" onClick={() => onRemove(student)} type="button">
               <i className="bi bi-trash-fill"></i>
             </button>
           </OverlayTrigger>

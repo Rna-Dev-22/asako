@@ -30,7 +30,6 @@ const TrainingInfosCard = ({ training, loading }) => {
         <div className="mt-2"><strong>Type :</strong> {training.training_type?.nom_type || "Non renseigné"}</div>
         <div className="mt-2"><strong>Durée séance :</strong> {formatNumber(training.duree_seance)}</div>
         <div className="mt-2"><strong>Durée formation :</strong> {formatNumber(training.duree_formation)}</div>
-        <div className="mt-2"><strong>Prix :</strong> {formatNumber(training.prix)}</div>
         <div className="mt-2"><strong>Description :</strong>
           {training.description ? (
             <div className="richtext richtext--compact" dangerouslySetInnerHTML={{ __html: training.description }} />
