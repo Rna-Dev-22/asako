@@ -2,9 +2,9 @@ import React, { useEffect, useState } from "react";
 import productService from "services/productService";
 import AdvancedFilterModal from "pages/catalogueClient/AdvancedFilterModal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTimes, faSearch, faSpinner, faFilter } from "@fortawesome/free-solid-svg-icons";
+import { faTimes, faSearch, faSpinner, faFilter, faBars  } from "@fortawesome/free-solid-svg-icons";
 import {
-    Container, Row, Col, Button, Form, InputGroup
+    Container, Row, Col, Button, Form, InputGroup, Offcanvas
 } from "react-bootstrap";
 import ProductLoader from "components/product/ProductLoader";
 import "../../assets/styles/components/_searchproduct.scss"
@@ -48,22 +48,13 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
     const [userData, setUserData] = useState(null);
     const [showPanierModal, setShowPanierModal] = useState(false);
 
+    const [showMobileFilters, setShowMobileFilters] = useState(false);
+
     const handleClosePanierModal = () => setShowPanierModal(false);
     const handleShowPanierModal = () => setShowPanierModal(true);
 
     const falseShowOos=0;
     const minNumberstock=1;
-
-    useEffect(() => {
-        const handleScroll = () => {
-            const scrollY = window.scrollY;
-            if (scrollY > 200) setShowFilters(false);
-            else setShowFilters(true);
-        };
-        window.addEventListener("scroll", handleScroll);
-        return () => window.removeEventListener("scroll", handleScroll);
-    }, []);
-
 
     useEffect(() => {
         fetchProducts();
@@ -335,7 +326,7 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
 
 
     const renderProductTypeFilters = () => (
-        <div className={`product-type-sidebar p-3 mb-3 bg-light rounded shadow-sm ${showFilters ? 'sidebar-visible' : 'sidebar-hidden'}`}>
+        <div className={`product-type-sidebar p-3 mb-3 bg-light rounded shadow-sm`}>
             <h5 className="mb-3">Types de produits</h5>
             <div className="products-search-box w-100">
                 <div className="products-search-wrapper w-100">
@@ -398,150 +389,126 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
     );
     
     return (
-        <div className={`catalogue-container mx-3 ${showFilters ? "filters-visible" : "filters-hidden"}`}>
-            <div
-                className={`filter-header ${showFilters ? "visible" : ""}`}
-            >
-                <div className="floating-buttons mt-3 mb-3">
+        <div className="catalogue-container">
+            <div className="catalogue-topbar">
+                <div className="catalogue-topbar__search">
+                    <div className="products-search-box w-100">
+                        <div className="products-search-wrapper">
+                            <input
+                                type="text"
+                                className="form-control"
+                                placeholder="Rechercher par désignation ou description..."
+                                value={query}
+                                onChange={(e) => handleSearchChange(e.target.value)}
+                            />
+                            {query.length === 0 && <i className="bi bi-search search-icon" />}
+                            {query.length > 0 && (
+                                <button className="clear-search-btn" onClick={clearSearch}>
+                                    <i className="bi bi-x clear-icon" />
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                </div>
+
+                <div className="catalogue-topbar__actions">
                     <Button
-                        className="asako-btn asako-btn-primary d-flex justify-content-between align-items-center btn-masquer"
-                        onClick={() => setShowFilters(!showFilters)}
+                        className="asako-btn asako-btn-primary-reverse d-flex align-items-center justify-content-center btn-burger d-lg-none"
+                        onClick={() => setShowMobileFilters(true)}
+                        aria-label="Ouvrir les types de produits"
                     >
-                        {showFilters ? (
-                            <>
-                                <span>Masquer le filtre</span>
-                                <i className="bi bi-chevron-up"></i>
-                            </>
-                        ) : (
-                            <>
-                                <span>Afficher le filtre</span>
-                                <i className="bi bi-chevron-down"></i>
-                            </>
-                        )}
+                        <FontAwesomeIcon icon={faBars} />
                     </Button>
 
-                    {getProfil && userData ? (
+                    <Button
+                        className="asako-btn asako-btn-primary d-flex align-items-center btn-filtre-avance"
+                        onClick={() => setShowAdvanced(true)}
+                    >
+                        <FontAwesomeIcon icon={faFilter} className="mr-2"/>
+                        <span className="d-none d-md-inline">Filtre avancé</span>
+                    </Button>
+
+                    {hasActiveFilters && (
                         <Button
-                            className="asako-btn asako-btn-primary-reverse d-flex align-items-center justify-content-center btn-connexion"
-                            onClick={toProfil}
+                            className="asako-btn asako-btn-primary-reverse d-flex align-items-center btn-filtre-avance"
+                            onClick={clearFilters}
                         >
-                            <i className="bi bi-person me-2" />
-                            <span>
-                                {userData.last_name || 'Profil'}
-                            </span>
-                        </Button>
-                    ) : (
-                        <Button
-                            className="asako-btn asako-btn-primary-reverse d-flex align-items-center justify-content-center btn-connexion"
-                            onClick={toLogin}
-                        >
-                            <i className="bi bi-person me-2" />
-                            <span>Connexion</span>
+                            <FontAwesomeIcon icon={faTimes} className="mr-2"/>
+                            <span className="d-none d-md-inline">Annuler</span>
                         </Button>
                     )}
 
-                    <Button 
-                        className="asako-btn asako-btn-primary d-flex align-items-center justify-content-center position-relative btn-panier"
+                    <div className="catalogue-topbar__divider d-none d-md-block" />
+
+                    {getProfil && userData ? (
+                        <Button className="asako-btn asako-btn-primary-reverse d-flex align-items-center btn-connexion" onClick={toProfil}>
+                            <i className="bi bi-person me-2" />
+                            <span className="d-none d-md-inline">{userData.last_name || "Profil"}</span>
+                        </Button>
+                    ) : (
+                        <Button className="asako-btn asako-btn-primary-reverse d-flex align-items-center btn-connexion" onClick={toLogin}>
+                            <i className="bi bi-person me-2" />
+                            <span className="d-none d-md-inline">Connexion</span>
+                        </Button>
+                    )}
+
+                    <Button
+                        className="asako-btn asako-btn-primary d-flex align-items-center position-relative btn-panier"
                         onClick={handelPanier}
                     >
                         <i className="bi bi-cart3 me-2" />
-                        <span>Panier</span>
+                        <span className="d-none d-md-inline">Panier</span>
                         {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
                     </Button>
                 </div>
-
-
-                {showFilters && (
-                    <>
-                        <div className="d-flex justify-content-between align-items-center mb-3">
-                            <div className="products-search-box">
-                                <div className="products-search-wrapper">
-                                    <input
-                                        type="text"
-                                        className="form-control"
-                                        placeholder="Rechercher par désignation ou description..."
-                                        value={query}
-                                        onChange={(e) => {
-                                            handleSearchChange(e.target.value);
-                                        }}
-                                    />
-
-                                    {query.length === 0 && (
-                                        <i className="bi bi-search search-icon" />
-                                    )}
-
-                                    {query.length > 0 && (
-                                        <button
-                                            className="clear-search-btn"
-                                        >
-                                            <i className="bi bi-x clear-icon" onClick={clearSearch} />
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
-                            <div className="d-flex align-items-center filtermood">
-                                <Button
-                                    className="asako-btn asako-btn-primary d-flex align-items-center gap-2 btn-filtre-avance"
-                                    onClick={() => setShowAdvanced(true)}
-                                >
-                                    <FontAwesomeIcon icon={faFilter} />
-                                    <span>Filtre avancé</span>
-                                </Button>
-
-                                {hasActiveFilters && (
-                                    <Button
-                                        className="asako-btn asako-btn-primary-reverse d-flex align-items-center gap-2 btn-filtre-avance"
-                                        onClick={clearFilters}
-                                    >
-                                        <FontAwesomeIcon icon={faTimes} />
-                                        <span>Annuler les filtres</span>
-                                    </Button>
-                                )}
-                            </div>
-                        </div>
-                    </>
-                )}
-
             </div>
-            <Container fluid className="mt-3">
-                <Row>
-                    <Col lg={2} className="d-none d-lg-block">
-                        {renderProductTypeFilters()}
-                    </Col>
 
-                    <Col xs={12} lg={{ span: 10, offset: 2 }}>
-                        {loading ? (
-                            <Row>
-                                <Col md={4}><ProductLoader /></Col>
-                                <Col md={4}><ProductLoader /></Col>
-                                <Col md={4}><ProductLoader /></Col>
-                            </Row>
-                        ) : (
-                            <>
-                                {totalCount === 0 ? (
-                                    <div className="alert alert-info no-product-message">Aucun produit trouvé.</div>
-                                ) : (
+            <div className="catalogue-body">
+                <div className="catalogue-sidebar-col d-none d-lg-block">
+                    {renderProductTypeFilters()}
+                </div>
+
+                <div className="catalogue-content-col">
+                    {loading ? (
+                        <div className="product-list-container">
+                            <ProductLoader />
+                            <ProductLoader />
+                            <ProductLoader />
+                        </div>
+                    ) : totalCount === 0 ? (
+                        <div className="alert alert-info no-product-message">Aucun produit trouvé.</div>
+                    ) : (
                         <div className="product-list-container">
                             {products.map((prod) => (
                                 <div className="product-item" key={prod.id}>
-                                    <ProductCardCustom 
-                                        product={prod} 
+                                    <ProductCardCustom
+                                        product={prod}
                                         setCartCount={setCartCount}
                                         cartCount={cartCount}
                                         setProductCommande={setProductCommande}
                                         productCommande={productCommande}
-                                        key={prod.id}
                                     />
                                 </div>
                             ))}
                         </div>
-                                )}
-                            </>
-                        )}
-                    </Col>
-                </Row>
-            </Container>
-            
+                    )}
+                </div>
+            </div>
+
+            <Offcanvas
+                show={showMobileFilters}
+                onHide={() => setShowMobileFilters(false)}
+                placement="start"
+                className="catalogue-offcanvas d-lg-none"
+            >
+                <Offcanvas.Header closeButton>
+                    <Offcanvas.Title>Types de produits</Offcanvas.Title>
+                </Offcanvas.Header>
+                <Offcanvas.Body>
+                    {renderProductTypeFilters()}
+                </Offcanvas.Body>
+            </Offcanvas>
+
             <AdvancedFilterModal
                 show={showAdvanced}
                 onHide={() => setShowAdvanced(false)}
@@ -561,7 +528,6 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
                 idProjet={idProjet}
                 fetchProducts={fetchProducts}
             />
-
         </div>
     );
 }
