@@ -83,7 +83,7 @@ export default function AdvancedFilterModal({ show, onHide, onApply, idProjet, s
     };
 
     return (
-        <Modal show={show} onHide={onHide} centered >
+        <Modal show={show} onHide={onHide} centered fullscreen="sm-down">
             <Modal.Header className="text-white">
                 <Modal.Title>Filtre avancé</Modal.Title>
                 <i className="bi bi-x-lg fs-4 ms-auto close-button-custom" onClick={onHide}></i>
@@ -142,50 +142,26 @@ export default function AdvancedFilterModal({ show, onHide, onApply, idProjet, s
                             </div>
                         </div>
 
-                        <div className="mx-3 overflow-auto product-types-wrapper">
-                            <div className="d-flex flex-nowrap">
-                                <div className="d-flex flex-column flex-shrink-0 w-50">
-                                    
-                                    <Form.Check
-                                        type="checkbox"
-                                        id="type-tous"
-                                        label="Tous"
-                                        checked={selectedTypes.includes("tous")}
-                                        onChange={() => handleCheckboxChange("tous")}
-                                        className="mb-2 fw-bold"
-                                    />
+                        <div className="mx-3 product-types-grid">
+                            <Form.Check
+                                type="checkbox"
+                                id="type-tous"
+                                label="Tous"
+                                checked={selectedTypes.includes("tous")}
+                                onChange={() => handleCheckboxChange("tous")}
+                                className="fw-bold"
+                            />
 
-                                    {productTypes.slice(0, 2).map((type) => (
-                                        <Form.Check
-                                            key={type.id}
-                                            type="checkbox"
-                                            id={`type-${type.id}`}
-                                            label={type.name}
-                                            checked={selectedTypes.includes(type.id) && !selectedTypes.includes("tous")}
-                                            onChange={() => handleCheckboxChange(type.id)}
-                                            className="mb-2"
-                                        />
-                                    ))}
-                                </div>
-
-                                {Array.from({ length: Math.ceil((productTypes.length - 2) / 3) }).map((_, colIndex) => (
-                                    <div key={colIndex} className="d-flex flex-column flex-shrink-0 w-50">
-                                        {productTypes
-                                            .slice(2 + colIndex * 3, 2 + colIndex * 3 + 3)
-                                            .map((type) => (
-                                                <Form.Check
-                                                    key={type.id}
-                                                    type="checkbox"
-                                                    id={`type-${type.id}`}
-                                                    label={type.name}
-                                                    checked={selectedTypes.includes(type.id) && !selectedTypes.includes("tous")}
-                                                    onChange={() => handleCheckboxChange(type.id)}
-                                                    className="mb-2"
-                                                />
-                                            ))}
-                                    </div>
-                                ))}
-                            </div>
+                            {productTypes.map((type) => (
+                                <Form.Check
+                                    key={type.id}
+                                    type="checkbox"
+                                    id={`type-${type.id}`}
+                                    label={type.name}
+                                    checked={selectedTypes.includes(type.id) && !selectedTypes.includes("tous")}
+                                    onChange={() => handleCheckboxChange(type.id)}
+                                />
+                            ))}
                         </div>
 
                     </Form.Group>

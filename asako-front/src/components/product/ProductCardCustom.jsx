@@ -78,20 +78,22 @@ export default function ProductCardCustom({ product , setCartCount ,cartCount ,s
 
     return (
         <Card className="product-card-custom shadow-sm border-0 mb-1">
-            {imageExist ? (
-                <img
-                    src={urlImage}
-                    alt="Aperçu du produit"
-                    className="upload-preview-customer"
-                />
-            ) : (
-                <Card.Img
-                    variant="top"
-                    src="/black.png"
-                    className="product-image"
-                />
-            )}
+            <div className="product-image-wrapper-custom">
+                {imageExist ? (
+                    <img
+                        src={urlImage}
+                        alt="Aperçu du produit"
+                        className="upload-preview-customer"
+                    />
+                ) : (
+                    <img
+                        src="/black.png"
+                        alt="Produit sans image"
+                        className="product-image"
+                    />
+                )}
                 <span className="product-name">{nomTypeProduit}</span>
+            </div>
             <div className="d-flex flex-column mx-3 mb-3">
                 {product ? (
                     <>
