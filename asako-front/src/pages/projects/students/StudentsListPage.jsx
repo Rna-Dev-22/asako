@@ -78,6 +78,7 @@ const StudentsListPage = () => {
         try {
             const res = await teamService.createStudent(projectId, data);
             setShowCreate(false);
+            return res;
         } catch (error) {
             if (error.response?.status !== 422) {
                 toast.error("Erreur lors de l'ajout.");
