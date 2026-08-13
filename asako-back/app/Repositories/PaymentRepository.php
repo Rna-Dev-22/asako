@@ -60,7 +60,7 @@ class PaymentRepository
 
     public function findStudentsByPaymentStatus(int $trainingId, int $promotionId, string $status, int $perPage = 10)
     {
-        $training = Training::findOrFail($trainingId);
+        $training = Training::findOrFail($promotionId);
 
         $students = Student::select(
                 'students.id',
@@ -83,7 +83,7 @@ class PaymentRepository
             ->orderBy('last_name');
 
         if ($status === 'paid') {
-            $students->havingRaw('SUM(COALESCE(student_payments.amount, 0)) >= ?', [$training->prix]);
+            $students->havingRaw('SUM(COALESCE(student_payments.amount, 0)) >= ?', [$promotionPrice]);
         } elseif ($status === 'unpaid') {
             $students->havingRaw('SUM(COALESCE(student_payments.amount, 0)) = 0');
         } elseif ($status === 'partial') {
