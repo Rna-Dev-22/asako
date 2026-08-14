@@ -30,7 +30,7 @@ const SubHeader = () => {
                 <p className="add-feature">** Les fonctionnalités sont <span className="purple-color">modulables</span> en fonction de vos besoins</p>
                 <div className="action">
                     <Nav.Link className="link" href="#offer">
-                    <button className="asako-btn asako-btn-primary-reverse"  href="#contact">Commander</button>
+                        <button className="asako-btn asako-btn-primary-reverse"  href="#contact">Commander</button>
                     </Nav.Link>
                     <Nav.Link className="link" href="#offer">
                         <button className="asako-btn asako-btn-primary">Voir les offres</button>
