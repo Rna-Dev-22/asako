@@ -183,7 +183,7 @@ const InvoiceListPage = () => {
 
                       {/* Bouton Télécharger PDF */}
                       <OverlayTrigger placement="top" overlay={<Tooltip>Télécharger PDF</Tooltip>}>
-                      {loadDownload === invoice.id ?<Spinner animation="border" size="sm" className="me-2" />:
+                      {loadDownload === invoice.id ?<Spinner animation="border" className="me-2" />:
                         (
                         <button
                           className="asako-btn-icon asako-btn-success me-2"
