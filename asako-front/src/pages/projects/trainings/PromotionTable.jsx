@@ -30,14 +30,14 @@ const PromotionTable = ({
   }
 
   return (
-    <table className="table table-striped table-bordered table-hover">
+    <table className="table table-striped table-bordered table-hover training-list__table promotion-table">
       <thead>
         <tr>
           <th className="nom">Nom</th>
-          <th>Rentrée</th>
-          <th className="text-center">Prix (Ar)</th>
-          <th className="text-center">Apprenants</th>
-          <th className="text-center">Actions</th>
+          <th className="rentree">Rentrée</th>
+          <th className="prix text-center">Prix (Ar)</th>
+          <th className="apprenants text-center">Apprenants</th>
+          <th className="action text-center">Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -58,7 +58,7 @@ const PromotionTable = ({
           
             return (
               <tr key={p.id}>
-                <td className="td-break-word text-break">
+                <td className="nom td-break-word text-break">
                   <div
                     role="button"
                     className="clickable-name"

@@ -177,6 +177,35 @@
     flex-wrap: nowrap;
   }
 }
+
+.training-list__table.promotion-table {
+    .nom {
+        width: 32%;
+    }
+
+    .rentree {
+        width: 18%;
+        text-align: center;
+    }
+
+    .prix {
+        width: 18%;
+    }
+
+    .apprenants {
+        width: 15%;
+    }
+
+    .action {
+        width: 17%;
+    }
+
+    .td-break-word {
+        white-space: normal !important;
+        word-break: break-word;
+    }
+}
+
 .action {
   width: 10%;
   min-width: 50px;
