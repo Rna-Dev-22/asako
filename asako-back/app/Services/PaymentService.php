@@ -24,7 +24,7 @@ class PaymentService
      */
     public function createPayment(array $data)
     {
-        $training = $this->promotionRepository->findById($data['training_id']);
+        $training = $this->promotionRepository->findById($data['promotion_id']);
         $trainingCost = $training->prix ?? 0;
 
         $totalPaid = $this->paymentRepository->getTotalPaid(
@@ -58,7 +58,7 @@ class PaymentService
         $payments = $this->paymentRepository->getPaymentHistory($studentId, $trainingId, $promotionId);
         $totalPaid = $this->paymentRepository->getTotalPaid($studentId, $trainingId, $promotionId);
 
-        $training = $this->promotionRepository->findById($trainingId);
+        $training = $this->promotionRepository->findById($promotionId);
         $trainingCost = $training->prix ?? 0;
 
         $reste = max($trainingCost - $totalPaid, 0);
