@@ -137,7 +137,7 @@ const OrderPage = () => {
             const hasColumnFilter = taskFilters.task_column_ids && taskFilters.task_column_ids.length > 0;
             const hasSearch = taskFilters.search && taskFilters.search.trim() !== '';
 
-            if (hasColumnFilter || hasSearch) {
+            if (hasColumnFilter) {
                 const result = await orderService.getFilteredTaskCardOrders(projectId, taskFilters);
                 let taskOrders = (result?.data || []).map(o => ({
                     ...o,
@@ -145,11 +145,10 @@ const OrderPage = () => {
                     source: "task",
                 }));
                 if (taskFilters.payment_status !== 'all') {
-                    taskOrders = taskOrders.filter(o => 
+                    taskOrders = taskOrders.filter(o =>
                         taskFilters.payment_status === 'paid' ? o.is_paid : !o.is_paid
                     );
                 }
-
                 setAllOrders(taskOrders);
                 setTaskPagination(result);
 
@@ -173,6 +172,15 @@ const OrderPage = () => {
                 }));
 
                 let combined = [...taskOrders, ...customOrdersList];
+
+                if (hasSearch) {
+                    const searchDigits = taskFilters.search.match(/\d+/)?.[0];
+                    if (searchDigits) {
+                        combined = combined.filter(order =>
+                            order.source === 'task' || String(order.id).includes(searchDigits)
+                        );
+                    }
+                }
 
                 if (taskFilters.payment_status !== 'all') {
                     combined = combined.filter(o =>
