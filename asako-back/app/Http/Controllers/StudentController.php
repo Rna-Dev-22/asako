@@ -42,7 +42,7 @@ class StudentController extends Controller
         if (!$student || (int)$student->project_id !== (int)$projectId) {
             return response()->json(['message' => 'Étudiant introuvable dans ce projet'], 404);
         }
-        return response()->json($student->load('trainings', 'promotion.trainings'));
+        return response()->json($student->load(['trainings', 'promotions.training']));
     }
 
     public function store(Request $request, int $projectId)
