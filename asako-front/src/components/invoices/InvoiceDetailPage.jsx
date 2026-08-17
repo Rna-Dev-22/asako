@@ -95,15 +95,15 @@ const InvoiceDetailPage = () => {
         </div>
         <Button variant="primary" size="sm" onClick={handleDownloadPDF} disabled={isDownloading}>
           {isDownloading ? (
-            <>
-              <Spinner animation="border" size="sm" className="me-2" />
+            <span className="d-flex align-items-center justify-content-center">
+              <Spinner animation="border" size="sm" className="mr-2" />
               Téléchargement...
-            </>
+            </span>
           ) : (
-            <>
-              <i className="bi bi-download me-2"></i>
+            <span className="d-flex align-items-center justify-content-center">
+              <i className="bi bi-download mr-2"></i>
               Télécharger PDF
-            </>
+            </span>
           )}
         </Button>
       </div>
