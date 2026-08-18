@@ -297,6 +297,13 @@ const teamService = {
     return response.data;
   },
 
+  getStudentById: async (projectId, studentId) => {
+    const response = await getAxiosInstance().get(
+        `/v1/projects/${projectId}/students/${studentId}`
+    );
+    return response.data;
+  },
+
   getMembersByProjectId: async (projectId) => {
     const response = await getAxiosInstance().get(`/v1/projects/${projectId}/members`);
     return response.data;
