@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import Select from 'react-select';
 import { Modal, Spinner, Table } from 'react-bootstrap';
 import promotionService from 'services/promotionService';
 import paymentService from 'services/paymentService';
@@ -13,6 +14,14 @@ const PAYMENT_METHODS = [
   { value: 'mobile', label: 'Paiement Mobile' },
   { value: 'autre', label: 'Autre' },
 ];
+
+const PAYMENT_METHOD_ICONS = {
+    'espèces': 'bi-cash-coin',
+    'virement': 'bi-bank',
+    'chèque': 'bi-wallet2',
+    'mobile': 'bi-phone',
+    'autre': 'bi-three-dots',
+};
 
 const INITIAL_FINANCIAL_STATE = {
   trainingCost: 0,
@@ -205,23 +214,24 @@ const TrainingPaymentModal = ({ show, onClose, trainingId, projectId,promotionId
               <label htmlFor="student-select" className="form-label fw-bold">
                 <i className="bi bi-person-fill me-1"></i> Sélectionner un apprenant :
               </label>
-              <select
-                id="student-select"
-                className="form-select"
-                value={selectedStudent?.id || ''}
-                onChange={(e) => {
-                  const student = studentsList.find(s => s.id === parseInt(e.target.value));
-                  handleStudentSelect(student);
-                }}
-                disabled={studentsList.length === 0}
-              >
-                <option value="">--- Choisir un apprenant ---</option>
-                {studentsList.map(s => (
-                  <option key={s.id} value={s.id}>
-                    {s.last_name} {s.first_name}
-                  </option>
-                ))}
-              </select>
+              <Select
+                  inputId="student-select"
+                  classNamePrefix="select"
+                  placeholder="Rechercher un apprenant..."
+                  isClearable
+                  isDisabled={studentsList.length === 0}
+                  options={studentsList.map(s => ({ value: s.id, label: `${s.last_name} ${s.first_name}` }))}
+                  value={
+                      selectedStudent
+                          ? { value: selectedStudent.id, label: `${selectedStudent.last_name} ${selectedStudent.first_name}` }
+                          : null
+                  }
+                  onChange={(option) => {
+                      const student = option ? studentsList.find(s => s.id === option.value) : null;
+                      handleStudentSelect(student);
+                  }}
+                  noOptionsMessage={() => "Aucun apprenant trouvé"}
+              />
               {studentsList.length === 0 && <p className="mt-1 text-danger">Aucun apprenant trouvé pour cette formation.</p>}
             </div>
 
@@ -313,19 +323,21 @@ const TrainingPaymentModal = ({ show, onClose, trainingId, projectId,promotionId
                   >
                     Mode de paiement <span className="text-danger">*</span>
                   </label>
-                  <select
-                    id="payment-method"
-                    className="form-select form-select-lg"
-                    value={paymentMethod}
-                    onChange={e => handlePaymentFieldChange('method', e.target.value)}
-                  >
-                    <option value="" disabled>Choisir un mode</option>
-                    {PAYMENT_METHODS.map(option => (
-                        <option key={option.value} value={option.value}>
+                  <Select
+                    inputId="payment-method"
+                    classNamePrefix="select"
+                    placeholder="Choisir un mode"
+                    isClearable={false}
+                    options={PAYMENT_METHODS.filter(m => m.value !== '')}
+                    value={PAYMENT_METHODS.find(m => m.value === paymentMethod) || null}
+                    onChange={(option) => handlePaymentFieldChange('method', option?.value || '')}
+                    formatOptionLabel={(option) => (
+                        <span className="d-flex align-items-center gap-2">
+                            <i className={`bi ${PAYMENT_METHOD_ICONS[option.value] || 'bi-cash'} `}></i>
                             {option.label}
-                        </option>
-                      ))}
-                  </select>
+                        </span>
+                    )}
+                  />
                 </div>
               </div>
 

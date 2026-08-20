@@ -31,6 +31,7 @@ class PromotionRepository
     public function getPromotionWithStudents($promotionId)
     {
         $promotion = Promotion::with([
+            'training',
             'students.trainings',
             'students.promotions.training'
         ])->findOrFail($promotionId);
@@ -40,14 +41,14 @@ class PromotionRepository
         $promotion->students->transform(function ($student) use ($promotion, $promotionPrice) {
             $student->training_price = $promotionPrice;
             $student->total_paid_amount = StudentPayment::where('student_id', $student->id)
-                ->where('training_id', $promotion->training_id)
-                ->where('promotion_id', $promotion->id)
-                ->sum('amount');
+                    ->where('training_id', $promotion->training_id)
+                    ->where('promotion_id', $promotion->id)
+                    ->sum('amount');
             $lastPayment = StudentPayment::where('student_id', $student->id)
-                ->where('training_id', $promotion->training_id)
-                ->where('promotion_id', $promotion->id)
-                ->latest('payment_date')
-                ->first();
+                    ->where('training_id', $promotion->training_id)
+                    ->where('promotion_id', $promotion->id)
+                    ->latest('payment_date')
+                    ->first();
             $student->last_payment_date = $lastPayment ? $lastPayment->payment_date : null;
             return $student;
         });
