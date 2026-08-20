@@ -75,7 +75,12 @@ class TaskCardOrderRepository
     public function getOrdersByClient($projectId, $clientId)
     {
         return TaskCardOrder::where('client_id', $clientId)
-            ->where('project_id', $projectId)
+            ->where(function ($q) use ($projectId) {
+                $q->where('project_id', $projectId)
+                ->orWhereHas('taskColumn', function ($q2) use ($projectId) {
+                    $q2->where('project_id', $projectId);
+                });
+            })
             ->with(['client', 'taskColumn'])
             ->orderBy('id', 'desc')
             ->get();
