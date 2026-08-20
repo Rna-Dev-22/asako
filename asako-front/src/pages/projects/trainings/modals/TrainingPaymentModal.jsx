@@ -332,8 +332,8 @@ const TrainingPaymentModal = ({ show, onClose, trainingId, projectId,promotionId
                     value={PAYMENT_METHODS.find(m => m.value === paymentMethod) || null}
                     onChange={(option) => handlePaymentFieldChange('method', option?.value || '')}
                     formatOptionLabel={(option) => (
-                        <span className="d-flex align-items-center gap-2">
-                            <i className={`bi ${PAYMENT_METHOD_ICONS[option.value] || 'bi-cash'} `}></i>
+                        <span className="d-flex align-items-center">
+                            <i className={`bi ${PAYMENT_METHOD_ICONS[option.value] || 'bi-cash'} mr-2`}></i>
                             {option.label}
                         </span>
                     )}
