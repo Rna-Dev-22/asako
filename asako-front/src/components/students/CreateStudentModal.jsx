@@ -117,16 +117,23 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
     if (!form.first_name.trim()) validationErrors.first_name = "Veuillez remplir ce champ";
     if (!form.birth_date) validationErrors.birth_date = "Veuillez remplir ce champ";
 
+    const hasIncompleteRow = form.training_promotion_rows.some(
+        row => !row.training_id || !row.promotion_id
+    );
+    if (hasIncompleteRow) {
+        validationErrors.training_promotion_rows = "Veuillez sélectionner au moins une formation et une promotion";
+    }
+
     if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
-      setLoading(false);
-      return;
+        setErrors(validationErrors);
+        setLoading(false);
+        return;
     }
 
     try {
-      const training_ids = form.training_promotion_rows
-        .filter(row => row.training_id)
-        .map(r => r.training_id);
+        const training_ids = form.training_promotion_rows
+            .filter(row => row.training_id)
+            .map(row => row.training_id);
 
       const newStudent = await onSave({
         ...form,
@@ -162,7 +169,11 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
     }
   };
 
-  const showError = (field) => errors[field] && errors[field][0];
+  const showError = (field) => {
+    const err = errors[field];
+    if (!err) return null;
+    return Array.isArray(err) ? err[0] : err;
+  };
 
   return (
     <Modal show={show} onHide={() => setShow(false)} centered dialogClassName="asako__modal new-member__modal" size="xl">
@@ -257,6 +268,14 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
                 ))}
               </tbody>
             </Table>
+            {errors.training_promotion_rows && (
+                <Col xs={12} className="mb-2">
+                    <span className="danger-color small mb-0">
+                      <i className="bi bi-exclamation-circle mr-2"></i>
+                      {errors.training_promotion_rows}
+                    </span>
+                </Col>
+            )}
             <Col xs={12} className="mb-3 d-flex justify-content-start">
               <Button
                 variant="outline-primary"
