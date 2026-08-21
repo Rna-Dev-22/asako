@@ -259,6 +259,36 @@ const ParametreRemuneration = () => {
         <CashMovementParameterPage />
     </div>
   )
+
+  const tabsConfig = [
+    {
+      eventKey: "registers",
+      label: "Caisse",
+      icon: "bi-cash-stack",
+      content: renderCashTab(),
+    },
+    {
+      eventKey: "project",
+      label: "Projet",
+      icon: "bi-folder-fill",
+      content: renderProjectTab(),
+    },
+    {
+      eventKey: "catalogue",
+      label: "Catalogue",
+      icon: "bi-grid-fill",
+      content: renderCatalogueTab(),
+    },
+    {
+      eventKey: "remuneration",
+      label: "Rémunération",
+      icon: "bi-cash-stack",
+      content: renderRemunerationTab(),
+    },
+  ];
+  const sortedTabs = [...tabsConfig].sort((a, b) =>
+    a.label.localeCompare(b.label, "fr")
+  );
   return (
     <div className="row">
       <div className="col-12">
@@ -266,28 +296,24 @@ const ParametreRemuneration = () => {
 
         <Card className="shadow-lg border-0 rounded-4">
           <Card.Body>
-            <Tabs defaultActiveKey="registers" className="mb-3" justify>
-
-              {/* ONGLET 1: CAISSE */}
-              <Tab eventKey="registers" title={<><i className="bi bi-cash-stack me-2"></i> Caisse</>}>
-                {renderCashTab()}
-              </Tab>
-
-              {/* ONGLET 2: PROJET */}
-              <Tab eventKey="project" title={<><i className="bi bi-folder-fill me-2"></i> Projet</>}>
-                {renderProjectTab()}
-              </Tab>
-
-              {/* ONGLET 3: CATALOGUE */}
-              <Tab eventKey="catalogue" title={<><i className="bi bi-grid-fill me-2"></i> Catalogue</>}>
-                {renderCatalogueTab()}
-              </Tab>
-
-              {/* ONGLET 4: RÉMUNÉRATION */}
-              <Tab eventKey="remuneration" title={<><i className="bi bi-cash-stack me-2"></i> Rémunération</>}>
-                {renderRemunerationTab()}
-              </Tab>
-
+            <Tabs
+              defaultActiveKey={sortedTabs[0]?.eventKey}
+              className="mb-3"
+              justify
+            >
+              {sortedTabs.map((tab) => (
+                <Tab
+                  key={tab.eventKey}
+                  eventKey={tab.eventKey}
+                  title={
+                    <>
+                      <i className={`bi ${tab.icon} me-2`}></i> {tab.label}
+                    </>
+                  }
+                >
+                  {tab.content}
+                </Tab>
+              ))}
             </Tabs>
           </Card.Body>
         </Card>

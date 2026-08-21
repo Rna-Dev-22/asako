@@ -528,6 +528,7 @@ const CashMovement = () => {
                                                     cashMovement={cashMovement}
                                                     options={options}
                                                     loadData={loadData}
+                                                    onMovementUpdated={loadDashboard}
                                                     hideSupplierColumn={hideSupplierColumn}
                                                 />
                                             ))

@@ -11,7 +11,7 @@ import RemoveCashMovementModal from "./RemoveCashMovementModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import { formatMGA } from "utils/NumberFormatter.js";
 
-const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn }) => {
+const CashMovementLine = ({ cashMovement, options, loadData, onMovementUpdated, hideSupplierColumn }) => {
     const { projectId } = useParams();
     const { isAdmin } = useProfil();
     const [formData, setFormData] = useState({
@@ -80,6 +80,7 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
             .then(() => {
                 setOnInput(false);
                 loadData();
+                if (onMovementUpdated) onMovementUpdated();
             })
             .catch(error => setErrors(error.response?.data?.errors || {}));
     };
@@ -101,10 +102,18 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
         );
         if (cashMovementType) {
             const isOutflow = cashMovementType.movement < 10;
+            const quantity = parseFloat(updatedFormData.quantity) || 0;
+            const unit_price = parseFloat(updatedFormData.unit_price) || 0;
+            const discount_amount = parseFloat(updatedFormData.discount_amount) || 0;
+            const discount_percentage = parseFloat(updatedFormData.discount_percentage) || 0;
+            const grossTotal = quantity * unit_price;
+            const discountAmountByPercentage = (grossTotal * discount_percentage) / 100;
+            const totalDiscount = discount_amount + discountAmountByPercentage;
+            const netTotal = Math.max(0, grossTotal - totalDiscount);
             return {
                 ...updatedFormData,
-                total_inflow: isOutflow ? 0 : updatedFormData.quantity * updatedFormData.unit_price,
-                total_outflow: isOutflow ? updatedFormData.quantity * updatedFormData.unit_price : 0,
+                total_inflow: isOutflow ? 0 : netTotal,
+                total_outflow: isOutflow ? netTotal : 0,
             };
         }
         return updatedFormData;
@@ -199,7 +208,6 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
                             value={formData.discount_amount} 
                             placeholder="Remise Ar"
                             handleChange={handleChange}
-                            disabled={true}
                         />
                     </td>
                     <td>
@@ -208,7 +216,6 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
                             value={formData.discount_percentage} 
                             placeholder="Remise %"
                             handleChange={handleChange}
-                            disabled={true}
                         />
                     </td>
                     <td>
@@ -274,7 +281,7 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
                                         <i className="bi bi-pencil-fill"></i>
                                     </button>
                                 </OverlayTrigger>
-                                <RemoveCashMovementModal cashMovement={cashMovement} loadData={loadData} />
+                                <RemoveCashMovementModal cashMovement={cashMovement} loadData={loadData}  onMovementUpdated={onMovementUpdated} />
                             </div>
                         </td>
                     }

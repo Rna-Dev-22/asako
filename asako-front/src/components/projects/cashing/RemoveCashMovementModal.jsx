@@ -2,18 +2,19 @@ import React, { useState } from "react";
 import { Modal, OverlayTrigger, Tooltip } from "react-bootstrap";
 import cashingService from "services/cashingService";
 
-const RemoveCashMovementModal = ({ cashMovement, loadData }) => {
+const RemoveCashMovementModal = ({ cashMovement, loadData, onMovementUpdated }) => {
     const [show, setShow] = useState(false);
     const handleShow = () => setShow(true);
     const handleClose = () => setShow(false);
 
     const handleDelete = () => {
         cashingService.deleteCashMovement(cashMovement.projectId, cashMovement.id)
-        .then(result => {
-            loadData();
-            handleClose();
-        })
-        .catch(error => console.error(error));
+            .then(result => {
+                loadData();
+                if (onMovementUpdated) onMovementUpdated();
+                handleClose();
+            })
+            .catch(error => console.error(error));
     }
     
     return (
