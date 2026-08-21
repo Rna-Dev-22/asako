@@ -139,7 +139,18 @@ const PromotionDetailsPage = () => {
 
   return (
     <div className="row">
-      <h3 className="mb-4">{promotion.nom}</h3>
+      <div className="promotion-header mb-4">
+        <div
+            className="promotion-header__breadcrumb"
+            role="button"
+            onClick={() => history.push(`/projects/${projectId}/trainings/${trainingId}`)}
+        >
+            <i className="bi bi-collection-fill"></i>
+            <span>{promotion.training?.nom || "Formation"}</span>
+            <i className="bi bi-chevron-right"></i>
+        </div>
+        <h3 className="promotion-header__title">{promotion.nom}</h3>
+    </div>
       <Card className="mb-4 training-list-card">
         <Card.Header>
           <div className="training-header-title">
@@ -150,7 +161,7 @@ const PromotionDetailsPage = () => {
               type="submit"
               className="asako-btn-primary-reverse"
               onClick={() => history.push(`/projects/${projectId}/trainings/${trainingId }`)}
-              title="Retour aux formations"
+              title="Retour vers la lsite des promotions"
             >
               <i className="bi bi-arrow-left"></i>
             </button>

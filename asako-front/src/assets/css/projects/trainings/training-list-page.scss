@@ -242,7 +242,48 @@
   }
 }
 
+.promotion-header {
+    &__breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--font-color-gray);
+        text-transform: uppercase;
+        letter-spacing: .03em;
+        margin-bottom: 6px;
+        cursor: pointer;
+        width: fit-content;
 
+        i.bi-collection-fill {
+            color: var(--primary-color);
+            font-size: 0.9rem;
+        }
+
+        i.bi-chevron-right {
+            font-size: 0.7rem;
+            opacity: 0.5;
+        }
+
+        span {
+            transition: color 0.15s ease;
+        }
+
+        &:hover {
+            span {
+                color: var(--primary-color);
+                text-decoration: underline;
+            }
+        }
+    }
+
+    &__title {
+        margin: 0;
+        font-weight: 700;
+        color: var(--font-color);
+    }
+}
 
 .btn-formation {
   min-width: 180px;
