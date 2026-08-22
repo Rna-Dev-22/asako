@@ -93,6 +93,17 @@ const clientService = {
         }
     },
 
+    refreshToken: async () => {
+        const oldToken = localStorage.getItem('asakoTokenId');
+        const response = await axiosNotAuthentified.post(
+            `/v1/auth/refresh`,
+            {},
+            { headers: { Authorization: `Bearer ${oldToken}` } }
+        );
+        localStorage.setItem("asakoTokenId", response.data.access_token);
+        return response.data.access_token;
+    },
+
 }   
 
 export default clientService;

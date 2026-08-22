@@ -21,7 +21,7 @@ class AuthController extends Controller
      */
     public function __construct(UserService $userService)
     {
-        $this->middleware('auth:api', ['except' => ['login', 'register', 'resetPassword']]);
+        $this->middleware('auth:api', ['except' => ['login', 'register', 'resetPassword', 'refresh']]);
         $this->userService = $userService;
     }
     
