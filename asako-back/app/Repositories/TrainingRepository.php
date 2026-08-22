@@ -130,7 +130,7 @@ class TrainingRepository
         }
 
         return $query->withCount('students')
-                    ->orderByDesc('created_at')
+                    ->orderBy('nom')
                     ->paginate($perPage);
     }
     
