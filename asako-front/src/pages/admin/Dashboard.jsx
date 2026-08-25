@@ -4,18 +4,75 @@ import { Bar } from "react-chartjs-2";
 import dashboardService from "services/dashboardService";
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
 import orderService from "services/orderService";
+import teamService from "services/teamService";
+import { useProfil } from "contexts/ProfilContext.jsx";
 import "../../assets/css/admin/dashboard.scss";
 import { formatNumber } from "utils/formatNumber";
 
+const FORMATION = 1;
+
 const Dashboard = () => {
   const {projectId} = useParams();
+  const { projectType, getProjectType } = useProfil();
   const [profitsOverview, setProfitsOverview] = useState([]);
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [overview, setOverview] = useState({
     members: 0,
-    orders: 0
+    orders: 0,
+    students: 0,
+    trainers: 0
   })
   const [years, setYears] = useState([]);
+
+  useEffect(() => {
+    if (!projectType) {
+      getProjectType();
+    }
+  }, [projectType, getProjectType]);
+
+  const isFormationProject = projectType === FORMATION;
+
+  useEffect(() => {
+    if (isFormationProject) {
+      Promise.all([
+        dashboardService.getValideYear(projectId),
+        teamService.getStudentsPaginated(projectId, 1, 1),
+        teamService.getMembersByProjectId(projectId)
+      ])
+      .then(([yearsResult, studentsResult, membersResult]) => {
+        setYears(yearsResult);
+        const trainersCount = (membersResult || []).filter(member =>
+          member.roles?.some(role => role.name?.toLowerCase() === 'formateur')
+        ).length;
+        setOverview(prev => ({
+          ...prev,
+          students: studentsResult?.total || 0,
+          trainers: trainersCount
+        }));
+      })
+      .catch(error => console.log(error));
+    } else {
+      Promise.all([
+        dashboardService.getValideYear(projectId),
+        orderService.getFilteredTaskCardOrders(projectId, { page: 1, per_page: 9999 }),
+        orderService.getFilteredOrderByProject(projectId),
+        dashboardService.getNbMemberInProject(projectId)
+      ])
+      .then(([yearsResult, taskOrdersResult, customOrdersResult, membersResult]) => {
+        setYears(yearsResult);
+        const taskOrdersCount = taskOrdersResult?.data?.length || 0;
+        const customOrdersCount = customOrdersResult?.data?.length || 0;
+        const totalOrders = taskOrdersCount + customOrdersCount;
+
+        setOverview(prev => ({
+          ...prev,
+          orders: totalOrders,
+          members: membersResult
+        }));
+      })
+      .catch(error => console.log(error));
+    }
+  }, [projectId, isFormationProject]);
 
   useEffect(() => {
     Promise.all([
@@ -121,7 +178,7 @@ const Dashboard = () => {
     .filter(item => Number(item.total_profit) > 0)
     .reduce((sum, item) => sum + Number(item.total_profit), 0);
 
-const totalPerte = profitsOverview
+  const totalPerte = profitsOverview
     .filter(item => Number(item.total_profit) < 0)
     .reduce((sum, item) => sum + Number(item.total_profit), 0);
 
@@ -144,9 +201,13 @@ const totalPerte = profitsOverview
                 <div className="card">
                   <div className="card-body pb-0">
                     <div className="d-flex justify-content-between">
-                      <h4 className="card-title-asako mb-0">Nombre de personnes dans l'équipe</h4>
+                      <h4 className="card-title-asako mb-0">
+                        {isFormationProject ? "Nombre d'apprenants" : "Nombre de personnes dans l'équipe"}
+                      </h4>
                     </div>
-                    <h3 className="font-weight-medium mb-4">{overview.members.toLocaleString()}</h3>
+                    <h3 className="font-weight-medium mb-4">
+                      {(isFormationProject ? overview.students : overview.members).toLocaleString()}
+                    </h3>
                   </div>
                 </div>
               </div>
@@ -154,9 +215,13 @@ const totalPerte = profitsOverview
                 <div className="card">
                   <div className="card-body pb-0">
                     <div className="d-flex justify-content-between">
-                      <h4 className="card-title-asako mb-0">Nombre de commandes</h4>
+                      <h4 className="card-title-asako mb-0">
+                        {isFormationProject ? "Nombre de formateurs" : "Nombre de commandes"}
+                      </h4>
                     </div>
-                    <h3 className="font-weight-medium">{overview.orders.toLocaleString()}</h3>
+                    <h3 className="font-weight-medium">
+                      {(isFormationProject ? overview.trainers : overview.orders).toLocaleString()}
+                    </h3>
                   </div>
                 </div>
               </div>
