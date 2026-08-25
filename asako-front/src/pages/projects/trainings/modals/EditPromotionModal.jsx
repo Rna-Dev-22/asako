@@ -1,25 +1,36 @@
-
 import React, { useState, useEffect } from 'react'; 
 import { Modal, Button, Form, Spinner } from 'react-bootstrap';
+import FormRequired from "components/FormRequired";
 
 const EditPromotionModal = ({ show, onClose, promotion, onSave, isSaving }) => {
   const [name, setName] = useState('');
   const [rentree, setRentree] = useState('');
   const [prix, setPrix] = useState('');
+  const [errors, setErrors] = useState({});
+
   useEffect(() => {
     if (promotion) {
-      console.log("promotion:", promotion);
       setName(promotion.nom || '');
       setRentree(promotion.rentree ? promotion.rentree.split('T')[0] : '');
       setPrix(promotion.prix ?? '');
+      setErrors({});
     }
   }, [promotion]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (name.trim()) {
-        onSave(promotion.id, name.trim(), rentree, prix ? parseInt(prix) : null);
+
+    const validationErrors = {};
+    if (!name.trim()) validationErrors.name = "Le nom de la promotion est obligatoire";
+    if (!prix || parseInt(prix) <= 0) validationErrors.prix = "Le prix est obligatoire";
+
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
     }
+
+    setErrors({});
+    onSave(promotion.id, name.trim(), rentree, parseInt(prix));
   };
 
   return (
@@ -33,16 +44,25 @@ const EditPromotionModal = ({ show, onClose, promotion, onSave, isSaving }) => {
       <Form onSubmit={handleSubmit}>
         <Modal.Body>
           <Form.Group controlId="editPromotionName">
-            <Form.Label>Nouveau nom de la promotion</Form.Label>
+            <Form.Label>
+              Nouveau nom de la promotion <FormRequired />
+            </Form.Label>
             <Form.Control
               type="text"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                  setName(e.target.value);
+                  if (errors.name) setErrors(prev => ({ ...prev, name: undefined }));
+              }}
               disabled={isSaving}
               autoFocus
-              required
+              isInvalid={!!errors.name}
             />
-            <Form.Label>Rentrée</Form.Label>
+            <Form.Control.Feedback type="invalid">
+              {errors.name}
+            </Form.Control.Feedback>
+
+            <Form.Label className="mt-2">Rentrée</Form.Label>
             <Form.Control
               type="date"
               value={rentree}
@@ -50,21 +70,30 @@ const EditPromotionModal = ({ show, onClose, promotion, onSave, isSaving }) => {
               disabled={isSaving}
               required
             />
-            <Form.Label>Prix (Ar)</Form.Label>
+
+            <Form.Label className="mt-2">
+                Prix (Ar) <FormRequired />
+            </Form.Label>
             <Form.Control
               type="number"
               value={prix}
-              onChange={(e) => setPrix(e.target.value)}
+              onChange={(e) => {
+                setPrix(e.target.value);
+                if (errors.prix) setErrors(prev => ({ ...prev, prix: undefined }));
+              }}
               disabled={isSaving}
               placeholder="Ex : 1390000"
               min="0"
-            />
-          </Form.Group>
-        </Modal.Body>
-        
-        <Modal.Footer>
+              isInvalid={!!errors.prix}
+          />
+          <Form.Control.Feedback type="invalid">
+            {errors.prix}
+          </Form.Control.Feedback>
+        </Form.Group>
+      </Modal.Body>
+      <Modal.Footer>
           <button className="asako-btn asako-btn-secondary" onClick={onClose} type="button">
-              Annuler
+            Annuler
           </button>
           <button 
             className="asako-btn asako-btn-primary"
@@ -78,7 +107,7 @@ const EditPromotionModal = ({ show, onClose, promotion, onSave, isSaving }) => {
             ) : (
               'Enregistrer'
             )}
-          </button>
+        </button>
         </Modal.Footer>
       </Form>
     </Modal>
