@@ -251,14 +251,15 @@ const ModifyStudentModal = ({
         if (typeof loadData === "function") loadData();
 
     } catch (error) {
-        if (error.response && error.response.status === 422) {
-            setErrors(f => ({
-                ...f,
-                email: ["Cette adresse e-mail est déjà utilisée par un autre apprenant."]
-            }));
-        } else {
-            setErrors({ general: "Erreur lors de la modification de l'apprenant." });
-        }
+      if (error.response && error.response.status === 422) {
+          const backendErrors = error.response.data?.errors || {};
+          setErrors(f => ({
+              ...f,
+              ...backendErrors,
+          }));
+      } else {
+          setErrors({ general: "Erreur lors de la modification de l'apprenant." });
+      }
     } finally {
         setLoading(false);
     }
