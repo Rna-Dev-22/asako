@@ -28,6 +28,16 @@ const AddPromotionModal = ({ show, onClose, onSave }) => {
     setPrix("");
   };
 
+  const handleNameChange = (e) => {
+    setName(e.target.value);
+    if (errors.name) setErrors(prev => ({ ...prev, name: undefined }));
+  };
+
+  const handlePrixChange = (e) => {
+    setPrix(e.target.value);
+    if (errors.prix) setErrors(prev => ({ ...prev, prix: undefined }));
+  };
+
   const handleClose = () => {
     setName("");
     setDate("");
@@ -53,10 +63,7 @@ const AddPromotionModal = ({ show, onClose, onSave }) => {
           type="text"
           className={`form-control ${errors.name ? 'is-invalid' : ''}`}
           value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-            if (errors.name) setErrors(prev => ({ ...prev, name: undefined }));
-          }}
+          onChange={handleNameChange}
           placeholder="Ex : Développement Web - Promo 2025"
         />
         {errors.name && (
@@ -78,11 +85,8 @@ const AddPromotionModal = ({ show, onClose, onSave }) => {
           type="number"
           className={`form-control ${errors.prix ? 'is-invalid' : ''}`}
           value={prix}
-          onChange={(e) => {
-              setPrix(e.target.value);
-              if (errors.prix) setErrors(prev => ({ ...prev, prix: undefined }));
-          }}
-          placeholder="Ex : 1390000"
+          onChange={handlePrixChange}
+          placeholder="Prix"
           min="0"
         />
         {errors.prix && (

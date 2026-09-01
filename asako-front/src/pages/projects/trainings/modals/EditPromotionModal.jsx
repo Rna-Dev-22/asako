@@ -33,6 +33,16 @@ const EditPromotionModal = ({ show, onClose, promotion, onSave, isSaving }) => {
     onSave(promotion.id, name.trim(), rentree, parseInt(prix));
   };
 
+  const handleNameChange = (e) => {
+    setName(e.target.value);
+    if (errors.name) setErrors(prev => ({ ...prev, name: undefined }));
+  };
+
+  const handlePrixChange = (e) => {
+    setPrix(e.target.value);
+    if (errors.prix) setErrors(prev => ({ ...prev, prix: undefined }));
+  };
+
   return (
     <Modal show={show} onHide={onClose} centered dialogClassName="asako__modal" size="md" >
       <Modal.Header className="header">
@@ -50,10 +60,7 @@ const EditPromotionModal = ({ show, onClose, promotion, onSave, isSaving }) => {
             <Form.Control
               type="text"
               value={name}
-              onChange={(e) => {
-                  setName(e.target.value);
-                  if (errors.name) setErrors(prev => ({ ...prev, name: undefined }));
-              }}
+              onChange={handleNameChange}
               disabled={isSaving}
               autoFocus
               isInvalid={!!errors.name}
@@ -77,12 +84,9 @@ const EditPromotionModal = ({ show, onClose, promotion, onSave, isSaving }) => {
             <Form.Control
               type="number"
               value={prix}
-              onChange={(e) => {
-                setPrix(e.target.value);
-                if (errors.prix) setErrors(prev => ({ ...prev, prix: undefined }));
-              }}
+              onChange={handlePrixChange}
               disabled={isSaving}
-              placeholder="Ex : 1390000"
+              placeholder="Prix"
               min="0"
               isInvalid={!!errors.prix}
           />
