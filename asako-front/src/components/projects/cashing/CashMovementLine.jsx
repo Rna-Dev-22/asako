@@ -199,7 +199,7 @@ const CashMovementLine = ({ cashMovement, options, loadData, onMovementUpdated, 
                             value={formData.quantity}
                             placeholder="Quantité"
                             handleChange={handleChange}
-                            error={showError(errors, "quantity")}$
+                            error={showError(errors, "quantity")}
                             inputProps={{min: 0, step: "0.01", onKeyDown: preventInvalidNumberKey }}
                         />
                     </td>
