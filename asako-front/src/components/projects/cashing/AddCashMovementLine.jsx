@@ -5,6 +5,7 @@ import cashingService from "services/cashingService";
 import { useParams } from "react-router-dom";
 import { showError } from "utils/error";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
+import { preventInvalidNumberKey } from "utils/inputValidators";
 
 const AddCashMovementLine = ({ options, loadData, hideSupplierColumn, onMovementAdded }) => {
     const { projectId } = useParams();
@@ -50,8 +51,16 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn, onMovement
         setCashMovementsTypes(options.cash_movements_types);
     }, [options]);
 
+    const isValidNumberInput = (value) => /^[0-9]*\.?[0-9]*$/.test(value) || value === "";
+
     const handleChange = (event) => {
         const { name, value } = event.target;
+        const numericFields = ["quantity", "unit_price", "discount_amount", "discount_percentage"];
+
+        if (numericFields.includes(name) && !isValidNumberInput(value)) {
+            return;
+        }
+
         setFormData((prevData) => {
             const updatedFormData = {
                 ...prevData,
@@ -214,7 +223,8 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn, onMovement
                     value={formData.quantity}
                     placeholder="Quantité"
                     handleChange={handleChange}
-                    error={showError(errors, "quantity")}
+                    error={showError(errors, "quantity")}$
+                    inputProps={{min: 0, step: "0.01", onKeyDown: preventInvalidNumberKey }}
                 />
             </td>
             <td className="unit_price">
@@ -225,6 +235,7 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn, onMovement
                     placeholder="Prix Unitaire"
                     handleChange={handleChange}
                     error={showError(errors, "unit_price")}
+                    inputProps={{min: 0, step: "0.01", onKeyDown: preventInvalidNumberKey }}
                 />
             </td>
             <td className="discount_amount">
@@ -235,6 +246,7 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn, onMovement
                     placeholder="Remise Ar"
                     handleChange={handleChange}
                     error={showError(errors, "discount_amount")}
+                    inputProps={{min: 0, step: "0.01", onKeyDown: preventInvalidNumberKey }}
                 />
             </td>
             <td className="discount_percentage">
@@ -245,6 +257,7 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn, onMovement
                     placeholder="Remise %"
                     handleChange={handleChange}
                     error={showError(errors, "discount_percentage")}
+                    inputProps={{min: 0, max: 100, step: "0.01", onKeyDown: preventInvalidNumberKey }}
                 />
             </td>
             <td className="total_inflow">
