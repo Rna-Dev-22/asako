@@ -5,6 +5,7 @@ import { useParams } from "react-router-dom";
 import cashRegisterService from "services/cashRegisterService";
 import ModifyCashRegisterModal from "./ModifyCashRegisterModal.jsx";
 import AsakoPagination from "components/AsakoPagination.jsx";
+import RemoveCashRegisterModal from "./RemoveCashRegisterModal.jsx";
 
 const CashRegisterCRUD = () => {
     const { projectId } = useParams();
@@ -49,7 +50,10 @@ const CashRegisterCRUD = () => {
                             {cashRegister.name}
                         </td>
                         <td className="action">
-                            <ModifyCashRegisterModal loadData={loadData} cashRegister={cashRegister}/>
+                            <div className="action-buttons">
+                                <ModifyCashRegisterModal loadData={loadData} cashRegister={cashRegister}/>
+                                <RemoveCashRegisterModal loadData={loadData} cashRegister={cashRegister}/>
+                            </div>
                         </td>
                     </tr>
                     )}
