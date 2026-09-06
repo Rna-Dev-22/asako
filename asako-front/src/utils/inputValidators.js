@@ -8,3 +8,5 @@ export const preventInvalidNumberKey = (e) => {
         e.preventDefault();
     }
 };
+
+export const isValidNumberInput = (value) => /^[0-9]*\.?[0-9]*$/.test(value) || value === "";

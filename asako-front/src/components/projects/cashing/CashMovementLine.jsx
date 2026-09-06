@@ -10,7 +10,7 @@ import { Link } from "react-router-dom";
 import RemoveCashMovementModal from "./RemoveCashMovementModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import { formatMGA } from "utils/NumberFormatter.js";
-import { preventInvalidNumberKey } from "utils/inputValidators.js";
+import { preventInvalidNumberKey, isValidNumberInput } from "utils/inputValidators.js";
 
 const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn }) => {
     const { projectId } = useParams();
@@ -53,8 +53,6 @@ const CashMovementLine = ({ cashMovement, options, loadData, hideSupplierColumn 
         setCashMovementsTypes(options.cash_movements_types);
 
     }, [options]);
-
-    const isValidNumberInput = (value) => /^[0-9]*\.?[0-9]*$/.test(value) || value === "";
 
     const handleChange = (event) => {
         const { name, value } = event.target;
