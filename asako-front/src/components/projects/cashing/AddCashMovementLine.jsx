@@ -5,7 +5,7 @@ import cashingService from "services/cashingService";
 import { useParams } from "react-router-dom";
 import { showError } from "utils/error";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
-import { preventInvalidNumberKey } from "utils/inputValidators";
+import { preventInvalidNumberKey, isValidNumberInput } from "utils/inputValidators";
 
 const AddCashMovementLine = ({ options, loadData, hideSupplierColumn, onMovementAdded }) => {
     const { projectId } = useParams();
@@ -50,8 +50,6 @@ const AddCashMovementLine = ({ options, loadData, hideSupplierColumn, onMovement
         setOptionsCashMovemenTypes(options.cash_movements_types.map(cashMovementType => ({ label: cashMovementType.name, value: cashMovementType.id })));
         setCashMovementsTypes(options.cash_movements_types);
     }, [options]);
-
-    const isValidNumberInput = (value) => /^[0-9]*\.?[0-9]*$/.test(value) || value === "";
 
     const handleChange = (event) => {
         const { name, value } = event.target;
