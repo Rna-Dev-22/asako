@@ -98,5 +98,13 @@ class CashRegisterController extends ConnectedController
         }
     } 
 
+    public function deleteCashRegister(int $projectId, int $cashRegisterId) : JsonResponse {
+        try {
+            $this->cashRegisterService->deleteCashRegister($cashRegisterId);
+            return response()->json(['message' => 'Caisse supprimée avec succès']);
+        } catch (\Exception $e) {
+            return responseWithErrorAndDefaultMessage($e);
+        }
+    }
     
 }

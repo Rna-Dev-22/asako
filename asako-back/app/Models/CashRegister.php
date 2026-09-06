@@ -14,6 +14,6 @@ class CashRegister extends Model
     public const CASH_REGISTER_PAGINATION = 6;
 
     public $fillable = [
-        'project_id', 'name', 'created_by'
+        'project_id', 'name', 'created_by', 'delete_at'
     ];
 }
