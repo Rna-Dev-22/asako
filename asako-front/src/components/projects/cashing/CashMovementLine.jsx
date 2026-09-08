@@ -10,6 +10,7 @@ import { Link } from "react-router-dom";
 import RemoveCashMovementModal from "./RemoveCashMovementModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import { formatMGA } from "utils/NumberFormatter.js";
+import { preventInvalidNumberKey, isValidNumberInput } from "utils/inputValidators.js";
 
 const CashMovementLine = ({ cashMovement, options, loadData, onMovementUpdated, hideSupplierColumn }) => {
     const { projectId } = useParams();
@@ -55,6 +56,11 @@ const CashMovementLine = ({ cashMovement, options, loadData, onMovementUpdated, 
 
     const handleChange = (event) => {
         const { name, value } = event.target;
+        const numericFields = ["quantity", "unit_price", "discount_amount", "discount_percentage"];
+
+        if (numericFields.includes(name) && !isValidNumberInput(value)) {
+            return;
+        }
 
         setFormData((prevData) => {
             const updatedFormData = {
@@ -184,38 +190,48 @@ const CashMovementLine = ({ cashMovement, options, loadData, onMovementUpdated, 
                             />
                         </td>
                     )}
-                    <td>
+                    <td className="quantity">
                         <FormText
+                            formClass="input"
                             name="quantity"
                             value={formData.quantity}
                             placeholder="Quantité"
                             handleChange={handleChange}
                             error={showError(errors, "quantity")}
+                            inputProps={{min: 0, step: "0.01", onKeyDown: preventInvalidNumberKey }}
                         />
                     </td>
-                    <td>
+                    <td className="unit_price">
                         <FormText
+                            formClass="input"
                             name="unit_price"
                             value={formData.unit_price}
                             placeholder="Prix Unitaire"
                             handleChange={handleChange}
                             error={showError(errors, "unit_price")}
+                            inputProps={{min: 0, step: "0.01", onKeyDown: preventInvalidNumberKey }}
                         />
                     </td>
-                    <td>
-                         <FormText
+                    <td className="discount_amount">
+                        <FormText
+                            formClass="input"
                             name="discount_amount"
-                            value={formData.discount_amount} 
+                            value={formData.discount_amount}
                             placeholder="Remise Ar"
                             handleChange={handleChange}
+                            error={showError(errors, "discount_amount")}
+                            inputProps={{min: 0, step: "0.01", onKeyDown: preventInvalidNumberKey }}
                         />
                     </td>
-                    <td>
-                         <FormText
+                    <td className="discount_percentage">
+                        <FormText
+                            formClass="input"
                             name="discount_percentage"
-                            value={formData.discount_percentage} 
+                            value={(formData.discount_percentage)}
                             placeholder="Remise %"
                             handleChange={handleChange}
+                            error={showError(errors, "discount_percentage")}
+                            inputProps={{min: 0, max: 100, step: "0.01", onKeyDown: preventInvalidNumberKey }}
                         />
                     </td>
                     <td>
