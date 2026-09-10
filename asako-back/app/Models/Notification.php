@@ -14,7 +14,7 @@ class Notification extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'user_id', 'title', 'body', 'is_read', 'project_id'
+        'user_id', 'title', 'body', 'is_read', 'project_id', 'created_at'
     ];
 
     public function user()

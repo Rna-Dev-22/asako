@@ -19,6 +19,7 @@ class NotificationRepository
     }
 
     public function create(array $data) : Notification {
+        $data['created_at'] = $data['created_at'] ?? now();
         return $this->model->create($data);
     }
 
@@ -34,6 +35,20 @@ class NotificationRepository
             'user_id' => $userId,
             'project_id' => $projectId
         ])->paginate(Notification::NOTIFICATION_PAGINATION);
-    } 
+    }
+
+    public function markAsRead(int $notificationId, int $userId): void
+    {
+        $this->model->where('id', $notificationId)
+            ->where('user_id', $userId)
+            ->update(['is_read' => true]);
+    }
+
+    public function markAllAsRead(int $userId): void
+    {
+        $this->model->where('user_id', $userId)
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+    }
 
 }

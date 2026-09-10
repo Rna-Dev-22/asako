@@ -118,6 +118,7 @@ Route::middleware(['auth.custom'])->group(function () {
     Route::get('/profile', [UserCustomAuthController::class, 'profile']); 
     Route::get('/orders/custom/{customId}', [OrderCustomController::class, 'getByCustomId']);
     Route::post('/{projectId}/orders', [OrderCustomController::class, 'store']);
+    Route::post('/{projectId}/orders/bulk', [OrderCustomController::class, 'storeBulk']);
     Route::post('/profile/update-info', [UserCustomController::class, 'updatePersonalInfo']);
     Route::post('/profile/update-info-admin', [UserCustomController::class, 'updatePersonalInfoForAdmin']);
     Route::post('/profile/confirm-email-otp', [UserCustomController::class, 'confirmNewEmailOtp']);
@@ -354,6 +355,10 @@ Route::post('v1/contact', [ContactController::class, 'sendQuestion']);
 Route::get('v1/notifications', [NotificationController::class, 'getUserNotification']);
 Route::get('v1/offers', [OfferController::class, 'getAllOffers']);
 Route::post('v1/offers/{offerId}', [OfferController::class, 'orderAnOffer']);
+
+Route::get('/v1/notifications', [NotificationController::class, 'getUserNotification']);
+Route::put('/v1/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
+Route::put('/v1/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
 
 Route::group([
     'prefix' => 'v1/projects/{projectId}/orders'

@@ -1,4 +1,4 @@
-const { default: getAxiosInstance } = require("config/axiosConfig")
+import getAxiosInstance from "config/axiosConfig";
 
 const notificationService = {
     getUserNotification: async () => {
@@ -8,7 +8,17 @@ const notificationService = {
         } catch (error) {
             console.error(error);
         }
-    }
+    },
+
+    markAsRead: async (notificationId) => {
+        const response = await getAxiosInstance().put(`v1/notifications/${notificationId}/read`);
+        return response.data;
+    },
+
+    markAllAsRead: async () => {
+        const response = await getAxiosInstance().put(`v1/notifications/read-all`);
+        return response.data;
+    },
 }
 
 export default notificationService;
