@@ -266,6 +266,7 @@ Route::group([
     Route::post('/', [CashRegisterController::class, 'saveNewCashRegister']);
     Route::put('/{cashRegisterId}', [CashRegisterController::class, 'updateCashRegister']);
     Route::get('/', [CashRegisterController::class, 'getCashRegisterByProject']);
+    Route::delete('/{cashRegisterId}', [CashRegisterController::class, 'deleteCashRegister']);
     Route::get('/{cashRegisterId}/cash-movements', [CashMovementController::class, 'getCashMovementByCashRegister']);
 });
 

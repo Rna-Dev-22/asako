@@ -38,8 +38,9 @@ class CashRegisterRepository
 
     public function findByProject(int $projectId) : LengthAwarePaginator {
         return $this->model
-        ->where('project_id', $projectId)
-        ->paginate(6);
+            ->where('project_id', $projectId)
+            ->whereNull('delete_at')
+            ->paginate(6);
     }
     
     /**
@@ -51,6 +52,7 @@ class CashRegisterRepository
     public function findAllByProject($projectId) : Collection {
         return $this->model
             ->where(['project_id' => $projectId])
+            ->whereNull('delete_at')
             ->orderBy('name', 'asc')
             ->get();
     }
@@ -80,5 +82,9 @@ class CashRegisterRepository
         $cashRegister->update($data);
     }
 
+    public function softDelete(int $id) : void {
+        $cashRegister = $this->model->findOrFail($id);
+        $cashRegister->update(['delete_at' => now()]);
+    }
         
 }

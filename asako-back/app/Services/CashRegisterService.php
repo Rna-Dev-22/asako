@@ -75,6 +75,8 @@ class CashRegisterService
         return $this->cashRegisterRepository->create($data);
     }
 
-
+    public function deleteCashRegister(int $id) : void {
+        $this->cashRegisterRepository->softDelete($id);
+    } 
 
 }

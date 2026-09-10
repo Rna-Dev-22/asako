@@ -39,6 +39,16 @@ const cashRegisterService = {
         return getAxiosInstance().get(`/v1/projects/${projectId}/cash-registers`);
     },
 
+    /**
+     * Supprime (soft delete) une caisse.
+     * 
+     * @param {Int16Array} projectId l'identifiant du projet
+     * @param {Int16Array} cashRegisterId l'identifiant de la caisse à supprimer
+     */
+    deleteCashRegister: async (projectId, cashRegisterId) => {
+        await getAxiosInstance().delete(`v1/projects/${projectId}/cash-registers/${cashRegisterId}`);
+    },
+
 }
 
 export default cashRegisterService;
