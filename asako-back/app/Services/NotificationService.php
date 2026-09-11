@@ -118,4 +118,14 @@ class NotificationService
         return $user->first_name . ' ' . $user->last_name;
     }
 
+    public function markAsRead(int $notificationId, int $userId): void
+    {
+        $this->notificationRepository->markAsRead($notificationId, $userId);
+    }
+
+    public function markAllAsRead(int $userId): void
+    {
+        $this->notificationRepository->markAllAsRead($userId);
+    }
+
 }

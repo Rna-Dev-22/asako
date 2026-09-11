@@ -6,7 +6,8 @@ import projectService from 'services/projectService';
 import ModifyProfileModal from 'components/admin/ModifyProfileModal.jsx';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import 'assets/css/navbar.scss'
+import 'assets/css/navbar.scss';
+import NotificationBell from './NotificationBell';
 
 const Navbar = ({ changeSize, fullWidth }) => {
   const { userInfo, refreshUserInfo, setProfil, setProjectId } = useProfil();
@@ -141,6 +142,9 @@ const Navbar = ({ changeSize, fullWidth }) => {
           </div>
 
           <ul className="navbar-nav navbar-nav-right">
+            <li className="nav-item">
+              <NotificationBell />
+          </li>
             <li className="nav-item nav-profile border-0">
               <Dropdown>
                 <Dropdown.Toggle className="nav-link count-indicator bg-transparent">

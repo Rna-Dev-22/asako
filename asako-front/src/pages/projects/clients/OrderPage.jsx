@@ -3,10 +3,7 @@ import { Badge, Card, Form, Table, OverlayTrigger, Tooltip, Button, Modal } from
 import { useHistory, useParams } from "react-router-dom/cjs/react-router-dom.min";
 import orderService from "services/orderService";
 import notifyService from 'services/notifyService';
-import { changeDateFormat } from "utils/DateFormatter";
-import OrderFilter from "components/projects/clients/OrderFilter";
 import AsakoPagination from "components/AsakoPagination.jsx";
-import UnPaidModal from "components/projects/clients/UnpaidModal";
 import OrderEditModal from "components/projects/clients/OrderEditModal.jsx"; 
 import '../../../assets/css/projects/clients/order-page.scss';
 import { formatMgaFloat } from "utils/formatMGA2";
@@ -61,7 +58,6 @@ const OrderPage = () => {
     const [selected, setSelected] = useState(undefined);
     const [page, setPage] = useState(1);
     const [show, setShow] = useState({ unPaid: false });
-    const [showOldTable, setShowOldTable] = useState(false);
 
     const numberPagination = 30;
     const [currentPage, setCurrentPage] = useState(1);
@@ -286,19 +282,6 @@ const OrderPage = () => {
         );
     };
 
-    const handleOrderUpdate = async (orderId, data) => {
-        try {
-            const result = await orderService.updateTaskCardOrder(projectId, orderId, data);
-            
-            await fetchTaskCardOrders(); 
-            
-            alert('Commande mise à jour avec succès !'); 
-        } catch (error) {
-             console.error("Échec de la mise à jour de la commande :", error);
-             throw error; 
-        }
-    };
-
     const goToClientDetails = (clientId) => {
         if (clientId) {
             history.push(`/projects/${projectId}/clients/${clientId}`); 
@@ -483,67 +466,11 @@ const OrderPage = () => {
         );
     };
 
-    // Gestion de l'Ancienne Table (Legacy)
-    const getOrderStatusLabel = (order) => options.orderStatus[order.state];
-
-    const handleShowUnPaidModal = (value) => {
-        setShow({ unPaid: true });
-        setSelected(value);
-    };
-
-    const handleFilter = async (data) => {
-        setFilters({ ...filters, ...data });
-    };
-
-    const newCommand = () => {
-        history.push(`/projects/${projectId}/new-order`);
-    };
-
-    const toggleOldTable = () => {
-        setShowOldTable(!showOldTable);
-    };
-
     useEffect(() => {
         orderService.getOrderStatus()
             .then(result => setOptions({ ...options, orderStatus: result }))
             .catch(error => console.error(error));
     }, []);
-
-    useEffect(() => {
-        if (showOldTable) {
-            orderService.getFilteredOrderByProject(projectId, filters)
-                .then(result => {
-                    setPagination(result);
-                    setOrders(result.data);
-                })
-                .catch(error => console.error(error));
-        }
-    }, [filters, projectId, showOldTable]);
-
-    const handleChangePage = (page) => {
-        setPage(page);
-        orderService.getFilteredOrderByProject(projectId, filters, page)
-            .then(result => {
-                setPagination(result);
-                setOrders(result.data);
-            })
-            .catch(error => console.error(error));
-    };
-
-    const seeDetail = (orderId) => {
-        history.push(`/projects/${projectId}/orders/${orderId}`);
-    };
-
-    const markAsPaid = async (paid = 0, index = selected) => {
-        try {
-            const tempOrders = [...orders];
-            tempOrders[index].is_paid = paid === 0 ? 1 : 0;
-            setOrders(tempOrders);
-            await orderService.updateOrder(projectId, tempOrders[index].id, tempOrders[index]);
-        } catch (error) {
-            console.error(error);
-        }
-    };
 
     // Rendu Principal
     return (
@@ -565,117 +492,6 @@ const OrderPage = () => {
 
             {renderTaskOrderList()}
 
-            {/* Bouton pour basculer l'affichage de l'ancienne table */}
-            <div className="mb-3">
-                <button onClick={toggleOldTable} className="asako-btn asako-btn-secondary">
-                    {showOldTable ? 'Cacher' : 'Afficher'} l'ancienne table
-                </button>
-            </div>
-
-            {showOldTable && (
-                <div>
-                    <OrderFilter filtered={handleFilter} />
-                    <Card className="order-card legacy-order-card">
-                        <Card.Header className="legacy-card-header">
-                            <h4>Listes des commandes (Ancienne version)</h4>
-                            <button onClick={() => newCommand()} className="asako-btn asako-btn-primary">
-                                Nouvelle commande
-                            </button>
-                        </Card.Header>
-                        <Card.Body>
-                            <Form.Select
-                                className="form-control order-sort-select"
-                                value={filters.orders}
-                                onChange={e => setFilters({ ...filters, orders: e.target.value })}
-                            >
-                                <option value="1">Tri par date de création croissant</option>
-                                <option value="2">Tri par date de création décroissant</option>
-                                <option value="3">Tri par date de livraison croissant</option>
-                                <option value="4">Tri par date de livraison décroissant</option>
-                            </Form.Select>
-                            <div className="table-responsive mt-1">
-                                <Table hover className="task-order-table table table-hover">
-                                    <thead>
-                                        <tr>
-                                            <th>Client</th>
-                                            <th>Responsable</th>
-                                            <th>Étiquette</th>
-                                            <th>Produit</th>
-                                            <th>Date de livraison</th>
-                                            <th>Lieu de livraison</th>
-                                            <th className="text-end">PT</th>
-                                            <th>Observation</th>
-                                            <th>Status</th>
-                                            <th>Payé</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="scroll">
-                                        {orders.length === 0 ? (
-                                            <tr>
-                                                <td colSpan={10} className="text-center no-data-message"> Aucune commande enregistré</td>
-                                            </tr>
-                                        ) : (
-                                            orders.map((order, orderIndex) =>
-                                                <React.Fragment key={order.id}>
-                                                    <tr className="order-row" onClick={() => seeDetail(order.id)}>
-                                                        <td className="client-name-cell">
-                                                            {order.client_name}
-                                                        </td>
-                                                        <td className="responsible-member-cell">{`${order.member_first_name} ${order.member_last_name}`}</td>
-                                                        <td>
-                                                            <ul className="product-list-ul">
-                                                                {order.products?.map((product, index) =>
-                                                                    <li key={index}>{product.name}</li>
-                                                                )}
-                                                            </ul>
-                                                        </td>
-                                                        <td className="product-type-cell">
-                                                            {order.products?.map((product, index) =>
-                                                                <React.Fragment key={index}>
-                                                                    <span>{product.product_type}</span>
-                                                                    {order.products.length - 1 > index && <span className="comma-separator">, </span>}
-                                                                </React.Fragment>
-                                                            )}
-                                                        </td>
-                                                        <td className="delivery-date-cell">{changeDateFormat(order.delivery_date, 'll')}</td>
-                                                        <td className="location-cell">{order.location}</td>
-                                                        <td className="total-price-cell text-end">{order.total_price?.toLocaleString()}</td>
-                                                        <td className="description-cell">
-                                                            <div dangerouslySetInnerHTML={{ __html: order.notice }} />
-                                                        </td>
-                                                        <td className="status-cell">
-                                                            <div className="badge status-badge">
-                                                                {options.orderStatus[order.state] || order.state || 'Non renseigné'}
-                                                            </div>
-                                                        </td>
-                                                        <td className="is-paid-cell">
-                                                            <Badge
-                                                                onClick={(e) => {
-                                                                    e.stopPropagation(); 
-                                                                    isPaid(order)
-                                                                        ? handleShowUnPaidModal(orderIndex)
-                                                                        : markAsPaid(order.is_paid, orderIndex);
-                                                                }}
-                                                                pill
-                                                                bg={isPaid(order) ? 'success' : 'danger'}
-                                                                className="paid-status-badge legacy-paid-status-badge"
-                                                            >
-                                                                {isPaid(order) ? 'Payé' : 'Non Payé'}
-                                                            </Badge>
-                                                        </td>
-                                                    </tr>
-                                                </React.Fragment>
-                                            )
-                                        )}
-                                    </tbody>
-                                </Table>
-                            </div>
-                            <AsakoPagination pagination={pagination} page={page} setPage={handleChangePage} />
-                            <UnPaidModal show={show.unPaid} close={() => setShow({ unPaid: false })} index={1} markAsPaid={markAsPaid} />
-                        </Card.Body>
-                    </Card>
-                </div>
-            )}
             <PaymentConfirmModal
                 show={showPaymentModal}
                 onClose={() => setShowPaymentModal(false)}

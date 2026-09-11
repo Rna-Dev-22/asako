@@ -29,3 +29,43 @@
 .project-item-name{
   margin-left: 5px;
 }
+.notification-bell {
+  &__toggle {
+    cursor: pointer;
+    position: relative;
+    font-size: 1.2rem;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+
+    &::after {
+      display: none;
+    }
+  }
+
+  &__badge {
+    position: absolute;
+    top: -2px;
+    right: 4px;
+    font-size: 0.6rem;
+  }
+
+  &__menu {
+    width: 420px;
+    max-width: 90vw;
+    max-height: 480px;
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    .dropdown-item {
+      white-space: normal;
+      word-break: break-word;
+      padding: 10px 16px;
+    }
+  }
+
+  &__mark-all {
+    font-size: 0.75rem;
+    color: var(--primary-color);
+  }
+}

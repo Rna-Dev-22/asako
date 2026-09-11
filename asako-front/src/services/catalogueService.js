@@ -63,28 +63,23 @@ const CataLogueService = {
     },
 
     commanderTout: async (idProjet, commandes, userData) => {
-        const mailExiste = await CataLogueService.checkMail({
-            "email": userData.mail
-        }
-        )
-        const nom = userData.first_name + " " + userData.last_name;
-        let client = null;
+        const mailExiste = await CataLogueService.checkMail({ "email": userData.mail });
         let clientId = null;
         if (!mailExiste.data.exists) {
-            client = await CataLogueService.addNewClient({
+            const client = await CataLogueService.addNewClient({
                 "nom": userData.last_name,
-                "prenom":userData.first_name,
+                "prenom": userData.first_name,
                 "email": userData.mail,
                 "telephone": userData.contact_clean,
                 "adresse": userData.adresse,
             }, idProjet);
-            clientId=client.data.id;
-        }else{
-            clientId=mailExiste.data.client.id;
+            clientId = client.data.id;
+        } else {
+            clientId = mailExiste.data.client.id;
         }
-        const responses = [];
-        for (const product of commandes) {
 
+        const orders = [];
+        for (const product of commandes) {
             const prixUnitaireTTC = (
                 (parseFloat(product.prix_vente) || 0) +
                 ((parseFloat(product.tva) || 0) / 100) * (parseFloat(product.prix_vente) || 0)
@@ -95,20 +90,17 @@ const CataLogueService = {
             const productData = await productService.getProductById(product.type_produit);
             const updateProductItems = await productService.updateProductItems(product.id, {
                 'nombre': remaind,
-            })
+            });
             if (!updateProductItems) {
-                return;
+                continue;
             }
             const nameTypeProduct = productData?.name || "Non renseigné";
 
-            const body = {
-                project_id: idProjet,
+            orders.push({
                 client_name: userData ? `${userData.first_name} ${userData.last_name}` : product.client_name || "Client inconnu",
                 contact_number: String(
                     userData.contact?.phone ||
-                    (typeof userData.contact === "object"
-                        ? userData.contact.phone
-                        : userData.contact) ||
+                    (typeof userData.contact === "object" ? userData.contact.phone : userData.contact) ||
                     "Non renseigné"
                 ).replace(/"/g, ""),
                 delivery_date: null,
@@ -118,18 +110,22 @@ const CataLogueService = {
                 quantite: parseInt(product.nombre, 10) || 1,
                 is_paid: false,
                 customer_id: userData.id,
-                client_id:clientId,
+                client_id: clientId,
                 product_item_id: product.id,
-            };
-            try {
-                const res = await getAxiosInstanceCustom().post(`/${idProjet}/orders`, body);
-                responses.push({ success: true, product_id: product.id, data: res.data });
-            } catch (error) {
-                console.error(`Erreur lors de la commande du produit ${product.id}:`, error.response?.data || error);
-                responses.push({ success: false, product_id: product.id, error: error.response?.data || error });
-            }
+            });
         }
-        return responses;
+
+        if (orders.length === 0) {
+            return [];
+        }
+
+        try {
+            const res = await getAxiosInstanceCustom().post(`/${idProjet}/orders/bulk`, { orders });
+            return [{ success: true, data: res.data }];
+        } catch (error) {
+            console.error("Erreur lors de la commande groupée :", error.response?.data || error);
+            return [{ success: false, error: error.response?.data || error }];
+        }
     },
 
     getOrderByIdCustom: async (idClient) => {
