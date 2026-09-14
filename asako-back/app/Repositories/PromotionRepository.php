@@ -8,9 +8,17 @@ use App\Models\StudentPayment;
 
 class PromotionRepository
 {
-    public function getPromotionsByTraining($trainingId)
+    public function getPromotionsByTraining($trainingId, $sortOrder = 'desc')
     {
-        return Training::with('promotions.students')->findOrFail($trainingId)->promotions;
+        $sortOrder = $sortOrder === 'asc' ? 'asc' : 'desc';
+
+        return Training::with([
+            'promotions' => function ($query) use ($sortOrder) {
+                $query->orderBy('nom', 'asc')
+                      ->orderBy('rentree', $sortOrder);
+            },
+            'promotions.students'
+        ])->findOrFail($trainingId)->promotions;
     }
 
     public function findById(int $promotionId): Promotion
@@ -41,14 +49,14 @@ class PromotionRepository
         $promotion->students->transform(function ($student) use ($promotion, $promotionPrice) {
             $student->training_price = $promotionPrice;
             $student->total_paid_amount = StudentPayment::where('student_id', $student->id)
-                    ->where('training_id', $promotion->training_id)
-                    ->where('promotion_id', $promotion->id)
-                    ->sum('amount');
+                ->where('training_id', $promotion->training_id)
+                ->where('promotion_id', $promotion->id)
+                ->sum('amount');
             $lastPayment = StudentPayment::where('student_id', $student->id)
-                    ->where('training_id', $promotion->training_id)
-                    ->where('promotion_id', $promotion->id)
-                    ->latest('payment_date')
-                    ->first();
+                ->where('training_id', $promotion->training_id)
+                ->where('promotion_id', $promotion->id)
+                ->latest('payment_date')
+                ->first();
             $student->last_payment_date = $lastPayment ? $lastPayment->payment_date : null;
             return $student;
         });
@@ -85,7 +93,7 @@ class PromotionRepository
     public function deletePromotion($promotionId)
     {
         $promotion = Promotion::findOrFail($promotionId);
-        $promotion->delete(); 
+        $promotion->delete();
 
         return $promotion;
     }

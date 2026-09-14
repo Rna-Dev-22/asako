@@ -77,20 +77,21 @@ const TrainingDetailPage = () => {
     }
   }, [trainingId, projectId, training]);
 
+  const loadPromotions = useCallback(async () => {
+    setLoadingPromotions(true);
+    try {
+      const res = await promotionService.getPromotionsByTraining(trainingId, projectId, sortOrder);
+      setPromotions(Array.isArray(res) ? res : []);
+    } catch {
+        toast.error("Erreur lors du chargement des promotions.");
+    } finally {
+        setLoadingPromotions(false);
+    }
+  }, [trainingId, projectId, sortOrder]);
+
   useEffect(() => {
-    const loadPromotions = async () => {
-      setLoadingPromotions(true);
-      try {
-        const res = await promotionService.getPromotionsByTraining(trainingId, projectId);
-        setPromotions(Array.isArray(res) ? res : []);
-      } catch {
-          toast.error("Erreur lors du chargement des promotions.");
-      } finally {
-          setLoadingPromotions(false);
-      }
-    };
     loadPromotions();
-  }, [trainingId, projectId]);
+  }, [loadPromotions]);
 
   useEffect(() => { loadAllTrainersLinked(); }, [loadAllTrainersLinked]);
 
@@ -106,7 +107,7 @@ const TrainingDetailPage = () => {
       );
       const newPromotion = apiResponse?.promotion || apiResponse;
       if (newPromotion && newPromotion.id) {
-          setPromotions(prev => [newPromotion, ...prev]);
+          await loadPromotions();
       }
       toast.success("Promotion ajoutée !");
       setShowAddPromotionModal(false);
@@ -139,12 +140,7 @@ const TrainingDetailPage = () => {
       await promotionService.updatePromotion(
           promotionId, newName, projectId, newRentree, newPrix
       );
-      setPromotions(prev =>
-          prev.map(p => p.id === promotionId
-              ? { ...p, nom: newName, rentree: newRentree, prix: newPrix }
-              : p
-          )
-      );
+      await loadPromotions();
       toast.success("Promotion mise à jour !");
       setShowEditModal(false);
       setPromotionToEdit(null);
@@ -155,30 +151,13 @@ const TrainingDetailPage = () => {
     }
   };
 
-  const filteredAndSortedPromotions = useMemo(() => {
-    let result = [...promotions];
-
-    if (search) {
-      const lowerCaseSearch = search.toLowerCase();
-      result = result.filter(promotion =>
-        promotion.nom?.toLowerCase().includes(lowerCaseSearch)
-      );
-    }
-
-    if (sortOrder) {
-      result.sort((a, b) => {
-        const dateA = new Date(a.created_at || a.createdAt); 
-        const dateB = new Date(b.created_at || b.createdAt);
-        
-        if (sortOrder === 'asc') {
-          return dateA - dateB;
-        } else { 
-          return dateB - dateA; 
-        }
-      });
-    }
-    return result;
-  }, [promotions, search, sortOrder]);
+  const filteredPromotions = useMemo(() => {
+    if (!search) return promotions;
+    const lowerCaseSearch = search.toLowerCase();
+    return promotions.filter(promotion =>
+      promotion.nom?.toLowerCase().includes(lowerCaseSearch)
+    );
+  }, [promotions, search]);
 
   return (
     <div className="row">
@@ -220,7 +199,7 @@ const TrainingDetailPage = () => {
           <Card.Body>
             {loadingPromotions ? <Spinner animation="border" /> : (
               <PromotionTable 
-                promotions={filteredAndSortedPromotions}
+                promotions={filteredPromotions}
                 onEdit={handleOpenEditModal} 
                 onDelete={(p) => { setPromotionToDelete(p); setShowDeleteModal(true); }}
                 isEditingSaving={isEditingSaving}
