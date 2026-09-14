@@ -15,7 +15,8 @@ const InvoiceDetailPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [showModifyModal, setShowModifyModal] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState(null);
-
+  const [isDownloading, setIsDownloading] = useState(false);
+  
   const fetchInvoiceDetail = useCallback(async () => {
     setIsLoading(true);
     try {
@@ -33,8 +34,15 @@ const InvoiceDetailPage = () => {
 
   const goBack = () => history.push(`/projects/${projectId}/invoices`);
   const handleDownloadPDF = async () => {
-    try { await invoiceService.downloadInvoicePDF(projectId, invoiceId); }
-    catch (err) { alert("Impossible de télécharger le PDF."); }
+    if (isDownloading) return;
+    setIsDownloading(true);
+    try {
+      await invoiceService.downloadInvoicePDF(projectId, invoiceId);
+    } catch (err) {
+      alert("Impossible de télécharger le PDF.");
+    } finally {
+      setIsDownloading(false);
+    }
   };
   const handleEditInvoice = (inv) => {
     setSelectedInvoice(inv);
@@ -85,8 +93,18 @@ const InvoiceDetailPage = () => {
             Détails de la Facture <span className="text-primary">{invoice.reference}</span>
           </h2>
         </div>
-        <Button variant="primary" size="sm" onClick={handleDownloadPDF}>
-          <i className="bi bi-download me-2"></i> Télécharger PDF
+        <Button variant="primary" size="sm" onClick={handleDownloadPDF} disabled={isDownloading}>
+          {isDownloading ? (
+            <span className="d-flex align-items-center justify-content-center">
+              <Spinner animation="border" size="sm" className="mr-2" />
+              Téléchargement...
+            </span>
+          ) : (
+            <span className="d-flex align-items-center justify-content-center">
+              <i className="bi bi-download mr-2"></i>
+              Télécharger PDF
+            </span>
+          )}
         </Button>
       </div>
       <Row className="g-4">
