@@ -20,6 +20,8 @@ use App\Http\Requests\UpdateProjectRequest;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Repositories\ProjectUserProfilRepository;
+use App\Repositories\CashMovementTypeRepository;
+use App\Models\CashMovementType;
 
 class ProjectService
 {
@@ -31,6 +33,7 @@ class ProjectService
     protected $roleRepository;
     protected $contactService;
     protected $projectUserProfilRepository;
+    protected $cashMovementTypeRepository;
 
     public function __construct(
         ProjectRepository $projectRepository, 
@@ -40,7 +43,8 @@ class ProjectService
         PasswordResetService $passwordResetService, 
         RoleRepository $roleRepository, 
         ContactService $contactService,
-        ProjectUserProfilRepository $projectUserProfilRepository
+        ProjectUserProfilRepository $projectUserProfilRepository,
+        CashMovementTypeRepository $cashMovementTypeRepository
     )
     {
         $this->projectRepository = $projectRepository;
@@ -51,6 +55,7 @@ class ProjectService
         $this->roleRepository = $roleRepository;
         $this->contactService = $contactService;
         $this->projectUserProfilRepository = $projectUserProfilRepository;
+        $this->cashMovementTypeRepository = $cashMovementTypeRepository;
     }
 
     public function getUserProfilInProject(int $project, int $userId) : ?VProjectsWithUserProfil {
@@ -274,6 +279,7 @@ class ProjectService
                 $creator = auth()->user();
                 $data['client_id'] = $creator->id;
                 $project = $this->projectRepository->create($data);
+
                 $member = [
                     'mail' => $creator->mail,
                     'profil_id' => Profil::PROFIL_ADMIN_ID,
@@ -281,6 +287,9 @@ class ProjectService
                     'contact' => []
                 ];
                 $this->addMember($member, $project->id);
+
+                $this->createDefaultCashMovementTypes($project->id);
+
                 return $project;
             } catch (\Exception $e) {
                 throw $e;
