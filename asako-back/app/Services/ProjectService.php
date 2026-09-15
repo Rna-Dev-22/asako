@@ -288,6 +288,21 @@ class ProjectService
         });
     }
 
+    protected function createDefaultCashMovementTypes(int $projectId): void
+    {
+        $this->cashMovementTypeRepository->create([
+            'name' => 'Entrée',
+            'movement' => CashMovementType::MOVEMENT_ENTREE,
+            'project_id' => $projectId,
+        ]);
+
+        $this->cashMovementTypeRepository->create([
+            'name' => 'Sortie',
+            'movement' => CashMovementType::MOVEMENT_SORTIE,
+            'project_id' => $projectId,
+        ]);
+    }
+
     /**
      * Récupère tous les projets du client connecté
      */
