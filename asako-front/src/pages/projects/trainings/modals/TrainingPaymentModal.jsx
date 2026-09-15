@@ -191,7 +191,6 @@ const TrainingPaymentModal = ({ show, onClose, trainingId, projectId,promotionId
       onHide={handleClose}
       centered
       dialogClassName="asako__modal new-member__modal"
-      size="lg"
     >
       <Modal.Header className="header">
         <div className="training-header-title">       

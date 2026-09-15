@@ -433,6 +433,8 @@ td.avantages p {
 }
 
 .asako__modal.new-member__modal {
+  max-width: 920px !important; 
+  width: 100%;
   .modal-content {
     border: 0;
     border-radius: 8px;
