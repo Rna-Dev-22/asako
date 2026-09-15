@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";  
-import { Card, Col, Dropdown, Row } from "react-bootstrap";
+import { Card, Col, Dropdown, Row, Spinner } from "react-bootstrap";
 import { Bar } from "react-chartjs-2";
 import dashboardService from "services/dashboardService";
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
@@ -23,6 +23,7 @@ const Dashboard = () => {
     trainers: 0
   })
   const [years, setYears] = useState([]);
+  const [load, setLoad] = useState(false);
 
   useEffect(() => {
     if (!projectType) {
@@ -33,6 +34,7 @@ const Dashboard = () => {
   const isFormationProject = projectType === FORMATION;
 
   useEffect(() => {
+    setLoad(true);
     if (isFormationProject) {
       Promise.all([
         dashboardService.getValideYear(projectId),
@@ -49,8 +51,12 @@ const Dashboard = () => {
           students: studentsResult?.total || 0,
           trainers: trainersCount
         }));
+        setLoad(false)
       })
-      .catch(error => console.log(error));
+      .catch(error => {
+        console.log(error);
+        setLoad(false)
+      });
     } else {
       Promise.all([
         dashboardService.getValideYear(projectId),
@@ -69,8 +75,12 @@ const Dashboard = () => {
           orders: totalOrders,
           members: membersResult
         }));
+        setLoad(false)
       })
-      .catch(error => console.log(error));
+      .catch(error => {
+        console.log(error);
+        setLoad(false)
+      });
     }
   }, [projectId, isFormationProject]);
 
@@ -205,9 +215,15 @@ const Dashboard = () => {
                         {isFormationProject ? "Nombre d'apprenants" : "Nombre de personnes dans l'équipe"}
                       </h4>
                     </div>
-                    <h3 className="font-weight-medium mb-4">
-                      {(isFormationProject ? overview.students : overview.members).toLocaleString()}
-                    </h3>
+                    {load? 
+                      <span>
+                        <Spinner animation="border" size="sm" className="mr-2" />
+                          Chargement...
+                      </span> :
+                      <h3 className="font-weight-medium mb-4">
+                        {(isFormationProject ? overview.students : overview.members).toLocaleString()}
+                      </h3>
+                    }
                   </div>
                 </div>
               </div>
@@ -219,9 +235,15 @@ const Dashboard = () => {
                         {isFormationProject ? "Nombre de formateurs" : "Nombre de commandes"}
                       </h4>
                     </div>
-                    <h3 className="font-weight-medium">
-                      {(isFormationProject ? overview.trainers : overview.orders).toLocaleString()}
-                    </h3>
+                    {load? 
+                      <span>
+                        <Spinner animation="border" size="sm" className="mr-2" />
+                          Chargement...
+                      </span> :
+                      <h3 className="font-weight-medium">
+                        {(isFormationProject ? overview.trainers : overview.orders).toLocaleString()}
+                      </h3>
+                    }
                   </div>
                 </div>
               </div>
