@@ -9,6 +9,7 @@ import 'react-quill/dist/quill.snow.css';
 import notifyService from "services/notifyService";
 import {formatPhoneNumberMGA} from "utils/phoneNumberFormatter";
 import { useProjectLookup } from "contexts/ProjectLookupContext";
+import { useProfil } from "contexts/ProfilContext";
 
 const AddProjectModal = ({loadData}) => {
     const [name, setName] = useState("");
@@ -47,7 +48,7 @@ const AddProjectModal = ({loadData}) => {
     const [lookupError, setLookupError] = useState("");
 
     const history = useHistory();
-
+    const { setProjectId } = useProfil();
 
     const handleClose = () => {
         setErrors({});
@@ -91,6 +92,7 @@ const AddProjectModal = ({loadData}) => {
             .createProject(data)
             .then((result) => {
                 if (typeof loadData === "function") loadData();
+                setProjectId(result.id);
                 history.push(`/projects/${result.id}/dashboard`);
             })
             .catch((error) => {

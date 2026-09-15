@@ -14,6 +14,8 @@ const ProjectLayout = ({ children }) => {
     setProjectType,
     projectType,
     loadMyRoles,
+    setProjectId,
+    getProjectId,
   } = useProfil();
 
   const { projectId } = useParams();
@@ -21,6 +23,13 @@ const ProjectLayout = ({ children }) => {
   const needSidebar = () => projectType !== null;
   const SIDEBAR_WIDTH = 270;
   const SIDEBAR_CLOSED_WIDTH = 0;
+
+  useEffect(() => {
+    if (!projectId) return;
+    if (String(getProjectId()) !== String(projectId)) {
+      setProjectId(projectId);
+    }
+  }, [projectId, getProjectId, setProjectId]);
 
   useEffect(() => {
     const fetchProjectType = async () => {
@@ -60,19 +69,19 @@ const ProjectLayout = ({ children }) => {
   };
 
   return (
-    <div className="container-scroller">
-      <Navbar changeSize={changeSize} fullWidth={!needSidebar()} />
-      <div className="container-fluid page-body-wrapper">
-        {needSidebar() && <Sidebar setSidebarWidth={setSidebarWidth} />}
-        <div className="main-panel" style={{ marginLeft: sidebarWidth }}>
-          <div className="content-wrapper">
-            {children}
-          </div>
-          <Footer />
+  <div className="container-scroller">
+    <Navbar changeSize={changeSize} fullWidth={!needSidebar()} />
+    <div className="container-fluid page-body-wrapper">
+      {needSidebar() && <Sidebar setSidebarWidth={setSidebarWidth} />}
+      <div className="main-panel" style={{ marginLeft: sidebarWidth }}>
+        <div className="content-wrapper">
+          {children}
         </div>
+        <Footer />
       </div>
     </div>
-  );
+  </div>
+);
 };
 
 export default ProjectLayout;
