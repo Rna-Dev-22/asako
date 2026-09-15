@@ -191,7 +191,7 @@ const TrainingPaymentModal = ({ show, onClose, trainingId, projectId,promotionId
       onHide={handleClose}
       centered
       dialogClassName="asako__modal new-member__modal"
-      size="xl"
+      size="lg"
     >
       <Modal.Header className="header">
         <div className="training-header-title">       
@@ -215,22 +215,25 @@ const TrainingPaymentModal = ({ show, onClose, trainingId, projectId,promotionId
                 <i className="bi bi-person-fill me-1"></i> Sélectionner un apprenant :
               </label>
               <Select
-                  inputId="student-select"
-                  classNamePrefix="select"
-                  placeholder="Rechercher un apprenant..."
-                  isClearable
-                  isDisabled={studentsList.length === 0}
-                  options={studentsList.map(s => ({ value: s.id, label: `${s.last_name} ${s.first_name}` }))}
-                  value={
-                      selectedStudent
-                          ? { value: selectedStudent.id, label: `${selectedStudent.last_name} ${selectedStudent.first_name}` }
-                          : null
-                  }
-                  onChange={(option) => {
-                      const student = option ? studentsList.find(s => s.id === option.value) : null;
-                      handleStudentSelect(student);
-                  }}
-                  noOptionsMessage={() => "Aucun apprenant trouvé"}
+                inputId="student-select"
+                classNamePrefix="select"
+                placeholder="Rechercher un apprenant..."
+                isClearable
+                menuPlacement="auto"
+                menuPortalTarget={document.body}
+                styles={{ menuPortal: base => ({ ...base, zIndex: 1060 }) }}
+                isDisabled={studentsList.length === 0}
+                options={studentsList.map(s => ({ value: s.id, label: `${s.last_name} ${s.first_name}` }))}
+                value={
+                  selectedStudent
+                    ? { value: selectedStudent.id, label: `${selectedStudent.last_name} ${selectedStudent.first_name}` }
+                    : null
+                }
+                onChange={(option) => {
+                  const student = option ? studentsList.find(s => s.id === option.value) : null;
+                  handleStudentSelect(student);
+                }}
+                noOptionsMessage={() => "Aucun apprenant trouvé"}
               />
               {studentsList.length === 0 && <p className="mt-1 text-danger">Aucun apprenant trouvé pour cette formation.</p>}
             </div>
