@@ -8,7 +8,7 @@ class productItemRepository
 {
     public function getAll()
     {
-        return ProductItem::all();
+        return ProductItem::latest()->get();
     }
 
     public function create(array $data)
@@ -37,15 +37,18 @@ class productItemRepository
 
     public function getActive()
     {
-        return ProductItem::whereNull('delete_at')->get();
+        return ProductItem::whereNull('delete_at')->latest()->get();
     }
 
     public function getByProject($projectId)
     {
         return ProductItem::whereHas('product', function($query) use ($projectId) {
             $query->where('project_id', $projectId)
-                    ->whereNull('delete_at');
-        })->whereNull('delete_at')->get();
+                        ->whereNull('delete_at');
+        })
+        ->whereNull('delete_at')
+        ->latest()
+        ->get();
     }
 
     private function applyHtmlFreeSearch($query, $q)
@@ -54,35 +57,37 @@ class productItemRepository
 
         return $query->where(function ($sub) use ($q) {
             $sub->whereRaw("LOWER(REGEXP_REPLACE(designation, '<[^>]*>', '')) LIKE ?", ["%{$q}%"])
-                ->orWhereRaw("LOWER(REGEXP_REPLACE(description, '<[^>]*>', '')) LIKE ?", ["%{$q}%"]);
+                    ->orWhereRaw("LOWER(REGEXP_REPLACE(description, '<[^>]*>', '')) LIKE ?", ["%{$q}%"]);
         });
     }
 
     public function searchByProject($projectId, $q)
     {
         if (is_null($q) || trim($q) === '') {
-        return $this->getByProject($projectId);
+            return $this->getByProject($projectId);
         }
         return ProductItem::whereHas('product', function($query) use ($projectId) {
             $query->where('project_id', $projectId)
-                    ->whereNull('delete_at');
+                        ->whereNull('delete_at');
         })
         ->whereNull('delete_at')
         ->tap(function ($query) use ($q) {
-                $this->applyHtmlFreeSearch($query, $q);
-            })
+            $this->applyHtmlFreeSearch($query, $q);
+        })
+        ->latest()
         ->get();
     }
 
     public function getValidItemsByProjectAndProducts($projectId, array $productIds)
     {
         return ProductItem::whereHas('product', function($query) use ($projectId, $productIds) {
-                $query->where('project_id', $projectId)
-                    ->whereIn('id', $productIds)
-                    ->whereNull('delete_at');
+            $query->where('project_id', $projectId)
+                        ->whereIn('id', $productIds)
+                        ->whereNull('delete_at');
             })
             ->whereNull('delete_at')
             ->distinct()
+            ->latest()
             ->get();
     }
 
@@ -92,7 +97,7 @@ class productItemRepository
             ->whereNull('delete_at')
             ->whereHas('product', function ($q) use ($projectId) {
                 $q->where('project_id', $projectId)
-                ->whereNull('delete_at');
+                    ->whereNull('delete_at');
             });
 
         if (!empty($texte)) {
@@ -111,6 +116,6 @@ class productItemRepository
             $query->whereIn('type_produit', $typeProduits);
         }
 
-        return $query->get();
+        return $query->latest()->get();
     }
 }

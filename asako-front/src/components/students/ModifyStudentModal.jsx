@@ -203,6 +203,13 @@ const ModifyStudentModal = ({
     if (!form.first_name.trim()) validationErrors.first_name = "Veuillez remplir ce champ";
     if (!form.birth_date) validationErrors.birth_date = "Veuillez remplir ce champ";
 
+    const hasIncompleteRow = form.training_promotion_rows.some(
+        row => !row.training_id || !row.promotion_id
+    );
+    if (hasIncompleteRow) {
+        validationErrors.training_promotion_rows = "Veuillez sélectionner au moins une formation et une promotion";
+    }
+
     if (Object.keys(validationErrors).length > 0) {
         setErrors(validationErrors);
         setLoading(false);
@@ -244,20 +251,25 @@ const ModifyStudentModal = ({
         if (typeof loadData === "function") loadData();
 
     } catch (error) {
-        if (error.response && error.response.status === 422) {
-            setErrors(f => ({
-                ...f,
-                email: ["Cette adresse e-mail est déjà utilisée par un autre apprenant."]
-            }));
-        } else {
-            setErrors({ general: "Erreur lors de la modification de l'apprenant." });
-        }
+      if (error.response && error.response.status === 422) {
+          const backendErrors = error.response.data?.errors || {};
+          setErrors(f => ({
+              ...f,
+              ...backendErrors,
+          }));
+      } else {
+          setErrors({ general: "Erreur lors de la modification de l'apprenant." });
+      }
     } finally {
         setLoading(false);
     }
   };
 
-  const showError = (field) => errors[field];
+  const showError = (field) => {
+    const err = errors[field];
+    if (!err) return null;
+    return Array.isArray(err) ? err[0] : err;
+  };
 
   return (
     <Modal show={show} onHide={() => setShow(false)} centered dialogClassName="asako__modal new-member__modal" size="xl">
@@ -358,6 +370,14 @@ const ModifyStudentModal = ({
                   ))}
                 </tbody>
               </Table>
+              {errors.training_promotion_rows && (
+                  <Col xs={12} className="mb-2">
+                      <span className="danger-color small mb-0">
+                        <i className="bi bi-exclamation-circle mr-2"></i>
+                        {errors.training_promotion_rows}
+                      </span>
+                  </Col>
+              )}
               <Col xs={12} className="mb-3 d-flex justify-content-start">
                 <Button
                   variant="outline-primary"

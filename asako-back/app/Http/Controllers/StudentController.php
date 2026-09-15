@@ -94,7 +94,7 @@ class StudentController extends Controller
             'last_name'     => 'sometimes|required|string|max:255',
             'first_name'    => 'sometimes|required|string|max:255',
             'phone'         => 'nullable|string|max:50',
-            'email'         => 'nullable|email|max:255|unique:students,email,',
+            'email'         => 'nullable|email|max:255|unique:students,email,' . $id,
             'birth_date'    => 'sometimes|required|date',
             'remark'        => 'nullable|string',
             'facebook_name' => 'nullable|string|max:255',
