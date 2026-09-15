@@ -24,6 +24,7 @@ const Dashboard = () => {
   })
   const [years, setYears] = useState([]);
   const [load, setLoad] = useState(false);
+  const [loadProfit, setLoadProfit] = useState(false);
 
   useEffect(() => {
     if (!projectType) {
@@ -56,7 +57,8 @@ const Dashboard = () => {
       .catch(error => {
         console.log(error);
         setLoad(false)
-      });
+      })
+      .finally(() => setLoad(false));
     } else {
       Promise.all([
         dashboardService.getValideYear(projectId),
@@ -80,7 +82,8 @@ const Dashboard = () => {
       .catch(error => {
         console.log(error);
         setLoad(false)
-      });
+      })
+      .finally(() => setLoad(false));
     }
   }, [projectId, isFormationProject]);
 
@@ -108,9 +111,17 @@ const Dashboard = () => {
   }, [projectId]);
   
   useEffect(() => {
+    setLoadProfit(true);
     dashboardService.getProfitsGraphe(projectId, selectedYear)
-      .then(result => setProfitsOverview(result))
-      .catch(error => console.error(error));
+      .then(result => {
+        setProfitsOverview(result);
+        setLoadProfit(false);
+      })
+      .catch(error => {
+        console.error(error);
+        setLoadProfit(false);
+      })
+      .finally(() => setLoadProfit(false))
   }, [selectedYear]);
 
 
@@ -216,7 +227,7 @@ const Dashboard = () => {
                       </h4>
                     </div>
                     {load? 
-                      <span>
+                      <span className="mb-4">
                         <Spinner animation="border" size="sm" className="mr-2" />
                           Chargement...
                       </span> :
@@ -236,7 +247,7 @@ const Dashboard = () => {
                       </h4>
                     </div>
                     {load? 
-                      <span>
+                      <span className="mb-4">
                         <Spinner animation="border" size="sm" className="mr-2" />
                           Chargement...
                       </span> :
@@ -256,9 +267,15 @@ const Dashboard = () => {
                                       <h4 className="card-title-asako text-muted mb-0 text-uppercase">Total Bénéfices</h4>
                                       <i className="bi bi-arrow-up-circle-fill fs-4" style={{ color: 'var(--primary-color)' }}></i>
                                   </div>
-                                  <h3 className="font-weight-medium mb-4" style={{ color: 'var(--primary-color)' }}>
-                                      {formatNumber(totalBenefice)} Ar
-                                  </h3>
+                                  {loadProfit? 
+                                    <span className="mb-4">
+                                      <Spinner animation="border" size="sm" className="mr-2" />
+                                        Chargement...
+                                    </span> :
+                                    <h3 className="font-weight-medium mb-4" style={{ color: 'var(--primary-color)' }}>
+                                        {formatNumber(totalBenefice)} Ar
+                                    </h3>
+                                  }
                               </div>
                           </div>
                       </Col>
@@ -269,9 +286,15 @@ const Dashboard = () => {
                                       <h4 className="card-title-asako text-muted mb-0 text-uppercase">Total Pertes</h4>
                                       <i className="bi bi-arrow-down-circle-fill fs-4" style={{ color: 'var(--danger-color)' }}></i>
                                   </div>
-                                  <h3 className="font-weight-medium mb-4" style={{ color: 'var(--danger-color)' }}>
-                                      {formatNumber(Math.abs(totalPerte))} Ar
-                                  </h3>
+                                  {loadProfit? 
+                                    <span className="mb-4">
+                                      <Spinner animation="border" size="sm" className="mr-2" />
+                                        Chargement...
+                                    </span> :
+                                    <h3 className="font-weight-medium mb-4" style={{ color: 'var(--danger-color)' }}>
+                                        {formatNumber(Math.abs(totalPerte))} Ar
+                                    </h3>
+                                  }
                               </div>
                           </div>
                       </Col>
@@ -287,13 +310,19 @@ const Dashboard = () => {
                                           style={{ color: netResult >= 0 ? 'var(--primary-color)' : 'var(--danger-color)' }}
                                       ></i>
                                   </div>
-                                  <h3
-                                      className="font-weight-medium mb-4"
-                                      style={{ color: netResult >= 0 ? 'var(--primary-color)' : 'var(--danger-color)' }}
-                                  >
-                                      {netResult < 0 ? '-' : ''}
-                                      {formatNumber(Math.abs(netResult))} Ar
-                                  </h3>
+                                  {loadProfit? 
+                                    <span className="mb-4">
+                                      <Spinner animation="border" size="sm" className="mr-2" />
+                                        Chargement...
+                                    </span> :
+                                    <h3
+                                        className="font-weight-medium mb-4"
+                                        style={{ color: netResult >= 0 ? 'var(--primary-color)' : 'var(--danger-color)' }}
+                                    >
+                                        {netResult < 0 ? '-' : ''}
+                                        {formatNumber(Math.abs(netResult))} Ar
+                                    </h3>
+                                  }
                               </div>
                           </div>
                       </Col>
