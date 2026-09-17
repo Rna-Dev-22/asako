@@ -59,6 +59,9 @@ class CashMovementTypeService
         return $this->cashMovementTypeRepository->findByProject($projectId);
     }
 
+    public function deleteCashMovementType(int $id) : void {
+        $this->cashMovementTypeRepository->softDelete($id);
+    }
     
     /**
      * getCashMovementTypeById Récupère le type de mouvement de caisse par son ID

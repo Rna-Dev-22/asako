@@ -34,7 +34,17 @@ const cashRegisterService = {
      */
     updateCashMovementType: async (data, projectId, cashMovementTypeId) => {
         await getAxiosInstance().put(`v1/projects/${projectId}/cash-movement-types/${cashMovementTypeId}`, data);
-    }
+    },
+
+    /**
+     * Supprime (soft delete) un type de mouvement de caisse.
+     * 
+     * @param {Int16Array} projectId l'identifiant du projet
+     * @param {Int16Array} cashMovementTypeId l'identifiant du type à supprimer
+     */
+    deleteCashMovementType: async (projectId, cashMovementTypeId) => {
+        await getAxiosInstance().delete(`v1/projects/${projectId}/cash-movement-types/${cashMovementTypeId}`);
+    },
 
 }
 
