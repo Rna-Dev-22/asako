@@ -301,13 +301,13 @@ class ProjectService
     {
         $this->cashMovementTypeRepository->create([
             'name' => 'Entrée',
-            'movement' => 15,
+            'movement' => CashMovementType::MOVEMENT_ENTREE,
             'project_id' => $projectId,
         ]);
 
         $this->cashMovementTypeRepository->create([
             'name' => 'Sortie',
-            'movement' => 5,
+            'movement' => CashMovementType::MOVEMENT_SORTIE,
             'project_id' => $projectId,
         ]);
     }

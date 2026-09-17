@@ -247,8 +247,8 @@
         display: flex;
         align-items: center;
         gap: 6px;
-        font-size: 0.85rem;
-        font-weight: 600;
+        font-size: 1rem;
+        font-weight: 700;
         color: var(--font-color-gray);
         text-transform: uppercase;
         letter-spacing: .03em;
@@ -431,6 +431,8 @@ td.avantages p {
 }
 
 .asako__modal.new-member__modal {
+  max-width: 920px !important; 
+  width: 100%;
   .modal-content {
     border: 0;
     border-radius: 8px;
