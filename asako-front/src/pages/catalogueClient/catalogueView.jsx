@@ -395,7 +395,7 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
                     </Button>
 
                     <Button
-                        className="asako-btn asako-btn-primary d-flex align-items-center btn-filtre-avance"
+                        className="asako-btn asako-btn-primary-reverse d-flex align-items-center btn-filtre-avance"
                         onClick={() => setShowAdvanced(true)}
                     >
                         <FontAwesomeIcon icon={faFilter} className="mr-2"/>
@@ -427,7 +427,7 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
                     )}
 
                     <Button
-                        className="asako-btn asako-btn-primary d-flex align-items-center position-relative btn-panier"
+                        className="asako-btn asako-btn-primary-reverse d-flex align-items-center position-relative btn-panier"
                         onClick={handelPanier}
                     >
                         <i className="bi bi-cart3 me-2" />
