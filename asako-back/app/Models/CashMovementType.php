@@ -22,6 +22,6 @@ class CashMovementType extends Model
     public $timestamps = false;
 
     public $fillable = [
-        'name', 'movement', 'project_id'
+        'name', 'movement', 'project_id', 'delete_at'
     ];
 }

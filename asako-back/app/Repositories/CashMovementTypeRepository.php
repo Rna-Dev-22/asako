@@ -37,6 +37,11 @@ class CashMovementTypeRepository
         $cashMovementType->update($data);
     }
     
+    public function softDelete(int $id) : void {
+        $cashMovementType = $this->model->findOrFail($id);
+        $cashMovementType->update(['delete_at' => now()]);
+    }
+    
     /**
      * findAllByProject Récupère tous les mouvements de caisses par projet
      *
@@ -46,6 +51,7 @@ class CashMovementTypeRepository
     public function findAllByProject($projectId) : Collection {
         return $this->model
             ->where(['project_id' => $projectId])
+            ->whereNull('delete_at')
             ->orderBy('name', 'asc')
             ->get();
     }
@@ -53,6 +59,7 @@ class CashMovementTypeRepository
     public function findByProject(int $projectId) : LengthAwarePaginator {
         return $this->model
         ->where(['project_id'=>$projectId])
+        ->whereNull('delete_at')
         ->paginate(CashMovementType::CASH_MOVEMENT_TYPE_PAGINATE);
     }
     
