@@ -9,7 +9,7 @@
 
 .catalogue-topbar {
     flex-shrink: 0;
-    background: var(--bg-task-card);
+    background: var(--primary-color);
     box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
     padding: 14px 24px;
     display: flex;
@@ -17,6 +17,16 @@
     gap: 16px;
     border-radius: 0 0 14px 14px;
     z-index: 20;
+
+    .products-search-wrapper {
+        .form-control {
+            background: var(--font-color-light);
+        }
+        .search-icon,
+        .clear-icon {
+            color: var(--font-color-gray);
+        }
+    }
 
     @media (max-width: 768px) {
         flex-wrap: wrap;
@@ -42,7 +52,7 @@
     &__divider {
         width: 1px;
         height: 24px;
-        background: var(--border-color);
+        background: rgba(255, 255, 255, 0.3); 
         margin: 0 4px;
     }
 }
@@ -104,9 +114,9 @@
     border: 1px solid var(--border-color);
     border-radius: 14px;
     padding: 1rem;
-    overflow-y: auto;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
 
     h5 {
         font-weight: 700;
@@ -128,6 +138,7 @@
     overflow-y: auto;
     margin-top: 12px;
     padding-right: 4px;
+    min-height: 0; 
 
     .form-check {
         padding: 6px 4px;
@@ -137,6 +148,20 @@
 
         &:hover {
             background: var(--bg-task-button-hover);
+        }
+    }
+
+    .form-check-input {
+        accent-color: var(--primary-color);
+
+        &:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        &:focus {
+            box-shadow: 0 0 0 0.2rem rgba(71, 9, 194, 0.25);
+            border-color: var(--primary-color);
         }
     }
 }
