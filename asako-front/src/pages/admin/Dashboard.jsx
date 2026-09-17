@@ -86,29 +86,6 @@ const Dashboard = () => {
       .finally(() => setLoad(false));
     }
   }, [projectId, isFormationProject]);
-
-  useEffect(() => {
-    Promise.all([
-      dashboardService.getValideYear(projectId),
-      orderService.getFilteredTaskCardOrders(projectId, { page: 1, per_page: 9999 }),
-      orderService.getFilteredOrderByProject(projectId),
-      dashboardService.getNbMemberInProject(projectId)
-    ])
-    .then(([yearsResult, taskOrdersResult, customOrdersResult, membersResult]) => {
-      setYears(yearsResult);  
-      // Compter toutes les commandes (task + custom)
-      const taskOrdersCount = taskOrdersResult?.data?.length || 0;
-      const customOrdersCount = customOrdersResult?.data?.length || 0;
-      const totalOrders = taskOrdersCount + customOrdersCount;
-    
-      setOverview(prev => ({
-        ...prev,
-        orders: totalOrders,
-        members: membersResult
-      }));
-    })
-    .catch(error => console.log(error));
-  }, [projectId]);
   
   useEffect(() => {
     setLoadProfit(true);
