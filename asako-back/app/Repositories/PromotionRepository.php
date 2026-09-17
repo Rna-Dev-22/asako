@@ -10,15 +10,14 @@ class PromotionRepository
 {
     public function getPromotionsByTraining($trainingId, $sortOrder = 'desc')
     {
-        $sortOrder = $sortOrder === 'asc' ? 'asc' : 'desc';
+        $sortOrder = strtolower($sortOrder) === 'asc' ? 'asc' : 'desc';
 
-        return Training::with([
-            'promotions' => function ($query) use ($sortOrder) {
-                $query->orderBy('nom', 'asc')
+        return Training::with(['promotions' => function ($query) use ($sortOrder) {
+                $query->orderByRaw('rentree IS NULL')
                       ->orderBy('rentree', $sortOrder);
-            },
-            'promotions.students'
-        ])->findOrFail($trainingId)->promotions;
+            }, 'promotions.students'])
+            ->findOrFail($trainingId)
+            ->promotions;
     }
 
     public function findById(int $promotionId): Promotion
@@ -49,14 +48,14 @@ class PromotionRepository
         $promotion->students->transform(function ($student) use ($promotion, $promotionPrice) {
             $student->training_price = $promotionPrice;
             $student->total_paid_amount = StudentPayment::where('student_id', $student->id)
-                ->where('training_id', $promotion->training_id)
-                ->where('promotion_id', $promotion->id)
-                ->sum('amount');
+                    ->where('training_id', $promotion->training_id)
+                    ->where('promotion_id', $promotion->id)
+                    ->sum('amount');
             $lastPayment = StudentPayment::where('student_id', $student->id)
-                ->where('training_id', $promotion->training_id)
-                ->where('promotion_id', $promotion->id)
-                ->latest('payment_date')
-                ->first();
+                    ->where('training_id', $promotion->training_id)
+                    ->where('promotion_id', $promotion->id)
+                    ->latest('payment_date')
+                    ->first();
             $student->last_payment_date = $lastPayment ? $lastPayment->payment_date : null;
             return $student;
         });
