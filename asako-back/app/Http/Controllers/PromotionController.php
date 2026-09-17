@@ -14,10 +14,12 @@ class PromotionController extends Controller
         $this->service = $service;
     }
 
-    public function indexByTraining($trainingId)
+    public function indexByTraining(Request $request, $trainingId)
     {
+        $sortOrder = $request->query('sort_order', 'desc');
+
         return response()->json(
-            $this->service->listByTraining($trainingId)
+            $this->service->listByTraining($trainingId, $sortOrder)
         );
     }
 

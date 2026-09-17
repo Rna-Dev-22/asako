@@ -102,13 +102,10 @@ const TrainingDetailPage = () => {
     if (!name.trim()) return toast.error("Nom requis !");
     setSavingPromotion(true);
     try {
-      const apiResponse = await promotionService.createPromotion(
+      await promotionService.createPromotion(
           name, trainingId, projectId, rentree, prix
       );
-      const newPromotion = apiResponse?.promotion || apiResponse;
-      if (newPromotion && newPromotion.id) {
-          await loadPromotions();
-      }
+      await loadPromotions();
       toast.success("Promotion ajoutée !");
       setShowAddPromotionModal(false);
     } catch {
@@ -151,7 +148,7 @@ const TrainingDetailPage = () => {
     }
   };
 
-  const filteredPromotions = useMemo(() => {
+  const filteredAndSortedPromotions = useMemo(() => {
     if (!search) return promotions;
     const lowerCaseSearch = search.toLowerCase();
     return promotions.filter(promotion =>
@@ -199,7 +196,7 @@ const TrainingDetailPage = () => {
           <Card.Body>
             {loadingPromotions ? <Spinner animation="border" /> : (
               <PromotionTable 
-                promotions={filteredPromotions}
+                promotions={filteredAndSortedPromotions}
                 onEdit={handleOpenEditModal} 
                 onDelete={(p) => { setPromotionToDelete(p); setShowDeleteModal(true); }}
                 isEditingSaving={isEditingSaving}

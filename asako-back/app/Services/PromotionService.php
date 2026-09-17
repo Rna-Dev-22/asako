@@ -13,9 +13,9 @@ class PromotionService
         $this->promotionRepository = $promotionRepository;
     }
 
-    public function listByTraining($trainingId)
+    public function listByTraining($trainingId, $sortOrder = 'desc')
     {
-        return $this->promotionRepository->getPromotionsByTraining($trainingId);
+        return $this->promotionRepository->getPromotionsByTraining($trainingId, $sortOrder);
     }
 
     public function create($trainingId, $data)
