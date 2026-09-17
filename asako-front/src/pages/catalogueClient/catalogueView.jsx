@@ -300,7 +300,7 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
 
 
     const renderProductTypeFilters = () => (
-        <div className={`product-type-sidebar p-3 mb-3 bg-light rounded shadow-sm`}>
+        <div className="product-type-sidebar">
             <h5 className="mb-3">Types de produits</h5>
             <div className="products-search-box w-100">
                 <div className="products-search-wrapper w-100">
