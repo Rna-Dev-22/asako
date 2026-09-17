@@ -304,7 +304,7 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
                   <Col md={6}>
                     <Form.Group>
                       <Form.Label>
-                        <i className="bi bi-calendar-check me-2"></i>Date de la facture <FormRequired /> 
+                        <i className="bi bi-calendar-check mr-2 icon"></i>Date de la facture <FormRequired /> 
                       </Form.Label>
                       <Form.Control
                         type="date"
@@ -318,7 +318,7 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
                   <Col md={6}>
                     <Form.Group className="position-relative">
                       <Form.Label>
-                        <i className="bi bi-person-fill me-2"></i>Nom du client <FormRequired />
+                        <i className="bi bi-person-fill mr-2 icon"></i>Nom du client <FormRequired />
                       </Form.Label>
                       <InputGroup>
                         <Form.Control
@@ -376,7 +376,7 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
                     <Col md={6}>
                       <Form.Group>
                         <Form.Label>
-                          <i className="bi bi-chat-left-text me-2"></i>Notes / Commentaires
+                          <i className="bi bi-chat-left-text mr-2 icon"></i>Notes / Commentaires
                         </Form.Label>
                         <Form.Control
                           as="textarea"
@@ -390,7 +390,7 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
                     <Col md={6}>
                       <Form.Group>
                         <Form.Label>
-                          <i className="bi bi-telephone-fill me-2"></i>Numéro du client
+                          <i className="bi bi-telephone-fill mr-2 icon"></i>Numéro du client
                         </Form.Label>
                         <Form.Control
                           type="text"
@@ -402,13 +402,13 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
                         />
                         {form.client_phone && (
                           <small className="text-muted d-block mt-1">
-                            <i className="bi bi-info-circle me-1"></i>
+                            <i className="bi bi-info-circle mr-1"></i>
                             Numéro du client sélectionné
                           </small>
                         )}
                         {!form.client_phone && selectedClient && (
                           <small className="text-warning d-block mt-1">
-                            <i className="bi bi-exclamation-triangle me-1"></i>
+                            <i className="bi bi-exclamation-triangle mr-1"></i>
                             Aucun numéro enregistré pour ce client
                           </small>
                         )}
@@ -421,7 +421,7 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
                     <Col md={6}>
                       <Form.Group>
                         <Form.Label>
-                          <i className="bi bi-person-badge me-2"></i>Nom du signataire
+                          <i className="bi bi-person-badge mr-2 icon"></i>Nom du signataire
                         </Form.Label>
                         <Form.Control
                           type="text"
@@ -435,7 +435,7 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
                     <Col md={6}>
                       <Form.Group>
                         <Form.Label>
-                          <i className="bi bi-briefcase me-2"></i>Poste du signataire
+                          <i className="bi bi-briefcase mr-2 icon"></i>Poste du signataire
                         </Form.Label>
                         <Form.Control
                           type="text"
@@ -449,7 +449,7 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
                 </Row>
 
                 {/* ITEMS FACTURE */}
-                <h5><i className="bi bi-list-columns-reverse me-2"></i>
+                <h5><i className="bi bi-list-columns-reverse mr-2 icon"></i>
                     Détails de la facture</h5>
                 <Table bordered hover size="sm" className="mb-4 invoice-items-table">
                     <thead>
@@ -579,11 +579,11 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
                     >
                         {loading ? (
                             <>
-                                <Spinner animation="border" size="sm" className="me-2" /> Enregistrement...
+                                <Spinner animation="border" size="sm" className="mr-2" /> Enregistrement...
                             </>
                         ) : (
                             <>
-                                <i className="bi bi-save me-1"></i> Créer la facture
+                                <i className="bi bi-save mr-1"></i> Créer la facture
                             </>
                         )}
                     </Button>
