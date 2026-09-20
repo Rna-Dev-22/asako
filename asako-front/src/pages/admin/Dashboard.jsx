@@ -8,6 +8,8 @@ import teamService from "services/teamService";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import "../../assets/css/admin/dashboard.scss";
 import { formatNumber } from "utils/formatNumber";
+import SkeletonLoaderBlock from "components/SkeletonLoaderBlock";
+import DashboardStatCardSkeleton from "components/DashboardStatCardSkeleton";
 
 const FORMATION = 1;
 
@@ -196,115 +198,105 @@ const Dashboard = () => {
           <Col md={12}>
             <Row>
               <div className="col-xl-6 col-lg-12 grid-margin stretch-card">
-                <div className="card">
-                  <div className="card-body pb-0">
-                    <div className="d-flex justify-content-between">
-                      <h4 className="card-title-asako mb-0">
-                        {isFormationProject ? "Nombre d'apprenants" : "Nombre de personnes dans l'équipe"}
-                      </h4>
-                    </div>
-                    {load? 
-                      <span className="mb-4">
-                        <Spinner animation="border" size="sm" className="mr-2" />
-                          Chargement...
-                      </span> :
+                {load ? (
+                  <DashboardStatCardSkeleton />
+                ) : (
+                  <div className="card">
+                    <div className="card-body pb-0">
+                      <div className="d-flex justify-content-between">
+                        <h4 className="card-title-asako mb-0">
+                          {isFormationProject ? "Nombre d'apprenants" : "Nombre de personnes dans l'équipe"}
+                        </h4>
+                      </div>
                       <h3 className="font-weight-medium mb-4">
                         {(isFormationProject ? overview.students : overview.members).toLocaleString()}
                       </h3>
-                    }
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
               <div className="col-xl-6 col-lg-12 grid-margin stretch-card">
-                <div className="card">
-                  <div className="card-body pb-0">
-                    <div className="d-flex justify-content-between">
-                      <h4 className="card-title-asako mb-0">
-                        {isFormationProject ? "Nombre de formateurs" : "Nombre de commandes"}
-                      </h4>
-                    </div>
-                    {load? 
-                      <span className="mb-4">
-                        <Spinner animation="border" size="sm" className="mr-2" />
-                          Chargement...
-                      </span> :
+                {load ? (
+                  <DashboardStatCardSkeleton />
+                ) : (
+                  <div className="card">
+                    <div className="card-body pb-0">
+                      <div className="d-flex justify-content-between">
+                        <h4 className="card-title-asako mb-0">
+                          {isFormationProject ? "Nombre de formateurs" : "Nombre de commandes"}
+                        </h4>
+                      </div>
                       <h3 className="font-weight-medium">
                         {(isFormationProject ? overview.trainers : overview.orders).toLocaleString()}
                       </h3>
-                    }
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
               <Col md={12} className="mb-4">
-                  <Row>
-                      <Col md={4} className="grid-margin stretch-card">
-                          <div className="card">
-                              <div className="card-body pb-0">
-                                  <div className="d-flex justify-content-between align-items-center">
-                                      <h4 className="card-title-asako text-muted mb-0 text-uppercase">Total Bénéfices</h4>
-                                      <i className="bi bi-arrow-up-circle-fill fs-4" style={{ color: 'var(--primary-color)' }}></i>
-                                  </div>
-                                  {loadProfit? 
-                                    <span className="mb-4">
-                                      <Spinner animation="border" size="sm" className="mr-2" />
-                                        Chargement...
-                                    </span> :
-                                    <h3 className="font-weight-medium mb-4" style={{ color: 'var(--primary-color)' }}>
-                                        {formatNumber(totalBenefice)} Ar
-                                    </h3>
-                                  }
-                              </div>
+                <Row>
+                  <Col md={4} className="grid-margin stretch-card">
+                    {loadProfit ? (
+                      <DashboardStatCardSkeleton withIcon />
+                    ) : (
+                      <div className="card">
+                        <div className="card-body pb-0">
+                          <div className="d-flex justify-content-between align-items-center">
+                            <h4 className="card-title-asako text-muted mb-0 text-uppercase">Total Bénéfices</h4>
+                            <i className="bi bi-arrow-up-circle-fill fs-4" style={{ color: 'var(--primary-color)' }}></i>
                           </div>
-                      </Col>
-                      <Col md={4} className="grid-margin stretch-card">
-                          <div className="card">
-                              <div className="card-body pb-0">
-                                  <div className="d-flex justify-content-between align-items-center">
-                                      <h4 className="card-title-asako text-muted mb-0 text-uppercase">Total Pertes</h4>
-                                      <i className="bi bi-arrow-down-circle-fill fs-4" style={{ color: 'var(--danger-color)' }}></i>
-                                  </div>
-                                  {loadProfit? 
-                                    <span className="mb-4">
-                                      <Spinner animation="border" size="sm" className="mr-2" />
-                                        Chargement...
-                                    </span> :
-                                    <h3 className="font-weight-medium mb-4" style={{ color: 'var(--danger-color)' }}>
-                                        {formatNumber(Math.abs(totalPerte))} Ar
-                                    </h3>
-                                  }
-                              </div>
+                          <h3 className="font-weight-medium mb-4" style={{ color: 'var(--primary-color)' }}>
+                            {formatNumber(totalBenefice)} Ar
+                          </h3>
+                        </div>
+                      </div>
+                    )}
+                  </Col>
+                  <Col md={4} className="grid-margin stretch-card">
+                    {loadProfit ? (
+                      <DashboardStatCardSkeleton withIcon />
+                    ) : (
+                      <div className="card">
+                        <div className="card-body pb-0">
+                          <div className="d-flex justify-content-between align-items-center">
+                            <h4 className="card-title-asako text-muted mb-0 text-uppercase">Total Pertes</h4>
+                            <i className="bi bi-arrow-down-circle-fill fs-4" style={{ color: 'var(--danger-color)' }}></i>
                           </div>
-                      </Col>
-                      <Col md={4} className="grid-margin stretch-card">
-                          <div className="card">
-                              <div className="card-body pb-0">
-                                  <div className="d-flex justify-content-between align-items-center">
-                                      <h4 className="card-title-asako text-muted mb-0 text-uppercase">
-                                          {netResult >= 0 ? "Bénéfice Net" : "Perte Nette"}
-                                      </h4>
-                                      <i
-                                          className={`bi fs-4 ${netResult >= 0 ? 'bi-graph-up-arrow' : 'bi-graph-down-arrow'}`}
-                                          style={{ color: netResult >= 0 ? 'var(--primary-color)' : 'var(--danger-color)' }}
-                                      ></i>
-                                  </div>
-                                  {loadProfit? 
-                                    <span className="mb-4">
-                                      <Spinner animation="border" size="sm" className="mr-2" />
-                                        Chargement...
-                                    </span> :
-                                    <h3
-                                        className="font-weight-medium mb-4"
-                                        style={{ color: netResult >= 0 ? 'var(--primary-color)' : 'var(--danger-color)' }}
-                                    >
-                                        {netResult < 0 ? '-' : ''}
-                                        {formatNumber(Math.abs(netResult))} Ar
-                                    </h3>
-                                  }
-                              </div>
+                          <h3 className="font-weight-medium mb-4" style={{ color: 'var(--danger-color)' }}>
+                            {formatNumber(Math.abs(totalPerte))} Ar
+                          </h3>
+                        </div>
+                      </div>
+                    )}
+                  </Col>
+                  <Col md={4} className="grid-margin stretch-card">
+                    {loadProfit ? (
+                        <DashboardStatCardSkeleton withIcon />
+                    ) : (
+                      <div className="card">
+                        <div className="card-body pb-0">
+                          <div className="d-flex justify-content-between align-items-center">
+                            <h4 className="card-title-asako text-muted mb-0 text-uppercase">
+                              {netResult >= 0 ? "Bénéfice Net" : "Perte Nette"}
+                            </h4>
+                            <i
+                              className={`bi fs-4 ${netResult >= 0 ? 'bi-graph-up-arrow' : 'bi-graph-down-arrow'}`}
+                              style={{ color: netResult >= 0 ? 'var(--primary-color)' : 'var(--danger-color)' }}
+                            ></i>
                           </div>
-                      </Col>
-                  </Row>
-              </Col>
+                          <h3
+                            className="font-weight-medium mb-4"
+                            style={{ color: netResult >= 0 ? 'var(--primary-color)' : 'var(--danger-color)' }}
+                          >
+                            {netResult < 0 ? '-' : ''}
+                            {formatNumber(Math.abs(netResult))} Ar
+                          </h3>
+                        </div>
+                      </div>
+                    )}
+                  </Col>
+              </Row>
+            </Col>
               <Col md={12} className="grid-margin chart-section">
                 <Card>
                   <Card.Body>
