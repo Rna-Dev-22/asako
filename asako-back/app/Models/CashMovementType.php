@@ -15,9 +15,13 @@ class CashMovementType extends Model
      */
     public const CASH_MOVEMENT_TYPE_DEFINITION = 10;
 
+    public const MOVEMENT_ENTREE = 15;
+    public const MOVEMENT_SORTIE = 5;
+    public const MOVEMENT_SORTIE_VENTE = 7;
+
     public $timestamps = false;
 
     public $fillable = [
-        'name', 'movement', 'project_id'
+        'name', 'movement', 'project_id', 'delete_at'
     ];
 }

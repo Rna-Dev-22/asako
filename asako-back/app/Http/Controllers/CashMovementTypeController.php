@@ -69,4 +69,13 @@ class CashMovementTypeController extends ConnectedController
             return responseWithErrorAndDefaultMessage($e);
         }
     }
+
+    public function deleteCashMovementType(int $projectId, int $cashMovementTypeId) : JsonResponse {
+        try {
+            $this->cashMovementTypeService->deleteCashMovementType($cashMovementTypeId);
+            return response()->json(['message' => 'Type de mouvement supprimé avec succès']);
+        } catch (\Exception $e) {
+            return responseWithErrorAndDefaultMessage($e);
+        }
+    }
 }   

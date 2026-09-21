@@ -51,7 +51,8 @@ class AppServiceProvider extends ServiceProvider
                 $app->make(PasswordResetService::class),
                 $app->make(RoleRepository::class),
                 $app->make(ContactService::class),
-                $app->make(ProjectUserProfilRepository::class) 
+                $app->make(ProjectUserProfilRepository::class),
+                $app->make(CashMovementTypeRepository::class) 
 
             );
         });

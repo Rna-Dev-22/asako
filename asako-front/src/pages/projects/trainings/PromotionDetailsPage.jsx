@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { useParams, useHistory } from "react-router-dom";
 import { Card, Table, Spinner } from "react-bootstrap";
+import Select from 'react-select';
 import promotionService from "services/promotionService";
 import BulkAttachStudentsModal from "./modals/BulkAttachStudentsModal";
 import TrainingPaymentModal from "./modals/TrainingPaymentModal";
@@ -12,6 +13,13 @@ import PaymentHistoryModal from "./modals/PayementHistoryModal";
 import DeleteStudentFromPromotionModal from "./modals/DeleteStudentFromPromotionModal";
 import '../../../assets/css/projects/trainings/training-list-page.scss';
 import '../../../assets/css/projects/students/students-list-page.scss';
+
+const PAYMENT_STATUS_OPTIONS = [
+  { value: '', label: 'Tous' },
+  { value: 'paid', label: 'Payé' },
+  { value: 'partial', label: 'Partiel' },
+  { value: 'unpaid', label: 'Non payé' },
+];
 
 const getPaymentStatus = (student) => {
   const price = student.training_price || 0;
@@ -140,7 +148,18 @@ const PromotionDetailsPage = () => {
 
   return (
     <div className="row">
-      <h3 className="mb-4">{promotion.nom}</h3>
+      <div className="promotion-header mb-4">
+        <div
+            className="promotion-header__breadcrumb"
+            role="button"
+            onClick={() => history.push(`/projects/${projectId}/trainings/${trainingId}`)}
+        >
+            <i className="bi bi-collection-fill"></i>
+            <span>{promotion.training?.nom || "Formation"}</span>
+            <i className="bi bi-chevron-right"></i>
+        </div>
+        <h3 className="promotion-header__title">{promotion.nom}</h3>
+    </div>
       <Card className="mb-4 training-list-card">
         <Card.Header>
           <div className="training-header-title">
@@ -151,7 +170,7 @@ const PromotionDetailsPage = () => {
               type="submit"
               className="asako-btn-primary-reverse"
               onClick={() => history.push(`/projects/${projectId}/trainings/${trainingId }`)}
-              title="Retour aux formations"
+              title="Retour vers la lsite des promotions"
             >
               <i className="bi bi-arrow-left"></i>
             </button>
@@ -237,22 +256,18 @@ const PromotionDetailsPage = () => {
                     Effacer les filtres
                   </button>
                 </div>
-                <div className=" mt-2 col-md-3">
-                  <label htmlFor="paymentStatus" className="form-label ">Statut de paiement: &nbsp;</label>
-                  <select
-                    id="paymentStatus"
-                    className="form-select " 
-                    value={paymentStatusFilter}
-                    onChange={(e) => {
-                        setPaymentStatusFilter(e.currentTarget.value);
-                    }}
-                  >
-                    <option value="">Tous</option>
-                    <option value="paid">Payé</option>
-                    <option value="partial">Partiel</option>
-                    <option value="unpaid">Non payé</option>
-                  </select>
-                </div>                       
+                <div className="mt-2 col-md-3">
+                  <label htmlFor="paymentStatus" className="form-label">Statut de paiement</label>
+                  <Select
+                    inputId="paymentStatus"
+                    classNamePrefix="select"
+                    isClearable={false}
+                    isSearchable={false}
+                    options={PAYMENT_STATUS_OPTIONS}
+                    value={PAYMENT_STATUS_OPTIONS.find(o => o.value === paymentStatusFilter)}
+                    onChange={(option) => setPaymentStatusFilter(option?.value || '')}
+                  />
+                  </div>                       
               </div>
             </form>
             <Table bordered striped className="training-list__table table-responsive">

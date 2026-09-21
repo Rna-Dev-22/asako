@@ -4,6 +4,7 @@ import NewCashMovementTypeModal from "./NewCashMovementTypeModal.jsx";
 import { useParams } from "react-router-dom";
 import cashMovementTypeService from "services/cashMovementTypeService";
 import ModifyCashMovementTypeModal from "./ModifyCashMovementTypeModal.jsx";
+import RemoveCashMovementTypeModal from "./RemoveCashMovementTypeModal.jsx";
 import { cashMovementTypeDict } from "utils/dict";
 import AsakoPagination from "components/AsakoPagination.jsx";
 
@@ -52,6 +53,7 @@ const CashMovementTypeCRUD = () => {
                         <td className="movement">{cashMovementTypeDict(cashMovementType.movement)}</td>
                         <td className="action">
                             <ModifyCashMovementTypeModal loadData={loadData} cashMovementType={cashMovementType}/>
+                            <RemoveCashMovementTypeModal loadData={loadData} cashMovementType={cashMovementType}/>
                         </td>
                     </tr>
                     )}
