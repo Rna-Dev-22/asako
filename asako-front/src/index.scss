@@ -24,6 +24,12 @@
   --primary-color-shadow: rgba(71, 9, 194, 0.3);
   --skeleton-base-color: #e0e0e0;
   --skeleton-highlight-color: #f0f0f0;
+  --bg-color-divider: rgba(255, 255, 255, 0.3);
+  --shadow-focus: rgba(71, 9, 194, 0.25);
+  --shadow-color-sm: rgba(0, 0, 0, 0.06);
+  --shadow-color-badge: rgba(0, 0, 0, 0.3);
+  --shadow-color-lg: rgba(0, 0, 0, 0.2);
+  --overlay-color: rgba(0, 0, 0, 0.5);
 }
 
 $primary: var(--primary-color);
