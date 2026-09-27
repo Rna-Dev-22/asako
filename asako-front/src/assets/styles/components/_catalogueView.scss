@@ -10,7 +10,7 @@
 .catalogue-topbar {
     flex-shrink: 0;
     background: var(--primary-color);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+    box-shadow: 0 2px 10px var(--shadow-color-sm);
     padding: 14px 24px;
     display: flex;
     align-items: center;
@@ -52,7 +52,7 @@
     &__divider {
         width: 1px;
         height: 24px;
-        background: rgba(255, 255, 255, 0.3); 
+        background: var(--bg-color-divider); 
         margin: 0 4px;
     }
 }
@@ -82,7 +82,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 0 4px rgba(0, 0, 0, .3);
+        box-shadow: 0 0 4px var(--shadow-color-badge);
     }
 }
 
@@ -161,7 +161,7 @@
         }
 
         &:focus {
-            box-shadow: 0 0 0 0.2rem rgba(71, 9, 194, 0.25);
+            box-shadow: 0 0 0 0.2rem var(--shadow-focus);
             border-color: var(--primary-color);
         }
     }
@@ -240,7 +240,7 @@
     flex-direction: column;
     max-width: 100%;
     background-color: var(--bg-task-card);
-    box-shadow: 0 0 20px rgba(0, 0, 0, .2);
+    box-shadow: 0 0 20px var(--shadow-color-lg);
     transition: transform 0.3s ease-in-out;
     visibility: hidden;
 
@@ -264,7 +264,7 @@
     left: 0;
     width: 100vw;
     height: 100vh;
-    background-color: rgba(0, 0, 0, .5);
+    background-color: var(--overlay-color);
     z-index: 1040;
 
     &.show {
