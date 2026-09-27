@@ -118,8 +118,11 @@ const TaskColumn = ({checkCard, updateCard, addNewCard, updateColumnTitle, remov
                             </button>
                         </div>
                     </Form>
-                    :    
-                    <h5 className="task-column-title" onClick={() => setShowInputName(true)}>{column.title}</h5>
+                    : 
+                    <>   
+                        <h5 className="task-column-title" onClick={() => setShowInputName(true)}>{column.title}</h5>
+                        <span className="task-column-count">{column.cards.length}</span>
+                    </>
                     }
                     <div className="column-setup" onClick={() => setShowOption("column-option")}>
                         <i className="bi bi-three-dots"></i>
