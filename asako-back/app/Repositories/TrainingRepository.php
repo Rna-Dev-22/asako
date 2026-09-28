@@ -47,7 +47,7 @@ class TrainingRepository
     
     public function getTrainingTypes(): Collection
     {
-        return TrainingType::all();
+        return TrainingType::orderBy('nom_type')->get();
     }
 
     public function createTrainingType(array $data): TrainingType
