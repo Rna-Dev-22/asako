@@ -170,7 +170,7 @@ const PromotionDetailsPage = () => {
               type="submit"
               className="asako-btn-primary-reverse"
               onClick={() => history.push(`/projects/${projectId}/trainings/${trainingId }`)}
-              title="Retour vers la lsite des promotions"
+              title="Retour vers la liste des promotions"
             >
               <i className="bi bi-arrow-left"></i>
             </button>
