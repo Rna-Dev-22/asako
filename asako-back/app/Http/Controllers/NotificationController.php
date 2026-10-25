@@ -39,4 +39,22 @@ class NotificationController extends ConnectedController
             return $this->responseWithErrorAndDefaultMessage($e);
         }
     }
+
+    public function destroy($id) {
+        try {
+            $this->notificationService->deleteNotification((int) $id, auth()->id());
+            return response()->json(['success' => true]);
+        } catch (Exception $e) {
+            return $this->responseWithErrorAndDefaultMessage($e);
+        }
+    }
+
+    public function destroyAll() {
+        try {
+            $this->notificationService->deleteAllNotifications(auth()->id());
+            return response()->json(['success' => true]);
+        } catch (Exception $e) {
+            return $this->responseWithErrorAndDefaultMessage($e);
+        }
+    }
 }

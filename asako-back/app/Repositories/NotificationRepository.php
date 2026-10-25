@@ -51,4 +51,16 @@ class NotificationRepository
             ->update(['is_read' => true]);
     }
 
+    public function delete(int $notificationId, int $userId): void
+    {
+        $this->model->where('id', $notificationId)
+            ->where('user_id', $userId)
+            ->delete();
+    }
+
+    public function deleteAll(int $userId): void
+    {
+        $this->model->where('user_id', $userId)->delete();
+    }
+
 }

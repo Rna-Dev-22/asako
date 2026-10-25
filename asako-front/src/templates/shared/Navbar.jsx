@@ -20,32 +20,34 @@ const Navbar = ({ changeSize, fullWidth }) => {
     2: 'bi bi-bag-fill',        // projetType_BOUTIQUE
   };
 
-  const loadProjects = () => {
-  projectService.getClientConnectedProject()
-    .then(async result => {
-      // On récupère l'ID du projetType pour chaque projet
-      const projectsWithType = await Promise.all(
-        result.projects.map(async (p) => {
-          const typeId = await projectService.getProjectType(p.id);
-          return { ...p, project_type_id: typeId };
-        })
-      );
-      setProjects(projectsWithType);
-
-      // Obtenir l'ID du projet depuis l'URL
-      const match = window.location.pathname.match(/\/projects\/(\d+)/);
-      const projectIdFromUrl = match ? parseInt(match[1], 10) : null;
-
-      if (projectIdFromUrl) {
-        const selected = projectsWithType.find(p => p.id === projectIdFromUrl);
-        if (selected) {
-          setCurrentProject(selected);
+  const loadProjects = (attempt = 1) => {
+    projectService.getClientConnectedProject()
+      .then(async result => {
+        if (!result?.projects) {
+          throw new Error("Réponse projet invalide ou vide");
         }
-      }
-      //On ne sélectionne plus automatiquement le 1er projet
-    })
-    .catch(error => console.error(error))
-    .finally(() => setLoading(false));
+        const projectsWithType = await Promise.all(
+          result.projects.map(async (p) => {
+            const typeId = await projectService.getProjectType(p.id);
+            return { ...p, project_type_id: typeId };
+          })
+        );
+        setProjects(projectsWithType);
+
+        const match = window.location.pathname.match(/\/projects\/(\d+)/);
+        const projectIdFromUrl = match ? parseInt(match[1], 10) : null;
+        if (projectIdFromUrl) {
+          const selected = projectsWithType.find(p => p.id === projectIdFromUrl);
+          if (selected) setCurrentProject(selected);
+        }
+      })
+      .catch(error => {
+        console.error(error);
+        if (attempt < 3) {
+          setTimeout(() => loadProjects(attempt + 1), 1000 * attempt);
+        }
+      })
+      .finally(() => setLoading(false));
   };
 
 
@@ -144,7 +146,7 @@ const Navbar = ({ changeSize, fullWidth }) => {
           <ul className="navbar-nav navbar-nav-right">
             <li className="nav-item">
               <NotificationBell />
-          </li>
+            </li>
             <li className="nav-item nav-profile border-0">
               <Dropdown>
                 <Dropdown.Toggle className="nav-link count-indicator bg-transparent">
