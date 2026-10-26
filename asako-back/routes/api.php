@@ -361,6 +361,8 @@ Route::post('v1/offers/{offerId}', [OfferController::class, 'orderAnOffer']);
 Route::get('/v1/notifications', [NotificationController::class, 'getUserNotification']);
 Route::put('/v1/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
 Route::put('/v1/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
+Route::delete('/v1/notifications/all', [NotificationController::class, 'destroyAll']);
+Route::delete('/v1/notifications/{id}', [NotificationController::class, 'destroy']);
 
 Route::group([
     'prefix' => 'v1/projects/{projectId}/orders'

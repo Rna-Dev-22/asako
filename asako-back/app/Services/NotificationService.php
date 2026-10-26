@@ -128,4 +128,13 @@ class NotificationService
         $this->notificationRepository->markAllAsRead($userId);
     }
 
+    public function deleteNotification(int $notificationId, int $userId): void
+    {
+        $this->notificationRepository->delete($notificationId, $userId);
+    }
+
+    public function deleteAllNotifications(int $userId): void
+    {
+        $this->notificationRepository->deleteAll($userId);
+    }
 }

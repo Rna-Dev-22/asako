@@ -19,6 +19,16 @@ const notificationService = {
         const response = await getAxiosInstance().put(`v1/notifications/read-all`);
         return response.data;
     },
+
+    deleteNotification: async (notificationId) => {
+        const response = await getAxiosInstance().delete(`v1/notifications/${notificationId}`);
+        return response.data;
+    },
+
+    deleteAllNotifications: async () => {
+        const response = await getAxiosInstance().delete(`v1/notifications/all`);
+        return response.data;
+    },
 }
 
 export default notificationService;
