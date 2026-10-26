@@ -9,14 +9,24 @@
 
 .catalogue-topbar {
     flex-shrink: 0;
-    background: var(--bg-task-card);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+    background: var(--primary-color);
+    box-shadow: 0 2px 10px var(--shadow-color-sm);
     padding: 14px 24px;
     display: flex;
     align-items: center;
     gap: 16px;
     border-radius: 0 0 14px 14px;
     z-index: 20;
+
+    .products-search-wrapper {
+        .form-control {
+            background: var(--font-color-light);
+        }
+        .search-icon,
+        .clear-icon {
+            color: var(--font-color-gray);
+        }
+    }
 
     @media (max-width: 768px) {
         flex-wrap: wrap;
@@ -42,7 +52,7 @@
     &__divider {
         width: 1px;
         height: 24px;
-        background: var(--border-color);
+        background: var(--bg-color-divider); 
         margin: 0 4px;
     }
 }
@@ -72,7 +82,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 0 4px rgba(0, 0, 0, .3);
+        box-shadow: 0 0 4px var(--shadow-color-badge);
     }
 }
 
@@ -89,6 +99,7 @@
 .catalogue-sidebar-col {
     flex: 0 0 280px;
     height: 100%;
+    min-height: 0;
 }
 
 .catalogue-content-col {
@@ -104,9 +115,9 @@
     border: 1px solid var(--border-color);
     border-radius: 14px;
     padding: 1rem;
-    overflow-y: auto;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
 
     h5 {
         font-weight: 700;
@@ -128,6 +139,7 @@
     overflow-y: auto;
     margin-top: 12px;
     padding-right: 4px;
+    min-height: 0; 
 
     .form-check {
         padding: 6px 4px;
@@ -137,6 +149,20 @@
 
         &:hover {
             background: var(--bg-task-button-hover);
+        }
+    }
+
+    .form-check-input {
+        accent-color: var(--primary-color);
+
+        &:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        &:focus {
+            box-shadow: 0 0 0 0.2rem var(--shadow-focus);
+            border-color: var(--primary-color);
         }
     }
 }
@@ -214,7 +240,7 @@
     flex-direction: column;
     max-width: 100%;
     background-color: var(--bg-task-card);
-    box-shadow: 0 0 20px rgba(0, 0, 0, .2);
+    box-shadow: 0 0 20px var(--shadow-color-lg);
     transition: transform 0.3s ease-in-out;
     visibility: hidden;
 
@@ -238,7 +264,7 @@
     left: 0;
     width: 100vw;
     height: 100vh;
-    background-color: rgba(0, 0, 0, .5);
+    background-color: var(--overlay-color);
     z-index: 1040;
 
     &.show {

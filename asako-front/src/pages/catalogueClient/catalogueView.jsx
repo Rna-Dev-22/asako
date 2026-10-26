@@ -326,7 +326,7 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
 
 
     const renderProductTypeFilters = () => (
-        <div className={`product-type-sidebar p-3 mb-3 bg-light rounded shadow-sm`}>
+        <div className="product-type-sidebar">
             <h5 className="mb-3">Types de produits</h5>
             <div className="products-search-box w-100">
                 <div className="products-search-wrapper w-100">
@@ -421,7 +421,7 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
                     </Button>
 
                     <Button
-                        className="asako-btn asako-btn-primary d-flex align-items-center btn-filtre-avance"
+                        className="asako-btn asako-btn-primary-reverse d-flex align-items-center btn-filtre-avance"
                         onClick={() => setShowAdvanced(true)}
                     >
                         <FontAwesomeIcon icon={faFilter} className="mr-2"/>
@@ -453,7 +453,7 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
                     )}
 
                     <Button
-                        className="asako-btn asako-btn-primary d-flex align-items-center position-relative btn-panier"
+                        className="asako-btn asako-btn-primary-reverse d-flex align-items-center position-relative btn-panier"
                         onClick={handelPanier}
                     >
                         <i className="bi bi-cart3 me-2" />

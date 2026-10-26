@@ -24,6 +24,22 @@
   --primary-color-shadow: rgba(71, 9, 194, 0.3);
   --skeleton-base-color: #e0e0e0;
   --skeleton-highlight-color: #f0f0f0;
+  --bg-color-divider: rgba(255, 255, 255, 0.3);
+  --shadow-focus: rgba(71, 9, 194, 0.25);
+  --shadow-color-sm: rgba(0, 0, 0, 0.06);
+  --shadow-color-badge: rgba(0, 0, 0, 0.3);
+  --shadow-color-lg: rgba(0, 0, 0, 0.2);
+  --overlay-color: rgba(0, 0, 0, 0.5);
+  --primary-color-bg-faint: rgba(71, 9, 194, 0.035);
+  --primary-color-bg-soft: rgba(71, 9, 194, 0.1);
+  --primary-color-border-soft: rgba(71, 9, 194, 0.15);
+  --primary-color-shadow-soft: rgba(71, 9, 194, 0.14);
+  --primary-color-ring-strong: rgba(71, 9, 194, 0.35);
+  --shadow-color-xs: rgba(0, 0, 0, 0.05);
+  --shadow-color-md: rgba(0, 0, 0, 0.15);
+  --white-overlay-soft: rgba(255, 255, 255, 0.15);
+  --white-overlay-medium: rgba(255, 255, 255, 0.3);
+  --white-overlay-strong: rgba(255, 255, 255, 0.55);
 }
 
 $primary: var(--primary-color);
