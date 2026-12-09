@@ -160,7 +160,6 @@ const MembersListPage = () => {
               Listes des{" "}
               <span>{isTrainersRoute ? "formateurs" : "responsables"}</span>
             </h1>
-
             <div className="search-wrapper">
               <i className="bi bi-search search-icon"></i>
               <input
@@ -231,6 +230,7 @@ const MembersListPage = () => {
         </div>
       </div>
 
+      <i>Nombre du personnel(s): {filteredMembers.length}</i>
       <Row>
         {onLoad ? (
           Array(8)
