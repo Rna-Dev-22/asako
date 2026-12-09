@@ -1,3 +1,4 @@
+import "../../assets/styles/components/team/_NewMemberModal.scss";   
 import FormText from "components/FormText.jsx";
 import FormMultiSelect from "components/FormMultiSelect.jsx";
 import React, { useEffect, useState } from "react";
@@ -28,6 +29,9 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
     const [show, setShow] = useState(false);
     const [loadSubmit, setLoadSubmit] = useState(false);
     const ROLE_PERSONNEL_ADMIN = "3";
+    
+    //margin 0 for check label
+    const styles = { margin: 0};
 
     // Type de rémunération du projet (1=fixed, 2=variable)
     const [remType, setRemType] = useState(null);
@@ -361,11 +365,12 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                         </Row>
 
                         {/* Ligne 5 : Envoi email */}
-                        <Form.Group controlId="sendEmail" className="mt-3">
+                        <Form.Group controlId="sendEmail" className="mt-3" style={styles} >
                             <Form.Check
+                            style={styles}
                                 type="switch"
                                 id="sendEmail"
-                                label="Informer l’utilisateur par email qu’il a été inscrit dans le projet"
+                                label="Informer l’utilisateur par email qu’il a été inscrits dans le projet"
                                 checked={formData.sendEmail || false}
                                 onChange={(e) => setFormData({ ...formData, sendEmail: e.target.checked })}
                             />
