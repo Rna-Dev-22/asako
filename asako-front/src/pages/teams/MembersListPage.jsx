@@ -22,6 +22,9 @@ const MembersListPage = () => {
   const [canSeeAllSalaries, setCanSeeAllSalaries] = useState(false);
   const [remType, setRemType] = useState(null);
 
+  const PROJECT_TYPES = { FORMATION: 1, BOUTIQUE: 2 };
+  const { projectType } = useProfil();
+
   useEffect(() => {
     const check = async () => {
       const result = await isAdminOrManagerOrCaissier(projectId);
@@ -119,12 +122,16 @@ const MembersListPage = () => {
     Promise.all([teamService.getAllRole(), profilService.getAllProfil()])
       .then(([roles, profils]) => {
         setOptionData({
-          roles: utilService.configureRoleOption(roles),
+          roles: utilService.configureRoleOption(roles).filter((role)=> {
+            if(projectType === PROJECT_TYPES.BOUTIQUE)
+              return role.label !== 'Formateur';
+            return role;
+          }),
           profils: utilService.configureRoleOption(profils),
         });
       })
       .catch((error) => console.error(error));
-  }, [projectId]);
+  }, [projectId, projectType]);
 
   const filteredMembers = members
     .filter((member) => {
@@ -149,6 +156,8 @@ const MembersListPage = () => {
       const memberProfilId = member.profil?.id ?? member.profil_id;
       return memberProfilId === parseInt(profilFilter);
     });
+
+
 
 
   return (
