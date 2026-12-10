@@ -15,6 +15,15 @@ RUN apt-get update && apt-get install -y \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
+# Créer les certificats SSL pour le développement local
+RUN mkdir -p /etc/apache2/certs \
+    && openssl req -x509 -nodes -days 365 \
+    -newkey rsa:2048 \
+    -keyout /etc/apache2/certs/local.key \
+    -out /etc/apache2/certs/local.crt \
+    -subj "/CN=asako-local.mg" \
+    -addext "subjectAltName=DNS:asako-local.mg"
+
 # Installer Composer (depuis l'image officielle)
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
