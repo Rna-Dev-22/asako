@@ -330,7 +330,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                             <Form.Check
                                 type="switch"
                                 id="sendEmail"
-                                label="Informer l’utilisateur par email qu’il a été inscrits dans le projet"
+                                label="Informer l’utilisateur par email qu’il a été inscrit dans le projet"
                                 checked={formData.sendEmail || false}
                                 onChange={(e) =>
                                     setFormData({ ...formData, sendEmail: e.target.checked })
