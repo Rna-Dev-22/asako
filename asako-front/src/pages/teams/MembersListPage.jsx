@@ -230,7 +230,7 @@ const MembersListPage = () => {
           </div>
         </div>
       </div>
-
+      <i>Nombre du personnel(s): {filteredMembers.length}</i>
       <Row>
         {onLoad ? (
           Array(8)
