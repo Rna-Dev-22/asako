@@ -182,178 +182,169 @@ const PromotionDetailsPage = () => {
                             Enregistrer Paiement
                         </button>
 
-                        <button onClick={() => setShowBulk(true)} className="asako-btn-primary asako-btn" type="submit">
-                            Ajouter des apprenants
-                        </button>
-                    </div>
-                </Card.Header>
-                <Card.Body className="pb-0">
-                    <form onSubmit={(e) => e.preventDefault()} className="mb-3">
-                        <div className="row g-3 align-items-end">
-                            <div className="col-md-3">
-                                <label htmlFor="searchName" className="form-label">
-                                    Nom & Prénom
-                                </label>
-                                <input
-                                    id="searchName"
-                                    type="text"
-                                    className="form-control"
-                                    placeholder="Rechercher nom ou prénom"
-                                    value={filters.nom_prenom || ""}
-                                    onChange={(e) => {
-                                        const value = e.target.value;
-                                        setFilters((prev) => ({ ...prev, nom_prenom: value }));
-                                    }}
-                                />
-                            </div>
-                            <div className="col-md-3">
-                                <label htmlFor="searchEmail" className="form-label">
-                                    E-mail
-                                </label>
-                                <input
-                                    type="text"
-                                    className="form-control"
-                                    placeholder="E-mail"
-                                    value={filters.email || ""}
-                                    onChange={(e) => {
-                                        const value = e.target.value;
-                                        setFilters((prev) => ({ ...prev, email: value }));
-                                    }}
-                                />
-                            </div>
-                            <div className="col-md-3">
-                                <label htmlFor="searchFacebook" className="form-label">
-                                    Facebook
-                                </label>
-                                <input
-                                    type="text"
-                                    className="form-control"
-                                    placeholder="Facebook"
-                                    value={filters.facebook || ""}
-                                    onChange={(e) => {
-                                        const value = e.target.value;
-                                        setFilters((prev) => ({ ...prev, facebook: value }));
-                                    }}
-                                />
-                            </div>
-                            <div className="col-md-3">
-                                <button
-                                    type="button"
-                                    className="btn btn-secondary "
-                                    onClick={() => {
-                                        setFilters({
-                                            nom_prenom: "",
-                                            email: "",
-                                            facebook: "",
-                                        });
-                                        setPaymentStatusFilter("");
-                                    }}
-                                    disabled={!filters.nom_prenom && !filters.email && !filters.facebook}
-                                >
-                                    Effacer les filtres
-                                </button>
-                            </div>
-                            <div className="mt-2 col-md-3">
-                                <label htmlFor="paymentStatus" className="form-label">
-                                    Statut de paiement
-                                </label>
-                                <Select
-                                    inputId="paymentStatus"
-                                    classNamePrefix="select"
-                                    isClearable={false}
-                                    isSearchable={false}
-                                    options={PAYMENT_STATUS_OPTIONS}
-                                    value={PAYMENT_STATUS_OPTIONS.find((o) => o.value === paymentStatusFilter)}
-                                    onChange={(option) => setPaymentStatusFilter(option?.value || "")}
-                                />
-                            </div>
-                        </div>
-                    </form>
-                    <Table bordered striped className="training-list__table table-responsive">
-                        <thead>
-                            <tr>
-                                <th className="col-md-2">Nom & Prénom</th>
-                                <th className="col-md-3">E-mail</th>
-                                <th className="col-md-2">Facebook (nom + lien)</th>
-                                <th className="col-md-1">Montant payé (Ar)</th>
-                                <th className="col-md-1">Paiement</th>
-                                <th className="col-md-1">Dernier paiement</th>
-                                <th className="col-md-1">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {pageData.length === 0 ? (
-                                <tr>
-                                    <td colSpan={TABLE_COLS_APPRENANT} className="text-center text-muted">
-                                        Aucun apprenant lié.
-                                    </td>
-                                </tr>
-                            ) : (
-                                pageData.map((s) => {
-                                    const paymentStatus = getPaymentStatus(s);
-                                    return (
-                                        <tr key={s.id}>
-                                            <td className="td-break-word">
-                                                {s.last_name} {s.first_name}
-                                            </td>
-                                            <td>{s.email || <span className="text-muted">Non renseigné</span>}</td>
-                                            <td className="td-break-word">{renderFacebookCell(s)}</td>
-                                            <td>
-                                                <strong>{formatCurrency(s.total_paid_amount)}</strong>
-                                            </td>
-                                            <td className={`font-weight-bold ${paymentStatus.color}`}>
-                                                {paymentStatus.icon && (
-                                                    <i className={`bi ${paymentStatus.icon} me-2`}></i>
-                                                )}
-                                                {paymentStatus.label}
-                                            </td>
-                                            <td>
-                                                {s.last_payment_date ? (
-                                                    formatDate(s.last_payment_date)
-                                                ) : (
-                                                    <span className="text-muted">Aucun paiement</span>
-                                                )}
-                                            </td>
-                                            <td>
-                                                <div className="d-flex align-items-center justify-content-center gap-2">
-                                                    <PaymentHistoryModal
-                                                        studentId={s.id}
-                                                        trainingId={trainingId}
-                                                        promotionId={promotionId}
-                                                        projectId={projectId}
-                                                    />
-                                                    <DeleteStudentFromPromotionModal
-                                                        studentId={s.id}
-                                                        studentFullname={s.last_name + " " + s.first_name}
-                                                        trainingId={trainingId}
-                                                        promotionId={promotionId}
-                                                        promotion={promotion}
-                                                        projectId={projectId}
-                                                        onDone={() => removeStudentFromState(s.id)}
-                                                    />
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    );
-                                })
-                            )}
-                        </tbody>
-                    </Table>
-                    <div className="d-flex justify-content-end">
-                        <AsakoPagination
-                            page={currentPage}
-                            setPage={handleSetPage}
-                            pagination={{
-                                total,
-                                perPage: PAGE_SIZE_LIST,
-                                current_page: currentPage,
-                                last_page: lastPage,
-                                totalPages: lastPage,
-                            }}
-                        />
-                    </div>
-                </Card.Body>
-            </Card>
+            <button
+              onClick={() => setShowBulk(true)}
+              className="asako-btn-primary asako-btn"
+              type="submit"
+            >
+              Ajouter des apprenants
+            </button>
+          </div>
+        </Card.Header>
+        <Card.Body className="pb-0">
+          <form onSubmit={e => e.preventDefault()} className="mb-3">
+            <div className="row g-3 align-items-end">
+                <div className="col-md-3">
+                  <label htmlFor="searchName" className="form-label">Nom & Prénom</label>
+                  <input
+                    id="searchName"
+                    type="text"
+                    className="form-control"
+                    placeholder="Rechercher nom ou prénom"
+                    value={filters.nom_prenom || ""}
+                    onChange={e => {
+                      const value = e.target.value;
+                      setFilters(prev => ({ ...prev, nom_prenom: value }));
+                    }}
+                  />
+                </div>
+                <div className="col-md-3">
+                  <label htmlFor="searchEmail" className="form-label">E-mail</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="E-mail"
+                    value={filters.email || ""}
+                    onChange={e => {
+                      const value = e.target.value;
+                      setFilters(prev => ({ ...prev, email: value }));
+                    }}
+                  />
+                </div>
+                <div className="col-md-3">
+                  <label htmlFor="searchFacebook" className="form-label">Facebook</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Facebook"
+                    value={filters.facebook || ""}
+                    onChange={e => {
+                      const value = e.target.value;
+                      setFilters(prev => ({ ...prev, facebook: value }));
+                    }}
+                  />
+                </div>                         
+                <div className="col-md-3">
+                  <button
+                    type="button"
+                    className="btn btn-secondary "
+                    onClick={() => {
+                      setFilters({
+                        nom_prenom: "",
+                        email: "",
+                        facebook: ""
+                      });
+                      setPaymentStatusFilter("");
+                    }}
+                    disabled={
+                      !filters.nom_prenom &&
+                      !filters.email &&
+                      !filters.facebook
+                    }
+                  >
+                    Effacer les filtres
+                  </button>
+                </div>
+                <div className="mt-2 col-md-3">
+                  <label htmlFor="paymentStatus" className="form-label">Statut de paiement</label>
+                  <Select
+                    inputId="paymentStatus"
+                    classNamePrefix="select"
+                    isClearable={false}
+                    isSearchable={false}
+                    options={PAYMENT_STATUS_OPTIONS}
+                    value={PAYMENT_STATUS_OPTIONS.find(o => o.value === paymentStatusFilter)}
+                    onChange={(option) => setPaymentStatusFilter(option?.value || '')}
+                  />
+                  </div>                       
+              </div>
+            </form>
+            <Table bordered striped className="training-list__table table-responsive">
+              <thead>
+                <tr>
+                  <th className="col-md-2">Nom & Prénom</th>
+                  <th className="col-md-1">Année de naissance</th>
+                  <th className="col-md-1">Téléphone</th>
+                  <th className="col-md-3">E-mail</th>
+                  <th className="col-md-2">Facebook (nom + lien)</th>
+                  <th className="col-md-1">Montant payé (Ar)</th>
+                  <th className="col-md-1">Paiement</th>
+                  <th className="col-md-1">Dernier paiement</th>
+                  <th className="col-md-1">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pageData.length === 0 ? (
+                  <tr>
+                    <td colSpan={TABLE_COLS_APPRENANT} className="text-center text-muted">
+                      Aucun apprenant lié.
+                    </td>
+                  </tr>
+                ) : (
+                  pageData.map(s => {
+                    const paymentStatus = getPaymentStatus(s);
+                    return(
+                      <tr key={s.id}>
+                        <td className='td-break-word'>{s.last_name} {s.first_name}</td>
+                        <td>{new Date(s.birth_date).getFullYear()}</td>
+                        <td>{s.phone}</td>
+                        <td>{s.email || <span className="text-muted">Non renseigné</span>}</td>
+                        <td className='td-break-word'>{renderFacebookCell(s)}</td>                       
+                        <td><strong>{formatCurrency(s.total_paid_amount)}</strong></td>
+                        <td className={`font-weight-bold ${paymentStatus.color}`}>
+                          {paymentStatus.icon && <i className={`bi ${paymentStatus.icon} me-2`}></i>}
+                          {paymentStatus.label}
+                        </td>
+                        <td>
+                          {s.last_payment_date 
+                            ? formatDate(s.last_payment_date) 
+                            : <span className="text-muted">Aucun paiement</span>
+                          }
+                        </td>
+                        <td>
+                          <div className="d-flex align-items-center justify-content-center gap-2">
+                              <PaymentHistoryModal
+                                  studentId={s.id}
+                                  trainingId={trainingId}
+                                  promotionId={promotionId}
+                                  projectId={projectId}
+                              />
+                              <DeleteStudentFromPromotionModal
+                                  studentId={s.id}
+                                  studentFullname={s.last_name + " " + s.first_name}
+                                  trainingId={trainingId}
+                                  promotionId={promotionId}
+                                  promotion={promotion}
+                                  projectId={projectId}
+                                  onDone={() => removeStudentFromState(s.id)}
+                              />
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </Table>
+              <div className="d-flex justify-content-end">
+                <AsakoPagination
+                  page={currentPage}
+                  setPage={handleSetPage}
+                  pagination={{ total, perPage: PAGE_SIZE_LIST, current_page: currentPage, last_page: lastPage, totalPages: lastPage }}
+                />
+              </div>
+          </Card.Body>
+        </Card>
 
             {showBulk && (
                 <BulkAttachStudentsModal
