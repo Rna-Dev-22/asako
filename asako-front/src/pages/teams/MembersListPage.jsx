@@ -127,8 +127,6 @@ const MembersListPage = () => {
         });
 
 
-
-
   return (
     <div className="members-list-container">
       <div className="row page-title-header">
