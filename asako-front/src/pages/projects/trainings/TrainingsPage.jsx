@@ -13,7 +13,7 @@ import RemoveTypeModal from 'components/trainings/RemoveTypeModal';
 import '../../../assets/css/projects/trainings/training-list-page.scss';
 
 const DEFAULT_PAGE = 1;
-const DEFAULT_PER_PAGE = 10;
+const DEFAULT_PER_PAGE = 25;
 const DEFAULT_LAST_PAGE = 1;
 
 const TrainingsPage = () => {

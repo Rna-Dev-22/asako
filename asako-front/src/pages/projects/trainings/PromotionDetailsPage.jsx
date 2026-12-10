@@ -74,6 +74,8 @@ const PromotionDetailsPage = () => {
     setLoading(true);
     try {
       const data = await promotionService.getPromotion(promotionId, projectId);
+      
+
       setPromotion(data);
     } catch {
         setPromotion(null);
@@ -110,6 +112,7 @@ const PromotionDetailsPage = () => {
 
       const statusKey = getPaymentStatusKey(s); 
       const matchStatus = !paymentStatusFilter || statusKey === paymentStatusFilter;
+      
 
       return (
         (!qName || fullName.includes(qName)) &&
@@ -233,7 +236,7 @@ const PromotionDetailsPage = () => {
                       setFilters(prev => ({ ...prev, facebook: value }));
                     }}
                   />
-                </div>                         
+                </div>                        
                 <div className="col-md-3">
                   <button
                     type="button"
@@ -269,6 +272,8 @@ const PromotionDetailsPage = () => {
                   </div>                       
               </div>
             </form>
+            
+            <p><b>Date de rentrée: </b>{ promotion.rentree ? new Date(promotion.rentree).toLocaleDateString() : "Non renseignée"}</p>
             <Table bordered striped className="training-list__table table-responsive">
               <thead>
                 <tr>
@@ -276,7 +281,7 @@ const PromotionDetailsPage = () => {
                   <th className="col-md-1">Année de naissance</th>
                   <th className="col-md-1">Téléphone</th>
                   <th className="col-md-3">E-mail</th>
-                  <th className="col-md-2">Facebook (nom + lien)</th>
+                   <th className="col-md-2">Facebook (nom + lien)</th>
                   <th className="col-md-1">Montant payé (Ar)</th>
                   <th className="col-md-1">Paiement</th>
                   <th className="col-md-1">Dernier paiement</th>
@@ -299,7 +304,8 @@ const PromotionDetailsPage = () => {
                         <td>{new Date(s.birth_date).getFullYear()}</td>
                         <td>{s.phone}</td>
                         <td>{s.email || <span className="text-muted">Non renseigné</span>}</td>
-                        <td className='td-break-word'>{renderFacebookCell(s)}</td>                       
+                        <td className='td-break-word'>{renderFacebookCell(s)}</td> 
+                        
                         <td><strong>{formatCurrency(s.total_paid_amount)}</strong></td>
                         <td className={`font-weight-bold ${paymentStatus.color}`}>
                           {paymentStatus.icon && <i className={`bi ${paymentStatus.icon} me-2`}></i>}

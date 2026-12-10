@@ -69,7 +69,7 @@ const PromotionTable = ({
                   </div>
                 </td>
                 <td>
-                  { p.rentree ? new Date(p.rentree).toLocaleDateString() : "Non renseignée"}
+                  { p.rentree ? new Date(p.rentree).toLocaleDateString(): "Non renseignée"}
                 </td>
                 <td className="text-right">
                   {p.prix ? p.prix.toLocaleString('fr-FR') : <span className="text-muted">Non renseigné</span>}
