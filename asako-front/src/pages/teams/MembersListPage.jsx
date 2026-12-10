@@ -13,13 +13,16 @@ import MemberLoader from "components/teams/MemberLoader.jsx";
 import "../../assets/css/teams/members-list.scss";
 
 const MembersListPage = () => {
-    const { projectId } = useParams();
-    const location = useLocation();
-    const isTrainersRoute = location.pathname.includes("/teams/trainers");
-    const { isAdminOrManagerOrCaissier } = useProfil();
-    const [canAdd, setCanAdd] = useState(false);
-    const [canSeeAllSalaries, setCanSeeAllSalaries] = useState(false);
-    const [remType, setRemType] = useState(null);
+  const { projectId } = useParams();
+  const location = useLocation();
+  const isTrainersRoute = location.pathname.includes("/teams/trainers");
+  const { isAdminOrManagerOrCaissier } = useProfil();
+  const [canAdd, setCanAdd] = useState(false);
+  const [canSeeAllSalaries, setCanSeeAllSalaries] = useState(false);
+  const [remType, setRemType] = useState(null);
+
+  const PROJECT_TYPES = { FORMATION: 1, BOUTIQUE: 2 };
+  const { projectType } = useProfil();
 
     useEffect(() => {
         const check = async () => {
@@ -85,16 +88,20 @@ const MembersListPage = () => {
         loadData();
     }, [loadData]);
 
-    useEffect(() => {
-        Promise.all([teamService.getAllRole(), profilService.getAllProfil()])
-            .then(([roles, profils]) => {
-                setOptionData({
-                    roles: utilService.configureRoleOption(roles),
-                    profils: utilService.configureRoleOption(profils),
-                });
-            })
-            .catch((error) => console.error(error));
-    }, [projectId]);
+  useEffect(() => {
+    Promise.all([teamService.getAllRole(), profilService.getAllProfil()])
+      .then(([roles, profils]) => {
+        setOptionData({
+          roles: utilService.configureRoleOption(roles).filter((role)=> {
+            if(projectType === PROJECT_TYPES.BOUTIQUE)
+              return role.label !== 'Formateur';
+            return role;
+          }),
+          profils: utilService.configureRoleOption(profils),
+        });
+      })
+      .catch((error) => console.error(error));
+  }, [projectId, projectType]);
 
     const filteredMembers = members
         .filter((member) => {
@@ -119,14 +126,18 @@ const MembersListPage = () => {
             return memberProfilId === parseInt(profilFilter);
         });
 
-    return (
-        <div className="members-list-container">
-            <div className="row page-title-header">
-                <div className="col-12">
-                    <div className="page-header">
-                        <h1>
-                            Listes des <span>{isTrainersRoute ? "formateurs" : "responsables"}</span>
-                        </h1>
+
+
+
+  return (
+    <div className="members-list-container">
+      <div className="row page-title-header">
+        <div className="col-12">
+          <div className="page-header">
+            <h1>
+              Listes des{" "}
+              <span>{isTrainersRoute ? "formateurs" : "responsables"}</span>
+            </h1>
 
                         <div className="search-wrapper">
                             <i className="bi bi-search search-icon"></i>
