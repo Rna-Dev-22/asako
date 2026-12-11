@@ -193,8 +193,8 @@ const MembersListPage = () => {
                     </div>
                 </div>
             </div>
-
-            <Row>
+                  <i className="member-count">Nombre du personnel(s): {filteredMembers.length}</i>
+            <Row className="row">
                 {onLoad ? (
                     Array(8)
                         .fill(null)
