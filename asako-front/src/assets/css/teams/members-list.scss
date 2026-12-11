@@ -501,6 +501,15 @@
   }
 }
 
+.member-count{
+  font-size: large;
+  font-weight: bold ;
+}
+
+.row{
+  padding-top: 1rem;
+}
+
 .mb-3 {
   @media (max-width: 768px) {
     margin-bottom: 1rem !important;
