@@ -27,6 +27,10 @@ jobs:
       - name: Set up Docker Compose
         run: docker compose version
 
+      # Génère le certificat HTTPS local (non versionné, monté par docker-compose)
+      - name: Generate local certificates
+        run: make certs
+
       # Monte les containers définis dans docker-compose.yml
       - name: Build and start containers
         run: docker compose up -d --build
@@ -68,6 +72,7 @@ jobs:
           echo "Using ENV file: $ENV_FILE"
           docker exec asako-backend cp $ENV_FILE .env
           docker exec asako-backend php artisan key:generate
+          docker exec asako-backend php artisan jwt:secret --force
           docker exec asako-backend php artisan migrate --force
 
       # Lance les tests Laravel
