@@ -3,10 +3,9 @@ import { Link, useLocation } from 'react-router-dom';
 import { Collapse } from 'react-bootstrap';
 import { useProfil } from 'contexts/ProfilContext.jsx';
 import '../../assets/styles/sidebar.scss';
+import { PROJECT_TYPES } from 'constants/project.constant';
 
 const Sidebar = ({ setSidebarWidth }) => {
-  const TYPE_PROJET = { FORMATION: 1, BOUTIQUE: 2 };
-
   const {
     getProjectId,
     projectType,
@@ -131,8 +130,8 @@ const Sidebar = ({ setSidebarWidth }) => {
   };
 
 
-  const isBoutique = projectType === TYPE_PROJET.BOUTIQUE;
-  const isFormation = projectType === TYPE_PROJET.FORMATION;
+  const isBoutique = projectType === PROJECT_TYPES.BOUTIQUE;
+  const isFormation = projectType === PROJECT_TYPES.FORMATION;
 
   return (
     <nav className="sidebar sidebar-offcanvas my-sidebar" id="sidebar">

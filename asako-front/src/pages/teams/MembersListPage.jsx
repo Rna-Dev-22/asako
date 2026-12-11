@@ -11,6 +11,7 @@ import projectService from "services/projectService";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import MemberLoader from "components/teams/MemberLoader.jsx";
 import "../../assets/css/teams/members-list.scss";
+import { PROJECT_TYPES } from "constants/project.constant";
 
 
 const MembersListPage = () => {
@@ -22,7 +23,6 @@ const MembersListPage = () => {
   const [canSeeAllSalaries, setCanSeeAllSalaries] = useState(false);
   const [remType, setRemType] = useState(null);
 
-  const PROJECT_TYPES = { FORMATION: 1, BOUTIQUE: 2 };
   const { projectType } = useProfil();
 
   useEffect(() => {
