@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Col, Form, Row, Spinner } from "react-bootstrap";
+import React, { useEffect, useMemo, useState } from "react";
+import { Form, Spinner } from "react-bootstrap";
 import { useParams } from "react-router-dom";
 import taskService from "services/taskService";
 import debounce from 'lodash.debounce';
@@ -16,19 +16,21 @@ const TaskMemberModal = ({ card, close }) => {
     const [filterName, setFilterName] = useState("");
     const [onLoad, setOnLoad] = useState(true);
 
-    const handleFilter = debounce(async (term) => {
-        taskService.getMemberInAndNotInCardByName(filterName, projectId, card.task_column_id, card.id)
+    // Mémorisé : sinon un nouveau debounce est créé à chaque rendu et ne regroupe rien
+    const handleFilter = useMemo(() => debounce((term) => {
+        taskService.getMemberInAndNotInCardByName(term, projectId, card.task_column_id, card.id)
         .then(result => {
             setMemberInCard(result.user_in_card);
             setMemberNotInCard(result.user_not_in_card);
             setOnLoad(false);
         })
         .catch(error => notifyService.error(error));
-    }, 300);
+    }, 300), [projectId, card.task_column_id, card.id]);
 
     useEffect(() => {
         handleFilter(filterName);
-    }, [projectId, filterName]);
+        return () => handleFilter.cancel();
+    }, [filterName, handleFilter]);
 
     const removeFromCard = (memberIndex) => {
         const memberToMove = memberInCard[memberIndex];
@@ -79,7 +81,6 @@ const TaskMemberModal = ({ card, close }) => {
         })
         .catch(error => console.error(error));
     }
-
 
     return (
         <OptionModal 

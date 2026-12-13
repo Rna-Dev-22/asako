@@ -8,7 +8,6 @@ import SelectProductModal from "components/invoices/SelectProductModal";
 import SelectClientModal from "components/invoices/SelectClientModal";
 import clientsService from "services/clientsService";
 
-
 const stripHtmlTags = (str) => {
   if (!str) return "";
   return str.toString().replace(/<[^>]*>/g, "").trim();
@@ -29,7 +28,6 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [validated, setValidated] = useState(false);
-  const [clientInvalid, setClientInvalid] = useState(false);
   const [showProductModal, setShowProductModal] = useState(false);
   const [currentItemIndex, setCurrentItemIndex] = useState(null);
 
@@ -101,19 +99,6 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
       setFormData({ ...formData, items: newItems });
       setCurrentItemIndex(null);
     }
-  };
-
-  const resetItem = (idx) => {
-    const newItems = [...formData.items];
-    newItems[idx] = {
-      designation: "",
-      unit_price: "",
-      quantity: 1,
-      total: 0,
-      product_id: null,
-      isFromProduct: false,
-    };
-    setFormData({ ...formData, items: newItems });
   };
 
   const handleSelectClientFromModal = (clientData) => {
@@ -243,15 +228,6 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
     e.target.setCustomValidity("");
   };
 
-  const handleClientInvalid = (e) => {
-    e.target.setCustomValidity("Le nom du client est obligatoire");
-  };
-
-  const handleClientInput = (e) => {
-    e.target.setCustomValidity("");
-    setClientInvalid(false);
-  };
-
   const handleModalClose = () => {
     setFormData({
       date: "",
@@ -278,11 +254,8 @@ const ModifyInvoiceModal = ({ show, handleClose, invoice, projectId, onSuccess }
 
     if (!formData.client_name || formData.client_name.trim() === "") {
       setError("Le nom du client est obligatoire.");
-      setClientInvalid(true);
       notifyService.error("Le nom du client est obligatoire.");
       return;
-    } else {
-      setClientInvalid(false);
     }
 
     if (!formData.date || formData.items.some(i => !i.designation || i.unit_price === "" || i.quantity === "" || parseFloat(i.unit_price) < 0 || parseInt(i.quantity) <= 0)) {

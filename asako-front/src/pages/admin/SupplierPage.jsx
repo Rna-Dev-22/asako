@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import SupplierCard from "../../components/suppliers/SupplierCard.jsx";
 import Select from "react-select";
 import { Col, Row } from "react-bootstrap";
@@ -42,7 +42,7 @@ const SupplierPage = () => {
         isAdmin(projectId)
         .then(result => setAdmin(result))
         .catch(error => console.log(error));
-    }, []);
+    }, [isAdmin, projectId]);
 
     const hasSupplier = () => {
         return totalSupplier > 0;
@@ -76,18 +76,19 @@ const SupplierPage = () => {
         .finally(() => setOnLoading(false));
     }, [productIds, projectId, debouncedSearch]);
 
+    // Une nouvelle recherche repart de la page 1
     useEffect(() => {
         setPage(1);
-        changeSupplier(1);
     }, [debouncedSearch]);
-    
-    useEffect(() => {
-        changeSupplier(page, true);
-    }, [projectId]);
+
+    // Projet pour lequel le total de fournisseurs a déjà été chargé
+    const totalLoadedForRef = useRef(null);
 
     useEffect(() => {
-        changeSupplier(page);
-    }, [page, changeSupplier])
+        const init = totalLoadedForRef.current !== projectId;
+        totalLoadedForRef.current = projectId;
+        changeSupplier(page, init);
+    }, [page, changeSupplier, projectId])
 
     const handleChangeOptions = (selectedOptions) => {
         let productId = [];

@@ -10,6 +10,20 @@ import projectService from "services/projectService"; // ← AJOUT
 import { useHistory } from "react-router-dom";
 import { formatPhoneNumberMGA } from "utils/phoneNumberFormatter";
 
+const initialFormData = {
+    first_name: "",
+    last_name: "",
+    name: "",
+    roles: [],
+    phone: "",
+    mail: "",
+    facebook_link: "",
+    facebook_username: "",
+    profil_id: "",
+    salaire: "",
+    sendEmail: false,
+};
+
 const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRoute }) => {
     // State pour montrer ou non le modal
     const [show, setShow] = useState(false);
@@ -18,20 +32,6 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
 
     // Type de rémunération du projet (1=fixed, 2=variable)
     const [remType, setRemType] = useState(null);
-
-    const initialFormData = {
-        first_name: "",
-        last_name: "",
-        name: "",
-        roles: [],
-        phone: "",
-        mail: "",
-        facebook_link: "",
-        facebook_username: "",
-        profil_id: "",
-        salaire: "",
-        sendEmail: false,
-    };
 
     const [formData, setFormData] = useState(initialFormData);
     const [selectedOptions, setSelectedOptions] = useState({ roles: [], profil_id: "" });

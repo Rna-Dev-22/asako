@@ -7,6 +7,19 @@ const PROFIL_ADMIN_ID = 1;
 const ROLE_MANAGER_ID = 1; 
 const ROLE_CAISSIER_ID = 3; 
 
+// Fonctions pures : définies hors du composant pour rester stables
+const setProjectId = (projectId) => {
+  sessionStorage.setItem('AsakoProject', projectId);
+};
+
+const getProjectId = () => {
+  return sessionStorage.getItem('AsakoProject');
+};
+
+const isThisProfilAdmin = (profil_id) => {
+  return Number(profil_id) === Number(PROFIL_ADMIN_ID);
+};
+
 export const ProfilProvider = ({ children }) => {
 
   const [onCheckAdmin, setOnCheckAdmin] = useState(false);
@@ -33,7 +46,7 @@ export const ProfilProvider = ({ children }) => {
   let userCache = useRef(null);
   let userPromise = useRef(null);
 
-  const getUser = async () => {
+  const getUser = useCallback(async () => {
     if (userCache.current) {
       return Promise.resolve(userCache.current);
     }
@@ -51,7 +64,7 @@ export const ProfilProvider = ({ children }) => {
     }
 
     return userPromise.current;
-  };
+  }, []);
 
   const rolesCache = useRef({});
   const rolesPromise = useRef({});
@@ -83,19 +96,11 @@ export const ProfilProvider = ({ children }) => {
       }
     })();
     return rolesPromise.current[pid];
-  }, []);
+  }, [getUser]);
 
-  const setProjectId = (projectId) => {
-    sessionStorage.setItem('AsakoProject', projectId);
-  };
-  
-  const getProjectId = () => {
-    return sessionStorage.getItem('AsakoProject');
-  };
-  
   const projectTypeCache = useRef({});
   const projectTypePromise = useRef({});
-  const getProjectType = async () => {
+  const getProjectType = useCallback(async () => {
     const projectId = getProjectId();
     if (!projectId) return null;
 
@@ -127,9 +132,9 @@ export const ProfilProvider = ({ children }) => {
         });
 
     return projectTypePromise.current[projectId];
-  };
+  }, []);
 
-  const refreshUserInfo = async () => {
+  const refreshUserInfo = useCallback(async () => {
     try {
       const result = await clientService.me();
       setUserInfo(result);
@@ -138,13 +143,13 @@ export const ProfilProvider = ({ children }) => {
       console.error("Erreur lors du chargement de l'utilisateur :", error);
       return null;
     }
-  };
+  }, []);
 
-  const isMe = (user_id) => {
+  const isMe = useCallback((user_id) => {
     return user_id === userInfo.id;
-  };
+  }, [userInfo.id]);
 
-  const isAdmin = async (project_id) => {
+  const isAdmin = useCallback(async (project_id) => {
     try {
       const checkUserProfile = async (projId) => {
         setOnCheckAdmin(true);
@@ -177,29 +182,20 @@ export const ProfilProvider = ({ children }) => {
       console.error(error);
       return false;
     }
-  };
+  }, [getUser, onCheckAdmin, profil.id]);
 
-  const isThisProfilAdmin = (profil_id) => {
-    return Number(profil_id) === Number(PROFIL_ADMIN_ID);
-  };
-
-
-  const hasRole = async (roleId, projectIdParam) => {
-    const list = await loadMyRoles(projectIdParam);
-    return list.includes(Number(roleId));
-  };
-
-  const isManager = async (projectIdParam) => hasRole(ROLE_MANAGER_ID, projectIdParam);
-  const isCaissier = async (projectIdParam) => hasRole(ROLE_CAISSIER_ID, projectIdParam);
-
-  const isAdminOrManagerOrCaissier = async (projectIdParam) => {
+  const isAdminOrManagerOrCaissier = useCallback(async (projectIdParam) => {
+    const hasRole = async (roleId) => {
+      const list = await loadMyRoles(projectIdParam);
+      return list.includes(Number(roleId));
+    };
     const [admin, manager, caissier] = await Promise.all([
       isAdmin(projectIdParam),
-      isManager(projectIdParam),
-      isCaissier(projectIdParam),
+      hasRole(ROLE_MANAGER_ID),
+      hasRole(ROLE_CAISSIER_ID),
     ]);
     return admin || manager || caissier;
-  };
+  }, [isAdmin, loadMyRoles]);
 
   const value = useMemo(() => ({
     setProfil,
@@ -231,7 +227,6 @@ export const ProfilProvider = ({ children }) => {
     getProjectType,
     refreshUserInfo,
     isMe,
-    isThisProfilAdmin
   ]);
   return (
     <ProfilContext.Provider value={value}>

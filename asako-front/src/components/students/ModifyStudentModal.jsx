@@ -34,8 +34,6 @@ const ModifyStudentModal = ({
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
 
-  const [selectedTrainings, setSelectedTrainings] = useState([]);
-
   const [trainingOptions, setTrainingOptions] = useState([]);
   const [promotionsByRow, setPromotionsByRow] = useState({});
   const [loadingPromotionsByRow, setLoadingPromotionsByRow] = useState({});

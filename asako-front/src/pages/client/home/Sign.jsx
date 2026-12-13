@@ -9,7 +9,7 @@ const Sign = () => {
     const [mail, setMail] = useState("");
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
-    const [contact, setContact] = useState("");
+    const contact = "";
     const [primaryPhone, setPrimaryPhone] = useState("");
     const [secondaryPhone, setSecondaryPhone] = useState("");
     const [password, setPassword] = useState("");
@@ -58,7 +58,6 @@ const Sign = () => {
                 </ul>
             )}
             {/* ERROR END */}
-
 
             <Form onSubmit={handleSubmit}>
                 <Container>

@@ -1,84 +1,226 @@
-name: CI - Asa'ko Docker
+name: CI - Asa'ko
 
 on:
   pull_request:
-    branches: [ "preprod", "preprod-v2", "release" ]
+    branches: [ "preprod-v2", "release" ]
+  push:
+    branches: [ "preprod-v2", "release" ]
+
+# Annule le CI précédent si un nouveau commit arrive sur la même branche/PR
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Droits minimum pour le GITHUB_TOKEN
+permissions:
+  contents: read
 
 jobs:
-  ci:
-    #for local
-    #runs-on: self-hosted 
-
-    # for server github
+  # ─────────────────────────────────────────────────────────────
+  # 🔐 Détection de secrets (mots de passe, clés AWS, tokens...)
+  # ─────────────────────────────────────────────────────────────
+  secrets:
+    name: Secrets (gitleaks)
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # On ne scanne que les nouveaux commits : l'ancien historique contient
+      # encore des secrets déjà changés, il ferait échouer chaque CI.
+      - name: Scan des nouveaux commits
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            RANGE="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          else
+            RANGE="${{ github.event.before }}..${{ github.sha }}"
+            # Premier push d'une branche : "before" vaut 000…, on scanne le dernier commit
+            echo "${{ github.event.before }}" | grep -qv '^0*$' || RANGE="${{ github.sha }}~1..${{ github.sha }}"
+          fi
+          echo "Commits scannés : $RANGE"
+          docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.21.2 \
+            git --redact --verbose --log-opts="$RANGE" .
+
+  # ─────────────────────────────────────────────────────────────
+  # 🧹 Qualité du code : Larastan (PHPStan), Pint, ESLint
+  # ─────────────────────────────────────────────────────────────
+  quality:
+    name: Qualité (Larastan, Pint, ESLint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.1"
+          extensions: zip, pdo_mysql, gd
+          tools: composer:v2
+          coverage: none
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: asako-back/vendor
+          key: composer-${{ runner.os }}-${{ hashFiles('asako-back/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install PHP dependencies
+        working-directory: asako-back
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      # Larastan démarre l'application : il lui faut APP_KEY et JWT_SECRET
+      - name: Configure environment
+        working-directory: asako-back
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan jwt:secret --force
+
+      # Analyse statique. Les erreurs existantes sont dans phpstan-baseline.neon :
+      # seules les NOUVELLES erreurs font échouer le CI.
+      - name: Larastan (PHPStan niveau 5)
+        if: ${{ !cancelled() }}
+        working-directory: asako-back
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress --error-format=github
+
+      # Style PHP : seulement les fichiers PHP modifiés (le code existant n'est
+      # pas encore formaté). Pour corriger en local : vendor/bin/pint <fichier>
+      - name: Pint (fichiers PHP modifiés)
+        if: ${{ !cancelled() }}
+        working-directory: asako-back
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+          else
+            BASE="${{ github.event.before }}"
+            echo "$BASE" | grep -qv '^0*$' || BASE="${{ github.sha }}~1"
+          fi
+          FILES=$(git diff --name-only --diff-filter=ACMR "$BASE" "${{ github.sha }}" -- . \
+                  | grep '\.php$' | sed 's#^asako-back/##' || true)
+          if [ -z "$FILES" ]; then echo "Aucun fichier PHP modifié."; exit 0; fi
+          echo "Fichiers vérifiés :"; echo "$FILES"
+          vendor/bin/pint --test $FILES
+
+      - name: Setup Node
+        if: ${{ !cancelled() }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install JS dependencies
+        if: ${{ !cancelled() }}
+        working-directory: asako-front
+        run: npm install --legacy-peer-deps --no-fund --no-audit
+
+      # Le code est à 0 avertissement : tout nouvel avertissement fait échouer le CI.
+      - name: ESLint
+        if: ${{ !cancelled() }}
+        working-directory: asako-front
+        run: npx eslint --max-warnings=0 --ext .js,.jsx src
+
+  # ─────────────────────────────────────────────────────────────
+  # 🐘 Backend Laravel : tests + audit des dépendances
+  # ─────────────────────────────────────────────────────────────
+  backend:
+    name: Backend (Laravel)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: asako-back
+
+    services:
+      mariadb:
+        image: mariadb:10.11.9
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: asako
+          MYSQL_USER: asako
+          MYSQL_PASSWORD: asako
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: asako
+      DB_USERNAME: asako
+      DB_PASSWORD: asako
 
     steps:
-      # 🧹 Fix permissions avant le checkout
-      - name: Pre-fix permissions for workspace
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.1"
+          extensions: zip, pdo_mysql, gd
+          tools: composer:v2
+          coverage: none
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: asako-back/vendor
+          key: composer-${{ runner.os }}-${{ hashFiles('asako-back/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Configure environment
         run: |
-          sudo chown -R $USER:$USER $GITHUB_WORKSPACE || true
-          sudo chmod -R 777 $GITHUB_WORKSPACE || true
+          cp .env.example .env
+          php artisan key:generate
+          php artisan jwt:secret --force
 
-      # Récupère le code du dépôt
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - name: Migrations
+        run: php artisan migrate --force
 
-      # Installe Docker Compose (déjà présent sur self-hosted, mais on le force si besoin)
-      - name: Set up Docker Compose
-        run: docker compose version
+      - name: Tests
+        run: php artisan test
 
-      # Génère le certificat HTTPS local (non versionné, monté par docker-compose)
-      - name: Generate local certificates
-        run: make certs
+      # Non bloquant pour l'instant (Laravel 8 a des failles connues).
+      # À rendre bloquant après la montée de version : retirer continue-on-error.
+      - name: Audit sécurité Composer
+        continue-on-error: true
+        run: composer audit --no-dev
 
-      # Monte les containers définis dans docker-compose.yml
-      - name: Build and start containers
-        run: docker compose up -d --build
+  # ─────────────────────────────────────────────────────────────
+  # ⚛️ Frontend React : build + audit des dépendances
+  # ─────────────────────────────────────────────────────────────
+  frontend:
+    name: Frontend (React)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: asako-front
+    env:
+      NODE_OPTIONS: --openssl-legacy-provider   # requis par react-scripts 3 sur Node >= 17
+      EXTEND_ESLINT: "true"                      # le build utilise .eslintrc.json (parseur babel-eslint 10.1)
 
-      # Logs du backend
-      - name: Debug Docker containers
-        run: |
-          echo "🔍 Checking containers status..."
-          docker ps -a
-          echo "🪵 Logs for backend container:"
-          docker logs asako-backend || true
+    steps:
+      - uses: actions/checkout@v4
 
-      # Attend que MariaDB soit prêt (important sinon les migrations échouent)
-      - name: Wait for MariaDB
-        run: |
-          echo "⏳ Waiting for MariaDB..."
-          until docker exec mariadb_container mysqladmin ping -h "127.0.0.1" --silent; do
-            sleep 3
-          done
-          echo "✅ MariaDB is ready!"
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
 
-      # Installe les dépendances Laravel dans le container backend
-      - name: Install Laravel dependencies
-        run: docker exec asako-backend composer install --no-interaction --prefer-dist --no-progress
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps --no-fund
 
-      # Copie le .env et configure la DB pour le container Laravel
-      - name: Configure Laravel environment
-        run: |
-          docker exec asako-backend cp .env.example .env
-          docker exec asako-backend php artisan config:clear
-          docker exec asako-backend php artisan key:generate
-          docker exec asako-backend php artisan jwt:secret --force
-          docker exec asako-backend php artisan migrate --force
+      - name: Build
+        run: CI=false npm run build
 
-      # Lance les tests Laravel
-      - name: Run Laravel tests
-        run: docker exec asako-backend php artisan test
-
-      # Installe les dépendances React dans le container frontend
-      - name: Install React dependencies
-        run: docker exec asako-frontend npm install --legacy-peer-deps
-
-      # Build du React
-      - name: Build React
-        run: docker exec asako-frontend npm run build
-
-      # Stop containers après les tests
-      - name: Stop containers
-        if: always()
-        run: docker compose down
- 
+      # Non bloquant pour l'instant (react-scripts 3 / axios 0.21 ont des failles connues).
+      - name: Audit sécurité npm
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high

@@ -1,5 +1,5 @@
 import { debounce } from "lodash";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Card, Col, Form, InputGroup, Row } from "react-bootstrap";
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
 import orderService from "services/orderService";
@@ -29,7 +29,7 @@ const OrderFilter = ({filtered}) => {
         location: '',
     });
 
-    const loadOptions = async () => {
+    const loadOptions = useCallback(async () => {
         try {
             const [members, orderStatus, products] = await Promise.all([
                 teamService.getMembersByProjectId(projectId),
@@ -45,9 +45,7 @@ const OrderFilter = ({filtered}) => {
         } catch (error) {
             console.error(error);
         }
-    }
-
-    // const handleChangeInputClient = useCallback(debounce((val) => {
+    }, [projectId]);// const handleChangeInputClient = useCallback(debounce((val) => {
     //     setFilters({...filters, client: val});
     // }, 500), []);
 
@@ -78,10 +76,17 @@ const OrderFilter = ({filtered}) => {
 
     useEffect(() => {
         loadOptions();
-    }, []);
+    }, [loadOptions]);
+
+    // Ref vers le dernier callback du parent : évite de relancer le filtre
+    // (et une boucle de rendus) quand le parent recrée la fonction.
+    const filteredRef = useRef(filtered);
+    useEffect(() => {
+        filteredRef.current = filtered;
+    }, [filtered]);
 
     useEffect(() => {
-        filtered(filters);
+        filteredRef.current(filters);
     }, [filters]);
 
     return (

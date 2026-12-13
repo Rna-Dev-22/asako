@@ -50,27 +50,15 @@ const OrderPage = () => {
     const history = useHistory();
     const { projectId } = useParams();
 
-    // Ancienne table
-    const [pagination, setPagination] = useState({});
-    const [filters, setFilters] = useState({ orders: 1 });
-    const [orders, setOrders] = useState([]);
-    const [options, setOptions] = useState({ orderStatus: [] });
-    const [selected, setSelected] = useState(undefined);
-    const [page, setPage] = useState(1);
-    const [show, setShow] = useState({ unPaid: false });
-
     const numberPagination = 30;
     const [currentPage, setCurrentPage] = useState(1);
-    const [ordersPerPage, setOrdersPerPage] = useState(numberPagination);
+    const ordersPerPage = numberPagination;
     const [paginatedOrders, setPaginatedOrders] = useState([]);
 
     // Nouveau tableau TaskCardOrders
-    const [taskCardOrders, setTaskCardOrders] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
-    const [taskPagination, setTaskPagination] = useState({});
     const [taskFilters, setTaskFilters] = useState({ page: 1, per_page: 10, search: '', payment_status: 'all' });
     const [columnFilterOptions, setColumnFilterOptions] = useState([]);
-    const [customOrders, setCustomOrders] = useState([]);
     const [allOrders, setAllOrders] = useState([]);
 
     const [showEditModal, setShowEditModal] = useState(false);
@@ -79,14 +67,6 @@ const OrderPage = () => {
     const [selectedOrderForPayment, setSelectedOrderForPayment] = useState(null);
 
     const [filterIsActive,setFilterIsActive]=useState(false);
-
-    // Fonctions d'aide (pour les deux tables)
-    const isPaid = (order) => order.is_paid !== 0;
-
-    const formatMGA = (price) => {
-        const formattedPrice = new Intl.NumberFormat('fr-FR').format(price);
-        return formattedPrice;
-    };
 
     useEffect(() => {
         const fetchColumns = async () => {
@@ -100,34 +80,7 @@ const OrderPage = () => {
         fetchColumns();
     }, [projectId]);
 
-    const fetchOrderCustom = useCallback(async () => {
-        try {
-            const result = await orderService.getFilteredOrderByProject(projectId);
-            setCustomOrders(result.data || []);
-        } catch (error) {
-            console.error("Erreur lors de la récupération des commandes custom :", error);
-            setCustomOrders([]);
-        }
-    }, [projectId]);
-
-    const fetchTaskCardOrders = useCallback(async () => {
-        setIsLoading(true); 
-        try {
-            const result = await orderService.getFilteredTaskCardOrders(projectId, taskFilters);
-            const data = result.data || [];
-            
-            setTaskCardOrders(data);
-            setTaskPagination(result); 
-        } catch (error) {
-            console.error("Erreur lors de la récupération des TaskCardOrders :", error);
-            setTaskCardOrders([]);
-        } finally {
-            setIsLoading(false); 
-        }
-    }, [projectId, taskFilters]);
-
-
-   const fetchAllOrders = async () => {
+   const fetchAllOrders = useCallback(async () => {
         setIsLoading(true);
         try {
             const hasColumnFilter = taskFilters.task_column_ids && taskFilters.task_column_ids.length > 0;
@@ -146,7 +99,6 @@ const OrderPage = () => {
                     );
                 }
                 setAllOrders(taskOrders);
-                setTaskPagination(result);
 
             } else {
                 const [taskResult, customResult] = await Promise.all([
@@ -186,7 +138,6 @@ const OrderPage = () => {
 
                 setAllOrders(combined);
                 setCurrentPage(1);
-                setTaskPagination(taskResult);
             }
         } catch (err) {
             console.error("Erreur lors du chargement combiné :", err);
@@ -194,11 +145,11 @@ const OrderPage = () => {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [projectId, taskFilters]);
 
     useEffect(() => {
         fetchAllOrders();
-    }, [projectId, taskFilters]);
+    }, [projectId, taskFilters, fetchAllOrders]);
 
     useEffect(() => {
         const indexOfLastOrder = currentPage * ordersPerPage;
@@ -236,14 +187,6 @@ const OrderPage = () => {
                 )
             );
 
-            setTaskCardOrders(prevOrders =>
-                prevOrders.map(order =>
-                    order.id === selectedOrderForPayment.id
-                        ? { ...order, is_paid: updatedStatus }
-                        : order
-                )
-            );
-
             notifyService.success(
                 <div>
                     Commande N°{selectedOrderForPayment.id} pour{" "}
@@ -254,12 +197,11 @@ const OrderPage = () => {
         
             setShowPaymentModal(false);
             setSelectedOrderForPayment(null);
-            fetchTaskCardOrders();
 
         } catch (error) {
             console.error("Erreur lors de la mise à jour du statut payé :", error);
             notifyService.error("Erreur lors de la mise à jour du statut de paiement");
-            fetchTaskCardOrders();
+            fetchAllOrders();
         }
     };
 
@@ -268,14 +210,6 @@ const OrderPage = () => {
         setAllOrders(prevOrders =>
             prevOrders.map(order =>
                 order.id === updatedOrder.id && order.source === updatedOrder.source
-                    ? { ...order, ...updatedOrder }
-                    : order
-            )
-        );
-
-        setTaskCardOrders(prevOrders =>
-            prevOrders.map(order =>
-                order.id === updatedOrder.id
                     ? { ...order, ...updatedOrder }
                     : order
             )
@@ -465,12 +399,6 @@ const OrderPage = () => {
             </Card>
         );
     };
-
-    useEffect(() => {
-        orderService.getOrderStatus()
-            .then(result => setOptions({ ...options, orderStatus: result }))
-            .catch(error => console.error(error));
-    }, []);
 
     // Rendu Principal
     return (

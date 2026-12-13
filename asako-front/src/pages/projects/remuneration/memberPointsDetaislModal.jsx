@@ -109,15 +109,17 @@ const MemberPointsDetaislModal = ({ show, onClose, user, projectId }) => {
     return () => { alive = false; };
   }, [show, projectId, currentYear]);
 
+  const userId = user?.user_id;
+
   const fetchHistory = useCallback(async () => {
     if (!show) return;
-    if (!projectId || !user?.user_id) return;
+    if (!projectId || !userId) return;
     setError("");
     setLoading(true);
     try {
       const res =
-        (await taskService.getUserPointsHistory(projectId, user.user_id, year)) ??
-        (await taskService.getUserPointsDetails(projectId, user.user_id, year));
+        (await taskService.getUserPointsHistory(projectId, userId, year)) ??
+        (await taskService.getUserPointsDetails(projectId, userId, year));
       const monthly = res?.monthly ?? res?.data?.monthly ?? [];
       setSeries(normalizeMonthly(monthly));
     } catch (e) {
@@ -130,7 +132,7 @@ const MemberPointsDetaislModal = ({ show, onClose, user, projectId }) => {
     } finally {
       setLoading(false);
     }
-  }, [show, projectId, user?.user_id, year]);
+  }, [show, projectId, userId, year]);
 
   useEffect(() => {
     fetchHistory();

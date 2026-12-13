@@ -1,0 +1,24 @@
+version: 2
+updates:
+  # Dépendances PHP (Laravel)
+  - package-ecosystem: "composer"
+    directory: "/asako-back"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    target-branch: "preprod-v2"
+
+  # Dépendances JS (React)
+  - package-ecosystem: "npm"
+    directory: "/asako-front"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    target-branch: "preprod-v2"
+
+  # Versions des GitHub Actions utilisées dans les workflows
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    target-branch: "preprod-v2"

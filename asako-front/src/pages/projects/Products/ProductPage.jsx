@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import productService from "services/productService";
 import projectService from "services/projectService";
@@ -6,7 +6,6 @@ import ProductCard from "components/product/ProductCard";
 import AddProductModal from "components/product/AddProductModal";
 import EditProductModal from "components/product/EditProductModal";
 import DeleteProductModal from "components/product/DeleteProductModal";
-import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 import {
     Row,
     Col,
@@ -57,7 +56,7 @@ export default function ProductPage() {
         }
     }, [projectId]);
 
-    const fetchFiltered = async () => {
+    const fetchFiltered = useCallback(async () => {
         setLoading(true);
         try {
             let data = [];
@@ -73,18 +72,18 @@ export default function ProductPage() {
         } finally {
             setLoading(false);
         }
-    };
+    }, [debouncedQuery, projectId]);
 
     useEffect(() => {
         if (projectId) fetchFiltered();
-    }, [debouncedQuery, projectId]);
+    }, [debouncedQuery, projectId, fetchFiltered]);
 
     const totalCount = filtered.length;
     const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
 
     useEffect(() => {
         if (page > totalPages) setPage(1);
-    }, [totalPages, debouncedQuery, pageSize]);
+    }, [page, totalPages, debouncedQuery, pageSize]);
 
     const startIndex = (page - 1) * pageSize;
     const currentItems = filtered.slice(startIndex, startIndex + pageSize);
@@ -246,7 +245,6 @@ export default function ProductPage() {
                                         </Col>
                                     ))}
                                 </Row>
-
 
                                 <div className="d-flex justify-content-between align-items-center mt-3">
                                     <div>

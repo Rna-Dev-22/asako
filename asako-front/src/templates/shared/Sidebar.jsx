@@ -27,8 +27,6 @@ const Sidebar = ({ setSidebarWidth }) => {
     snapshotAdmin ||
     (Array.isArray(roles) && (roles.includes(ROLE_MANAGER_ID) || roles.includes(ROLE_CAISSIER_ID)));
 
-
-  const [admin, setAdmin] = useState(!!snapshotAdmin);
   const [canRemAndParam, setCanRemAndParam] = useState(!!snapshotCanRemAndParam);
   const [canSeeCaisse, setCanSeeCaisse] = useState(false);
   const [canShowCaisseSidebar, setCanShowCaisseSidebar] = useState(true);
@@ -47,7 +45,6 @@ const Sidebar = ({ setSidebarWidth }) => {
         ]);
         if (cancelled) return;
 
-        setAdmin(canSeeAMC)
         setCanRemAndParam(canSeeAMC);
         setCanSeeCaisse(canSeeAMC);
       } catch (_) {
@@ -59,7 +56,6 @@ const Sidebar = ({ setSidebarWidth }) => {
 
     return () => { cancelled = true; };
   }, [projectId, isAdminOrManagerOrCaissier]);
-
 
   const toggleMenuState = (menuStateKey) => {
     setMenuState(prev => {
@@ -129,21 +125,20 @@ const Sidebar = ({ setSidebarWidth }) => {
     return p === path;
   };
 
-
   const isBoutique = projectType === PROJECT_TYPES.BOUTIQUE;
   const isFormation = projectType === PROJECT_TYPES.FORMATION;
 
   return (
     <nav className="sidebar sidebar-offcanvas my-sidebar" id="sidebar">
       <div className="text-center sidebar-brand-wrapper d-flex align-items-center">
-        <a className="sidebar-brand brand-logo" href="#">
+        <div className="sidebar-brand brand-logo">
           <div className='logo'>
             <img src={'/assets/img/Asako.png'} alt='asako logo' />
           </div>
-        </a>
-        <a className="sidebar-brand brand-logo-mini pt-3" href="#">
+        </div>
+        <div className="sidebar-brand brand-logo-mini pt-3">
           <img src={'/assets/img/Asako.png'} alt='asako logo' />
-        </a>
+        </div>
       </div>
 
       <ul className="nav">

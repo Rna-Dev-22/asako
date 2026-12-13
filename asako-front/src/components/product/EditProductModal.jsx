@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { Modal, Button, Form, Spinner } from "react-bootstrap";
 import productService from "services/productService";
 import "../../assets/styles/components/_productmodal.scss";
@@ -41,17 +41,6 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
     const minWith=200;
 
     useEffect(() => {
-        if (show) {
-            fetchProducts();
-            setExistingImage(product.picture);
-            setSelectedFile(null);
-            setSelectedFile(null);
-            setImagePreviewUrl(null);
-            setError("");
-        }
-    }, [show, projectId,product]);
-
-    useEffect(() => {
         if(product.picture){
         utilService.getFile(product.picture)
         .then(result => {
@@ -61,14 +50,25 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
         }
     }, [product.picture]);
 
-    const fetchProducts = async () => {
+    const fetchProducts = useCallback(async () => {
         try {
             const data = await productService.getProductByProject(projectId);
             setProducts(data);
         } catch (err) {
             console.error("Erreur fetchProducts:", err);
         }
-    };
+    }, [projectId]);
+
+    useEffect(() => {
+        if (show) {
+            fetchProducts();
+            setExistingImage(product.picture);
+            setSelectedFile(null);
+            setSelectedFile(null);
+            setImagePreviewUrl(null);
+            setError("");
+        }
+    }, [show, projectId,product, fetchProducts]);
 
     useEffect(() => {
         const fetchNom = async () => {
@@ -96,13 +96,13 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
 
     useEffect(() => {
         setForm({
-            designation: item.designation ?? "",
-            description: item.description ?? "",
-            prix_achat: item.prix_achat ?? "",
-            prix_vente: item.prix_vente ?? "",
-            tva: item.tva ?? "",
-            type_produit: item.type_produit ?? "",
-            nombre: item.nombre ?? ""
+            designation: product.designation ?? "",
+            description: product.description ?? "",
+            prix_achat: product.prix_achat ?? "",
+            prix_vente: product.prix_vente ?? "",
+            tva: product.tva ?? "",
+            type_produit: product.type_produit ?? "",
+            nombre: product.nombre ?? ""
         });
     }, [product]);
 
@@ -141,7 +141,7 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                 const idProductItem=CurentProductItem.id;
                 const formData = new FormData();
                 formData.append("picture", selectedFile);
-                const doPincture = await productService.updatePinctureProductItem(idProductItem,formData
+                await productService.updatePinctureProductItem(idProductItem,formData
                 )
             }
             notifyService.success("produit modifié avec succès");
@@ -164,7 +164,6 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
             setForm({ ...form, type_produit: selected.id });
         }
     };
-
 
     const convertToPngAndCompress = (file, maxSizeMB = MAX_SIZE_MB) => {
         return new Promise((resolve, reject) => {
@@ -329,7 +328,7 @@ export default function EditProductModal({ show, onHide, product, onSuccess, pro
                                             <>
                                                 <img
                                                     src={urlImage}
-                                                    alt="Image actuelle"
+                                                    alt="Visuel actuel du produit"
                                                     className="upload-preview"
                                                 />                                           
                                                 <button

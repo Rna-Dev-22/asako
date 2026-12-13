@@ -1,7 +1,7 @@
 import FormRequired from "components/FormRequired";
 import ValidationError from "errors/ValidationError";
-import React, { useEffect, useRef, useState } from "react";
-import { Col, Form, Row, Spinner } from "react-bootstrap";
+import React, { useEffect, useState } from "react";
+import { Form, Spinner } from "react-bootstrap";
 import ReactQuill from "react-quill";
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
 import teamService, { getMemberFullName } from "services/teamService";
@@ -24,13 +24,13 @@ const OrderForm = ({submit, oldData}) => {
     useEffect(() => {
         teamService.getMembersByProjectId(projectId)
         .then(result => {
-            setOptions({
-                ...options,
+            setOptions(prev => ({
+                ...prev,
                 members: result
-            })
+            }))
         })
         .catch(error => console.error(error));
-    }, []);
+    }, [projectId]);
 
     const handleSubmit = async (event) => {
         event.preventDefault();

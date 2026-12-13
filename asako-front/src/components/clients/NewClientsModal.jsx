@@ -5,17 +5,17 @@ import clientsService from "services/clientsService";
 import notifyService from "services/notifyService";
 import { formatPhoneNumberMGA } from "utils/phoneNumberFormatter";
 
+const initialFormData = {
+  prenom:"",
+  nom: "",
+  email: "",
+  telephone: "",
+  adresse: "",
+};
+
 const NewClientsModal = ({ projectId, loadData, onLoad, clientToEdit = null }) => {
   const [show, setShow] = useState(false);
   const [loadSubmit, setLoadSubmit] = useState(false);
-
-  const initialFormData = {
-    prenom:"",
-    nom: "",
-    email: "",
-    telephone: "",
-    adresse: "",
-  };
 
   const [formData, setFormData] = useState(initialFormData);
   const [errors, setErrors] = useState({});

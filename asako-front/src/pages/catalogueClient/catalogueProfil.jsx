@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import CataLogueService from "services/catalogueService";
 import { useHistory, useLocation } from "react-router-dom";
 import { useCatalogue } from "routes/CatalogueContext";
@@ -14,9 +14,9 @@ export default function CatalogueProfil() {
     const history = useHistory();
     const location = useLocation();
 
-    const { catalogueGlobal, setCatalogueGlobal } = useCatalogue();
+    const { catalogueGlobal } = useCatalogue();
 
-    const fetchProfilFirst = async () => {
+    const fetchProfilFirst = useCallback(async () => {
         try {
             let response = await CataLogueService.profil(history.push);
             setProfilData(response.data.user);
@@ -25,9 +25,9 @@ export default function CatalogueProfil() {
             console.error("Erreur fetchProfil:", err);
             setIsLoading(false);
         }
-    };
+    }, [history]);
 
-    const fetchProfil = async () => {
+    const fetchProfil = useCallback(async () => {
         try {
             let response = await CataLogueService.profil(history.push);
             setProfilData(response.data.user);
@@ -36,8 +36,7 @@ export default function CatalogueProfil() {
             console.error("Erreur fetchProfil:", err);
             setIsLoadingProfil(false);
         }
-    };
-
+    }, [history]);
 
     useEffect(() => {
         const params = new URLSearchParams(location.search);
@@ -50,13 +49,13 @@ export default function CatalogueProfil() {
             fetchProfilFirst();
         }
 
-    }, [location.search, history]);
+    }, [location.search, history, fetchProfilFirst]);
 
     useEffect(() => {
         if (isLoadingProfil) {
             fetchProfil();
         }
-    }, [isLoadingProfil]);
+    }, [isLoadingProfil, fetchProfil]);
 
     if (isLoading) {
         return <LaodingProfil/> ;
@@ -67,7 +66,7 @@ export default function CatalogueProfil() {
             await CataLogueService.logout(history.push);
             notifyService.success("deconnexion réussie")
 
-            if (catalogueGlobal != "") {
+            if (catalogueGlobal !== "") {
                 history.push(`/catalogue/${catalogueGlobal}`);
             }
             else {
@@ -76,7 +75,7 @@ export default function CatalogueProfil() {
             
         } catch (err) {
             console.error("Erreur lors de la déconnexion:", err);
-            if (catalogueGlobal != "") {
+            if (catalogueGlobal !== "") {
                 history.push(`/catalogue/${catalogueGlobal}`);
             }
             else {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'; 
-import { Modal, Button, Form, Spinner } from 'react-bootstrap';
+import { Modal, Form, Spinner } from 'react-bootstrap';
 import FormRequired from "components/FormRequired";
 
 const EditPromotionModal = ({ show, onClose, promotion, onSave, isSaving }) => {

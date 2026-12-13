@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Button, Tabs, Tab, Card } from "react-bootstrap";
 import PersonnalInfo from "./PersonnalInfo";
 import "../../../assets/styles/components/_profilClient.scss"
@@ -8,7 +8,7 @@ import { useCatalogue } from "routes/CatalogueContext";
 import { useHistory } from 'react-router-dom';
 
 export default function ProfilClient({ profilData, handleLogout, isLoadingProfil, setIsLoadingProfil }) {
-    const { catalogueGlobal, setCatalogueGlobal } = useCatalogue();
+    const { catalogueGlobal } = useCatalogue();
     const history = useHistory();
 
     const handelToCatalogue = () => {

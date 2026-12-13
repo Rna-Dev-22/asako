@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Form, Modal, Spinner } from "react-bootstrap";
 import ReactQuill from "react-quill";
 import projectService from "services/projectService";
@@ -43,9 +43,6 @@ const AddProjectModal = ({loadData}) => {
     const quillFormat = quillConfig.getQuillFormatForProject();
 
     const { types, remunerationTypes } = useProjectLookup();
-
-    const [loadingLookups, setLoadingLookups] = useState(false);
-    const [lookupError, setLookupError] = useState("");
 
     const history = useHistory();
     const { setProjectId } = useProfil();
@@ -111,7 +108,6 @@ const AddProjectModal = ({loadData}) => {
         }
         return null;
     };
-
 
     return (
         <>
@@ -212,11 +208,10 @@ const AddProjectModal = ({loadData}) => {
                             className="form-control project__form--input"
                             value={type}
                             onChange={(e) => setType(e.target.value)}
-                            disabled={loadingLookups || !!lookupError}
                             isInvalid={!!showError("project_type_id")}
                         >
                             <option value="" disabled>
-                                {loadingLookups ? "Chargement..." : "Choisissez le type du projet"}
+                                Choisissez le type du projet
                             </option>
                             {types.map((item) => (
                                 <option value={item.id} key={item.id}>{item.name}</option>
@@ -294,11 +289,10 @@ const AddProjectModal = ({loadData}) => {
                             className="form-control project__form--input text-capitalize"
                             value={remunerationTypeId}
                             onChange={(e) => setRemunerationTypeId(e.target.value)}
-                            disabled={loadingLookups || !!lookupError}
                             isInvalid={!!showError("remuneration_type_id")}
                         >
                             <option value="" disabled>
-                                {loadingLookups ? "Chargement..." : "Choisissez le type de rémunération"}
+                                Choisissez le type de rémunération
                             </option>
                             {remunerationTypes.map((item) => (
                                 <option key={item.id} value={item.id}>
@@ -306,10 +300,6 @@ const AddProjectModal = ({loadData}) => {
                                 </option>
                             ))}
                         </Form.Select>
-
-                        {lookupError && (
-                            <div className="text-danger small mt-1">{lookupError}</div>
-                        )}
 
                         <Form.Control.Feedback type="invalid">
                             {showError("remuneration_type_id")}
