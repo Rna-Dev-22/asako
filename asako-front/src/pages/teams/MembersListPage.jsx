@@ -11,6 +11,7 @@ import projectService from "services/projectService";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import MemberLoader from "components/teams/MemberLoader.jsx";
 import "../../assets/css/teams/members-list.scss";
+import { PROJECT_TYPES } from "constants/project.constant";
 
 
 const MembersListPage = () => {
@@ -21,6 +22,8 @@ const MembersListPage = () => {
   const [canAdd, setCanAdd] = useState(false);
   const [canSeeAllSalaries, setCanSeeAllSalaries] = useState(false);
   const [remType, setRemType] = useState(null);
+
+  const { projectType } = useProfil();
 
   useEffect(() => {
     const check = async () => {
@@ -119,12 +122,16 @@ const MembersListPage = () => {
     Promise.all([teamService.getAllRole(), profilService.getAllProfil()])
       .then(([roles, profils]) => {
         setOptionData({
-          roles: utilService.configureRoleOption(roles),
+          roles: utilService.configureRoleOption(roles).filter((role)=> {
+            if(projectType === PROJECT_TYPES.BOUTIQUE)
+              return role.label !== 'Formateur';
+            return role;
+          }),
           profils: utilService.configureRoleOption(profils),
         });
       })
       .catch((error) => console.error(error));
-  }, [projectId]);
+  }, [projectId, projectType]);
 
   const filteredMembers = members
     .filter((member) => {
