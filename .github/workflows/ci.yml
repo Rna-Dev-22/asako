@@ -1,4 +1,4 @@
-name: CI - Asa'ko
+name: CI/CD - Asa'ko
 
 on:
   pull_request:
@@ -6,10 +6,12 @@ on:
   push:
     branches: [ "preprod-v2", "release" ]
 
-# Annule le CI précédent si un nouveau commit arrive sur la même branche/PR
+# Sur une PR : un nouveau commit annule le CI précédent.
+# Sur un push (preprod-v2, release) : jamais d'annulation, pour ne pas couper
+# un déploiement en cours ; les runs s'enchaînent.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Droits minimum pour le GITHUB_TOKEN
 permissions:
@@ -224,3 +226,14 @@ jobs:
       - name: Audit sécurité npm
         continue-on-error: true
         run: npm audit --omit=dev --audit-level=high
+
+  # ─────────────────────────────────────────────────────────────
+  # 🚀 Déploiement : appelle cd.yml seulement sur push vers
+  #    preprod-v2 / release, et seulement si TOUT le CI est vert
+  # ─────────────────────────────────────────────────────────────
+  deploy:
+    name: Déploiement
+    needs: [secrets, quality, backend, frontend]
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/cd.yml
+    secrets: inherit
