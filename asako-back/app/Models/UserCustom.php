@@ -2,12 +2,20 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
-use Carbon\Carbon;
 
+/**
+ * Pas de cast sur `contact` : ce modèle le stocke en chaîne JSON.
+ * Type déclaré explicitement car App\Models\User (même table « users ») le caste
+ * en array, et Larastan 1.x mélange les casts des modèles d'une même table selon
+ * l'ordre d'analyse (erreurs aléatoires en CI).
+ *
+ * @property string|null $contact
+ */
 class UserCustom extends Model
 {
     use HasFactory, SoftDeletes;
@@ -26,8 +34,8 @@ class UserCustom extends Model
         'role',
         'custom_token',
         'custom_token_expires_at',
-        'new_mail',                
-        'email_otp_code',          
+        'new_mail',
+        'email_otp_code',
         'email_otp_expires_at',
     ];
 
@@ -39,7 +47,7 @@ class UserCustom extends Model
 
     protected $casts = [
         'custom_token_expires_at' => 'datetime',
-        'email_otp_expires_at'    => 'datetime',
+        'email_otp_expires_at' => 'datetime',
     ];
 
     protected $appends = ['contact_clean'];
@@ -58,7 +66,7 @@ class UserCustom extends Model
     {
         return [
             'token' => self::generateToken(),
-            'expires_at' => Carbon::now()->addSeconds(3600), 
+            'expires_at' => Carbon::now()->addSeconds(3600),
         ];
     }
 

@@ -2,26 +2,26 @@
 
 namespace App\Repositories;
 
-use App\Models\UserCustom;
-use Illuminate\Support\Facades\Hash;
-use Carbon\Carbon;
 use App\Models\User;
+use App\Models\UserCustom;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Hash;
 
 class UserCustomRepository
 {
     public function create(array $data): UserCustom
     {
         $tokenData = UserCustom::generateTokenWithExpiry();
-        
+
         return UserCustom::create([
-            'first_name'   => $data['first_name'],
-            'last_name'    => $data['last_name'],
-            'mail'         => $data['mail'],
-            'password'     => Hash::make($data['password']),
-            'contact'      => isset($data['contact']) ? json_encode($data['contact']) : null,
-            'adresse'      => $data['adresse'] ?? null,
+            'first_name' => $data['first_name'],
+            'last_name' => $data['last_name'],
+            'mail' => $data['mail'],
+            'password' => Hash::make($data['password']),
+            'contact' => isset($data['contact']) ? json_encode($data['contact']) : null,
+            'adresse' => $data['adresse'] ?? null,
             'custom_token' => $tokenData['token'],
-            'role'=> User::ROLE_CUSTOMER,
+            'role' => User::ROLE_CUSTOMER,
             'custom_token_expires_at' => $tokenData['expires_at'],
         ]);
     }
@@ -29,14 +29,14 @@ class UserCustomRepository
     public function findByMail(string $mail): ?UserCustom
     {
         return UserCustom::where('mail', $mail)
-            ->whereNull('deleted_at') 
+            ->whereNull('deleted_at')
             ->first();
     }
 
     public function findByToken(string $token): ?UserCustom
     {
         return UserCustom::where('custom_token', $token)
-            ->whereNull('deleted_at') 
+            ->whereNull('deleted_at')
             ->first();
     }
 
@@ -56,13 +56,14 @@ class UserCustomRepository
                 'expires_at' => $tokenData['expires_at'],
             ];
         }
+
         return false;
     }
 
     public function invalidateToken(UserCustom $user): void
     {
         $user->custom_token = null;
-        $user->custom_token_expires_at = null; 
+        $user->custom_token_expires_at = null;
         $user->save();
     }
 
@@ -75,12 +76,12 @@ class UserCustomRepository
 
     public function updateProfile(UserCustom $user, array $data): bool
     {
-        if (isset($data['contact']) && !is_string($data['contact'])) {
+        if (isset($data['contact']) && ! is_string($data['contact'])) {
             $data['contact'] = json_encode($data['contact']);
         } elseif (isset($data['contact']) && is_string($data['contact'])) {
             $data['contact'] = json_encode($data['contact']);
         }
-        
+
         return $user->update($data);
     }
 
@@ -119,8 +120,8 @@ class UserCustomRepository
     public function findActiveByMailUser(string $mail): ?UserCustom
     {
         return UserCustom::where('mail', $mail)
-                        ->whereNull('deleted_at')
-                        ->first();
+            ->whereNull('deleted_at')
+            ->first();
     }
 
     public function updatePersonalInfoForAdmin(int $idCustomer, array $data): ?UserCustom
@@ -129,7 +130,7 @@ class UserCustomRepository
             ->whereNull('deleted_at')
             ->first();
 
-        if (!$user) {
+        if (! $user) {
             return null;
         }
 
@@ -144,13 +145,11 @@ class UserCustomRepository
         }
         if (isset($data['contact'])) {
             if (is_string($data['contact'])) {
-                $user->contact = json_encode([$data['contact']]);
-            }
-            elseif (is_string($data['contact']) && json_decode($data['contact']) !== null) {
+                $user->contact = json_encode([$data['contact']], JSON_THROW_ON_ERROR);
+            } elseif (is_string($data['contact']) && json_decode($data['contact']) !== null) {
                 $user->contact = $data['contact'];
-            } 
-            else {
-                $user->contact = json_encode([]);
+            } else {
+                $user->contact = json_encode([], JSON_THROW_ON_ERROR);
             }
         }
         if (isset($data['adresse'])) {
@@ -161,5 +160,4 @@ class UserCustomRepository
 
         return $user;
     }
-
 }
