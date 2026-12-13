@@ -4,7 +4,6 @@ import ReactQuill from "react-quill";
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
 import CreatableSelect from "react-select/creatable";
 import productService from "services/productService";
-import supplierService from "services/supplierService";
 
 const ProductOrderForm = ({oldData, submit}) => {
     const {projectId} = useParams();
@@ -18,13 +17,13 @@ const ProductOrderForm = ({oldData, submit}) => {
                 value: item.name,
                 label: item.name
             }));
-            setOptions({
-                ...options,
+            setOptions(prev => ({
+                ...prev,
                 products: productOptions
-            });
+            }));
         })
         .catch(error => console.error(error));
-    }, []);
+    }, [projectId]);
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -103,7 +102,6 @@ const ProductOrderForm = ({oldData, submit}) => {
                 placeholder="Quantité ..."
                 />
             </Form.Group>
-
 
             <Form.Group className="mb-3" controlId="StepSupplierInformationName">
                 <Form.Label>

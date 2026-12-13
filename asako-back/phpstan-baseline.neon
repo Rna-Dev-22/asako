@@ -1,0 +1,1191 @@
+parameters:
+	ignoreErrors:
+		-
+			message: "#^Call to an undefined method Illuminate\\\\Auth\\\\AuthManager\\:\\:factory\\(\\)\\.$#"
+			count: 1
+			path: app/Http/Controllers/AuthController.php
+
+		-
+			message: "#^Function responseWithErrorAndDefaultMessage not found\\.$#"
+			count: 1
+			path: app/Http/Controllers/AuthController.php
+
+		-
+			message: "#^Unreachable statement \\- code above always terminates\\.$#"
+			count: 1
+			path: app/Http/Controllers/AuthController.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$request with type mixed is not subtype of native type App\\\\Http\\\\Requests\\\\CashMovementRequest\\.$#"
+			count: 1
+			path: app/Http/Controllers/CashMovementController.php
+
+		-
+			message: "#^Function responseWithErrorAndDefaultMessage not found\\.$#"
+			count: 3
+			path: app/Http/Controllers/CashMovementTypeController.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$cashMovementTypeId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Http/Controllers/CashMovementTypeController.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$projectId with type mixed is not subtype of native type int\\.$#"
+			count: 2
+			path: app/Http/Controllers/CashMovementTypeController.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$request with type mixed is not subtype of native type App\\\\Http\\\\Requests\\\\CashMovementTypeRequest\\.$#"
+			count: 2
+			path: app/Http/Controllers/CashMovementTypeController.php
+
+		-
+			message: "#^Function responseWithErrorAndDefaultMessage not found\\.$#"
+			count: 3
+			path: app/Http/Controllers/CashRegisterController.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$cashRegisterId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Http/Controllers/CashRegisterController.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$projectId with type mixed is not subtype of native type int\\.$#"
+			count: 2
+			path: app/Http/Controllers/CashRegisterController.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$request with type mixed is not subtype of native type App\\\\Http\\\\Requests\\\\CashRegisterRequest\\.$#"
+			count: 2
+			path: app/Http/Controllers/CashRegisterController.php
+
+		-
+			message: "#^Parameter \\#2 \\$values of method Illuminate\\\\Http\\\\Response\\:\\:header\\(\\) expects array\\|string, int\\<0, max\\> given\\.$#"
+			count: 1
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: "#^Parameter \\#2 \\$default of method Illuminate\\\\Http\\\\Request\\:\\:query\\(\\) expects array\\|string\\|null, int given\\.$#"
+			count: 1
+			path: app/Http/Controllers/PaymentController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\ProductController\\:\\:getAllProducts\\(\\) with return type void returns Illuminate\\\\Http\\\\JsonResponse but should not return anything\\.$#"
+			count: 2
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: "#^Class App\\\\Repositories\\\\productCustomRepository referenced with incorrect case\\: App\\\\Repositories\\\\ProductCustomRepository\\.$#"
+			count: 2
+			path: app/Http/Controllers/ProductCustomController.php
+
+		-
+			message: "#^Class App\\\\Repositories\\\\productItemRepository referenced with incorrect case\\: App\\\\Repositories\\\\ProductItemRepository\\.$#"
+			count: 2
+			path: app/Http/Controllers/ProductItemController.php
+
+		-
+			message: "#^Call to method getMessage\\(\\) on an unknown class App\\\\Http\\\\Controllers\\\\ValidationException\\.$#"
+			count: 1
+			path: app/Http/Controllers/RemunerationController.php
+
+		-
+			message: "#^Caught class App\\\\Http\\\\Controllers\\\\ValidationException not found\\.$#"
+			count: 1
+			path: app/Http/Controllers/RemunerationController.php
+
+		-
+			message: "#^Constant App\\\\Http\\\\Controllers\\\\RemunerationController\\:\\:ERROR_USER_ID_REQUIRED is unused\\.$#"
+			count: 1
+			path: app/Http/Controllers/RemunerationController.php
+
+		-
+			message: "#^Class Illuminate\\\\Support\\\\Facades\\\\Log referenced with incorrect case\\: illuminate\\\\Support\\\\Facades\\\\Log\\.$#"
+			count: 1
+			path: app/Http/Controllers/ResetPasswordController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\RoleController\\:\\:show\\(\\) has invalid return type App\\\\Http\\\\Controllers\\\\Response\\.$#"
+			count: 1
+			path: app/Http/Controllers/RoleController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\RoleController\\:\\:show\\(\\) should return App\\\\Http\\\\Controllers\\\\Response but returns Illuminate\\\\Http\\\\Response\\.$#"
+			count: 2
+			path: app/Http/Controllers/RoleController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\SupplierController\\:\\:addSupplierProduct\\(\\) with return type void returns Illuminate\\\\Http\\\\JsonResponse but should not return anything\\.$#"
+			count: 2
+			path: app/Http/Controllers/SupplierController.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$id with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Http/Controllers/SupplierController.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$productId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Http/Controllers/SupplierController.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$request with type mixed is not subtype of native type App\\\\Http\\\\Requests\\\\AddSupplierProductRequest\\.$#"
+			count: 1
+			path: app/Http/Controllers/SupplierController.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$request with type mixed is not subtype of native type App\\\\Http\\\\Requests\\\\SupplierRequest\\.$#"
+			count: 2
+			path: app/Http/Controllers/SupplierController.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$request with type mixed is not subtype of native type App\\\\Http\\\\Requests\\\\UpdateNoticeRequest\\.$#"
+			count: 1
+			path: app/Http/Controllers/SupplierController.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$request with type mixed is not subtype of native type App\\\\Http\\\\Requests\\\\UpdateSupplierProductRequest\\.$#"
+			count: 1
+			path: app/Http/Controllers/SupplierController.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$request with type mixed is not subtype of native type Illuminate\\\\Http\\\\Request\\.$#"
+			count: 1
+			path: app/Http/Controllers/SupplierController.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$supplierId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Http/Controllers/SupplierController.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$memberId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Http/Controllers/TeamController.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$projectId with type mixed is not subtype of native type int\\.$#"
+			count: 2
+			path: app/Http/Controllers/TeamController.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$request with type mixed is not subtype of native type App\\\\Http\\\\Requests\\\\MemberRequest\\.$#"
+			count: 2
+			path: app/Http/Controllers/TeamController.php
+
+		-
+			message: "#^Call to static method check\\(\\) on an unknown class App\\\\Http\\\\Controllers\\\\Hash\\.$#"
+			count: 1
+			path: app/Http/Controllers/UserCustomAuthController.php
+
+		-
+			message: "#^Access to an undefined property object\\:\\:\\$email_otp_expires_at\\.$#"
+			count: 1
+			path: app/Http/Controllers/UserCustomController.php
+
+		-
+			message: "#^Access to an undefined property object\\:\\:\\$mail\\.$#"
+			count: 1
+			path: app/Http/Controllers/UserCustomController.php
+
+		-
+			message: "#^Call to an undefined method object\\:\\:fresh\\(\\)\\.$#"
+			count: 1
+			path: app/Http/Controllers/UserCustomController.php
+
+		-
+			message: "#^Call to an undefined method object\\:\\:save\\(\\)\\.$#"
+			count: 1
+			path: app/Http/Controllers/UserCustomController.php
+
+		-
+			message: "#^Class App\\\\Mail\\\\NewEmailOtp constructor invoked with 3 parameters, 1 required\\.$#"
+			count: 1
+			path: app/Http/Controllers/UserCustomController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Requests\\\\TaskCardOrderUpdateRequest\\:\\:rules\\(\\) has invalid return type Illuminate\\\\Contracts\\\\Validation\\\\ValidationRule\\.$#"
+			count: 1
+			path: app/Http/Requests/TaskCardOrderUpdateRequest.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceItemResource\\:\\:\\$created_at\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceItemResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceItemResource\\:\\:\\$designation\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceItemResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceItemResource\\:\\:\\$id\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceItemResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceItemResource\\:\\:\\$invoice_id\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceItemResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceItemResource\\:\\:\\$quantity\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceItemResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceItemResource\\:\\:\\$total\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceItemResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceItemResource\\:\\:\\$unit_price\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceItemResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceItemResource\\:\\:\\$updated_at\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceItemResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceResource\\:\\:\\$client_id\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceResource\\:\\:\\$client_name\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceResource\\:\\:\\$client_phone\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceResource\\:\\:\\$created_at\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceResource\\:\\:\\$date\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceResource\\:\\:\\$id\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceResource\\:\\:\\$notes\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceResource\\:\\:\\$paid_amount\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceResource\\:\\:\\$project_id\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceResource\\:\\:\\$reference\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceResource\\:\\:\\$remaining_amount\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceResource\\:\\:\\$signatory_name\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceResource\\:\\:\\$signatory_position\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceResource\\:\\:\\$total_amount\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\InvoiceResource\\:\\:\\$updated_at\\.$#"
+			count: 1
+			path: app/Http/Resources/InvoiceResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\ShopClientResource\\:\\:\\$adresse\\.$#"
+			count: 1
+			path: app/Http/Resources/ShopClientResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\ShopClientResource\\:\\:\\$created_at\\.$#"
+			count: 1
+			path: app/Http/Resources/ShopClientResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\ShopClientResource\\:\\:\\$deleted_at\\.$#"
+			count: 2
+			path: app/Http/Resources/ShopClientResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\ShopClientResource\\:\\:\\$email\\.$#"
+			count: 1
+			path: app/Http/Resources/ShopClientResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\ShopClientResource\\:\\:\\$id\\.$#"
+			count: 1
+			path: app/Http/Resources/ShopClientResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\ShopClientResource\\:\\:\\$nom\\.$#"
+			count: 1
+			path: app/Http/Resources/ShopClientResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\ShopClientResource\\:\\:\\$prenom\\.$#"
+			count: 1
+			path: app/Http/Resources/ShopClientResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\ShopClientResource\\:\\:\\$project_id\\.$#"
+			count: 1
+			path: app/Http/Resources/ShopClientResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\ShopClientResource\\:\\:\\$telephone\\.$#"
+			count: 1
+			path: app/Http/Resources/ShopClientResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\ShopClientResource\\:\\:\\$updated_at\\.$#"
+			count: 1
+			path: app/Http/Resources/ShopClientResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\TaskCardOrderResource\\:\\:\\$client\\.$#"
+			count: 1
+			path: app/Http/Resources/TaskCardOrderResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\TaskCardOrderResource\\:\\:\\$client_name\\.$#"
+			count: 1
+			path: app/Http/Resources/TaskCardOrderResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\TaskCardOrderResource\\:\\:\\$contact_number\\.$#"
+			count: 1
+			path: app/Http/Resources/TaskCardOrderResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\TaskCardOrderResource\\:\\:\\$created_at\\.$#"
+			count: 1
+			path: app/Http/Resources/TaskCardOrderResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\TaskCardOrderResource\\:\\:\\$delivery_date\\.$#"
+			count: 1
+			path: app/Http/Resources/TaskCardOrderResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\TaskCardOrderResource\\:\\:\\$delivery_location\\.$#"
+			count: 1
+			path: app/Http/Resources/TaskCardOrderResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\TaskCardOrderResource\\:\\:\\$id\\.$#"
+			count: 1
+			path: app/Http/Resources/TaskCardOrderResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\TaskCardOrderResource\\:\\:\\$is_paid\\.$#"
+			count: 1
+			path: app/Http/Resources/TaskCardOrderResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\TaskCardOrderResource\\:\\:\\$price\\.$#"
+			count: 1
+			path: app/Http/Resources/TaskCardOrderResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\TaskCardOrderResource\\:\\:\\$product_type\\.$#"
+			count: 1
+			path: app/Http/Resources/TaskCardOrderResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\TaskCardOrderResource\\:\\:\\$task_card_id\\.$#"
+			count: 1
+			path: app/Http/Resources/TaskCardOrderResource.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Http\\\\Resources\\\\TaskCardOrderResource\\:\\:\\$task_column_id\\.$#"
+			count: 1
+			path: app/Http/Resources/TaskCardOrderResource.php
+
+		-
+			message: "#^Parameter \\#1 \\$view of method Illuminate\\\\Mail\\\\Mailable\\:\\:view\\(\\) expects view\\-string, string given\\.$#"
+			count: 1
+			path: app/Mail/ForgotPasswordMail.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Training\\:\\:\\$training_type\\.$#"
+			count: 1
+			path: app/Models/Training.php
+
+		-
+			message: "#^Parameter \\#1 \\$json of function json_decode expects string, array\\|null given\\.$#"
+			count: 1
+			path: app/Models/UserCustom.php
+
+		-
+			message: "#^Call to an undefined method NotificationChannels\\\\Fcm\\\\FcmMessage\\:\\:data\\(\\)\\.$#"
+			count: 1
+			path: app/Notifications/NewCommentNotification.php
+
+		-
+			message: "#^Class NotificationChannels\\\\Fcm\\\\FcmMessage does not have a constructor and must be instantiated without any parameters\\.$#"
+			count: 1
+			path: app/Notifications/NewCommentNotification.php
+
+		-
+			message: "#^Class NotificationChannels\\\\Fcm\\\\Resources\\\\Notification does not have a constructor and must be instantiated without any parameters\\.$#"
+			count: 1
+			path: app/Notifications/NewCommentNotification.php
+
+		-
+			message: "#^PHPDoc tag @var above a method has no effect\\.$#"
+			count: 1
+			path: app/Providers/RouteServiceProvider.php
+
+		-
+			message: "#^PHPDoc tag @var does not specify variable name\\.$#"
+			count: 1
+			path: app/Providers/RouteServiceProvider.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$cashMovementId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Repositories/CashMovementRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$data with type mixed is not subtype of native type array\\.$#"
+			count: 2
+			path: app/Repositories/CashMovementRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$data with type mixed is not subtype of native type array\\.$#"
+			count: 2
+			path: app/Repositories/CashMovementTypeRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$id with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Repositories/CashMovementTypeRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$data with type mixed is not subtype of native type array\\.$#"
+			count: 2
+			path: app/Repositories/CashRegisterRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$id with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Repositories/CashRegisterRepository.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$projectId$#"
+			count: 1
+			path: app/Repositories/CashRegisterRepository.php
+
+		-
+			message: "#^Parameter \\#1 \\$string of function str_pad expects string, int\\<1, max\\> given\\.$#"
+			count: 1
+			path: app/Repositories/InvoiceRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$data with type mixed is not subtype of native type array\\.$#"
+			count: 1
+			path: app/Repositories/MemberRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$memberId with type mixed is not subtype of native type int\\.$#"
+			count: 2
+			path: app/Repositories/MemberRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$perPage with type mixed is not subtype of native type int\\.$#"
+			count: 2
+			path: app/Repositories/MemberRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$projectId with type mixed is not subtype of native type int\\.$#"
+			count: 3
+			path: app/Repositories/MemberRepository.php
+
+		-
+			message: "#^PHPDoc tag @param has invalid value \\(array les informations du nouveau member\\.\\)\\: Unexpected token \"les\", expected variable at offset 84$#"
+			count: 1
+			path: app/Repositories/MemberRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$memberId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Repositories/MemberRoleRepository.php
+
+		-
+			message: "#^PHPDoc tag @param has invalid value \\(array\\.\\)\\: Unexpected token \"\\.\", expected variable at offset 73$#"
+			count: 1
+			path: app/Repositories/MemberRoleRepository.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$data$#"
+			count: 1
+			path: app/Repositories/MemberRoleRepository.php
+
+		-
+			message: "#^Unreachable statement \\- code above always terminates\\.$#"
+			count: 1
+			path: app/Repositories/OrderCustomRepository.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\StudentPayment\\:\\:\\$recordedBy\\.$#"
+			count: 1
+			path: app/Repositories/PaymentRepository.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\StudentPayment\\:\\:\\$recorded_by_name\\.$#"
+			count: 1
+			path: app/Repositories/PaymentRepository.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Training\\:\\:\\$prix\\.$#"
+			count: 1
+			path: app/Repositories/PaymentRepository.php
+
+		-
+			message: "#^PHPDoc tag @param has invalid value \\(array\\)\\: Unexpected token \"\\\\n     \\* \", expected variable at offset 31$#"
+			count: 1
+			path: app/Repositories/PaymentRepository.php
+
+		-
+			message: "#^Undefined variable\\: \\$promotionPrice$#"
+			count: 1
+			path: app/Repositories/PaymentRepository.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Product\\|Illuminate\\\\Database\\\\Eloquent\\\\Collection\\<App\\\\Models\\\\Product\\>\\:\\:\\$productItem\\.$#"
+			count: 1
+			path: app/Repositories/ProductCustomRepository.php
+
+		-
+			message: "#^Relation 'product' is not found in App\\\\Models\\\\ProductItem model\\.$#"
+			count: 1
+			path: app/Repositories/ProductItemRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$projectId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Repositories/ProductRepository.php
+
+		-
+			message: "#^PHPDoc tag @param has invalid value \\(array les informations du nouveau produit\\)\\: Unexpected token \"les\", expected variable at offset 69$#"
+			count: 1
+			path: app/Repositories/ProductRepository.php
+
+		-
+			message: "#^PHPDoc tag @param has invalid value \\(array\\)\\: Unexpected token \"\\\\n     \\* \", expected variable at offset 131$#"
+			count: 1
+			path: app/Repositories/ProductRepository.php
+
+		-
+			message: "#^PHPDoc tag @param has invalid value \\(array\\)\\: Unexpected token \"\\\\n     \\* \", expected variable at offset 85$#"
+			count: 1
+			path: app/Repositories/ProfilRepository.php
+
+		-
+			message: "#^PHPDoc tag @param has invalid value \\(int\\)\\: Unexpected token \"\\\\n     \\* \", expected variable at offset 103$#"
+			count: 1
+			path: app/Repositories/ProfilRepository.php
+
+		-
+			message: "#^PHPDoc tag @throws with type App\\\\Repositories\\\\ModelNotFoundException is not subtype of Throwable$#"
+			count: 1
+			path: app/Repositories/ProfilRepository.php
+
+		-
+			message: "#^PHPDoc tag @return with type App\\\\Models\\\\Project is incompatible with native type App\\\\Models\\\\VActiveProjectLibAll\\.$#"
+			count: 1
+			path: app/Repositories/ProjectRepository.php
+
+		-
+			message: "#^PHPDoc tag @return with type void is incompatible with native type App\\\\Models\\\\Project\\.$#"
+			count: 1
+			path: app/Repositories/ProjectRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$data with type mixed is not subtype of native type array\\.$#"
+			count: 2
+			path: app/Repositories/ProjectUserProfilRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$projectId with type mixed is not subtype of native type int\\.$#"
+			count: 2
+			path: app/Repositories/ProjectUserProfilRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$userId with type mixed is not subtype of native type int\\.$#"
+			count: 2
+			path: app/Repositories/ProjectUserProfilRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$memberId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Repositories/ProjectUserRoleRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$projectId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Repositories/ProjectUserRoleRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$roles with type mixed is not subtype of native type array\\.$#"
+			count: 1
+			path: app/Repositories/ProjectUserRoleRepository.php
+
+		-
+			message: "#^PHPDoc tag @param has invalid value \\(array\\.\\)\\: Unexpected token \"\\.\", expected variable at offset 73$#"
+			count: 1
+			path: app/Repositories/ProjectUserRoleRepository.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Promotion\\|Illuminate\\\\Database\\\\Eloquent\\\\Collection\\<App\\\\Models\\\\Promotion\\>\\:\\:\\$students\\.$#"
+			count: 1
+			path: app/Repositories/PromotionRepository.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Training\\|Illuminate\\\\Database\\\\Eloquent\\\\Collection\\<App\\\\Models\\\\Training\\>\\:\\:\\$promotions\\.$#"
+			count: 1
+			path: app/Repositories/PromotionRepository.php
+
+		-
+			message: "#^Parameter \\#2 \\$operator of method Illuminate\\\\Database\\\\Query\\\\Builder\\:\\:whereMonth\\(\\) expects string, int given\\.$#"
+			count: 1
+			path: app/Repositories/RemunerationPointsRepository.php
+
+		-
+			message: "#^Parameter \\#2 \\$operator of method Illuminate\\\\Database\\\\Query\\\\Builder\\:\\:whereYear\\(\\) expects string, int given\\.$#"
+			count: 2
+			path: app/Repositories/RemunerationPointsRepository.php
+
+		-
+			message: "#^Property App\\\\Models\\\\RemunerationFixe\\:\\:\\$salaire \\(int\\|null\\) does not accept float\\.$#"
+			count: 1
+			path: app/Repositories/RemunerationRepository.php
+
+		-
+			message: "#^Property App\\\\Models\\\\RemunerationFixe\\:\\:\\$salaire_total \\(int\\|null\\) does not accept float\\.$#"
+			count: 1
+			path: app/Repositories/RemunerationRepository.php
+
+		-
+			message: "#^Relation 'user' is not found in App\\\\Models\\\\Remuneration model\\.$#"
+			count: 2
+			path: app/Repositories/RemunerationRepository.php
+
+		-
+			message: "#^Parameter \\#2 \\$operator of method Illuminate\\\\Database\\\\Eloquent\\\\Builder\\<App\\\\Models\\\\SalaireFixe\\>\\:\\:whereMonth\\(\\) expects string, int given\\.$#"
+			count: 1
+			path: app/Repositories/SalaireFixeRepository.php
+
+		-
+			message: "#^Parameter \\#2 \\$operator of method Illuminate\\\\Database\\\\Eloquent\\\\Builder\\<App\\\\Models\\\\SalaireFixe\\>\\:\\:whereYear\\(\\) expects string, int given\\.$#"
+			count: 2
+			path: app/Repositories/SalaireFixeRepository.php
+
+		-
+			message: "#^Method App\\\\Repositories\\\\SupplierProductRepository\\:\\:create\\(\\) has invalid return type App\\\\Repositories\\\\Product\\.$#"
+			count: 1
+			path: app/Repositories/SupplierProductRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$data with type mixed is not subtype of native type array\\.$#"
+			count: 1
+			path: app/Repositories/SupplierProductRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$notice with type mixed is not subtype of native type array\\.$#"
+			count: 1
+			path: app/Repositories/SupplierProductRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$productId with type mixed is not subtype of native type int\\.$#"
+			count: 3
+			path: app/Repositories/SupplierProductRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$supplierId with type mixed is not subtype of native type int\\.$#"
+			count: 3
+			path: app/Repositories/SupplierProductRepository.php
+
+		-
+			message: "#^PHPDoc tag @param has invalid value \\(array les informations du nouveau produit et du fournisseur\\)\\: Unexpected token \"les\", expected variable at offset 89$#"
+			count: 1
+			path: app/Repositories/SupplierProductRepository.php
+
+		-
+			message: "#^PHPDoc tag @return with type App\\\\Repositories\\\\Product is not subtype of native type App\\\\Models\\\\SupplierProduct\\.$#"
+			count: 1
+			path: app/Repositories/SupplierProductRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$data with type mixed is not subtype of native type array\\.$#"
+			count: 1
+			path: app/Repositories/SupplierRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$id with type mixed is not subtype of native type int\\.$#"
+			count: 2
+			path: app/Repositories/SupplierRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$projectId with type mixed is not subtype of native type int\\.$#"
+			count: 2
+			path: app/Repositories/SupplierRepository.php
+
+		-
+			message: "#^PHPDoc tag @return with type Illuminate\\\\Database\\\\Eloquent\\\\Collection is incompatible with native type Illuminate\\\\Pagination\\\\LengthAwarePaginator\\.$#"
+			count: 1
+			path: app/Repositories/SupplierRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$data with type mixed is not subtype of native type array\\.$#"
+			count: 1
+			path: app/Repositories/TaskCardCommentRepository.php
+
+		-
+			message: "#^Relation 'taskColumn' is not found in App\\\\Models\\\\TaskCardOrder model\\.$#"
+			count: 1
+			path: app/Repositories/TaskCardOrderRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$data with type mixed is not subtype of native type array\\.$#"
+			count: 1
+			path: app/Repositories/TaskCardRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$taskCardId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Repositories/TaskCardRepository.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$description$#"
+			count: 1
+			path: app/Repositories/TaskCardRepository.php
+
+		-
+			message: "#^Parameter \\#3 \\$value of method Illuminate\\\\Database\\\\Query\\\\Builder\\:\\:having\\(\\) expects string\\|null, int given\\.$#"
+			count: 1
+			path: app/Repositories/TaskCardResponsibleRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$data with type mixed is not subtype of native type array\\.$#"
+			count: 1
+			path: app/Repositories/TaskColumnRepository.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$projectId with type mixed is not subtype of native type int\\.$#"
+			count: 2
+			path: app/Repositories/TaskColumnRepository.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Training\\:\\:\\$prix\\.$#"
+			count: 1
+			path: app/Repositories/TrainingRepository.php
+
+		-
+			message: "#^Relation 'trainers' is not found in App\\\\Models\\\\Training model\\.$#"
+			count: 1
+			path: app/Repositories/TrainingRepository.php
+
+		-
+			message: "#^Negated boolean expression is always false\\.$#"
+			count: 1
+			path: app/Repositories/UserRepository.php
+
+		-
+			message: "#^Parameter \\#2 \\$operator of method Illuminate\\\\Database\\\\Query\\\\Builder\\:\\:whereMonth\\(\\) expects string, int given\\.$#"
+			count: 1
+			path: app/Repositories/UserRepository.php
+
+		-
+			message: "#^Parameter \\#2 \\$operator of method Illuminate\\\\Database\\\\Query\\\\Builder\\:\\:whereYear\\(\\) expects string, int given\\.$#"
+			count: 1
+			path: app/Repositories/UserRepository.php
+
+		-
+			message: "#^Parameter \\#3 \\$value of method Illuminate\\\\Database\\\\Query\\\\Builder\\:\\:whereMonth\\(\\) expects DateTimeInterface\\|string\\|null, int given\\.$#"
+			count: 1
+			path: app/Repositories/UserRepository.php
+
+		-
+			message: "#^Comparison operation \"\\>\" between int\\<1, max\\> and 0 is always true\\.$#"
+			count: 1
+			path: app/Services/CashMovementService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$data with type mixed is not subtype of native type array\\.$#"
+			count: 1
+			path: app/Services/CashMovementService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$projectId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Services/CashMovementService.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$cashRegisterId$#"
+			count: 1
+			path: app/Services/CashMovementService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$data with type mixed is not subtype of native type array\\.$#"
+			count: 2
+			path: app/Services/CashMovementTypeService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$id with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Services/CashMovementTypeService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$projectId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Services/CashMovementTypeService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$data with type mixed is not subtype of native type array\\.$#"
+			count: 2
+			path: app/Services/CashRegisterService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$filter with type mixed is not subtype of native type array\\.$#"
+			count: 1
+			path: app/Services/CashRegisterService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$id with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Services/CashRegisterService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$projectId with type mixed is not subtype of native type int\\.$#"
+			count: 2
+			path: app/Services/CashRegisterService.php
+
+		-
+			message: "#^Else branch is unreachable because ternary operator condition is always true\\.$#"
+			count: 1
+			path: app/Services/ContactService.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$role$#"
+			count: 1
+			path: app/Services/MemberRoleService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$data with type mixed is not subtype of native type array\\.$#"
+			count: 2
+			path: app/Services/MemberService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$memberId with type mixed is not subtype of native type int\\.$#"
+			count: 2
+			path: app/Services/MemberService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$perPage with type mixed is not subtype of native type int\\.$#"
+			count: 2
+			path: app/Services/MemberService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$projectId with type mixed is not subtype of native type int\\.$#"
+			count: 4
+			path: app/Services/MemberService.php
+
+		-
+			message: "#^PHPDoc tag @param has invalid value \\(array\\)\\: Unexpected token \"\\\\n     \\* \", expected variable at offset 24$#"
+			count: 1
+			path: app/Services/PaymentService.php
+
+		-
+			message: "#^PHPDoc tag @return with type Illuminate\\\\Support\\\\Collection is incompatible with native type array\\.$#"
+			count: 1
+			path: app/Services/PaymentService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$product with type mixed is not subtype of native type array\\.$#"
+			count: 1
+			path: app/Services/ProductService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$projectId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Services/ProductService.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\User\\:\\:\\$contact_id\\.$#"
+			count: 1
+			path: app/Services/ProjectService.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\User\\:\\:\\$profil_id\\.$#"
+			count: 1
+			path: app/Services/ProjectService.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Services\\\\ProjectService\\:\\:\\$userRepository\\.$#"
+			count: 1
+			path: app/Services/ProjectService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$projectId with type mixed is not subtype of native type int\\.$#"
+			count: 2
+			path: app/Services/ProjectService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$profilId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Services/ProjectUserProfilService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$projectId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Services/ProjectUserProfilService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$userId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Services/ProjectUserProfilService.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$role$#"
+			count: 1
+			path: app/Services/ProjectUserRoleService.php
+
+		-
+			message: "#^PHPDoc tag @return with type App\\\\Models\\\\MemberRole is incompatible with native type App\\\\Models\\\\ProjectUserRole\\.$#"
+			count: 1
+			path: app/Services/ProjectUserRoleService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$data with type mixed is not subtype of native type array\\.$#"
+			count: 1
+			path: app/Services/SupplierProductService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$notices with type mixed is not subtype of native type array\\.$#"
+			count: 1
+			path: app/Services/SupplierProductService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$productId with type mixed is not subtype of native type int\\.$#"
+			count: 3
+			path: app/Services/SupplierProductService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$supplierId with type mixed is not subtype of native type int\\.$#"
+			count: 3
+			path: app/Services/SupplierProductService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$data with type mixed is not subtype of native type array\\.$#"
+			count: 3
+			path: app/Services/SupplierService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$id with type mixed is not subtype of native type int\\.$#"
+			count: 2
+			path: app/Services/SupplierService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$notices with type mixed is not subtype of native type array\\.$#"
+			count: 1
+			path: app/Services/SupplierService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$productId with type mixed is not subtype of native type int\\.$#"
+			count: 2
+			path: app/Services/SupplierService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$supplierId with type mixed is not subtype of native type int\\.$#"
+			count: 2
+			path: app/Services/SupplierService.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$products$#"
+			count: 1
+			path: app/Services/SupplierService.php
+
+		-
+			message: "#^PHPDoc tag @return with type Illuminate\\\\Database\\\\Eloquent\\\\Collection is incompatible with native type Illuminate\\\\Pagination\\\\LengthAwarePaginator\\.$#"
+			count: 1
+			path: app/Services/SupplierService.php
+
+		-
+			message: "#^PHPDoc tag @return with type array is incompatible with native type App\\\\Models\\\\Supplier\\.$#"
+			count: 1
+			path: app/Services/SupplierService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$data with type mixed is not subtype of native type array\\.$#"
+			count: 1
+			path: app/Services/TaskCardService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$taskCardId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Services/TaskCardService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$data with type mixed is not subtype of native type array\\.$#"
+			count: 1
+			path: app/Services/TaskColumnService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$projectId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Services/TaskColumnService.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\TaskCard\\:\\:\\$attachments\\.$#"
+			count: 1
+			path: app/Services/TaskService.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\TaskCard\\:\\:\\$comments\\.$#"
+			count: 1
+			path: app/Services/TaskService.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\TaskCardResponsibleMember\\:\\:\\$taskColumn\\.$#"
+			count: 1
+			path: app/Services/TaskService.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\TaskCardResponsibleMember\\:\\:\\$user\\.$#"
+			count: 2
+			path: app/Services/TaskService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$cardId with type mixed is not subtype of native type int\\.$#"
+			count: 2
+			path: app/Services/TaskService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$columnId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Services/TaskService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$comment with type mixed is not subtype of native type array\\.$#"
+			count: 1
+			path: app/Services/TaskService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$data with type mixed is not subtype of native type array\\.$#"
+			count: 2
+			path: app/Services/TaskService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$description with type mixed is not subtype of native type string\\.$#"
+			count: 1
+			path: app/Services/TaskService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$periode with type mixed is not subtype of native type array\\.$#"
+			count: 1
+			path: app/Services/TaskService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$projectId with type mixed is not subtype of native type int\\.$#"
+			count: 2
+			path: app/Services/TaskService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$taskCardId with type mixed is not subtype of native type int\\.$#"
+			count: 2
+			path: app/Services/TaskService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$userId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Services/TaskService.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$month$#"
+			count: 1
+			path: app/Services/TaskService.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$year$#"
+			count: 1
+			path: app/Services/TaskService.php
+
+		-
+			message: "#^PHPDoc tag @return with type App\\\\Models\\\\VTaskCardFullInfo is incompatible with native type App\\\\Models\\\\TaskCard\\.$#"
+			count: 1
+			path: app/Services/TaskService.php
+
+		-
+			message: "#^Method App\\\\Services\\\\UserService\\:\\:getUserProfilInProject\\(\\) with return type void returns mixed but should not return anything\\.$#"
+			count: 1
+			path: app/Services/UserService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$projectId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Services/UserService.php
+
+		-
+			message: "#^PHPDoc tag @param for parameter \\$userId with type mixed is not subtype of native type int\\.$#"
+			count: 1
+			path: app/Services/UserService.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$projectId$#"
+			count: 1
+			path: app/Services/UserService.php
+
+		-
+			message: "#^Strict comparison using \\=\\=\\= between mixed and null will always evaluate to false\\.$#"
+			count: 2
+			path: app/Services/UserService.php
+
+		-
+			message: "#^Call to an undefined method Illuminate\\\\Database\\\\Schema\\\\ForeignKeyDefinition\\:\\:after\\(\\)\\.$#"
+			count: 1
+			path: database/migrations/2025_10_21_074442_add_client_id_to_task_card_orders_table.php
+
+		-
+			message: "#^Parameter \\#3 \\$value of method Illuminate\\\\Database\\\\Query\\\\Builder\\:\\:having\\(\\) expects string\\|null, int given\\.$#"
+			count: 1
+			path: database/migrations/2025_11_07_080458_update_email_unique_on_shop_clients_table.php
+
+		-
+			message: "#^Undefined variable\\: \\$this$#"
+			count: 1
+			path: routes/console.php

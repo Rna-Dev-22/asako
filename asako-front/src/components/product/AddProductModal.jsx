@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Modal, Button, Form, Spinner } from "react-bootstrap";
 import productService from "services/productService";
 import "../../assets/styles/components/_productmodal.scss";
@@ -7,7 +7,6 @@ import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import PriceAlertModal from "./PriceAlertModal";
 import FormRequired from "components/FormRequired";
-
 
 export default function AddProductModal({ show, onHide, projectId, onSuccess }) {
     const handleClose = () => {
@@ -53,18 +52,6 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
     const minWith=200;
 
     useEffect(() => {
-        if (show) {
-            fetchProducts();
-            if (imagePreviewUrl) {
-                URL.revokeObjectURL(imagePreviewUrl);
-            }
-            setImagePreviewUrl(null);
-            setSelectedFile(null);
-            setError("");
-        }
-    }, [show, projectId]);
-
-    useEffect(() => {
         return () => {
             if (imagePreviewUrl) {
                 URL.revokeObjectURL(imagePreviewUrl);
@@ -72,16 +59,24 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
         };
     }, [imagePreviewUrl]);
 
-
-    const fetchProducts = async () => {
+    const fetchProducts = useCallback(async () => {
         try {
             const data = await productService.getProductValideByProject(projectId);
             setProducts(data);
         } catch (err) {
             console.error("Erreur fetchProducts:", err);
         }
-    };
+    }, [projectId]);
 
+    useEffect(() => {
+        if (show) {
+            fetchProducts();
+            // L'ancienne URL d'aperçu est libérée par l'effet de nettoyage ci-dessus
+            setImagePreviewUrl(null);
+            setSelectedFile(null);
+            setError("");
+        }
+    }, [show, fetchProducts]);
 
     const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -187,7 +182,6 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
             await handleConfirmSubmit(e);
         }
     };
-
 
     const handleConfirmSubmit = async (e) => {
         e.preventDefault();

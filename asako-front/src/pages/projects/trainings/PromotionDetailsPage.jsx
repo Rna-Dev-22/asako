@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { useParams, useHistory } from "react-router-dom";
-import { Card, Table, Spinner } from "react-bootstrap";
+import { Card, Table } from "react-bootstrap";
 import Select from 'react-select';
 import promotionService from "services/promotionService";
 import BulkAttachStudentsModal from "./modals/BulkAttachStudentsModal";
@@ -8,7 +8,7 @@ import TrainingPaymentModal from "./modals/TrainingPaymentModal";
 import AsakoPagination from "components/AsakoPagination";
 import { INITIAL_PAGE, PAGE_SIZE_LIST, TABLE_COLS_APPRENANT } from './helpers/constants';
 import { renderFacebookCell } from "./helpers/renderFacebookCell";
-import { formatDate, formatTime, formatCurrency } from 'utils/pipes/formatter';
+import { formatDate, formatCurrency } from 'utils/pipes/formatter';
 import PaymentHistoryModal from "./modals/PayementHistoryModal";
 import DeleteStudentFromPromotionModal from "./modals/DeleteStudentFromPromotionModal";
 import '../../../assets/css/projects/trainings/training-list-page.scss';
@@ -66,7 +66,6 @@ const PromotionDetailsPage = () => {
   const [page, setPage] = useState(INITIAL_PAGE);
   const [showBulk, setShowBulk] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [selectedPaymentStudent, setSelectedPaymentStudent] = useState(null);
   const [paymentStatusFilter, setPaymentStatusFilter] = useState('');
   const history = useHistory();
 
@@ -74,7 +73,6 @@ const PromotionDetailsPage = () => {
     setLoading(true);
     try {
       const data = await promotionService.getPromotion(promotionId, projectId);
-      
 
       setPromotion(data);
     } catch {
@@ -83,7 +81,6 @@ const PromotionDetailsPage = () => {
         setLoading(false);
     }
   }, [promotionId, projectId]);
-
 
   const removeStudentFromState = useCallback((studentId) => {
       setPromotion(prev => {
@@ -112,7 +109,6 @@ const PromotionDetailsPage = () => {
 
       const statusKey = getPaymentStatusKey(s); 
       const matchStatus = !paymentStatusFilter || statusKey === paymentStatusFilter;
-      
 
       return (
         (!qName || fullName.includes(qName)) &&
@@ -370,7 +366,7 @@ const PromotionDetailsPage = () => {
           trainingId={trainingId}
           projectId={projectId}
           promotionId={promotionId} 
-          selectedStudent={selectedPaymentStudent}
+          selectedStudent={null}
           onUpdateStudentPayment={updateStudentPayment}
         />
       )}

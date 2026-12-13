@@ -30,7 +30,6 @@ const ClientsListPage = () => {
     check();
   }, [projectId, isAdminOrManagerOrCaissier]);
 
-  
 const loadData = useCallback(() => {
   setOnLoad(true);
   clientsService
@@ -48,11 +47,9 @@ const loadData = useCallback(() => {
     .finally(() => setOnLoad(false));
 }, [projectId]);
 
-
   useEffect(() => {
     loadData();
   }, [loadData]);
-
 
   const filteredClients =
   search.trim().length === 0
@@ -68,11 +65,6 @@ const loadData = useCallback(() => {
         );
       })
     : [];
-
-const handleClearSearch = () => {
-  setSearch("");
-};
-
 
   return (
     <div className="clients-list-container">

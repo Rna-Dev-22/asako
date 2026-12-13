@@ -97,7 +97,8 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "lint": "eslint --ext .js,.jsx src"
   },
   "browserslist": {
     "production": [
@@ -116,6 +117,7 @@
     "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
     "@babel/preset-env": "^7.25.2",
     "@babel/preset-react": "^7.24.7",
+    "babel-eslint-patched": "npm:babel-eslint@10.1.0",
     "babel-plugin-module-resolver": "^5.0.2",
     "html-webpack-plugin": "^5.6.0",
     "url-loader": "^4.1.1",

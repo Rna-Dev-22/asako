@@ -30,7 +30,6 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [validated, setValidated] = useState(false);
-  const [clientInvalid, setClientInvalid] = useState(false);
   const [showProductModal, setShowProductModal] = useState(false);
   const [currentItemIndex, setCurrentItemIndex] = useState(null);
 
@@ -123,19 +122,6 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
     }
   };
 
-  const resetItem = (idx) => {
-    const newItems = [...form.items];
-    newItems[idx] = {
-      designation: "",
-      unit_price: "",
-      quantity: 1,
-      total: 0,
-      product_id: null,
-      isFromProduct: false
-    };
-    setForm({ ...form, items: newItems });
-  };
-
   // Sélectionner un client depuis le modal
   const handleSelectClientFromModal = (clientData) => {
     setSelectedClient(clientData.client);
@@ -213,15 +199,6 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
     e.target.setCustomValidity("");
   };
 
-  const handleClientInvalid = (e) => {
-    e.target.setCustomValidity("Le nom du client est obligatoire");
-  };
-
-  const handleClientInput = (e) => {
-    e.target.setCustomValidity("");
-    setClientInvalid(false); 
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -229,11 +206,8 @@ export default function NewInvoiceModal({ projectId, show, onClose, onSuccess })
 
     if (!form.client_name || form.client_name.trim() === "") {
         setError("Le nom du client est obligatoire.");
-        setClientInvalid(true); 
         notifyService.error("Le nom du client est obligatoire.");
         return;
-    } else {
-        setClientInvalid(false); 
     }
     
     if (!form.date || form.items.some(i => !i.designation || i.unit_price === "" || i.quantity === "" || parseFloat(i.unit_price) < 0 || parseInt(i.quantity) <= 0)) {

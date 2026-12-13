@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";  
-import { Card, Col, Dropdown, Row, Spinner } from "react-bootstrap";
+import { Card, Col, Dropdown, Row } from "react-bootstrap";
 import { Bar } from "react-chartjs-2";
 import dashboardService from "services/dashboardService";
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
@@ -8,7 +8,6 @@ import teamService from "services/teamService";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import "../../assets/css/admin/dashboard.scss";
 import { formatNumber } from "utils/formatNumber";
-import SkeletonLoaderBlock from "components/SkeletonLoaderBlock";
 import DashboardStatCardSkeleton from "components/DashboardStatCardSkeleton";
 
 const FORMATION = 1;
@@ -101,9 +100,7 @@ const Dashboard = () => {
         setLoadProfit(false);
       })
       .finally(() => setLoadProfit(false))
-  }, [selectedYear]);
-
-
+  }, [selectedYear, projectId]);
 
   const marketingOverviewData= {
       labels: ["Janv", "Févr", "Mars", "Avr", "Mai", "Juin", "Juil", "Août", "Sept", "Oct", "Nov", "Déc"],

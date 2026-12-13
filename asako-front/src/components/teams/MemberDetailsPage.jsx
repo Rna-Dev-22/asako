@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useMemo } from "react";
+import React, { useEffect, useState, useRef, useMemo, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import teamService from "services/teamService";
 import taskService from "services/taskService";
@@ -30,6 +30,30 @@ const initialFilterCriteria = {
 // ========================================
 // COMPOSANT ONGLET HISTORIQUE DES TÂCHES
 // ========================================
+// Construit les paramètres d'API à partir des filtres et de la page
+const buildFilterParams = (criteria, page) => {
+  const params = {
+    page: page,
+    per_page: 10,
+  };
+
+  if (criteria.year) params.year = criteria.year;
+  if (criteria.month) params.month = criteria.month;
+
+  if (criteria.status.done && !criteria.status.notDone) {
+    params.status = "done";
+  } else if (criteria.status.notDone && !criteria.status.done) {
+    params.status = "not_done";
+  }
+
+  if (criteria.dueDateFilter.overdue) params.is_late = "true";
+  if (criteria.dueDateFilter.dueToday) params.due_today = "true";
+  if (criteria.dueDateFilter.dueThisWeek) params.due_this_week = "true";
+  if (criteria.dueDateFilter.noDueDate) params.has_no_due_date = "true";
+
+  return params;
+};
+
 const TaskHistoryTab = ({ projectId, memberId }) => {
   const [tasks, setTasks] = useState({
     data: [],
@@ -46,38 +70,13 @@ const TaskHistoryTab = ({ projectId, memberId }) => {
 
   const isMountedRef = useRef(true);
 
-  const buildFilterParams = (criteria) => {
-    const params = {
-      page: page,
-      per_page: 10,
-    };
-
-    if (criteria.year) params.year = criteria.year;
-    if (criteria.month) params.month = criteria.month;
-
-    if (criteria.status.done && !criteria.status.notDone) {
-      params.status = "done";
-    } else if (criteria.status.notDone && !criteria.status.done) {
-      params.status = "not_done";
-    }
-
-    if (criteria.dueDateFilter.overdue) params.is_late = "true";
-    if (criteria.dueDateFilter.dueToday) params.due_today = "true";
-    if (criteria.dueDateFilter.dueThisWeek) params.due_this_week = "true";
-    if (criteria.dueDateFilter.noDueDate) params.has_no_due_date = "true";
-
-
-
-    return params;
-  };
-
-  const fetchTaskHistory = async () => {
+  const fetchTaskHistory = useCallback(async () => {
     if (!isMountedRef.current) return;
     setLoading(true);
     setError("");
 
     try {
-      const params = buildFilterParams(filterCriteria);
+      const params = buildFilterParams(filterCriteria, page);
 
       const response = await taskService.getMemberTaskHistory(
         projectId,
@@ -104,7 +103,7 @@ const TaskHistoryTab = ({ projectId, memberId }) => {
         setLoading(false);
       }
     }
-  };
+  }, [filterCriteria, memberId, page, projectId]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -113,7 +112,7 @@ const TaskHistoryTab = ({ projectId, memberId }) => {
     return () => {
       isMountedRef.current = false;
     };
-  }, [projectId, memberId, page, filterCriteria]);
+  }, [fetchTaskHistory]);
 
   const handleUpdateFilter = (key, value) => {
     setFilterCriteria((prev) => ({ ...prev, [key]: value }));

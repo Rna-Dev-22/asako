@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo,} from "react";
+import React, { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import TaskColumn from "components/projects/teams/tasks/TaskColumn";
 import { Form } from "react-bootstrap";
 import taskService from "services/taskService";
@@ -38,12 +38,9 @@ const TaskPage = () => {
     const [onInitLoad, setOnInitLoad] = useState(true);
     const [cardToOpen, setCardToOpen] = useState(null);
     const [showInfoModal, setShowInfoModal] = useState(false);
-    const [search, setSearch] = useState("");
-    const [columns, setLocalColumns] = useState([]);
     const [responsibles, setResponsibles] = useState([]);
     const [filterCriteria, setFilterCriteria] = useState(initialFilterCriteria);
     const [showFilterSidebar, setShowFilterSidebar] = useState(false); 
-
 
     const handleToggleInputList = () => setShowInput(!showInput);
     const handleUpdateFilter = (key, value) => {
@@ -77,12 +74,7 @@ const TaskPage = () => {
     // Chargement des tâches et colonnes
     useEffect(() => {
         taskService.getTasks(projectId)
-            .then(result => {
-                if (result.length > 0 && (result[0].cards || result[0].taskCards) && (result[0].cards || result[0].taskCards).length > 0) {
-                    const card = (result[0].cards || result[0].taskCards)[0];
-                }            
-                setTasks(result);
-            })
+            .then(result => setTasks(result))
             .catch(error => console.error(error))
             .finally(() => setOnInitLoad(false));
     }, [projectId]);
@@ -91,16 +83,10 @@ const TaskPage = () => {
         const fetchColumns = async () => {
             try {
                 const rawCols = await taskService.getTaskColumnByProject(projectId);
-
-                if (rawCols.length > 0) {
-                    const firstColumn = rawCols[0];
-                    const cards = firstColumn.task_cards || firstColumn.taskCards;
-                }
                 const cols = rawCols.map(col => ({
                     ...col,
                     taskCards: col.task_cards || col.taskCards || [],
                 }));
-                setLocalColumns(cols);
                 setColumns(cols);
             } catch (error) {
                 console.error("Erreur récupération colonnes :", error);
@@ -121,14 +107,21 @@ const TaskPage = () => {
         fetchResponsibles();
     }, [projectId]);
 
+    // Ref vers les tâches courantes : l'effet ne doit se relancer qu'au chargement
+    // (tasks.length), pas à chaque déplacement de carte, sinon la modale se rouvre
+    // (location.hash n'est pas mis à jour par window.history.replaceState).
+    const tasksRef = useRef(tasks);
+    tasksRef.current = tasks;
+
     // Détection du hash pour ouvrir InfoCardModal
     useEffect(() => {
         const hash = location.hash;
+        const currentTasks = tasksRef.current;
 
         if (hash.startsWith("#card-")) {
             const cardId = hash.replace("#card-", "");
-            if (tasks.length > 0) {
-                const foundCard = findCardInTasks(cardId, tasks);
+            if (currentTasks.length > 0) {
+                const foundCard = findCardInTasks(cardId, currentTasks);
 
                 if (foundCard) {
                     setCardToOpen(foundCard);
@@ -139,7 +132,7 @@ const TaskPage = () => {
                 }
             }
         }
-    }, [location.hash, tasks.length, findCardInTasks, onInitLoad]);
+    }, [location.hash, location.pathname, tasks.length, findCardInTasks, onInitLoad]);
 
     const handleCloseModal = () => {
         setShowInfoModal(false);
@@ -250,10 +243,6 @@ const TaskPage = () => {
         );
         setCardToOpen(updatedCard);
     }, []);
-
-    const redirectToCashParameters = () => {
-        history.push(`/projects/${projectId}/teams/members`);
-    };
 
     const normalize = (d) => {
         const nd = new Date(d);

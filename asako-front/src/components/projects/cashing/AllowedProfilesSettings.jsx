@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Alert, Button, Form, Spinner } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import projectSettingsService from 'services/projectSettingsService';
 import "../../../assets/css/projects/cashing/allowed-profile-settings.scss";
-
 
 const AllowedProfilesSettings = ({ onProfilesUpdated }) => {
     const { projectId } = useParams();
@@ -13,11 +12,7 @@ const AllowedProfilesSettings = ({ onProfilesUpdated }) => {
     const [isSaving, setIsSaving] = useState(false);
     const [message, setMessage] = useState({ type: '', text: '' });
 
-    useEffect(() => {
-        loadSettings();
-    }, [projectId]);
-
-    const loadSettings = async () => {
+    const loadSettings = useCallback(async () => {
         try {
             setIsLoading(true);
             const data = await projectSettingsService.getCashMovementSettings(projectId);
@@ -33,7 +28,11 @@ const AllowedProfilesSettings = ({ onProfilesUpdated }) => {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [projectId]);
+
+    useEffect(() => {
+        loadSettings();
+    }, [projectId, loadSettings]);
 
     const handleCheckboxChange = (profileId) => {    
         setSelectedProfileIds(prevIds => {
@@ -51,7 +50,7 @@ const AllowedProfilesSettings = ({ onProfilesUpdated }) => {
             setIsSaving(true);
             setMessage({ type: '', text: '' });
 
-            const result = await projectSettingsService.updateAllowedProfiles(projectId, selectedProfileIds);       
+            await projectSettingsService.updateAllowedProfiles(projectId, selectedProfileIds);
             setMessage({
                 type: 'success',
                 text: selectedProfileIds.length === 0 

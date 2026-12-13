@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { Modal, Button, Form } from "react-bootstrap";
 import productService from "../../services/productService";
 
@@ -12,21 +12,21 @@ export default function AdvancedFilterModal({ show, onHide, onApply, idProjet, s
 
     let searchTimeout;
 
-    useEffect(() => {
-        if (show) {
-            fetchProductTypes();
-            setSelectedTypes(["tous"]);
-        }
-    }, [show, idProjet]);
-
-    const fetchProductTypes = async () => {
+    const fetchProductTypes = useCallback(async () => {
         try {
             const data = await productService.getProductValideByProject(idProjet);
             setProductTypes(data);
         } catch (err) {
             console.error("Erreur fetchProductTypes:", err);
         }
-    };
+    }, [idProjet]);
+
+    useEffect(() => {
+        if (show) {
+            fetchProductTypes();
+            setSelectedTypes(["tous"]);
+        }
+    }, [show, idProjet, fetchProductTypes]);
 
     const handleSearch = (value) => {
         setQueryTypeProduct(value);

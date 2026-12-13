@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
 import RemoveTrainingModal from "./RemoveTrainingModal";
 
@@ -29,20 +29,26 @@ const TrainingLine = ({
     duree_formation: false,
     type: false,
   });
-  const refs = {
-    nom: useRef(null),
-    description: useRef(null),
-    duree_seance: useRef(null),
-    duree_formation: useRef(null),
-    type: useRef(null),
-  };
+  const nomRef = useRef(null);
+  const descriptionRef = useRef(null);
+  const dureeSeanceRef = useRef(null);
+  const dureeFormationRef = useRef(null);
+  const typeRef = useRef(null);
+  // Objet stable : sinon checkOverflow (et l'effet) changeraient à chaque rendu
+  const refs = useMemo(() => ({
+    nom: nomRef,
+    description: descriptionRef,
+    duree_seance: dureeSeanceRef,
+    duree_formation: dureeFormationRef,
+    type: typeRef,
+  }), []);
 
-  const checkOverflow = (key) => {
+  const checkOverflow = useCallback((key) => {
     const ref = refs[key].current;
     if (!ref) return false;
     const lineHeight = parseFloat(getComputedStyle(ref).lineHeight) || DEFAULT_LINE_HEIGHT;
     return ref.scrollHeight > (lineHeight * MAX_LINES + OVERFLOW_MARGIN_PX);
-  };
+  }, [refs]);
 
   useEffect(() => {
     setOverflow({
@@ -53,7 +59,7 @@ const TrainingLine = ({
       type: checkOverflow("type"),
     });
   }, [
-    training, show.nom, show.description, show.duree_seance, show.duree_formation, show.type
+    training, show.nom, show.description, show.duree_seance, show.duree_formation, show.type, checkOverflow
   ]);
 
   function CellText({ value, cellKey, isHtml }) {

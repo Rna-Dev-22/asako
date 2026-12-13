@@ -20,38 +20,37 @@ const Navbar = ({ changeSize, fullWidth }) => {
     2: 'bi bi-bag-fill',        // projetType_BOUTIQUE
   };
 
-  const loadProjects = (attempt = 1) => {
-    projectService.getClientConnectedProject()
-      .then(async result => {
-        if (!result?.projects) {
-          throw new Error("Réponse projet invalide ou vide");
-        }
-        const projectsWithType = await Promise.all(
-          result.projects.map(async (p) => {
-            const typeId = await projectService.getProjectType(p.id);
-            return { ...p, project_type_id: typeId };
-          })
-        );
-        setProjects(projectsWithType);
-
-        const match = window.location.pathname.match(/\/projects\/(\d+)/);
-        const projectIdFromUrl = match ? parseInt(match[1], 10) : null;
-        if (projectIdFromUrl) {
-          const selected = projectsWithType.find(p => p.id === projectIdFromUrl);
-          if (selected) setCurrentProject(selected);
-        }
-      })
-      .catch(error => {
-        console.error(error);
-        if (attempt < 3) {
-          setTimeout(() => loadProjects(attempt + 1), 1000 * attempt);
-        }
-      })
-      .finally(() => setLoading(false));
-  };
-
-
   useEffect(() => {
+    const loadProjects = (attempt = 1) => {
+      projectService.getClientConnectedProject()
+        .then(async result => {
+          if (!result?.projects) {
+            throw new Error("Réponse projet invalide ou vide");
+          }
+          const projectsWithType = await Promise.all(
+            result.projects.map(async (p) => {
+              const typeId = await projectService.getProjectType(p.id);
+              return { ...p, project_type_id: typeId };
+            })
+          );
+          setProjects(projectsWithType);
+
+          const match = window.location.pathname.match(/\/projects\/(\d+)/);
+          const projectIdFromUrl = match ? parseInt(match[1], 10) : null;
+          if (projectIdFromUrl) {
+            const selected = projectsWithType.find(p => p.id === projectIdFromUrl);
+            if (selected) setCurrentProject(selected);
+          }
+        })
+        .catch(error => {
+          console.error(error);
+          if (attempt < 3) {
+            setTimeout(() => loadProjects(attempt + 1), 1000 * attempt);
+          }
+        })
+        .finally(() => setLoading(false));
+    };
+
     loadProjects();
   }, []);
 

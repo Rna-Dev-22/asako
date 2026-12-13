@@ -52,7 +52,7 @@ const ProjectLayout = ({ children }) => {
   }, [projectId, loadMyRoles]);
 
   useEffect(() => {
-    setSidebarWidth(needSidebar() ? SIDEBAR_WIDTH : SIDEBAR_CLOSED_WIDTH);
+    setSidebarWidth(projectType !== null ? SIDEBAR_WIDTH : SIDEBAR_CLOSED_WIDTH);
   }, [projectType]);
 
   const changeSize = () => {

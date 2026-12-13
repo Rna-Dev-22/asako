@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import promotionService from "services/promotionService";
 import { toast } from "react-toastify";
 
@@ -10,11 +10,8 @@ export const usePromotions = (trainingId, projectId) => {
     const [modalEdit, setModalEdit] = useState(null);
     const [modalDelete, setModalDelete] = useState(null);
 
-    useEffect(() => {
-        loadPromotions();
-    }, [trainingId, projectId]);
 
-    const loadPromotions = async () => {
+    const loadPromotions = useCallback(async () => {
         try {
             setLoading(true);
             const res = await promotionService.getPromotionsByTraining(trainingId, projectId);
@@ -24,7 +21,11 @@ export const usePromotions = (trainingId, projectId) => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [projectId, trainingId]);
+
+    useEffect(() => {
+        loadPromotions();
+    }, [trainingId, projectId, loadPromotions]);
 
     const addPromotion = async (name) => {
         try {

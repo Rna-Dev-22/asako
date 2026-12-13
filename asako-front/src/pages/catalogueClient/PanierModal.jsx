@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Modal, Button, Table, Form, InputGroup } from 'react-bootstrap';
 import productService from 'services/productService';
 import utilService from 'services/utilService';
@@ -28,7 +28,6 @@ export default function PanierModal({
     const history = useHistory();
     const [quantityErrors, setQuantityErrors] = useState({});
 
-
     useEffect(() => {
         if (show && productCommande.length > 0) {
             const initialQuantities = productCommande.reduce((acc, p) => {
@@ -40,14 +39,6 @@ export default function PanierModal({
             setQuantities({});
         }
     }, [show, productCommande]); 
-
-    useEffect(() => {
-        if (show && productCommande.length > 0) {
-            fetchNomsProduits();
-            fetchProfil();
-            fetchStockNumber();
-        }
-    }, [show, productCommande]);
 
     const handleQuantityChange = (productId, value) => {
         const newQuantity = Math.max(1, parseInt(value, 10) || 1);
@@ -88,7 +79,7 @@ export default function PanierModal({
         return sum + (prix * quantite);
     }, 0).toFixed(2);
 
-    const fetchNomsProduits = async () => {
+    const fetchNomsProduits = useCallback(async () => {
         try {
             const noms = {};
             for (const product of productCommande) {
@@ -99,9 +90,9 @@ export default function PanierModal({
         } catch (err) {
             console.error("Erreur lors de la récupération des noms de produits :", err);
         }
-    };
+    }, [productCommande]);
 
-    const fetchStockNumber = async () => {
+    const fetchStockNumber = useCallback(async () => {
         try {
             const number = {};
             for (const product of productCommande) {
@@ -112,16 +103,24 @@ export default function PanierModal({
         } catch (err) {
             console.error("Erreur lors de la récupération des noms de produits :", err);
         }
-    };
+    }, [productCommande]);
 
-    const fetchProfil = async () => {
+    const fetchProfil = useCallback(async () => {
         try {
             let response = await CataLogueService.profil(history.push);
             setUserData(response.data.user);
         } catch (err) {
             console.error("Erreur fetchProfil:", err);
         }
-    };
+    }, [history]);
+
+    useEffect(() => {
+        if (show && productCommande.length > 0) {
+            fetchNomsProduits();
+            fetchProfil();
+            fetchStockNumber();
+        }
+    }, [show, productCommande, fetchNomsProduits, fetchProfil, fetchStockNumber]);
 
     const handleCommanderUnProduit = async (product) => {
         setLoadingOne(prev => ({ ...prev, [product.id]: true }));
@@ -159,7 +158,7 @@ export default function PanierModal({
 
         setLoadingAll(true);
         try {
-            const result = await CataLogueService.commanderTout(idProjet, commandesDetails, userData);
+            await CataLogueService.commanderTout(idProjet, commandesDetails, userData);
             setProductCommande([]);
             setCartCount(0);
             handleClose();
@@ -274,7 +273,7 @@ export default function PanierModal({
                 )}
             </Modal.Body>
             <Modal.Footer>
-                {productCommande.length == 0 && (
+                {productCommande.length === 0 && (
                 <Button variant="secondary" onClick={handleClose}>
                     Fermer
                 </Button>

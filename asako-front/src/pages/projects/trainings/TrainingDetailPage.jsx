@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { Card, Spinner, Modal, Button } from 'react-bootstrap';
+import { Card, Spinner } from 'react-bootstrap';
 import { toast } from 'react-toastify';
 
 import teamService from 'services/teamService';
@@ -27,13 +27,11 @@ const TrainingDetailPage = () => {
   const [search, setSearchTerm] = useState('');
   const [sortOrder, setSortOrder] = useState('desc');
 
-  const [loading, setLoading] = useState(true);
   const [trainerLoading, setTrainerLoading] = useState(true);
   const [loadingPromotions, setLoadingPromotions] = useState(false);
   const [showBulkTrainers, setShowBulkTrainers] = useState(false);
 
   const [showAddPromotionModal, setShowAddPromotionModal] = useState(false);
-  const [savingPromotion, setSavingPromotion] = useState(false);
   const [promotionToDelete, setPromotionToDelete] = useState(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [promotionToEdit, setPromotionToEdit] = useState(null);
@@ -100,7 +98,6 @@ const TrainingDetailPage = () => {
 
   const savePromotion = async (name, rentree, prix) => {
     if (!name.trim()) return toast.error("Nom requis !");
-    setSavingPromotion(true);
     try {
       await promotionService.createPromotion(
           name, trainingId, projectId, rentree, prix
@@ -111,7 +108,6 @@ const TrainingDetailPage = () => {
     } catch {
         toast.error("Erreur lors de l'ajout.");
     } finally {
-        setSavingPromotion(false);
     }
   };
 
@@ -207,7 +203,7 @@ const TrainingDetailPage = () => {
         </Card>
       </div>
       <div className="col-md-5">
-        <TrainingInfosCard training={training} loading={loading} />
+        <TrainingInfosCard training={training} loading={trainerLoading} />
 
         <Card>
           <Card.Header className="d-flex justify-content-between align-items-center">

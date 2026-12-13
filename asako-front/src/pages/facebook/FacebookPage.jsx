@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { Card, Button, Spinner, Alert, Row, Col, Badge } from "react-bootstrap";
 import { useParams, useHistory } from "react-router-dom";
 import getAxiosInstance from "config/axiosConfig";
@@ -18,6 +18,26 @@ const FacebookPage = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [pageDetails, setPageDetails] = useState(null);
+
+  const loadSavedPage = useCallback(async () => {
+    setLoading(true);
+    try {
+      const response = await getAxiosInstance().get(
+        `/v1/projects/${projectId}/facebook/page`
+      );
+      
+      if (response.data && response.data.data) {
+        setSavedPage(response.data.data);
+        fetchPageDetails(response.data.data.page_id, response.data.data.page_access_token);
+      }
+    } catch (err) {
+      if (err.response?.status !== 404) {
+        console.error("Erreur lors du chargement:", err);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [projectId]);
 
   useEffect(() => {
     const initFacebookSDK = () => {
@@ -50,27 +70,7 @@ const FacebookPage = () => {
       }
     };
     initFacebookSDK();
-  }, [projectId]);
-
-  const loadSavedPage = async () => {
-    setLoading(true);
-    try {
-      const response = await getAxiosInstance().get(
-        `/v1/projects/${projectId}/facebook/page`
-      );
-      
-      if (response.data && response.data.data) {
-        setSavedPage(response.data.data);
-        fetchPageDetails(response.data.data.page_id, response.data.data.page_access_token);
-      }
-    } catch (err) {
-      if (err.response?.status !== 404) {
-        console.error("Erreur lors du chargement:", err);
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [projectId, loadSavedPage]);
 
   const fetchPageDetails = (pageId, accessToken) => {
     const makeRequest = () => {
@@ -208,7 +208,6 @@ const FacebookPage = () => {
   setSelectedPage(null);
   notifyService.success("Déconnexion réussie");
 };
-
 
   const handleRefresh = () => {
     if (savedPage) {

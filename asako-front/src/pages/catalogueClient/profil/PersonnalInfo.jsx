@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Card, Row, Col, Button, Form, Spinner } from "react-bootstrap";
 import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 import CataLogueService from "services/catalogueService";
@@ -27,11 +27,7 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
     const maxContact = 13;
     const minContact = 10;
 
-    useEffect(() => {
-        fetchProfil();
-    }, []);
-
-    const fetchProfil = async () => {
+    const fetchProfil = useCallback(async () => {
         setIsLoading(true);
         try {
             let response = await CataLogueService.profil(history.push);
@@ -50,7 +46,11 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [history]);
+
+    useEffect(() => {
+        fetchProfil();
+    }, [fetchProfil]);
 
     useEffect(() => {
         let timer;
@@ -101,7 +101,6 @@ const ProfilInfos = ({isLoadingProfil ,setIsLoadingProfil}) => {
 
         return newErrors;
     };
-
 
     const handleSave = async () => {
         try{

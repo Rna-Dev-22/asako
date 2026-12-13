@@ -10,8 +10,6 @@ import { useProfil } from "contexts/ProfilContext.jsx";
 import teamService from "services/teamService";
 import { formatFrenchDate } from "utils/DateFormatter";
 
-
-
 const MemberCard = ({
   member = {},
   loadData,
@@ -47,9 +45,12 @@ const MemberCard = ({
     );
   };
 
+  const memberRoles = member?.roles;
+  const memberId = member?.id;
+
   const roles = useMemo(
-    () => (Array.isArray(member?.roles) ? member.roles : []),
-    [member?.roles]
+    () => (Array.isArray(memberRoles) ? memberRoles : []),
+    [memberRoles]
   );
 
   const ModifyModalComponent = isTrainersRoute
@@ -67,20 +68,20 @@ const MemberCard = ({
     const trainingId = training.id ?? training.training_id;
     if (!trainingId) return;
 
-    history.push(`/projects/${projectId}/trainings/${training.id}`);
+    history.push(`/projects/${projectId}/trainings/${trainingId}`);
   };
 
   useEffect(() => {
     let on = true;
     const fetchTrainings = async () => {
       if (!isTrainersRoute) return;
-      if (!member?.id || !projectId) return;
+      if (!memberId || !projectId) return;
       setTrainingsLoading(true);
       setTrainingsError("");
       try {
         const res = await teamService.getTrainerTrainings(
           Number(projectId),
-          Number(member.id)
+          Number(memberId)
         );
         const list = Array.isArray(res?.data)
           ? res.data
@@ -103,7 +104,7 @@ const MemberCard = ({
     return () => {
       on = false;
     };
-  }, [isTrainersRoute, member?.id, projectId]);
+  }, [isTrainersRoute, memberId, projectId]);
 
   const handleCardClick = (e) => {
     // Empêcher la navigation si on clique sur un élément interactif
@@ -267,7 +268,7 @@ const MemberCard = ({
                     <i className="bi bi-facebook" /> {}
                     <a
                       className="ms-4"
-                      href={member?.contact?.facebook_link}
+                      href={member.contact.facebook_link}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { Spinner, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useHistory, useParams } from 'react-router-dom';
 import CreateTrainingModal from 'components/trainings/CreateTrainingModal';
@@ -6,7 +6,6 @@ import TrainingsListPage from 'pages/projects/trainings/TrainingsListPage';
 import ModifyTrainingModal from 'components/trainings/ModifyTrainingModal';
 import teamService from 'services/teamService';
 import { toast } from 'react-toastify';
-import Form from 'react-bootstrap/Form';
 import FormSelect from 'components/FormSelect';
 import CreateTypeModal from 'components/trainings/CreateTypeModal';
 import RemoveTypeModal from 'components/trainings/RemoveTypeModal';
@@ -105,7 +104,7 @@ const TrainingsPage = () => {
     teamService.getTrainingTypes().then((res) => setTrainingTypes(res.data || []));
   }, []);
 
-  const loadTrainings = (pageToLoad = DEFAULT_PAGE) => {
+  const loadTrainings = useCallback((pageToLoad = DEFAULT_PAGE) => {
     setIsLoading(true);
     const finalFilters = { ...filters, project_id: projectId ?? '' };
     teamService
@@ -126,11 +125,7 @@ const TrainingsPage = () => {
         console.error('Erreur lors du chargement des formations:', err);
       })
       .finally(() => setIsLoading(false));
-  };
-
-  useEffect(() => {
-    loadTrainings(page);
-  }, [page]);
+  }, [filters, projectId]);
 
   const handleCreate = async (formData) => {
     const pid = parseInt(projectId, 10);
@@ -188,7 +183,7 @@ const TrainingsPage = () => {
 
   useEffect(() => {
     loadTrainings(page);
-  }, [filters, page, projectId]);
+  }, [page, loadTrainings]);
 
   return (
     <>
@@ -334,8 +329,6 @@ const TrainingsPage = () => {
             </form>
           </div>
         </div>
-
-
 
         <TrainingsListPage
           trainings={trainings}

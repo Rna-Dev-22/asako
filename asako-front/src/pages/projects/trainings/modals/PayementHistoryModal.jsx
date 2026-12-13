@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { Modal, Spinner, Table, Button } from 'react-bootstrap';
 import paymentService from 'services/paymentService';
 import { toast } from 'react-toastify';

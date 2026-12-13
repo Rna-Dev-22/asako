@@ -39,10 +39,10 @@ const OrderDetailPage = () => {
     useEffect(() => {
         orderService.getOrderStatus()
         .then(result => {
-            setOptions({
-                ...options,
+            setOptions(prev => ({
+                ...prev,
                 orderStatus: result
-            });
+            }));
         })
         .catch(error => console.error(error));
     }, []);
@@ -52,7 +52,7 @@ const OrderDetailPage = () => {
             setOrder(result);
         })
         .catch(error => console.error(error));
-    }, [])
+    }, [orderId, projectId])
 
     const handleAddProduct = async (product) => {
         try {
@@ -161,12 +161,10 @@ const OrderDetailPage = () => {
         }
     }
 
-
     const isPaid = (order) => {
         return order.is_paid !== 0;
     }
-    
-    
+
     return (
         <div className="order-detail-container">
             <UnPaidModal show={show.unPaid} close={() => setShow({...show, unPaid: false})} markAsPaid={markAsPaid} />

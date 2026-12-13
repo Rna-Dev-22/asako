@@ -22,7 +22,6 @@ const BulkAttachTrainersModal = ({ show, onClose, trainingId, projectId, onDone 
 
   const [serverAllMembers, setServerAllMembers] = useState([]);
   const [linkedTrainerIds, setLinkedTrainerIds] = useState([]);
-  const [linkedTrainers, setLinkedTrainers] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
 
   useEffect(() => {
@@ -40,12 +39,10 @@ const BulkAttachTrainersModal = ({ show, onClose, trainingId, projectId, onDone 
         const ids = linked.map(u => u.id);
         if (mounted) {
           setLinkedTrainerIds(ids);
-          setLinkedTrainers(linked);
         }
       } catch {
         if (mounted) {
           setLinkedTrainerIds([]);
-          setLinkedTrainers([]);
           toast.error('Échec du chargement des formateurs liés.');
         }
       }

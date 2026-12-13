@@ -51,7 +51,7 @@ const TrainingPaymentModal = ({ show, onClose, trainingId, projectId,promotionId
   const [financialStatus, setFinancialStatus] = useState(INITIAL_FINANCIAL_STATE);
 
   const { trainingCost, totalPaid, reste } = financialStatus;
-  const { amount: paymentAmount, method: paymentMethod, note: paymentNote, date: paymentDate } = paymentFields;
+  const { amount: paymentAmount, method: paymentMethod, note: paymentNote } = paymentFields;
 
   const handleClose = useCallback(() => {
     setSelectedStudent(null);
@@ -99,7 +99,7 @@ const TrainingPaymentModal = ({ show, onClose, trainingId, projectId,promotionId
       }
     };
     loadStudents();
-  }, [show, trainingId, projectId]);
+  }, [show, trainingId, projectId, promotionId]);
 
   useEffect(() => {
     if (selectedStudent) {
@@ -166,7 +166,6 @@ const TrainingPaymentModal = ({ show, onClose, trainingId, projectId,promotionId
         onUpdateStudentPayment(selectedStudent.id, newTotalPaid, lastDate);
       }
       toast.success('Paiement enregistré avec succès.');
-
 
     } catch (e) {
       console.error('Erreur paiement:', e);
@@ -369,7 +368,6 @@ const TrainingPaymentModal = ({ show, onClose, trainingId, projectId,promotionId
                 </div>
               </div>
             </div>
-
 
                 <div className="table-responsive">
                   <h3 className="mb-4 text-primary d-flex align-items-center mt-3">

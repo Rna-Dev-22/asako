@@ -8,7 +8,6 @@ import AddSupplierPage from '../pages/admin/AddSupplierPage.jsx';
 import MembersListPage from 'pages/teams/MembersListPage.jsx';
 import ProjectLayout from 'layouts/ProjectLayout.jsx';
 import CashMovement from 'pages/projects/cashing/CashMovementPage.jsx';
-import CashMovementParameterPage from 'pages/projects/cashing/CashMovementParameterPage.jsx';
 import TaskPage from 'pages/projects/teams/TaskPage.jsx';
 import { TaskProvider } from 'contexts/TaskContext.jsx';
 import OrderPage from 'pages/projects/clients/OrderPage';

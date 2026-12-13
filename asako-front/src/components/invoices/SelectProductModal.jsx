@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { Modal, Button, Form, Table, InputGroup, Spinner } from "react-bootstrap";
 import productService from "services/productService";
 import { formatMGA } from "utils/NumberFormatter";
@@ -17,7 +17,7 @@ export default function SelectProductModal({ show, onHide, projectId, onSelectPr
         return () => clearTimeout(timer);
     }, [query]);
 
-    const fetchProducts = async () => {
+    const fetchProducts = useCallback(async () => {
         try {
             setLoading(true);
             let data = [];
@@ -36,13 +36,13 @@ export default function SelectProductModal({ show, onHide, projectId, onSelectPr
         } finally {
             setLoading(false);
         }
-    };
+    }, [debouncedQuery, projectId]);
 
     useEffect(() => {
         if (show && projectId) {
             fetchProducts();
         }
-    }, [show, projectId, debouncedQuery]);
+    }, [show, projectId, debouncedQuery, fetchProducts]);
 
     const handleSelectProduct = (product) => {
         if (onSelectProduct) {

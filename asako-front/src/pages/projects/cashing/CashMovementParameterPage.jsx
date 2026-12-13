@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button, Card, Nav, Tab } from 'react-bootstrap';
+import { Nav, Tab } from 'react-bootstrap';
 import CashRegisterCRUD from "components/projects/cashing/CashRegisterCRUD.jsx";
 import CashMovementTypeCRUD from "components/projects/cashing/CashMovementTypeCRUD.jsx";
 import AllowedProfilesSettings from "components/projects/cashing/AllowedProfilesSettings.jsx";

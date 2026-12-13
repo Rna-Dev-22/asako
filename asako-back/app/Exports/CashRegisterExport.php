@@ -4,29 +4,31 @@ namespace App\Exports;
 
 use App\Services\CashRegisterService;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use Maatwebsite\Excel\Concerns\WithTitle;
-use Maatwebsite\Excel\Concerns\WithColumnWidths;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class CashRegisterExport implements FromCollection, WithHeadings, WithMapping, WithStyles, WithTitle, WithColumnWidths
+class CashRegisterExport implements FromCollection, WithColumnWidths, WithHeadings, WithMapping, WithStyles, WithTitle
 {
     protected $projectId;
+
     protected $filter;
+
     protected $cashRegisterService;
 
     /**
      * Constructeur
-     * 
-     * @param int $projectId - ID du projet
-     * @param array $filter - Filtres de tri (order, orderBy)
-     * @param CashRegisterService $cashRegisterService - Service injecté
+     *
+     * @param  int  $projectId  - ID du projet
+     * @param  array  $filter  - Filtres de tri (order, orderBy)
+     * @param  CashRegisterService  $cashRegisterService  - Service injecté
      */
-    public function __construct($projectId, $filter = [], CashRegisterService $cashRegisterService)
+    public function __construct($projectId, $filter, CashRegisterService $cashRegisterService)
     {
         $this->projectId = $projectId;
         $this->filter = $filter;
@@ -40,14 +42,14 @@ class CashRegisterExport implements FromCollection, WithHeadings, WithMapping, W
     public function collection()
     {
         $perPage = 1000; // Grande valeur pour récupérer toutes les caisses
-        
+
         // Récupérer les caisses avec leur flow
         $paginatedCashRegisters = $this->cashRegisterService->getCashRegisterFlowByProject(
             $this->projectId,
             $this->filter,
             $perPage
         );
-        
+
         // Retourner la collection
         return collect($paginatedCashRegisters->items());
     }
@@ -61,7 +63,7 @@ class CashRegisterExport implements FromCollection, WithHeadings, WithMapping, W
             'Caisse',
             'Entrée Total (Ar)',
             'Sortie Total (Ar)',
-            'Balance (Ar)'
+            'Balance (Ar)',
         ];
     }
 
@@ -75,7 +77,7 @@ class CashRegisterExport implements FromCollection, WithHeadings, WithMapping, W
             $cashRegister->name ?? 'Non renseigné',
             number_format($cashRegister->total_inflow ?? 0, 0, ',', ' '),
             number_format($cashRegister->total_outflow ?? 0, 0, ',', ' '),
-            number_format($cashRegister->total_profit ?? 0, 0, ',', ' ')
+            number_format($cashRegister->total_profit ?? 0, 0, ',', ' '),
         ];
     }
 
@@ -89,14 +91,14 @@ class CashRegisterExport implements FromCollection, WithHeadings, WithMapping, W
                 'font' => ['bold' => true, 'size' => 12],
                 'fill' => [
                     'fillType' => Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => 'E2E8F0']
+                    'startColor' => ['rgb' => 'E2E8F0'],
                 ],
                 'borders' => [
                     'allBorders' => [
-                        'borderStyle' => Border::BORDER_THIN
-                    ]
-                ]
-            ]
+                        'borderStyle' => Border::BORDER_THIN,
+                    ],
+                ],
+            ],
         ];
     }
 

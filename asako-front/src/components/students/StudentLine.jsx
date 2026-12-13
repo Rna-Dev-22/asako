@@ -52,17 +52,21 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
     setFormationText(initialFormationFromStudent(student));
   }, [student]);
 
+  const studentId = student?.id;
+  const studentTrainings = student?.trainings;
+  const studentTrainingsCount = student?.trainings_count;
+
   useEffect(() => {
     let disposed = false;
     const needFetch =
       !formationText &&
-      student?.id &&
-      (!Array.isArray(student?.trainings) || student.trainings.length === 0);
+      studentId &&
+      (!Array.isArray(studentTrainings) || studentTrainings.length === 0);
 
-    if (needFetch && projectId && student?.id) {
+    if (needFetch && projectId && studentId) {
       (async () => {
         try {
-          const detail = await teamService.getStudentById(projectId, student.id);
+          const detail = await teamService.getStudentById(projectId, studentId);
           const trainings = Array.isArray(detail?.trainings) ? detail.trainings : [];
           const promotions = Array.isArray(detail?.promotions) ? detail.promotions : [];
           const text = trainings.map(t => {
@@ -79,7 +83,7 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
       })();
     }
     return () => { disposed = true; };
-  }, [formationText, projectId, student?.id, student?.trainings_count]);
+  }, [formationText, projectId, studentId, studentTrainings, studentTrainingsCount]);
 
   useEffect(() => {
     if (!remarkText) { setRemarkOverflow(false); return; }

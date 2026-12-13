@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Table, Alert, Button, Spinner, Form, Modal } from "react-bootstrap";
+import { Table, Alert, Button, Spinner, Modal } from "react-bootstrap";
 import { useParams } from "react-router-dom";
 import teamService from "services/teamService";
 import profilService from "services/profilService";
@@ -39,17 +39,6 @@ const ConfirmModal = ({
     </Modal.Footer>
   </Modal>
 );
-
-/* ---------------- Hook debounce simple ---------------- */
-const useDebounce = (delay = 500) => {
-  const ref = useRef({});
-  useEffect(() => () => Object.values(ref.current).forEach(clearTimeout), []);
-  const run = (key, fn) => {
-    if (ref.current[key]) clearTimeout(ref.current[key]);
-    ref.current[key] = setTimeout(fn, delay);
-  };
-  return run;
-};
 
 const RemunerationFixe = () => {
   const { projectId } = useParams();
@@ -123,11 +112,6 @@ const RemunerationFixe = () => {
   });
 
   // format mois
-  const getMonthLabel = (m) => {
-    if (!m) return "";
-    return new Date(2000, Number(m) - 1).toLocaleString("fr-FR", { month: "long" });
-  };
-
   // modal paiement
   const [showPay, setShowPay] = useState(false);
   const [payMember, setPayMember] = useState(null);
@@ -147,16 +131,6 @@ const RemunerationFixe = () => {
     filters.role !== "" ||
     filters.year !== currentYear ||
     filters.month !== currentMonth;
-
-  const isDateFilterChanged = () =>
-    filters.year !== currentYear || filters.month !== currentMonth;
-
-  const formatAr = (v) => {
-    if (v === null || v === undefined || v === "") return "-";
-    const n = Number(v);
-    if (!Number.isFinite(n)) return String(v);
-    return new Intl.NumberFormat("fr-FR").format(n);
-  };
 
   // options rôles/profils
   useEffect(() => {
@@ -186,6 +160,7 @@ const RemunerationFixe = () => {
   useEffect(() => {
     let alive = true;
     if (!projectId) return;
+    const today = new Date();
     dashboardService.getValideYear(projectId)
       .then((yrs) => {
         if (!alive) return;
@@ -196,16 +171,15 @@ const RemunerationFixe = () => {
 
         if (list.length) {
           setValidYears(list);
-          const selected = Number(filters.year);
-          if (!list.includes(selected)) {
-            setFilters((f) => ({ ...f, year: String(list[0]) }));
-          }
+          setFilters((f) =>
+            list.includes(Number(f.year)) ? f : { ...f, year: String(list[0]) }
+          );
         } else {
           // Fallback: si le back ne renvoie rien → afficher seulement l'année courante
-          const y = now.getFullYear();
+          const y = today.getFullYear();
           setValidYears([y]);
           setFilters((f) => {
-            const maxMonth = now.getMonth() + 1;
+            const maxMonth = today.getMonth() + 1;
             const nextMonth = Number(f.month) > maxMonth ? String(maxMonth) : f.month;
             return { ...f, year: String(y), month: nextMonth };
           });
@@ -213,17 +187,16 @@ const RemunerationFixe = () => {
       })
       .catch(() => {
         // En cas d’erreur, on applique aussi le fallback à l’année courante
-        const y = now.getFullYear();
+        const y = today.getFullYear();
         setValidYears([y]);
         setFilters((f) => {
-          const maxMonth = now.getMonth() + 1;
+          const maxMonth = today.getMonth() + 1;
           const nextMonth = Number(f.month) > maxMonth ? String(maxMonth) : f.month;
           return { ...f, year: String(y), month: nextMonth };
         });
       });
     return () => { alive = false; };
   }, [projectId]); 
-
 
   // init montants éditables avec valeurs back
   const seedEditsFromRows = useCallback((list) => {
@@ -349,76 +322,6 @@ const RemunerationFixe = () => {
     return base + p - pe;
   };
 
-  /* ---------- AUTO-SAVE (debounced) ---------- */
-  const debounce = useDebounce(500);
-
-  const autoSaveAmounts = useCallback(async (member, prime, penalite) => {
-    const userId = member.id;
-    try {
-      setSavingLine((s) => ({ ...s, [userId]: true }));
-
-      if (member.remuneration_fixe_id) {
-        // Mettre à jour la rémunération existante
-        const res = await remunerationFixeService.updateAmounts(member.remuneration_fixe_id, {
-          prime,
-          penalite,
-        });
-        const saved = res?.data?.data ?? res?.data;
-        // maj du total côté back pour l'affichage
-        setServerTotals((t) => ({ ...t, [userId]: Number(saved?.salaire_total ?? 0) }));
-      } else {
-        // Créer/Upsert (clé: project_id,user_id,year,month) avec salaire base de la ligne
-        const payload = {
-          user_id: Number(userId),
-          year: Number(filters.year),
-          month: Number(filters.month),
-          salaire: Number(member.salaire || 0),
-          prime: Number(prime || 0),
-          penalite: Number(penalite || 0),
-          status: Number(member.status) ? 1 : 0,
-        };
-        const res = await remunerationFixeService.create(Number(projectId), payload);
-        const saved = res?.data?.data ?? res?.data;
-        // Injecter l'ID de rémunération créée dans la ligne + maj total
-        setRows((prev) =>
-          prev.map((r) =>
-            r && r.id === userId
-              ? {
-                ...r,
-                remuneration_fixe_id: saved?.id ?? r.remuneration_fixe_id ?? null,
-                prime: payload.prime,
-                penalite: payload.penalite,
-              }
-            : r
-          )
-        );
-        setServerTotals((t) => ({ ...t, [userId]: Number(saved?.salaire_total ?? 0) }));
-      }
-    } catch (e) {
-      const msg =
-        e?.response?.data?.message ||
-        e?.message ||
-        "Échec de l’enregistrement automatique.";
-      notify.error(msg);
-    } finally {
-      setSavingLine((s) => ({ ...s, [userId]: false }));
-    }
-  }, [filters.year, filters.month, projectId]);
-
-  const handleEditChange = (member, field, raw) => {
-    const userId = member.id;
-    const val = raw === "" ? "" : Math.max(0, Number(raw) || 0);
-    setEdits((prev) => {
-      const base = prev[userId] || { prime: 0, penalite: 0 };
-      const next = { ...base, [field]: val };
-      // Déclenche un auto-save (debounced) si valeurs numériques en place
-      const p = next.prime === "" ? 0 : Number(next.prime || 0);
-      const pe = next.penalite === "" ? 0 : Number(next.penalite || 0);
-      debounce(`save-${userId}`, () => autoSaveAmounts(member, p, pe));
-      return { ...prev, [userId]: next };
-    });
-  };
-
   /* ---------- Handlers de filtres : on extrait value AVANT setState ---------- */
   const onSearchChange = (e) => {
     const v = e?.target?.value ?? "";
@@ -504,7 +407,6 @@ const RemunerationFixe = () => {
     await loadData(page);
     fetchCashTotal();
   };
-
 
   // annuler le paiement (exécuté après confirmation)
   const handleCancelPayment = async (m) => {
@@ -763,12 +665,7 @@ const RemunerationFixe = () => {
                                 return (
                                   <span
                                     role="button"
-                                    className={`badge fs-8 fw-semibold text-center same-width-badge ${isPaid
-                                        ? "bg-success text-dark"
-                                        : canPay
-                                          ? "bg-danger text-dark"
-                                          : "bg-secondary text-dark"
-                                      } ${!disabled ? "cursor-pointer" : "cursor-not-allowed disabled"}`}
+                                    className={`badge fs-8 fw-semibold text-center same-width-badge ${badgeColorClass} text-dark ${!disabled ? "cursor-pointer" : "cursor-not-allowed disabled"}`}
                                     onClick={
                                       !disabled
                                         ? () => (isPaid ? openConfirm(m) : openPayModal(m))

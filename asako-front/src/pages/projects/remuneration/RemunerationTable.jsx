@@ -38,6 +38,7 @@ const RemunerationTable = () => {
 
   // Permissions via ProfilContext (Admin || Manager || Caissier)
   const { isAdminOrManagerOrCaissier, userInfo } = useProfil();
+  const userId = userInfo?.id;
   const [canPay, setCanPay] = useState(false);
   const [permLoading, setPermLoading] = useState(true);
 
@@ -77,8 +78,7 @@ const RemunerationTable = () => {
         setPage(1);
       }
     }
-  }, [selectedYear]);
-
+  }, [selectedYear, selectedMonth, currentYear, lastAvailableMonth]);
 
   const beneficeTotalDuMois = 0;
   const [projectName, setProjectName] = useState("");
@@ -131,7 +131,7 @@ const RemunerationTable = () => {
       }
     })();
     return () => { alive = false; };
-  }, [projectId, isAdminOrManagerOrCaissier, userInfo?.id]);
+  }, [projectId, isAdminOrManagerOrCaissier, userId]);
 
   useEffect(() => {
     let alive = true;
@@ -146,27 +146,20 @@ const RemunerationTable = () => {
 
         if (list.length) {
           setValidYears(list);
-          if (!list.includes(Number(selectedYear))) {
-            setSelectedYear(list[0]);
-          }
+          setSelectedYear((prev) => (list.includes(Number(prev)) ? prev : list[0]));
         } else {
-          const y = currentYear;
-          setValidYears([y]);
-          setSelectedYear(y);
-  
-          const maxMonth = now.getMonth() + 1;
-          if (selectedMonth > maxMonth) setSelectedMonth(maxMonth);
+          setValidYears([currentYear]);
+          setSelectedYear(currentYear);
+          setSelectedMonth((m) => Math.min(m, lastAvailableMonth));
         }
       })
       .catch(() => {
-        const y = currentYear;
-        setValidYears([y]);
-        setSelectedYear(y);
-        const maxMonth = now.getMonth() + 1;
-        if (selectedMonth > maxMonth) setSelectedMonth(maxMonth);
+        setValidYears([currentYear]);
+        setSelectedYear(currentYear);
+        setSelectedMonth((m) => Math.min(m, lastAvailableMonth));
       });
     return () => { alive = false; };
-  }, [projectId]);
+  }, [projectId, currentYear, lastAvailableMonth]);
 
   // Chargement données + liste des payés
   useEffect(() => {

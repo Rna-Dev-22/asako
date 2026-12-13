@@ -17,13 +17,13 @@ export const renderFacebookCell = (s) => {
   })();
 
   if (name && link)
-    return <a href={link} target="_blank" rel="noreferrer">{name}</a>;
+    return <a href={link} target="_blank" rel="noopener noreferrer">{name}</a>;
 
   if (name)
     return <span>{name}</span>;
 
   if (link)
-    return <a href={link} target="_blank" rel="noreferrer">{prettyLink}</a>;
+    return <a href={link} target="_blank" rel="noopener noreferrer">{prettyLink}</a>;
 
   return <span className="text-muted">Non renseigné</span>;
 };

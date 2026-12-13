@@ -3,11 +3,9 @@ import { Form, Modal, Spinner } from "react-bootstrap";
 import ReactQuill from "react-quill";
 import projectService from "services/projectService";
 import quillConfig from "config/quillConfig";
-import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 import 'react-quill/dist/quill.snow.css';
 import FormRequired from "components/FormRequired";
 import {formatPhoneNumberMGA} from "utils/phoneNumberFormatter";
-
 
 const AddProjectId = () => {
     const [name, setName] = useState("");
@@ -44,8 +42,6 @@ const AddProjectId = () => {
     const [remunerationTypes, setRemunerationTypes] = useState([]);
     const [loadingLookups, setLoadingLookups] = useState(false);
     const [lookupError, setLookupError] = useState("");
-
-    const history = useHistory();
 
     useEffect(() => {
         const fetchLookups = async () => {
