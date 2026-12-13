@@ -59,7 +59,8 @@ jobs:
 
       - uses: actions/checkout@v4
 
-      # Build du frontend React
+      # Build du frontend React : fait en premier, avant de toucher au serveur,
+      # pour qu'un build en échec n'arrête pas le déploiement à mi-chemin
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -75,18 +76,6 @@ jobs:
           REACT_APP_API_URL: ${{ secrets.REACT_APP_API_URL }}
           NODE_OPTIONS: --openssl-legacy-provider   # requis par react-scripts 3 sur Node >= 17
         run: CI=false npm run build
-
-      # Déploiement du frontend
-      - name: Deploy React build via SSH
-        uses: appleboy/scp-action@v1.0.0   # version figée : cette action reçoit la clé SSH
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-          port: 22
-          source: "./asako-front/build/"
-          target: ${{ env.DEPLOY_TARGET }}
-          overwrite: true
 
       # Nettoyage avant l'envoi du backend
       - name: Cleanup unwanted dirs before deploy
@@ -114,11 +103,29 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
+          # set -e : la première commande en échec fait échouer le step
+          # (sinon seul le code de retour de la dernière commande compte)
           script: |
+            set -e
             cd ${{ env.DEPLOY_TARGET }}/asako-back/
+            # Le .env du serveur contient les vrais secrets : on refuse d'en
+            # fabriquer un vide à partir de .env.example (APP_KEY, BDD… absents)
+            if [ ! -f .env ]; then echo "Fichier .env absent sur le serveur : déploiement arrêté"; exit 1; fi
             composer install --no-dev --optimize-autoloader
             php artisan optimize:clear
-            cp -n ${{ env.ENV_DIR_TARGET }} .env
             php artisan migrate --force
             php artisan config:clear
             php artisan config:cache
+
+      # Déploiement du frontend : en dernier, une fois l'API et la base à jour.
+      # Si une étape backend échoue, l'ancien front reste en ligne avec l'ancienne API.
+      - name: Deploy React build via SSH
+        uses: appleboy/scp-action@v1.0.0   # version figée : cette action reçoit la clé SSH
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: 22
+          source: "./asako-front/build/"
+          target: ${{ env.DEPLOY_TARGET }}
+          overwrite: true
