@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback } from "react";
 import { Card, Col, Row } from "react-bootstrap";
 import { Pie } from "react-chartjs-2";
 import { useState } from "react";
@@ -10,18 +10,18 @@ const COLORS = ["#4709c2", "#00C49F", "#FFBB28", "#FF8042"];
 export default function CommandeStatistiques({ profilData }) {
     const [orders, setOrders] = useState([]);
 
-    useEffect(() => {
-        fetchOrderClient();
-    }, []);
-
-    const fetchOrderClient = async () => {
+    const fetchOrderClient = useCallback(async () => {
         try {
             let response = await CataLogueService.getOrderByIdCustom(profilData.id);
             setOrders(response.data.data);
         } catch (err) {
             console.error("erreur fetchOrderClient :", err)
         }
-    }
+    }, [profilData.id]);
+
+    useEffect(() => {
+        fetchOrderClient();
+    }, [fetchOrderClient]);
 
     if (!orders || orders.length === 0) {
         return <p className="text-center py-4 text-muted">Aucune statistique disponible.</p>;

@@ -2,7 +2,6 @@ import React from "react";
 import CatalogueAuthFormContainer from "./Auth/CatalogueAuthFormContainer";
 import CatalogueAuthSidebar from "./Auth/CatalogueAuthSidebar";
 import "../../assets/styles/components/_AuthPage.scss";
-import { useCatalogue } from "routes/CatalogueContext";
 
 export default function LoginCatalogue() {
     const handleBack = () => {

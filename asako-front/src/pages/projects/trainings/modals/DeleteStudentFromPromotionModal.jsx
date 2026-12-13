@@ -9,7 +9,7 @@ const DeleteStudentFromPromotionModal = ({ studentId, studentFullname, trainingI
 
     const handleOpen = useCallback(async () => {
         setShow(true);
-    }, [studentId, trainingId, promotionId, projectId]);
+    }, []);
 
     const handleClose = useCallback(() => {
         setShow(false);

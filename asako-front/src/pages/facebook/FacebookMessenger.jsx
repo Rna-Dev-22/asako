@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import { Card, Button, Spinner, Badge, Form, InputGroup, ListGroup, Alert } from "react-bootstrap";
 import notifyService from "services/notifyService";
 import getAxiosInstance from "config/axiosConfig";
@@ -42,18 +42,6 @@ const FacebookMessenger = ({ pageId, pageAccessToken, pageName }) => {
     fetchClients();
   }, [projectId]);
 
-  useEffect(() => {
-    isMounted.current = true;
-    if (pageId && pageAccessToken) {
-      fetchConversations();
-      startPolling();
-    }
-    return () => {
-      isMounted.current = false;
-      if (pollingIntervalRef.current) clearInterval(pollingIntervalRef.current);
-    };
-  }, [pageId, pageAccessToken]);
-
   useEffect(() => { 
     scrollToBottom(); 
   }, [messages, selectedConversation]);
@@ -64,12 +52,16 @@ const FacebookMessenger = ({ pageId, pageAccessToken, pageName }) => {
     }
   };
 
-  const startPolling = () => {
+  // Toujours les dernières fonctions/valeurs : l'intervalle de polling n'est créé qu'une fois
+  const latestRef = useRef({});
+
+  const startPolling = useCallback(() => {
     pollingIntervalRef.current = setInterval(() => {
+      const { fetchConversations, fetchMessages, selectedConversation } = latestRef.current;
       fetchConversations(true);
       if (selectedConversation) fetchMessages(selectedConversation.id, true);
     }, 1200);
-  };
+  }, []);
 
   const clearSearch = () => setSearch("");
 
@@ -114,6 +106,18 @@ const FacebookMessenger = ({ pageId, pageAccessToken, pageName }) => {
       }
     );
   };
+
+  useEffect(() => {
+    isMounted.current = true;
+    if (pageId && pageAccessToken) {
+      latestRef.current.fetchConversations();
+      startPolling();
+    }
+    return () => {
+      isMounted.current = false;
+      if (pollingIntervalRef.current) clearInterval(pollingIntervalRef.current);
+    };
+  }, [pageId, pageAccessToken, startPolling]);
 
   const fetchParticipantsDetails = (convs, silent = false) => {
     if (convs.length === 0) {
@@ -185,7 +189,6 @@ const FacebookMessenger = ({ pageId, pageAccessToken, pageName }) => {
     ));
     setTimeout(scrollToBottom, 200);
   };
-
 
   const fetchMessages = (conversationId, silent = false) => {
     if (!window.FB) return;
@@ -298,6 +301,9 @@ const FacebookMessenger = ({ pageId, pageAccessToken, pageName }) => {
       }
     );
   };
+
+  // Mise à jour à chaque rendu : le polling lit toujours l'état courant
+  latestRef.current = { fetchConversations, fetchMessages, selectedConversation };
 
   const filteredConversations = conversations.filter(conv => {
     const name = conv.participantInfo?.name?.toLowerCase() || "";

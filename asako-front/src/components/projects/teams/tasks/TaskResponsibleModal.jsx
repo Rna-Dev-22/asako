@@ -27,7 +27,6 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
   const [optionsMembers, setOptionsMembers] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [successMessage, setSuccessMessage] = useState('');
 
   // Synchroniser taskCardId et taskColumnId dans formData quand les props changent
   useEffect(() => {
@@ -49,7 +48,6 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
       }));
     }
   }, [show]);
-
 
   // Initialiser les options des membres
   useEffect(() => {
@@ -77,7 +75,7 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
       const result = await teamService.getMembersByProjectId(projectId);
       const assigned = await taskService.getResponsibleMembers(projectId, taskColumnId, taskCardId);
       const assignedInColumnIds = assigned
-      .filter(r => r.task_column_id == taskColumnId)
+      .filter(r => Number(r.task_column_id) === Number(taskColumnId))
       .map(r => r.user_id);
 
       setOptionsMembers(
@@ -92,7 +90,7 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
     } finally {
       setIsLoading(false);
     }
-  }, [projectId, show]);
+  }, [projectId, show, taskCardId, taskColumnId]);
 
   useEffect(() => {
     if (show) {
@@ -179,9 +177,9 @@ const TaskResponsibleModal = ({ show, onClose, taskCardId, taskColumnId, loadDat
           )}
         {isLoading ? (
           <Spinner animation="border" size="sm" />
-        ) : errors.general || successMessage ? (
-          <div className={successMessage ? 'text-success' : 'text-danger'}>
-            {successMessage || errors.general}
+        ) : errors.general ? (
+          <div className="text-danger">
+            {errors.general}
           </div>
         ) : (
           <>

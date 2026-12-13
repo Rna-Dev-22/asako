@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 
 import '../../assets/css/admin/project.scss';
 import ModifyProjectModal from "./ModifyProjectModal.jsx";
@@ -6,7 +6,6 @@ import DeleteProjectModal from "./DeleteProjectModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import { Card } from "react-bootstrap";
 import projectService from "services/projectService";
-
 
 const Project = ({ data, loadData, projectIndex, remove, update }) => {
     const { setProfil, setProjectId } = useProfil(); 
@@ -28,11 +27,7 @@ const Project = ({ data, loadData, projectIndex, remove, update }) => {
         update(data, projectIndex)
     }
 
-    useEffect(() => {
-        loadDataProject();
-    }, []);
-
-    const loadDataProject = (() => {
+    const loadDataProject = useCallback(() => {
         if(data.id){
             projectService.getProjectById(data.id)
                 .then(( project ) => {
@@ -40,7 +35,11 @@ const Project = ({ data, loadData, projectIndex, remove, update }) => {
                 })
                 .catch(error => console.error(error));
         }
-    })
+    }, [data.id]);
+
+    useEffect(() => {
+        loadDataProject();
+    }, [loadDataProject]);
 
     return (
         <>

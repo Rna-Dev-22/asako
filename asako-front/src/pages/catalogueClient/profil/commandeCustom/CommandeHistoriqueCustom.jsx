@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback } from "react";
 import { Table, Spinner } from "react-bootstrap";
 import { useState } from "react";
 import CataLogueService from "services/catalogueService";
@@ -25,12 +25,7 @@ export default function CommandeHistorique({ profilData }) {
     const [editError, setEditError] = useState("");
     const [loadingEditId, setLoadingEditId] = useState(null);
 
-
-    useEffect(() => {
-        fetchOrderClient();
-    }, []);
-
-    const fetchOrderClient = async () => {
+    const fetchOrderClient = useCallback(async () => {
         try {
             setLoading(true)
             let response = await CataLogueService.getOrderByIdCustom(profilData.id);
@@ -41,7 +36,11 @@ export default function CommandeHistorique({ profilData }) {
             console.error("erreur fetchOrderClient :", err)
             setLoading(false);
         }
-    }
+    }, [profilData.id]);
+
+    useEffect(() => {
+        fetchOrderClient();
+    }, [fetchOrderClient]);
 
     const fetchDesignations = async (orders) => {
         const newDesignations = {};
@@ -60,7 +59,6 @@ export default function CommandeHistorique({ profilData }) {
         }
         setDesignations(newDesignations);
     };
-
 
     const handleNext = () => {
         if (currentPage < Math.ceil(orders.length / itemsPerPage)) {

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Form , Alert} from "react-bootstrap";
 import clientService from "services/clientService";
-import { useParams, useHistory } from "react-router-dom";
+import { useHistory } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 import "../../../assets/css/client/auth/login.scss"; 
 

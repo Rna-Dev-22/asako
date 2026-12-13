@@ -12,7 +12,6 @@ import AddProjectId from "components/projects/projectbyId/AddProjectId";
 import CatalogueForm from "components/projects/Catalogue";
 import ModifyProjectModal from "components/admin/ModifyProjectModal";
 import ProjectLoader from "components/admin/ProjectLoader";
-import CashRegisterCRUD from "components/projects/cashing/CashRegisterCRUD.jsx";
 import CashMovementParameterPage from "../cashing/CashMovementParameterPage";
 
 const ParametreRemuneration = () => {
@@ -22,7 +21,6 @@ const ParametreRemuneration = () => {
   const [error, setError] = useState("");
   const [remunerationTypeId, setRemunerationTypeId] = useState(null);
   const [saving, setSaving] = useState(false);
-  const [success, setSuccess] = useState(false);
   const [filteredProject, setFilteredProject] = useState({});
   const [thisproject, setthisproject] = useState({});
   const [projectInformation, setProjectInformation] = useState({
@@ -83,12 +81,10 @@ const ParametreRemuneration = () => {
   const handleChange = async (typeId) => {
     if (Number(remunerationTypeId) === Number(typeId)) return;
     setSaving(true);
-    setSuccess(false);
     setError("");
     try {
       await projectService.updateRemunerationType(projectId, typeId);
       setRemunerationTypeId(Number(typeId));
-      setSuccess(true);
       notifyService.success("Type de rémunération mis à jour avec succès");
     } catch (e) {
       setError("Erreur lors de la modification du type de rémunération.");

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState, useCallback } from "react";
-import { Modal, Button, Spinner, Form } from "react-bootstrap";
+import { Modal, Spinner, Form } from "react-bootstrap";
 import { Bar } from "react-chartjs-2";
 import salaireFixeService from "services/salaireFixeService";
 import dashboardService from "services/dashboardService";
@@ -51,7 +51,6 @@ const extractRoles = (u) => {
 };
 
 const MemberDetailsModal = ({ show, onClose, member, projectId }) => {
-  const now = new Date();
   const currentYear = getCurrentYear();
   const [year, setYear] = useState(currentYear);
   const [validYears, setValidYears] = useState([currentYear]);
@@ -109,15 +108,17 @@ const MemberDetailsModal = ({ show, onClose, member, projectId }) => {
     })();
 
     return () => { alive = false; };
-  }, [show, projectId]);
+  }, [show, projectId, currentYear]);
+
+  const memberId = member?.id;
 
   const fetchHistory = useCallback(async () => {
     if (!show) return;
-    if (!projectId || !member?.id) return;
+    if (!projectId || !memberId) return;
     setError("");
     setLoading(true);
     try {
-      const res = await salaireFixeService.history(projectId, member.id, year);
+      const res = await salaireFixeService.history(projectId, memberId, year);
       const data = normalizeMonthly(res?.monthly ?? []);
       setSeries(data);
     } catch (e) {
@@ -130,7 +131,7 @@ const MemberDetailsModal = ({ show, onClose, member, projectId }) => {
     } finally {
       setLoading(false);
     }
-  }, [show, projectId, member?.id, year]);
+  }, [show, projectId, memberId, year]);
 
   useEffect(() => {
     fetchHistory();

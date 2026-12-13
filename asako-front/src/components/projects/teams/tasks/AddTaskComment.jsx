@@ -4,7 +4,6 @@ import { Form } from "react-bootstrap";
 import ReactQuill from "react-quill";
 import 'react-quill/dist/quill.snow.css';
 import { useParams } from "react-router-dom/cjs/react-router-dom.min";
-import notifyService from "services/notifyService";
 import taskService from "services/taskService";
 
 const AddTaskComment = ({card, showInput, setShowInput, commentAdded, reload}) => {
@@ -32,7 +31,6 @@ const AddTaskComment = ({card, showInput, setShowInput, commentAdded, reload}) =
         
     }
 
-    
     return (
         <>
             <div className="comment-wrapper">

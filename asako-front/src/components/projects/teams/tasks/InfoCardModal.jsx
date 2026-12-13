@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Col, Form, Modal, Row, Badge, Spinner} from "react-bootstrap";
+import React, { useEffect, useState, useCallback } from "react";
+import { Col, Form, Modal, Row, Badge} from "react-bootstrap";
 import ReactQuill from 'react-quill';
 import TaskMemberModal from "./TaskMemberModal";
 import TaskDateModal from "./TaskDateModal";
@@ -70,7 +70,6 @@ const InfoCardModal = ({
   const [responsibleMembers, setResponsibleMembers] = useState([]);
   const [responsiblesTotal, setResponsiblesTotal] = useState([]);
   const [loadingResponsibles, setLoadingResponsibles] = useState(false);
-  const [loadingRowId, setLoadingRowId] = useState(null);
   const [editingResponsible, setEditingResponsible] = useState(null);
   const [showEditPointModal, setShowEditPointModal] = useState(false);
   const [newPoint, setNewPoint] = useState(0);
@@ -90,7 +89,7 @@ const InfoCardModal = ({
     total: 0
   });
 
-  const loadTaskCardOrder = async (cardId) => {
+  const loadTaskCardOrder = useCallback(async (cardId) => {
       setLoadingOrder(true);
       try {
           const result = await orderService.getTaskCardOrderByTaskCardId(projectId, cardId); 
@@ -101,7 +100,7 @@ const InfoCardModal = ({
       } finally {
           setLoadingOrder(false);
       }
-  };
+  }, [projectId]);
 
   const [showFilterPanel, setShowFilterPanel] = useState(false);
   const [filterResponsibleId, setFilterResponsibleId] = useState('');
@@ -109,7 +108,7 @@ const InfoCardModal = ({
   const [filterMinPoints, setFilterMinPoints] = useState('');
 
   // Récupération responsable (paginated)
-  const loadResponsibleMembers = (newPage = page, newSearch = searchValue) => {
+  const loadResponsibleMembers = useCallback((newPage, newSearch) => {
 
     if (!projectId || taskColumnId <= 0 || taskCardId <= 0) return; 
     setLoadingResponsibles(true);
@@ -141,10 +140,10 @@ const InfoCardModal = ({
       })
       .catch(err => console.error('Erreur récupération responsables :', err))
       .finally(() => setLoadingResponsibles(false));
-  };
+  }, [filterColumnId, filterMinPoints, filterResponsibleId, perPage, projectId, taskCardId, taskColumnId]);
 
   // Récupération du total des points par responsable
-  const loadResponsiblesTotal = () => {
+  const loadResponsiblesTotal = useCallback(() => {
     // Utilisation des IDs castés
     if (!projectId || taskColumnId <= 0 || taskCardId <= 0) return; 
 
@@ -152,8 +151,51 @@ const InfoCardModal = ({
       .getPointsByResponsible(projectId, taskColumnId, taskCardId)
       .then(setResponsiblesTotal)
       .catch(console.error);  
-  };
-  
+  }, [projectId, taskCardId, taskColumnId]);
+
+  // Un changement de filtre ramène à la première page
+  useEffect(() => {
+    setPage(1);
+  }, [filterResponsibleId, filterColumnId, filterMinPoints]);
+
+  // Pagination, recherche et filtres responsables (loadResponsibleMembers change avec les filtres)
+  useEffect(() => {
+    if (!showInfo) return;
+    loadResponsibleMembers(page, searchValue);
+  }, [page, searchValue, showInfo, loadResponsibleMembers]);
+
+  useEffect(() => {
+    isAdmin(projectId)
+      .then(result => setAdmin(result))
+      .catch(error => console.log(error));
+  }, [isAdmin, projectId]);
+
+  const loadMembersNotInCard = useCallback(() => {
+    taskService.getMemberInAndNotInCardByName("", projectId, taskColumnId, taskCardId)
+      .then(result => setMemberNotInCard(result.user_not_in_card))
+      .catch(console.error);
+  }, [projectId, taskCardId, taskColumnId]);
+
+  // Pièces Jointes
+  const loadAttachments = useCallback(() => {
+    taskService.getAttachmentsByCard(projectId, taskColumnId, taskCardId)
+      .then(result => {
+        const filteredAttachments = result.filter(a => a.deleted_at === null);
+        setCardCompleteInfo(prev => {
+          const updated = { ...prev, attachments: filteredAttachments };
+          return updated;
+        });
+      })
+      .catch(console.error);
+  }, [projectId, taskCardId, taskColumnId]);
+
+  // Commentaires
+  const loadComments = useCallback(() => {
+    taskService.getCommentsByCard(projectId, taskColumnId, taskCardId)
+      .then(result => setCardCompleteInfo(prev => ({ ...prev, comments: result })))
+      .catch(console.error);
+  }, [projectId, taskCardId, taskColumnId]);
+
   useEffect(() => {
     if (!showInfo || !projectId || taskColumnId <= 0 || taskCardId <= 0) return;
 
@@ -180,53 +222,14 @@ const InfoCardModal = ({
           }
       })
       .catch(console.error);
-  }, [showInfo, projectId, taskColumnId, taskCardId]);
 
-
-  // Pagination et recherche responsables
-  useEffect(() => {
-    if (!showInfo) return; 
-    setPage(1); 
-    loadResponsibleMembers(1, searchValue); 
-
-  }, [filterResponsibleId, filterColumnId, filterMinPoints]); 
-  
-  useEffect(() => {
-    if (!showInfo) return;
-    loadResponsibleMembers(page, searchValue);
-  }, [page, searchValue, showInfo]);
-
-  useEffect(() => {
-    isAdmin(projectId)
-      .then(result => setAdmin(result))
-      .catch(error => console.log(error));
-  }, [isAdmin, projectId]);
-
-  const loadMembersNotInCard = () => {
-    taskService.getMemberInAndNotInCardByName("", projectId, taskColumnId, taskCardId)
-      .then(result => setMemberNotInCard(result.user_not_in_card))
-      .catch(console.error);
-  };
-
-  // Pièces Jointes
-  const loadAttachments = () => {
-    taskService.getAttachmentsByCard(projectId, taskColumnId, taskCardId)
-      .then(result => {
-        const filteredAttachments = result.filter(a => a.deleted_at === null);
-        setCardCompleteInfo(prev => {
-          const updated = { ...prev, attachments: filteredAttachments };
-          return updated;
-        });
-      })
-      .catch(console.error);
-  };
-  
-  // Commentaires
-  const loadComments = () => {
-    taskService.getCommentsByCard(projectId, taskColumnId, taskCardId)
-      .then(result => setCardCompleteInfo(prev => ({ ...prev, comments: result })))
-      .catch(console.error);
-  };
+    loadMembersNotInCard();
+    loadAttachments();
+    loadComments();
+    setPage(1);
+    setSearchValue('');
+    loadResponsiblesTotal();
+  }, [showInfo, projectId, taskColumnId, taskCardId, loadMembersNotInCard, loadAttachments, loadComments, loadResponsiblesTotal, loadTaskCardOrder]);
   const handleToggleOption = field => setShowOption(prev => (prev === field ? "" : field));
   const handleAddComment = comment => {
     setCardCompleteInfo(prev => ({ ...prev, comments: [comment, ...prev.comments] }));
@@ -286,23 +289,6 @@ const InfoCardModal = ({
         }
     }
   };
-  // Gestion de la mise à jour de la commande depuis le modal d'édition
-  const handleOrderUpdate = async (orderId, data) => {
-      try {
-          await orderService.updateTaskCardOrder(projectId, orderId, data);   
-          await loadTaskCardOrder(taskCardId);    
-          if (fromOrderList) { 
-              update && update({ ...card, ...taskCardOrder }, cardIndex); 
-          }
-            
-          notifyService.success('Détails de la commande mis à jour.');
-          setShowOrderEditModal(false);
-      } catch (error) {
-            console.error("Échec de la mise à jour des détails de commande :", error);
-            notifyService.error('Erreur lors de la mise à jour des détails de commande.');
-            throw error;
-      }
-  };
 
   const handleSubmitUpdateDescription = e => {
     e.preventDefault();
@@ -341,7 +327,6 @@ const InfoCardModal = ({
       return;
     }
     try {
-      setLoadingRowId(editingResponsible.id);
       await taskService.updateResponsiblePoint(
         projectId,
         editingResponsible.task_column_id,
@@ -363,7 +348,6 @@ const InfoCardModal = ({
         <strong>Erreur lors de la modification des points</strong>
       </div>);
     } finally {
-      setLoadingRowId(null);
     }
   };
 
@@ -867,7 +851,7 @@ const InfoCardModal = ({
               is_paid: false
               }} 
               projectId={projectId}
-              loadData={() => loadTaskCardOrder(taskCardId)} 
+              onOrderUpdated={() => loadTaskCardOrder(taskCardId)}
             />
         )}
     </>

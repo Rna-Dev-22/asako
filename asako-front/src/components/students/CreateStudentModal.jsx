@@ -1,5 +1,4 @@
 import FormText from "components/FormText.jsx";
-import FormMultiSelect from "components/FormMultiSelect";
 import React, { useState, useEffect } from "react";
 import { Modal, Form, Row, Col, Spinner, Table, Button } from "react-bootstrap";
 import teamService from "services/teamService";
@@ -46,7 +45,7 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
         }
       })();
     }
-  }, [show]);
+  }, [show, projectId]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;

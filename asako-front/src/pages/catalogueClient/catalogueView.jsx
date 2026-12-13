@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import productService from "services/productService";
 import AdvancedFilterModal from "pages/catalogueClient/AdvancedFilterModal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTimes, faSearch, faSpinner, faFilter, faBars  } from "@fortawesome/free-solid-svg-icons";
+import { faTimes, faSpinner, faFilter, faBars  } from "@fortawesome/free-solid-svg-icons";
 import {
-    Container, Row, Col, Button, Form, InputGroup, Offcanvas
+    Button, Form, Offcanvas
 } from "react-bootstrap";
 import ProductLoader from "components/product/ProductLoader";
 import "../../assets/styles/components/_searchproduct.scss"
@@ -21,14 +21,13 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
     const [minPrice, setMinPrice] = useState("");
     const [maxPrice, setMaxPrice] = useState("");
 
-    const { catalogueGlobal, setCatalogueGlobal } = useCatalogue();
+    const { setCatalogueGlobal } = useCatalogue();
 
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(false);
 
     const [query, setQuery] = useState("");
     const [selectedTypes, setSelectedTypes] = useState([]);
-    const [filters, setFilters] = useState(null);
 
     const [productTypes, setProductTypes] = useState([]);
 
@@ -57,49 +56,6 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
     const minNumberstock=1;
 
     useEffect(() => {
-        fetchProducts();
-        fetchProductTypes();
-        setCatalogueGlobal(catalogueName);
-        fetchProfil();
-        fetchProfilfirst();
-        setSelectedTypes(["tous"]);
-    }, [idProjet]);
-
-    
-    useEffect(() => {
-        fetchFilteredProducts({
-            texte: query,
-            prix_min: minPrice,
-            prix_max: maxPrice,
-            type_produits: selectedTypes
-        });
-    }, [query, minPrice, maxPrice, selectedTypes]);
-
-
-    const fetchProfil = async () => {
-        try {
-            const token = localStorage.getItem("asakoCustomTokenId");
-            if (!token) {
-                throw new Error("Token introuvable dans le localStorage");
-            }
-            if (token == "" ) {
-                throw new Error("Token introuvable dans le localStorage");
-
-            if (!token) {
-                notifyService.error("veillez connecter pour passer commander.");
-                await new Promise(resolve => setTimeout(resolve, 2000));
-            }
-            let response = await CataLogueService.profil(history.push);
-            setUserData(response.data.user);
-            seGetProfil(true);
-        }} catch (err) {
-            console.error("Erreur fetchProfil:", err);
-            seGetProfil(false);
-            setUserData(null);
-        }
-    };
-    
-    useEffect(() => {
         const pendingCart = localStorage.getItem("pendingCart");
 
         if (pendingCart) {
@@ -125,11 +81,11 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
         }
     }, []); 
 
-    const fetchProducts = async () => {
+    const fetchProducts = useCallback(async () => {
         setLoading(true);
         try {
             let data = await productService.getProductitembyidproject(idProjet);
-            if (show_oos == falseShowOos) {
+            if (Number(show_oos) === falseShowOos) {
                 data = utilService.filterByMinValue(data, "nombre", minNumberstock);
             }
             setProducts(Array.isArray(data) ? data : []);
@@ -138,33 +94,38 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
         } finally {
             setLoading(false);
         }
-    };
+    }, [idProjet, show_oos]);
 
-    const fetchProductTypes = async () => {
+    const fetchProductTypes = useCallback(async () => {
         try {
             const data = await productService.getProductValideByProject(idProjet);
             setProductTypes(data);
         } catch (err) {
             console.error("Erreur fetchProductTypes:", err);
         }
-    };
+    }, [idProjet]);
 
+    useEffect(() => {
+        fetchProducts();
+        fetchProductTypes();
+        setCatalogueGlobal(catalogueName);
+        fetchProfilfirst();
+        setSelectedTypes(["tous"]);
+    }, [idProjet, catalogueName, fetchProductTypes, fetchProducts, setCatalogueGlobal]);
 
-    const fetchFilteredProducts = async (filtersOverride = {}) => {
+    const fetchFilteredProducts = useCallback(async (filtersOverride = {}) => {
         setLoading(true);
         try {
+            const types = filtersOverride.type_produits !== undefined ? filtersOverride.type_produits : selectedTypes;
             const filtersToUse = {
                 texte: filtersOverride.texte !== undefined ? filtersOverride.texte : query || '',
                 prix_min: filtersOverride.prix_min !== undefined ? filtersOverride.prix_min : minPrice || 0,
                 prix_max: filtersOverride.prix_max !== undefined ? filtersOverride.prix_max : maxPrice || 100000000,
-                type_produits: (filtersOverride.type_produits !== undefined ? filtersOverride.type_produits : selectedTypes)
-                    .includes("tous")
-                    ? []
-                    : selectedTypes
+                type_produits: types.includes("tous") ? [] : types
             };
 
             let data = await productService.getProductItemFilter(idProjet, filtersToUse);
-            if (show_oos == falseShowOos) {
+            if (Number(show_oos) === falseShowOos) {
                 data = utilService.filterByMinValue(data, "nombre", minNumberstock);
             }
             setProducts(Array.isArray(data) ? data : []);
@@ -173,7 +134,16 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
         } finally {
             setLoading(false);
         }
-    };
+    }, [idProjet, maxPrice, minPrice, query, selectedTypes, show_oos]);
+
+    useEffect(() => {
+        fetchFilteredProducts({
+            texte: query,
+            prix_min: minPrice,
+            prix_max: maxPrice,
+            type_produits: selectedTypes
+        });
+    }, [query, minPrice, maxPrice, selectedTypes, fetchFilteredProducts]);
 
     const fetchProfilfirst = async () => {
         try {
@@ -206,7 +176,6 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
     };
 
     const handleApplyFilters = async (filters) => {
-        setFilters(filters);
         setQuery(filters.search);
         setSelectedTypes(filters.types);
         setMinPrice(filters.minPrice);
@@ -217,7 +186,6 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
     const handleCheckboxChange = (id) => {
         if (id === "tous") {
             setSelectedTypes(["tous"]);
-            setFilters((prev) => ({ ...prev, types: ["tous"] }));
             return;
         }
         let newSelected;
@@ -231,7 +199,6 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
             newSelected = ["tous"];
         }
         setSelectedTypes(newSelected);
-        setFilters((prev) => ({ ...prev, types: newSelected }));
     };
 
     const clearSearch = () => {
@@ -242,7 +209,7 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
     const fetchProfilPanier = async () => {
         try {
             const token = localStorage.getItem("asakoCustomTokenId");
-            if (token == "") {
+            if (token === "") {
                 notifyService.error("Pour passer une commande, veuillez vous connecter");
                 localStorage.setItem(
                     "pendingCart",
@@ -310,7 +277,6 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
         setMinPrice("");
         setMaxPrice("");
         setSelectedTypes([]);
-        setFilters(null);
         setSelectedTypes(["tous"]);
         await fetchProducts();
         sethasActiveFilters(false);
@@ -323,7 +289,6 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
     const toProfil = () => {
         history.push(`/catalogue-profil`);
     }
-
 
     const renderProductTypeFilters = () => (
         <div className="product-type-sidebar">
@@ -531,5 +496,4 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
         </div>
     );
 }
-
 

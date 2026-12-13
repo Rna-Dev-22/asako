@@ -12,7 +12,6 @@ import { useProfil } from "contexts/ProfilContext.jsx";
 import MemberLoader from "components/teams/MemberLoader.jsx";
 import "../../assets/css/teams/members-list.scss";
 
-
 const MembersListPage = () => {
   const { projectId } = useParams();
   const location = useLocation();
@@ -63,36 +62,10 @@ const MembersListPage = () => {
   const [onAddLoad, setOnAddLoad] = useState(false);
   const [onLoad, setOnLoad] = useState(true);
 
-  const [searchResults, setSearchResults] = useState([]);
-  const [loading, setLoading] = useState(false);
-
   const [optionData, setOptionData] = useState({
     roles: [],
     profils: [],
   });
-
-  const handleSearch = async (query) => {
-    if (!query) {
-      setSearchResults([]);
-      return;
-    }
-    setLoading(true);
-    try {
-      const data = await teamService.searchUsers(query);
-      setSearchResults(data);
-    } catch (error) {
-      console.error("Erreur lors de la recherche :", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    const delay = setTimeout(() => handleSearch(search), 300);
-    return () => clearTimeout(delay);
-  }, [search]);
-
-
 
   const loadData = useCallback(() => {
     setOnLoad(true);
@@ -150,7 +123,6 @@ const MembersListPage = () => {
       const memberProfilId = member.profil?.id ?? member.profil_id;
       return memberProfilId === parseInt(profilFilter);
     });
-
 
   return (
     <div className="members-list-container">

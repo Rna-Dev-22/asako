@@ -5,7 +5,7 @@ import "../../../assets/css/base.css";
 
 const denominations = [20000, 10000, 5000, 2000, 1000, 500, 200, 100];
 
-const CashMovementModalBilletage = ({ show, handleClose, onSave }) => {
+const CashMovementModalBilletage = ({ show, handleClose }) => {
   const [billets, setBillets] = useState(
     denominations.map(amount => ({
       amount,
@@ -31,14 +31,6 @@ const CashMovementModalBilletage = ({ show, handleClose, onSave }) => {
     return billets.reduce((sum, billet) => sum + billet.total, 0);
   };
 
-  const handleSubmit = () => {
-    onSave({
-      billets,
-      total: calculateTotal()
-    });
-    handleClose();
-  };
-
   const handleReset = () => {
     setBillets(
       denominations.map(amount => ({
@@ -62,7 +54,6 @@ const CashMovementModalBilletage = ({ show, handleClose, onSave }) => {
           <i className="bi bi-cash-coin" style={{ marginRight: '0.5rem' }}></i>
           Billetage
         </Modal.Title>
-
 
         <i
           className="bi bi-x-lg"

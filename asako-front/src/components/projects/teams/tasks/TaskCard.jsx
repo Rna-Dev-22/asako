@@ -15,12 +15,11 @@ const TaskCard = ({checkCard, taskCard, index, update, moveCard, columnIndex, re
     const [showInfo, setShowInfo] = useState(false);
     const [showOption, setShowOption] = useState("");
 
-
     const closeOption = () => setShowOption("");
     const toggleOption = () => setShowOption(showOption === "" ? "options" : "");
     const handleShowInfo = () => setShowInfo(true);
     const handleCloseInfo = () => setShowInfo(false);
-    const { badgeColor, label } = getDueDateStatus(taskCard.due_datetime, taskCard.done);
+    const { badgeColor } = getDueDateStatus(taskCard.due_datetime, taskCard.done);
 
     const hasContent = () => {
         if (
@@ -46,13 +45,13 @@ const TaskCard = ({checkCard, taskCard, index, update, moveCard, columnIndex, re
     }
     
     const handleCheck = () => {
-        if (taskCard.done == 1) {
+        if (taskCard.done === 1) {
             taskService.uncheckCard(projectId, taskCard.task_column_id, taskCard.id)
             .then(() => {
                 checkCard(index);
             })
             .catch(error => console.error(error));
-        } else if (taskCard.done == 0) {
+        } else if (taskCard.done === 0) {
             taskService.checkCard(projectId, taskCard.task_column_id, taskCard.id)
             .then(() => {
                 checkCard(index);
@@ -97,7 +96,6 @@ const TaskCard = ({checkCard, taskCard, index, update, moveCard, columnIndex, re
                     <h5 className="title">
                         {taskCard.name} 
                     </h5>
-
 
                 </div>
                 <div className="content-icons">

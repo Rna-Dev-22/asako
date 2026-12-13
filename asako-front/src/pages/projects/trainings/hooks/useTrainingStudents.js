@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import trainingService from "services/trainingService";
 import { getPaymentStatusKey } from "../helpers/paymentStatus";
 import { toast } from "react-toastify";
@@ -10,11 +10,7 @@ export const useTrainingStudents = (trainingId, projectId) => {
     const [filters, setFilters] = useState({});
     const [paymentStatusFilter, setPaymentStatusFilter] = useState("all");
 
-    useEffect(() => {
-        loadStudents();
-    }, [trainingId, projectId]);
-
-    const loadStudents = async () => {
+    const loadStudents = useCallback(async () => {
         try {
             setLoadingStudents(true);
             const res = await trainingService.getTrainingStudents(trainingId, projectId);
@@ -24,7 +20,11 @@ export const useTrainingStudents = (trainingId, projectId) => {
         } finally {
             setLoadingStudents(false);
         }
-    };
+    }, [projectId, trainingId]);
+
+    useEffect(() => {
+        loadStudents();
+    }, [trainingId, projectId, loadStudents]);
 
     const filteredStudents = useMemo(() => {
         return students.filter((s) => {

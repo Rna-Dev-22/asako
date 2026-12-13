@@ -4,8 +4,6 @@ import FormText from "components/FormText.jsx";
 import clientsService from "services/clientsService";
 import { useParams } from "react-router-dom";
 import notifyService from "services/notifyService";
-import CataLogueService from "services/catalogueService";
-import clientService from "services/clientService";
 import { formatPhoneNumberMGA } from "utils/phoneNumberFormatter";
 
 const ModifyClientModal = ({ client, loadData }) => {
@@ -72,7 +70,7 @@ const ModifyClientModal = ({ client, loadData }) => {
     setErrors({});
 
     try {
-      if(client.email!=formData.email){
+      if(client.email !== formData.email){
       const cheCkmailclient = await clientsService.checkMail({
         "email": formData.email
       });
@@ -87,7 +85,7 @@ const ModifyClientModal = ({ client, loadData }) => {
         if (UserForClient.data.exists) {
           if (formData.email) {
             const UserForMofid = await clientsService.checkMailUserExist(formData.email);
-            if (UserForMofid.data.exists && (UserForMofid.data.user.mail != formData.email)) {
+            if (UserForMofid.data.exists && (UserForMofid.data.user.mail !== formData.email)) {
               notifyService.error("Cet mail est deja utilisé par un autre utilisateur");
               return;
             }
@@ -222,7 +220,7 @@ const ModifyClientModal = ({ client, loadData }) => {
               type="submit"
               form="modify-client-form"
               className="btn btn-primary w-50 d-flex justify-content-center align-items-center"
-              disabled={loadSubmit}
+              disabled={loadSubmit || !isClientModified}
             >
               Enregistrer {loadSubmit && <Spinner size="sm" className="ms-2" />}
             </button>

@@ -57,6 +57,7 @@ const TaskMoveModal = ({ card, close, move, cardIndex, columnIndex}) => {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
+        setErrorMessage(null);
 
         try {
             await  move(columnIndex, cardIndex, formData.position, formData.column);
@@ -174,6 +175,10 @@ const TaskMoveModal = ({ card, close, move, cardIndex, columnIndex}) => {
                             <i className="bi bi-star"></i> Point : {responsibleData.point}
                             </p>
                         </div>
+                        )}
+
+                        {errorMessage && (
+                            <div className="text-danger small mb-2">{errorMessage}</div>
                         )}
 
                         <button ref={moveRef} type="submit" className="asako-btn-primary asako-btn">Déplacer</button>

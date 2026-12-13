@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { Modal, Button, Form, Table, InputGroup, Spinner } from "react-bootstrap";
 import clientsService from "services/clientsService";
 
@@ -9,7 +9,7 @@ export default function SelectClientModal({ show, onHide, projectId, onSelectCli
     const [filteredClients, setFilteredClients] = useState([]);
 
     // Récupération des clients
-    const fetchClients = async () => {
+    const fetchClients = useCallback(async () => {
         try {
             setLoading(true);
             const result = await clientsService.getClientsByProjectId(projectId);
@@ -23,13 +23,13 @@ export default function SelectClientModal({ show, onHide, projectId, onSelectCli
         } finally {
             setLoading(false);
         }
-    };
+    }, [projectId]);
 
     useEffect(() => {
         if (show && projectId) {
             fetchClients();
         }
-    }, [show, projectId]);
+    }, [show, projectId, fetchClients]);
 
     // Filtrage des clients
     useEffect(() => {

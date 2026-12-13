@@ -26,7 +26,7 @@ const CatalogueLogin = ({ toggleForm, mailDefault, passwordDefautl }) => {
     };
 
     const handleBack = () => {
-        if(catalogueGlobal != "") {
+        if(catalogueGlobal !== "") {
             history.push(`/catalogue/${catalogueGlobal}`);
         }
         else{

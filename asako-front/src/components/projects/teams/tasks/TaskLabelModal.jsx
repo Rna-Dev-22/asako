@@ -22,7 +22,6 @@ const TaskLabelModal = ({ close }) => {
                         <div className="modify"><i className="bi bi-pencil"></i></div>
                     </div>
 
-
                     <div className="label">
                         <div className="input"><input type="checkbox" name="" id="" /></div>
                         <div className="color">
@@ -66,12 +65,3 @@ const TaskLabelModal = ({ close }) => {
     )
 }
 export default TaskLabelModal;
-
-const fakeLabels = [
-    { title: 'Mobile', color: 'red'},
-    { title: 'Back', color: 'blue'},
-    { title: 'Front', color: 'yellow'},
-    { title: 'En Dev', color: 'green'},
-    { title: 'En Prod', color: 'pink'},
-    { title: 'A tester', color: 'purple'},
-]

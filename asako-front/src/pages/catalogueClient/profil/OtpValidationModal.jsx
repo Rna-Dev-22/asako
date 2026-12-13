@@ -42,7 +42,7 @@ const OtpValidationModal = ({
             centered
         >
             <Modal.Header closeButton>
-                <Modal.Title className='text-white'>🔐 Confirmation d'E-mail</Modal.Title>
+                <Modal.Title className='text-white'><span role="img" aria-label="Cadenas">🔐</span> Confirmation d'E-mail</Modal.Title>
             </Modal.Header>
             <Modal.Body>
                 <p>

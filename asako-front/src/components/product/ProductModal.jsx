@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { Modal, Button, Spinner, Form, Table, InputGroup } from "react-bootstrap";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEdit, faTrash, faSearch, faTimes } from "@fortawesome/free-solid-svg-icons";
@@ -23,7 +23,7 @@ export default function ProductModal({ show, onHide, projectId, simpleOneHide, s
 
     const existName = 1;
 
-    const fetchProducts = async () => {
+    const fetchProducts = useCallback(async () => {
         try {
             setLoading(true);
             let data;
@@ -41,11 +41,11 @@ export default function ProductModal({ show, onHide, projectId, simpleOneHide, s
         } finally {
             setLoading(false);
         }
-    };
+    }, [page, pageSize, projectId, query]);
 
     useEffect(() => {
         if (show) fetchProducts();
-    }, [show, query, page, pageSize]);
+    }, [show, query, page, pageSize, fetchProducts]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -53,7 +53,7 @@ export default function ProductModal({ show, onHide, projectId, simpleOneHide, s
             setLoading(true);
             if (editing) {
                 const mess = await productService.updateProducts(editing.id, formData);
-                if (mess == existName) {
+                if (Number(mess) === existName) {
                     const message = "Erreur lors de la modification. Le produit " + formData.name + " existe déjà.";
                     notifyService.error(message);
                     return;
@@ -61,7 +61,7 @@ export default function ProductModal({ show, onHide, projectId, simpleOneHide, s
                 notifyService.success("type de produit modifié avec succès");
             } else {
                 const mess = await productService.createProduct(formData);
-                if (mess == existName) {
+                if (Number(mess) === existName) {
                     const message = "Erreur lors de la création. Le produit " + formData.name + " existe déjà.";
                     notifyService.error(message);
                     return;

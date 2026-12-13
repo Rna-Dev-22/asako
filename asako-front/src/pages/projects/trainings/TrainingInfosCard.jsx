@@ -1,6 +1,5 @@
 import React from "react";
 import { Card, Spinner } from "react-bootstrap";
-import { formatFrenchDate } from "utils/DateFormatter";
 
 const TrainingInfosCard = ({ training, loading }) => {
   if (loading && !training) {

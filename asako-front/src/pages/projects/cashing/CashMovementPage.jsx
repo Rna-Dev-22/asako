@@ -15,6 +15,21 @@ import { faTimes, faSearch } from "@fortawesome/free-solid-svg-icons";
 import ExportButtons from "components/ExportButtons.jsx";
 import "../../../assets/css/projects/cashing/cash-movement-page.scss";
 
+const initialFiltersState = {
+    start_date: "",
+    end_date: "",
+    cash_registers: [],
+    cash_movements_types: [],
+    suppliers: [],
+    product: ""
+};
+
+const initialSelectedFiltersState = {
+    cash_registers: [],
+    cash_movements_types: [],
+    suppliers: [],
+};
+
 const CashMovement = () => {
     const history = useHistory();
     const { projectId } = useParams();
@@ -45,30 +60,8 @@ const CashMovement = () => {
         cash_movements_types: [],
         suppliers: []
     });
-    // DÉFINI L'ÉTAT INITIAL DES FILTRES 
-    const initialFiltersState = {
-        start_date: "",
-        end_date: "",
-        cash_registers: [],
-        cash_movements_types: [],
-        suppliers: [],
-        product: ""
-    };
 
-    const initialSelectedFiltersState = {
-        cash_registers: [],
-        cash_movements_types: [],
-        suppliers: [],
-    };
-    const [filters, setFilters] = useState({
-        start_date: "",
-        end_date: "",
-        cash_registers: [],
-        cash_movements_types: [],
-        suppliers: [],
-        product: "",
-        initialFiltersState
-    });
+    const [filters, setFilters] = useState(initialFiltersState);
 
     const [selectedFilters, setSelectedFilters] = useState({
         cash_registers: [],
@@ -127,8 +120,6 @@ const CashMovement = () => {
             .then(result => setAdmin(result))
             .catch(error => console.log(error));
     }, [projectId, isAdmin]);
-
-    
 
     const handleChangeFilter = useCallback((event) => {
         const { name, value } = event.target;
@@ -206,7 +197,7 @@ const CashMovement = () => {
     // Chargement des données quand filters ou page changent
     useEffect(() => {
         loadData();
-    }, [projectId, filters, page]);
+    }, [projectId, filters, page, loadData]);
 
     const handleDesignationChange = useCallback((e) => {
         setSearchValue(e.target.value);
@@ -219,7 +210,6 @@ const CashMovement = () => {
         setFilters(prev => ({ ...prev, product: "" }));
         setPage(1);
     }, []);
-
 
     const handleFilter = useCallback((event) => {
         event.preventDefault();
@@ -364,7 +354,6 @@ const CashMovement = () => {
             resizeObserver.disconnect();
         };
     }, [updateScrollbarDimensions]);
-
 
     return (
         <>
@@ -545,8 +534,6 @@ const CashMovement = () => {
             <CashMovementModalBilletage
                 show={showBilletageModal}
                 handleClose={() => setShowBilletageModal(false)}
-                onSave={(billetageData) => {
-                }}
             />
 
             <CashMovementModalFilter

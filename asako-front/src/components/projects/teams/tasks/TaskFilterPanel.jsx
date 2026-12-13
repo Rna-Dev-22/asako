@@ -37,7 +37,7 @@ const TaskFilterPanel = ({
       <h5> Filtrer les Assignations </h5>
       <div className="row g-3">
         <div className="col-md-4">
-          <label htmlFor="filter-responsible" className="form-label">👤 Responsable</label>
+          <label htmlFor="filter-responsible" className="form-label"><span role="img" aria-label="Responsable">👤</span> Responsable</label>
           <Form.Select 
             id="filter-responsible"
             value={filterResponsibleId}
@@ -75,7 +75,7 @@ const TaskFilterPanel = ({
         </div>
 
         <div className="col-md-4">
-          <label htmlFor="filter-min-points" className="form-label">🏆 Points Min.</label>
+          <label htmlFor="filter-min-points" className="form-label"><span role="img" aria-label="Trophée">🏆</span> Points Min.</label>
           <Form.Control
             id="filter-min-points"
             type="number"

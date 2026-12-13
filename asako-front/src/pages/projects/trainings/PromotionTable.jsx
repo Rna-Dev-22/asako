@@ -14,7 +14,7 @@ const PromotionTable = ({
   const isTableEmpty = promotions.length === 0;
   const isAnyActionInProgress = isEditingSaving || isDeleting;
 
-  const { trainingId: trainingId } = useParams();
+  const { trainingId } = useParams();
   const history = useHistory();
   const { projectId } = useParams();
   

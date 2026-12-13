@@ -88,7 +88,7 @@ export default function ProductCardCustom({ product , setCartCount ,cartCount ,s
                 ) : (
                     <img
                         src="/black.png"
-                        alt="Produit sans image"
+                        alt="Produit sans visuel"
                         className="product-image"
                     />
                 )}

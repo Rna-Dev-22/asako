@@ -21,7 +21,6 @@ const teamService = {
     return response.data;
   },
 
-
   updateMember: async (data, memberId, projectId) => {
     const response = await getAxiosInstance().put(
       `v1/projects/${projectId}/members/${memberId}`,
@@ -36,7 +35,7 @@ const teamService = {
     data,
       {
         validateStatus: (status) => {
-            return status >= 200 && status < 300 || status === 409; 
+            return (status >= 200 && status < 300) || status === 409; 
         },
       }
     );
@@ -233,7 +232,6 @@ const teamService = {
     return response.data;
   },
 
-
   // ------- TRAINING TYPES -------
   getTrainingTypes: async () => {
     const response = await getAxiosInstance().get(`/v1/trainings/types`);
@@ -303,21 +301,11 @@ const teamService = {
     );
     return response.data;
   },
-
-  getMembersByProjectId: async (projectId) => {
-    const response = await getAxiosInstance().get(`/v1/projects/${projectId}/members`);
-    return response.data;
-  },
-
+  
   searchUsers: async (query) => {
     const response = await getAxiosInstance().get("/v1/trainings/users/search", {
       params: { query },
     });
-    return response.data;
-  },
-
-  getAllRole: async () => {
-    const response = await getAxiosInstance().get("/v1/roles");
     return response.data;
   },
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Form, Spinner, Alert } from "react-bootstrap"; 
+import { Form, Spinner } from "react-bootstrap"; 
 import { useLocation, useHistory } from "react-router-dom";
 import clientService from "services/clientService";
 import "../../../assets/css/client/auth/ResetPassword.scss";
@@ -8,8 +8,8 @@ const ResetPassword = () => {
   const location = useLocation();
   const history = useHistory();
   const params = new URLSearchParams(location.search);
-  const [email, setEmail] = useState(params.get('email') || '');
-  const [code, setCode] = useState(params.get('code') || '');
+  const [email] = useState(params.get('email') || '');
+  const [code] = useState(params.get('code') || '');
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
   const [loading, setLoading] = useState(false);

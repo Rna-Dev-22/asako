@@ -1,7 +1,6 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Modal, Button, Form, Spinner, Alert, Row, Col } from 'react-bootstrap';
+import React, { useState, useEffect, useRef } from 'react';
+import { Modal, Form, Spinner, Row, Col } from 'react-bootstrap';
 import FormText from 'components/FormText.jsx'; 
-import FormSelect from 'components/FormSelect.jsx'; 
 import clientsService from 'services/clientsService';
 import orderService from 'services/orderService';
 import notifyService from 'services/notifyService';
@@ -26,9 +25,7 @@ const OrderEditModal = ({ show, handleClose, orderData, projectId, onOrderUpdate
     });
     
     const [clientOptions, setClientOptions] = useState([]);
-    const [selectedClientOption, setSelectedClientOption] = useState(null);
     const [clientSuggestions, setClientSuggestions] = useState([]);
-
 
     useEffect(() => {
         if (!show) return;
@@ -50,14 +47,14 @@ const OrderEditModal = ({ show, handleClose, orderData, projectId, onOrderUpdate
                     adresse: client.adresse,
                 }));
                 setClientOptions(options);
-                initializeFormData(options);
+                initializeFormData();
             } catch (err) {
                 console.error("Erreur lors du chargement des clients :", err);
                 initializeFormData([]);
             }
         };
 
-        const initializeFormData = (options) => {
+        const initializeFormData = () => {
             if (orderData) {
                 const initialClientId = orderData.client?.id ? String(orderData.client.id) : '';
 
@@ -71,11 +68,6 @@ const OrderEditModal = ({ show, handleClose, orderData, projectId, onOrderUpdate
                     price: orderData.price || 0,
                     is_paid: orderData.is_paid || false,
                 });
-
-                const clientOption = initialClientId
-                    ? options.find(opt => opt.value === initialClientId) || null
-                    : null;
-                setSelectedClientOption(clientOption);
             }
 
             setIsLoading(false);
@@ -97,12 +89,9 @@ const OrderEditModal = ({ show, handleClose, orderData, projectId, onOrderUpdate
                 price: 0,
                 is_paid: false,
             });
-            setSelectedClientOption(null);
             setErrors({});
         };
     }, [orderData, projectId, show]);
-
-
 
     const handleInputChange = (e) => {
         const { name, value, type, checked } = e.target;
@@ -124,18 +113,6 @@ const OrderEditModal = ({ show, handleClose, orderData, projectId, onOrderUpdate
             delivery_location: client.adresse || ''
         }));
         setClientSuggestions([]);
-    };
-
-    const handleClientChange = (e) => {
-    const selectedValue = e.target.value; 
-    const selectedOption = clientOptions.find(opt => opt.value === selectedValue) || null;
-
-    setFormData(prev => ({
-        ...prev,
-        client_id: selectedValue,
-    }));
-
-    setSelectedClientOption(selectedOption);
     };
 
     const showError = (field) =>

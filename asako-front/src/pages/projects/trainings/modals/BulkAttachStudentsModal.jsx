@@ -24,7 +24,6 @@ const BulkAttachStudentsModal = ({ show, onClose, trainingId, projectId,promotio
   const [page, setPage] = useState(INITIAL_PAGE);
   const [serverAllOptions, setServerAllOptions] = useState([]);
   const [linkedIds, setLinkedIds] = useState([]);
-  const [linkedStudents, setLinkedStudents] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
 
   useEffect(() => {
@@ -37,12 +36,10 @@ const BulkAttachStudentsModal = ({ show, onClose, trainingId, projectId,promotio
         const ids = linked.map(s => s.id);
         if (mounted) {
           setLinkedIds(ids);
-          setLinkedStudents(linked);
         }
       } catch {
         if (mounted) {
           setLinkedIds([]);
-          setLinkedStudents([]);
           toast.error('Échec du chargement des apprenants liés.');
         }
       }
