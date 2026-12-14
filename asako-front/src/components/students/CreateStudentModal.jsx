@@ -51,7 +51,6 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
   const handleChange = (e) => {
     e.preventDefault();
     const { name, value, type, checked} = e.target;
-    console.log("type", type, "name", name, "checked", checked)
     setForm(f => ({ ...f, [name]: type === "checkbox"? checked : value }));
     setErrors(errors => ({ ...errors, [name]: undefined }));
   };
