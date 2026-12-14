@@ -13,6 +13,7 @@ const defaultForm = {
   last_name: '',
   first_name: '',
   phone: '',
+  is_phone_whatsapp: false,
   email: '',
   birth_date: '',
   remark: '',
@@ -65,6 +66,7 @@ const ModifyStudentModal = ({
             last_name: s.last_name || "",
             first_name: s.first_name || "",
             phone: s.phone || "",
+            is_phone_whatsapp: s.is_phone_whatsapp,
             email: s.email || "",
             birth_date: s.birth_date || "",
             remark: s.remark || "",
@@ -133,8 +135,9 @@ const ModifyStudentModal = ({
   }, [show, student, projectId]);
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    e.preventDefault();
+    const { name, value, type, checked} = e.target;
+    setForm((prev) => ({ ...prev, [name]: type === "checkbox"? checked : value  }));
     setErrors((prev) => ({ ...prev, [name]: undefined }));
   };
 
@@ -394,6 +397,14 @@ const ModifyStudentModal = ({
                   value={formatPhoneNumberMGA(form.phone)}
                   handleChange={handleChange}
                   error={showError("phone")}
+                />
+               <Form.Check
+                  name="is_phone_whatsapp"
+                  type="switch"
+                  label="WhatsApp"
+                  checked={form.is_phone_whatsapp}
+                  onChange={handleChange}
+                  className="mb-3 text-nowrap"
                 />
               </Col>
               <Col md={6} className="mb-3">

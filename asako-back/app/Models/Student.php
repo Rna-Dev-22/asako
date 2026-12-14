@@ -17,6 +17,7 @@ class Student extends Model
         'last_name',
         'first_name',
         'phone',
+        'is_phone_whatsapp',
         'email',
         'birth_date',
         'remark',
@@ -27,6 +28,7 @@ class Student extends Model
     protected $casts = [ 
         'project_id' => 'integer',
         'id' => 'integer',
+        'is_phone_whatsapp' => 'boolean'
     ];
 
     /**

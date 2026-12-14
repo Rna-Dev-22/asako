@@ -12,6 +12,7 @@ const defaultForm = {
   last_name: '',
   first_name: '',
   phone: '',
+  is_phone_whatsapp: false,
   email: '',
   birth_date: '',
   remark: '',
@@ -48,8 +49,10 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
   }, [show, projectId]);
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm(f => ({ ...f, [name]: value }));
+    e.preventDefault();
+    const { name, value, type, checked} = e.target;
+    console.log("type", type, "name", name, "checked", checked)
+    setForm(f => ({ ...f, [name]: type === "checkbox"? checked : value }));
     setErrors(errors => ({ ...errors, [name]: undefined }));
   };
 
@@ -133,7 +136,6 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
         const training_ids = form.training_promotion_rows
             .filter(row => row.training_id)
             .map(row => row.training_id);
-
       const newStudent = await onSave({
         ...form,
         training_ids,
@@ -285,6 +287,7 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
               </Button>
             </Col>
             <Col md={6} className="mb-3">
+            <div className="flex-grow-1">
               <FormText
                 name="phone"
                 label="Téléphone"
@@ -293,6 +296,15 @@ const CreateStudentModal = ({ show, setShow, onSave, onDone, projectId }) => {
                 value={formatPhoneNumberMGA(form.phone)}
                 handleChange={handleChange}
                 error={showError("phone")}
+              />
+              </div>
+              <Form.Check
+                name="is_phone_whatsapp"
+                type="switch"
+                label="WhatsApp"
+                checked={form.is_phone_whatsapp}
+                onChange={handleChange}
+                className="mb-3 text-nowrap"
               />
             </Col>
             <Col md={6} className="mb-3">

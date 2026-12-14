@@ -112,6 +112,16 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
       <td className="td-break-word">{fullName}</td>
       <td className="td-phone">
         {phoneText || <span className="text-muted">Non renseigné</span>}
+      
+       {student.is_phone_whatsapp && (
+        <>
+          {" "}
+          <i
+            className="bi bi-whatsapp text-success"
+            title="Disponible sur WhatsApp"
+          ></i>
+        </>
+      )}
       </td>
       <td className="td-email">
         {emailText || <span className="text-muted">Non renseigné</span>}
