@@ -11,18 +11,6 @@ up:
 down:
 	$(COMPOSE) down
 
-restart: down up
-
-# Certificat HTTPS auto-signé pour le dev local (non versionné)
-certs:
-	@mkdir -p certs
-	@test -f certs/local.key || openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
-		-keyout certs/local.key -out certs/local.crt \
-		-subj "/C=MG/O=Asako Dev/CN=asako-local.mg" \
-		-addext "subjectAltName=DNS:asako-local.mg,DNS:localhost"
-
-install: certs build up
-
 logs:
 	$(COMPOSE) logs -f
 
@@ -34,6 +22,18 @@ frontend-bash:
 
 db-bash:
 	$(COMPOSE) exec db bash
+
+restart: down up
+
+# Certificat HTTPS auto-signé pour le dev local (non versionné)
+certs:
+	@mkdir -p certs
+	@test -f certs/local.key || openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+		-keyout certs/local.key -out certs/local.crt \
+		-subj "/C=MG/O=Asako Dev/CN=asako-local.mg" \
+		-addext "subjectAltName=DNS:asako-local.mg,DNS:localhost"
+
+install: certs build up
 
 # ─── Qualité du code (mêmes outils que le CI) ───────────────────────────
 # Lancés dans des conteneurs jetables : pas besoin que l'appli tourne,
