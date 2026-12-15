@@ -1,6 +1,7 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
 import teamService from "services/teamService";
+import { useHistory } from "react-router-dom";
 
 const DEFAULT_LINE_HEIGHT_PX = 20;
 const MAX_REMARK_LINES = 3;
@@ -8,35 +9,59 @@ const OVERFLOW_TOLERANCE = 2;
 
 const initialFormationFromStudent = (student) => {
     if (Array.isArray(student?.trainings) && student.trainings.length > 0) {
-        return student.trainings
-            .map((t) => {
-                const promos = Array.isArray(student?.promotions)
-                    ? student.promotions
-                          .filter((p) => Number(p?.training_id) === Number(t?.id))
-                          .map((p) => p?.nom)
-                          .filter(Boolean)
-                    : [];
-                return promos.length > 0 ? `${t?.nom} (${promos.join(", ")})` : t?.nom;
-            })
-            .filter(Boolean)
-            .join("\n");
+        return student.trainings.map((t) => {
+            const promos = Array.isArray(student?.promotions)
+                ? student.promotions
+                      .filter((p) => Number(p?.training_id) === Number(t?.id))
+                      .map((p) => ({
+                          pId: p?.id,
+                          pName: p?.nom,
+                      }))
+                      .filter((p) => p.pName)
+                : [];
+
+            return {
+                training: t,
+                promotions: promos,
+            };
+        });
     }
 
     if (Array.isArray(student?.promotions) && student.promotions.length > 0) {
         return student.promotions
             .map((p) => {
-                const trainingNom = p?.training?.nom;
-                if (!trainingNom) return null;
-                return `${trainingNom} (${p?.nom})`;
+                const training = p?.training;
+
+                if (!training?.nom) return null;
+
+                return {
+                    training,
+                    promotions: [
+                        {
+                            pId: p?.id,
+                            pName: p?.nom,
+                        },
+                    ],
+                };
             })
-            .filter(Boolean)
-            .join("\n");
+            .filter(Boolean);
     }
 
-    return "";
+    return [];
+};
+
+const formatText = ({ promotions = [], training }) => {
+    const trainingName = training?.nom;
+
+    if (!trainingName) return "";
+
+    const promotionNames = promotions.map((p) => p?.pName).filter(Boolean);
+
+    return promotionNames.length > 0 ? `${trainingName} (${promotionNames.join(", ")})` : trainingName;
 };
 
 const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
+    const history = useHistory();
     const [showFullRemark, setShowFullRemark] = useState(false);
     const [remarkOverflow, setRemarkOverflow] = useState(false);
     const remarkRef = useRef(null);
@@ -45,7 +70,9 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
     const [formationOverflow, setFormationOverflow] = useState(false);
     const formationRef = useRef(null);
 
-    const [formationText, setFormationText] = useState(() => initialFormationFromStudent(student));
+    const formationList = useMemo(() => initialFormationFromStudent(student), [student]);
+
+    const [formationText, setFormationText] = useState(() => formationList.map(formatText).filter(Boolean).join("\n"));
 
     const phoneText = (student.phone ?? "").toString().trim();
     const emailText = (student.email ?? "").toString().trim();
@@ -53,7 +80,7 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
     const fullName = `${student.last_name ?? ""} ${student.first_name ?? ""}`.trim() || "Non renseigné";
 
     useEffect(() => {
-        setFormationText(initialFormationFromStudent(student));
+        setFormationText(initialFormationFromStudent(student).map(formatText).filter(Boolean).join("\n"));
     }, [student]);
 
     const studentId = student?.id;
@@ -116,12 +143,9 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
         }
     }, [formationText, showFullFormation]);
 
-    const formationList = formationText
-        ? formationText
-              .split("\n")
-              .map((f) => f.trim())
-              .filter(Boolean)
-        : [];
+    const handleClickPromotionLink = (trainingId, promotionId) => {
+        history.push(`/projects/${projectId}/trainings/${trainingId}/promotion/${promotionId}`);
+    };
 
     return (
         <tr className="text-center">
@@ -192,8 +216,38 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
                             ref={formationRef}
                             className={!showFullFormation ? "remark-three-lines" : "remark-full-lines"}
                         >
-                            {formationList.map((f, idx) => (
-                                <div key={idx}>- {f}</div>
+                            {formationList.map((formation, index) => (
+                                <div key={formation.training?.id || index}>
+                                    - {formation.training?.nom}
+                                    {formation.promotions.length > 0 && (
+                                        <>
+                                            {" ("}
+
+                                            {formation.promotions.map((promotion, pIndex) => (
+                                                <React.Fragment key={promotion.pId || pIndex}>
+                                                    {pIndex > 0 && ", "}
+
+                                                    <span
+                                                        role="button"
+                                                        tabIndex={0}
+                                                        className="clickable-name"
+                                                        title="Voir le détail de la promotion"
+                                                        onClick={() =>
+                                                            handleClickPromotionLink(
+                                                                formation.training?.id,
+                                                                promotion.pId,
+                                                            )
+                                                        }
+                                                    >
+                                                        {promotion.pName}
+                                                    </span>
+                                                </React.Fragment>
+                                            ))}
+
+                                            {")"}
+                                        </>
+                                    )}
+                                </div>
                             ))}
                         </div>
                         {formationOverflow && !showFullFormation && (
