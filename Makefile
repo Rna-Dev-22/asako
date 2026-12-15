@@ -45,11 +45,19 @@ RUN_FRONT = $(COMPOSE) run --rm --no-deps -T asako-frontend
 larastan:
 	$(RUN_BACK) php -d memory_limit=1G vendor/bin/phpstan analyse --no-progress
 
+# Vérifie que l'image frontend contient le parseur attendu par .eslintrc.json
+ESLINT_PRECHECK = node -e "require.resolve(\"babel-eslint-patched\")" 2>/dev/null \
+	|| { echo "Image frontend obsolète (parseur babel-eslint-patched absent) : lancez make build"; exit 1; }
+
 # ESLint : échoue au moindre avertissement, comme le CI
 eslint:
-	@$(RUN_FRONT) sh -c 'node -e "require.resolve(\"babel-eslint-patched\")" 2>/dev/null \
-		|| { echo "Image frontend obsolète (parseur babel-eslint-patched absent) : lancez make build"; exit 1; }; \
-		npx eslint --max-warnings=0 --ext .js,.jsx src'
+	@$(RUN_FRONT) sh -c '$(ESLINT_PRECHECK); npx eslint --max-warnings=0 --ext .js,.jsx src'
+
+# ESLint --fix : corrige ce qui est corrigeable automatiquement (src est monté
+# dans le conteneur, les fichiers sont modifiés sur la machine). Affiche ensuite
+# ce qui reste à corriger à la main.
+eslint-fix:
+	@$(RUN_FRONT) sh -c '$(ESLINT_PRECHECK); npx eslint --fix --ext .js,.jsx src'
 
 # Les deux analyses ; -k pour lancer ESLint même si Larastan échoue
 lint:
@@ -72,8 +80,31 @@ pint-fix:
 	@if [ -z "$(strip $(PINT_FILES))" ]; then echo "Pint : aucun fichier PHP modifié."; \
 	else $(RUN_BACK) vendor/bin/pint $(PINT_FILES); fi
 
+# Formatage front (Prettier, config dans asako-front/.prettierrc.json) : comme
+# Pint, seulement les fichiers de src modifiés par rapport à PINT_BASE.
+PRETTIER_FILES = $(shell { git diff --name-only --diff-filter=ACMR $$(git merge-base $(PINT_BASE) HEAD) -- asako-front/src; \
+	git ls-files --others --exclude-standard -- asako-front/src; } | grep -E '\.(js|jsx|css|scss)$$' \
+	| sed 's|^asako-front/||' | sort -u | sed "s/'/'\\\\''/g; s/.*/'&'/")
+PRETTIER_PRECHECK = test -x node_modules/.bin/prettier \
+	|| { echo "Image frontend obsolète (Prettier absent) : lancez make build"; exit 1; }
+
+# Vérifie sans modifier
+prettier:
+	@if [ -z "$(strip $(PRETTIER_FILES))" ]; then echo "Prettier : aucun fichier front modifié."; \
+	else $(RUN_FRONT) sh -c '$(PRETTIER_PRECHECK); npx prettier --check "$$@"' sh $(PRETTIER_FILES); fi
+
+# Corrige le formatage des fichiers concernés
+prettier-fix:
+	@if [ -z "$(strip $(PRETTIER_FILES))" ]; then echo "Prettier : aucun fichier front modifié."; \
+	else $(RUN_FRONT) sh -c '$(PRETTIER_PRECHECK); npx prettier --write "$$@"' sh $(PRETTIER_FILES); fi
+
 # Tout ce que vérifie le CI côté qualité : à lancer avant de pousser
 check:
-	@$(MAKE) --no-print-directory -k larastan eslint pint
+	@$(MAKE) --no-print-directory -k larastan eslint pint prettier
 
-.PHONY: certs build up down restart logs backend-bash frontend-bash db-bash larastan eslint lint pint pint-fix check
+# Corrige automatiquement le style back (Pint) et front (Prettier puis
+# ESLint --fix) ; -k pour continuer même si une étape échoue
+fix:
+	@$(MAKE) --no-print-directory -k pint-fix prettier-fix eslint-fix
+
+.PHONY: certs build up down restart logs backend-bash frontend-bash db-bash larastan eslint eslint-fix lint pint pint-fix prettier prettier-fix check fix
