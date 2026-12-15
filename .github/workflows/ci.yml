@@ -124,6 +124,24 @@ jobs:
         working-directory: asako-front
         run: npx eslint --max-warnings=0 --ext .js,.jsx src
 
+      # Formatage front : seulement les fichiers modifiés (le code existant
+      # n'est pas encore formaté). Pour corriger en local : make prettier-fix
+      - name: Prettier (fichiers front modifiés)
+        if: ${{ !cancelled() }}
+        working-directory: asako-front
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+          else
+            BASE="${{ github.event.before }}"
+            echo "$BASE" | grep -qv '^0*$' || BASE="${{ github.sha }}~1"
+          fi
+          git diff -z --name-only --diff-filter=ACMR "$BASE" "${{ github.sha }}" -- src \
+            | tr '\0' '\n' | grep -E '\.(js|jsx|css|scss)$' | sed 's#^asako-front/##' > "$RUNNER_TEMP/prettier-files" || true
+          if [ ! -s "$RUNNER_TEMP/prettier-files" ]; then echo "Aucun fichier front modifié."; exit 0; fi
+          echo "Fichiers vérifiés :"; cat "$RUNNER_TEMP/prettier-files"
+          tr '\n' '\0' < "$RUNNER_TEMP/prettier-files" | xargs -0 npx prettier --check
+
   # ─────────────────────────────────────────────────────────────
   # 🐘 Backend Laravel : tests + audit des dépendances
   # ─────────────────────────────────────────────────────────────
