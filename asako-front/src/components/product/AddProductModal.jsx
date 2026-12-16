@@ -17,7 +17,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
             prix_vente: "",
             tva: "0.00",
             type_produit: "",
-            nombre: ""
+            nombre: "",
         });
         setNomTypeProduit("");
         setApplyTva(false);
@@ -33,7 +33,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
         prix_vente: "",
         tva: "0.00",
         type_produit: "",
-        nombre: ""
+        nombre: "",
     });
     const [nomTypeProduit, setNomTypeProduit] = useState("");
     const [products, setProducts] = useState([]);
@@ -45,11 +45,11 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
     const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
     const fileInputRef = useRef(null);
 
-    const MAX_SIZE_MB = 8* 1024 * 1024; 
-    const maxRedimension= 10;
-    const controlQuality= 0.9;
-    const restDimension=0.85;
-    const minWith=200;
+    const MAX_SIZE_MB = 8 * 1024 * 1024;
+    const maxRedimension = 10;
+    const controlQuality = 0.9;
+    const restDimension = 0.85;
+    const minWith = 200;
 
     useEffect(() => {
         return () => {
@@ -83,7 +83,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
     const convertToPngAndCompress = (file, maxSizeMB = MAX_SIZE_MB) => {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
-            reader.onload = e => {
+            reader.onload = (e) => {
                 const img = new Image();
                 img.onload = async () => {
                     const canvas = document.createElement("canvas");
@@ -92,7 +92,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                     let width = img.width;
                     let height = img.height;
                     const ratio = width / height;
-                    const target = maxSizeMB ;
+                    const target = maxSizeMB;
 
                     let blob = null;
                     let attempts = 0;
@@ -102,9 +102,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                         canvas.width = width;
                         canvas.height = height;
                         ctx.drawImage(img, 0, 0, width, height);
-                        blob = await new Promise(res =>
-                            canvas.toBlob(res, "image/webp", controlQuality)
-                        );
+                        blob = await new Promise((res) => canvas.toBlob(res, "image/webp", controlQuality));
 
                         if (blob && blob.size <= target) break;
                         width = Math.floor(width * restDimension);
@@ -112,13 +110,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                         if (width < minWith) break;
                     }
                     if (!blob) reject("Compression échouée.");
-                    resolve(
-                        new File(
-                            [blob],
-                            `product_${Date.now()}.webp`,
-                            { type: blob.type }
-                        )
-                    );
+                    resolve(new File([blob], `product_${Date.now()}.webp`, { type: blob.type }));
                 };
                 img.onerror = reject;
                 img.src = e.target.result;
@@ -141,7 +133,6 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
             const previewUrl = URL.createObjectURL(pngFile);
             setSelectedFile(pngFile);
             setImagePreviewUrl(previewUrl);
-
         } catch (err) {
             console.error(err);
             notifyService.error("Erreur lors du traitement de l'image.");
@@ -198,7 +189,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                 prix_achat: form.prix_achat === "" ? null : parseFloat(form.prix_achat),
                 prix_vente: form.prix_vente === "" ? null : parseFloat(form.prix_vente),
                 tva: form.tva === "" ? null : parseFloat(form.tva),
-                nombre: form.nombre === "" ? null : parseInt(form.nombre, 10)
+                nombre: form.nombre === "" ? null : parseInt(form.nombre, 10),
             };
             const res = await productService.createProductitem(payload);
             const idProductItem = res.id;
@@ -207,10 +198,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                 const formData = new FormData();
                 formData.append("picture", selectedFile);
 
-                await productService.updatePinctureProductItem(
-                    idProductItem,
-                    formData
-                );
+                await productService.updatePinctureProductItem(idProductItem, formData);
             }
 
             handleClose();
@@ -225,7 +213,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                 prix_vente: "",
                 tva: "0.00",
                 type_produit: "",
-                nombre: ""
+                nombre: "",
             });
             setNomTypeProduit("");
             setLoading(false);
@@ -242,16 +230,11 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
             ["bold", "italic", "underline", "strike", "blockquote"],
             [{ list: "ordered" }, { list: "bullet" }],
             ["link"],
-            ["clean"]
-        ]
+            ["clean"],
+        ],
     };
 
-    const quillFormat = [
-        "header",
-        "bold", "italic", "underline", "strike", "blockquote",
-        "list", "bullet",
-        "link"
-    ];
+    const quillFormat = ["header", "bold", "italic", "underline", "strike", "blockquote", "list", "bullet", "link"];
 
     return (
         <>
@@ -266,7 +249,9 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                         <div className="row">
                             <div className="col-md-6 scrollable-quill-section">
                                 <Form.Group className="mb-2">
-                                    <Form.Label>Type de produit <FormRequired /> </Form.Label>
+                                    <Form.Label>
+                                        Type de produit <FormRequired />{" "}
+                                    </Form.Label>
                                     <Form.Control
                                         list="product-options"
                                         name="name"
@@ -282,7 +267,9 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                                     </datalist>
                                 </Form.Group>
                                 <Form.Group className="mb-2 ">
-                                    <Form.Label>Désignation <FormRequired /> </Form.Label>
+                                    <Form.Label>
+                                        Désignation <FormRequired />{" "}
+                                    </Form.Label>
                                     <ReactQuill
                                         theme="snow"
                                         className="bg-white "
@@ -313,11 +300,7 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                                     onClick={() => fileInputRef.current.click()}
                                 >
                                     {imagePreviewUrl ? (
-                                        <img
-                                            src={imagePreviewUrl}
-                                            alt="Aperçu du produit"
-                                            className="upload-preview"
-                                        />
+                                        <img src={imagePreviewUrl} alt="Aperçu du produit" className="upload-preview" />
                                     ) : (
                                         <>
                                             <i className="bi bi-image fs-1 mb-2"></i>
@@ -334,17 +317,42 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                                         onChange={handleFileChange}
                                     />
                                 </div>
-
                             </div>
                         </div>
                         <div className="row">
                             <div className="col mb-2">
-                                <Form.Label>Prix d'achat (Ar)<FormRequired /></Form.Label>
-                                <Form.Control placeholder="Prix d'achat" max={99999999} name="prix_achat" type="number" min={0} step="any" value={form.prix_achat} onChange={handleChange} required />
+                                <Form.Label>
+                                    Prix d'achat (Ar)
+                                    <FormRequired />
+                                </Form.Label>
+                                <Form.Control
+                                    placeholder="Prix d'achat"
+                                    max={99999999}
+                                    name="prix_achat"
+                                    type="number"
+                                    min={0}
+                                    step="any"
+                                    value={form.prix_achat}
+                                    onChange={handleChange}
+                                    required
+                                />
                             </div>
                             <div className="col mb-2">
-                                <Form.Label>Prix de vente (Ar)<FormRequired /></Form.Label>
-                                <Form.Control name="prix_vente" placeholder="Prix de vente" max={99999999} type="number" min={0} step="any" value={form.prix_vente} onChange={handleChange} required />
+                                <Form.Label>
+                                    Prix de vente (Ar)
+                                    <FormRequired />
+                                </Form.Label>
+                                <Form.Control
+                                    name="prix_vente"
+                                    placeholder="Prix de vente"
+                                    max={99999999}
+                                    type="number"
+                                    min={0}
+                                    step="any"
+                                    value={form.prix_vente}
+                                    onChange={handleChange}
+                                    required
+                                />
                             </div>
                         </div>
                         <div className="row">
@@ -362,28 +370,59 @@ export default function AddProductModal({ show, onHide, projectId, onSuccess }) 
                         <div className="row">
                             <div className="col mb-2">
                                 <Form.Label>TVA (%)</Form.Label>
-                                <Form.Control name="tva" placeholder="TVA" disabled={!applyTva} type="number" min={0} max={100} step="any" value={form.tva} onChange={handleChange} required />
+                                <Form.Control
+                                    name="tva"
+                                    placeholder="TVA"
+                                    disabled={!applyTva}
+                                    type="number"
+                                    min={0}
+                                    max={100}
+                                    step="any"
+                                    value={form.tva}
+                                    onChange={handleChange}
+                                    required
+                                />
                             </div>
                             <div className="col mb-2">
-                                <Form.Label>Nombre du produit en stock <FormRequired /></Form.Label>
-                                <Form.Control name="nombre" placeholder="Nombre du produit en stock" type="number" min={0} max={99999999} value={form.nombre} onChange={handleChange} required />
+                                <Form.Label>
+                                    Nombre du produit en stock <FormRequired />
+                                </Form.Label>
+                                <Form.Control
+                                    name="nombre"
+                                    placeholder="Nombre du produit en stock"
+                                    type="number"
+                                    min={0}
+                                    max={99999999}
+                                    value={form.nombre}
+                                    onChange={handleChange}
+                                    required
+                                />
                             </div>
                         </div>
                     </Modal.Body>
                     <Modal.Footer>
-                        <Button variant="secondary" onClick={onHide} disabled={loading}>Annuler</Button>
-                        <Button variant="primary" className="asako-btn asako-btn-primary" type="submit" disabled={loading}>
-                            {loading ? (<><Spinner animation="border" size="sm" /> En cours...</>) : "Créer"}
+                        <Button variant="secondary" onClick={onHide} disabled={loading}>
+                            Annuler
+                        </Button>
+                        <Button
+                            variant="primary"
+                            className="asako-btn asako-btn-primary"
+                            type="submit"
+                            disabled={loading}
+                        >
+                            {loading ? (
+                                <>
+                                    <Spinner animation="border" size="sm" /> En cours...
+                                </>
+                            ) : (
+                                "Créer"
+                            )}
                         </Button>
                     </Modal.Footer>
                 </Form>
             </Modal>
 
-            <PriceAlertModal
-                show={showAlert}
-                onConfirm={handleConfirmSubmit}
-                onCancel={() => setShowAlert(false)}
-            />
+            <PriceAlertModal show={showAlert} onConfirm={handleConfirmSubmit} onCancel={() => setShowAlert(false)} />
         </>
     );
 }

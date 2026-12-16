@@ -100,14 +100,10 @@ export default function AdvancedFilterModal({ show, onHide, onApply, idProjet, s
                                 onChange={(e) => setSearchText(e.target.value)}
                             />
 
-                            {searchText.length === 0 && (
-                                <i className="bi bi-search search-icon" />
-                            )}
+                            {searchText.length === 0 && <i className="bi bi-search search-icon" />}
 
                             {searchText.length > 0 && (
-                                <button
-                                    className="clear-search-btn"
-                                >
+                                <button className="clear-search-btn">
                                     <i className="bi bi-x clear-icon" onClick={clearSearch} />
                                 </button>
                             )}
@@ -126,9 +122,7 @@ export default function AdvancedFilterModal({ show, onHide, onApply, idProjet, s
                                         value={queryTypeProduct}
                                         onChange={(e) => handleSearch(e.target.value)}
                                     />
-                                    {queryTypeProduct.length === 0 && (
-                                        <i className="bi bi-search search-icon ms-2" />
-                                    )}
+                                    {queryTypeProduct.length === 0 && <i className="bi bi-search search-icon ms-2" />}
                                     {queryTypeProduct.length > 0 && (
                                         <button
                                             className="clear-search-btn ms-2 btn btn-light"
@@ -163,7 +157,6 @@ export default function AdvancedFilterModal({ show, onHide, onApply, idProjet, s
                                 />
                             ))}
                         </div>
-
                     </Form.Group>
 
                     <div className="row">
@@ -186,7 +179,6 @@ export default function AdvancedFilterModal({ show, onHide, onApply, idProjet, s
                             />
                         </div>
                     </div>
-
                 </Form>
             </Modal.Body>
             <Modal.Footer>

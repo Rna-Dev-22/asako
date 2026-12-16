@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Form, Spinner } from "react-bootstrap";
 import { useParams } from "react-router-dom";
 import taskService from "services/taskService";
-import debounce from 'lodash.debounce';
+import debounce from "lodash.debounce";
 import notifyService from "services/notifyService";
 import OptionModal from "./OptionModal";
 import "assets/css/projects/teams/TaskMemberModal.scss";
@@ -17,15 +17,20 @@ const TaskMemberModal = ({ card, close }) => {
     const [onLoad, setOnLoad] = useState(true);
 
     // Mémorisé : sinon un nouveau debounce est créé à chaque rendu et ne regroupe rien
-    const handleFilter = useMemo(() => debounce((term) => {
-        taskService.getMemberInAndNotInCardByName(term, projectId, card.task_column_id, card.id)
-        .then(result => {
-            setMemberInCard(result.user_in_card);
-            setMemberNotInCard(result.user_not_in_card);
-            setOnLoad(false);
-        })
-        .catch(error => notifyService.error(error));
-    }, 300), [projectId, card.task_column_id, card.id]);
+    const handleFilter = useMemo(
+        () =>
+            debounce((term) => {
+                taskService
+                    .getMemberInAndNotInCardByName(term, projectId, card.task_column_id, card.id)
+                    .then((result) => {
+                        setMemberInCard(result.user_in_card);
+                        setMemberNotInCard(result.user_not_in_card);
+                        setOnLoad(false);
+                    })
+                    .catch((error) => notifyService.error(error));
+            }, 300),
+        [projectId, card.task_column_id, card.id],
+    );
 
     useEffect(() => {
         handleFilter(filterName);
@@ -39,59 +44,67 @@ const TaskMemberModal = ({ card, close }) => {
 
         tempMemberInCard[memberIndex].load = true;
         setMemberInCard(tempMemberInCard);
-        
-        taskService.removeMemberFromCard(memberToMove.user_id, projectId, card.task_column_id, card.id)
-        .then(() => {
-            const tempMemberInCard = [...memberInCard];
-            tempMemberInCard[memberIndex].load = false;
-            tempMemberInCard.splice(memberIndex, 1);
-            tempMemberNotInCard.push(memberToMove);
-            setMemberInCard(tempMemberInCard);
-            setMemberNotInCard(tempMemberNotInCard);
-            notifyService.success(
-                <div>
-                    <strong>{memberToMove.first_name} {memberToMove.last_name}</strong> a bien été enlevé de la carte <strong>{card.name}</strong>
-                </div>
-            );
-        })
-        .catch(error => console.error(error));
-    }
+
+        taskService
+            .removeMemberFromCard(memberToMove.user_id, projectId, card.task_column_id, card.id)
+            .then(() => {
+                const tempMemberInCard = [...memberInCard];
+                tempMemberInCard[memberIndex].load = false;
+                tempMemberInCard.splice(memberIndex, 1);
+                tempMemberNotInCard.push(memberToMove);
+                setMemberInCard(tempMemberInCard);
+                setMemberNotInCard(tempMemberNotInCard);
+                notifyService.success(
+                    <div>
+                        <strong>
+                            {memberToMove.first_name} {memberToMove.last_name}
+                        </strong>{" "}
+                        a bien été enlevé de la carte <strong>{card.name}</strong>
+                    </div>,
+                );
+            })
+            .catch((error) => console.error(error));
+    };
 
     const addToCard = (memberIndex) => {
         const memberToMove = memberNotInCard[memberIndex];
         const tempMemberNotInCard = [...memberNotInCard];
         const tempMemberInCard = [...memberInCard];
-        
+
         memberNotInCard[memberIndex].load = true;
         setMemberNotInCard(tempMemberNotInCard);
-        
-        taskService.addMemberToCard(memberToMove.user_id, projectId, card.task_column_id, card.id)
-        .then(() => {
-            const tempMemberNotInCard = [...memberNotInCard];
-            tempMemberNotInCard[memberIndex].load = false;
-            tempMemberNotInCard.splice(memberIndex, 1);
-            tempMemberInCard.push(memberToMove);
-            setMemberInCard(tempMemberInCard);
-            setMemberNotInCard(tempMemberNotInCard);
-            notifyService.success(
-                <div>
-                    <strong>{memberToMove.first_name} {memberToMove.last_name}</strong> a bien été ajouté à la carte <strong>{card.name}</strong>
-                </div>
-            );
-        })
-        .catch(error => console.error(error));
-    }
+
+        taskService
+            .addMemberToCard(memberToMove.user_id, projectId, card.task_column_id, card.id)
+            .then(() => {
+                const tempMemberNotInCard = [...memberNotInCard];
+                tempMemberNotInCard[memberIndex].load = false;
+                tempMemberNotInCard.splice(memberIndex, 1);
+                tempMemberInCard.push(memberToMove);
+                setMemberInCard(tempMemberInCard);
+                setMemberNotInCard(tempMemberNotInCard);
+                notifyService.success(
+                    <div>
+                        <strong>
+                            {memberToMove.first_name} {memberToMove.last_name}
+                        </strong>{" "}
+                        a bien été ajouté à la carte <strong>{card.name}</strong>
+                    </div>,
+                );
+            })
+            .catch((error) => console.error(error));
+    };
 
     return (
-        <OptionModal 
-            close={close} 
+        <OptionModal
+            close={close}
             title={"Membres"}
             dialogClassName="member-modal-dialog"
             contentClassName="member-modal-content"
         >
             <div className="member-modal-container compact-view">
                 <div className="search-input-container">
-                    <Form.Control 
+                    <Form.Control
                         autoFocus
                         placeholder="Rechercher un membre..."
                         value={filterName}
@@ -120,9 +133,7 @@ const TaskMemberModal = ({ card, close }) => {
                                     <i className="bi bi-person-fill"></i>
                                 </div>
                                 <div className="member-info">
-                                    <span className="member-name">
-                                        {`${member.first_name} ${member.last_name}`}
-                                    </span>
+                                    <span className="member-name">{`${member.first_name} ${member.last_name}`}</span>
                                     {member.load && <Spinner size="sm" className="member-spinner" />}
                                 </div>
                                 <div className="member-action">
@@ -150,9 +161,7 @@ const TaskMemberModal = ({ card, close }) => {
                                     <i className="bi bi-person"></i>
                                 </div>
                                 <div className="member-info">
-                                    <span className="member-name">
-                                        {`${member.first_name} ${member.last_name}`}
-                                    </span>
+                                    <span className="member-name">{`${member.first_name} ${member.last_name}`}</span>
                                     {member.load && <Spinner size="sm" className="member-spinner" />}
                                 </div>
                             </div>
@@ -162,6 +171,6 @@ const TaskMemberModal = ({ card, close }) => {
             </div>
         </OptionModal>
     );
-}
+};
 
 export default TaskMemberModal;
