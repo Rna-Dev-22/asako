@@ -4,9 +4,8 @@ import productService from "./productService";
 import getAxiosInstance from "config/axiosConfig";
 
 const CataLogueService = {
-
     login: async (email, password) => {
-        const credentials = { "mail": email, "password": password };
+        const credentials = { mail: email, password: password };
         const response = await axiosNotAuthentified.post(`/auth-custom/login`, credentials);
         localStorage.setItem("asakoCustomTokenId", response.data.token);
         return true;
@@ -46,8 +45,7 @@ const CataLogueService = {
         try {
             const response = await getAxiosInstanceCustom().post("/profile/update-info", data);
             return response;
-        }
-        catch (error) {
+        } catch (error) {
             throw error;
         }
     },
@@ -56,23 +54,25 @@ const CataLogueService = {
         try {
             const response = await getAxiosInstanceCustom().post("/profile/update-info-admin", data);
             return response;
-        }
-        catch (error) {
+        } catch (error) {
             throw error;
         }
     },
 
     commanderTout: async (idProjet, commandes, userData) => {
-        const mailExiste = await CataLogueService.checkMail({ "email": userData.mail });
+        const mailExiste = await CataLogueService.checkMail({ email: userData.mail });
         let clientId = null;
         if (!mailExiste.data.exists) {
-            const client = await CataLogueService.addNewClient({
-                "nom": userData.last_name,
-                "prenom": userData.first_name,
-                "email": userData.mail,
-                "telephone": userData.contact_clean,
-                "adresse": userData.adresse,
-            }, idProjet);
+            const client = await CataLogueService.addNewClient(
+                {
+                    nom: userData.last_name,
+                    prenom: userData.first_name,
+                    email: userData.mail,
+                    telephone: userData.contact_clean,
+                    adresse: userData.adresse,
+                },
+                idProjet,
+            );
             clientId = client.data.id;
         } else {
             clientId = mailExiste.data.client.id;
@@ -80,16 +80,15 @@ const CataLogueService = {
 
         const orders = [];
         for (const product of commandes) {
-            const prixUnitaireTTC = (
+            const prixUnitaireTTC =
                 (parseFloat(product.prix_vente) || 0) +
-                ((parseFloat(product.tva) || 0) / 100) * (parseFloat(product.prix_vente) || 0)
-            );
+                ((parseFloat(product.tva) || 0) / 100) * (parseFloat(product.prix_vente) || 0);
 
             const remaind = product.stock - product.quantite;
 
             const productData = await productService.getProductById(product.type_produit);
             const updateProductItems = await productService.updateProductItems(product.id, {
-                'nombre': remaind,
+                nombre: remaind,
             });
             if (!updateProductItems) {
                 continue;
@@ -97,11 +96,13 @@ const CataLogueService = {
             const nameTypeProduct = productData?.name || "Non renseigné";
 
             orders.push({
-                client_name: userData ? `${userData.first_name} ${userData.last_name}` : product.client_name || "Client inconnu",
+                client_name: userData
+                    ? `${userData.first_name} ${userData.last_name}`
+                    : product.client_name || "Client inconnu",
                 contact_number: String(
                     userData.contact?.phone ||
-                    (typeof userData.contact === "object" ? userData.contact.phone : userData.contact) ||
-                    "Non renseigné"
+                        (typeof userData.contact === "object" ? userData.contact.phone : userData.contact) ||
+                        "Non renseigné",
                 ).replace(/"/g, ""),
                 delivery_date: null,
                 delivery_location: userData?.adresse || "Non renseigné",
@@ -137,10 +138,12 @@ const CataLogueService = {
         }
     },
 
-
     updateTaskCardOrder: async (projectId, taskCardOrderId, data) => {
         try {
-            const response = await getAxiosInstanceCustom().patch(`/${projectId}/task-card-orders/${taskCardOrderId}`, data);
+            const response = await getAxiosInstanceCustom().patch(
+                `/${projectId}/task-card-orders/${taskCardOrderId}`,
+                data,
+            );
             return response.data;
         } catch (error) {
             throw error;
@@ -148,9 +151,7 @@ const CataLogueService = {
     },
 
     checkMail: async (data) => {
-        const response = await getAxiosInstanceCustom().post(
-            `/shop-clients/check-email`, data
-        );
+        const response = await getAxiosInstanceCustom().post(`/shop-clients/check-email`, data);
         return response;
     },
 
@@ -159,48 +160,44 @@ const CataLogueService = {
             ...data,
             project_id: projectId,
         };
-        const response = await getAxiosInstanceCustom().post(
-            `/${projectId}/shop-clients`,
-            payload
-        );
+        const response = await getAxiosInstanceCustom().post(`/${projectId}/shop-clients`, payload);
         return response.data;
     },
 
     confirmOtp: async (otpCode) => {
         try {
-            const response = await getAxiosInstanceCustom().post("/profile/confirm-email-otp", { 
-                otp_code: otpCode 
+            const response = await getAxiosInstanceCustom().post("/profile/confirm-email-otp", {
+                otp_code: otpCode,
             });
             return response;
         } catch (error) {
-            throw error; 
+            throw error;
         }
     },
 
-    updateShopClientById:async (clientId,data) => {
+    updateShopClientById: async (clientId, data) => {
         try {
-            const response = await getAxiosInstanceCustom().put(`/shop-clients/${clientId}`,data);
+            const response = await getAxiosInstanceCustom().put(`/shop-clients/${clientId}`, data);
             return response;
         } catch (error) {
-            throw error; 
+            throw error;
         }
     },
 
-    checkMailUserExist:async (mail) => {
+    checkMailUserExist: async (mail) => {
         try {
-            const response = await getAxiosInstanceCustom().post(`/check-mailUser`,{
-                "mail": mail ,
+            const response = await getAxiosInstanceCustom().post(`/check-mailUser`, {
+                mail: mail,
             });
             return response;
         } catch (error) {
-            throw error; 
+            throw error;
         }
     },
-
 
     getFile: async (filePath) => {
-        const response = await getAxiosInstance().get(`v1/files`, {params: {filepath: filePath}});
+        const response = await getAxiosInstance().get(`v1/files`, { params: { filepath: filePath } });
         return response.data.url;
     },
-}
+};
 export default CataLogueService;

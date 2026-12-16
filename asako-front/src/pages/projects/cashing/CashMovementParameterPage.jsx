@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Nav, Tab } from 'react-bootstrap';
+import { Nav, Tab } from "react-bootstrap";
 import CashRegisterCRUD from "components/projects/cashing/CashRegisterCRUD.jsx";
 import CashMovementTypeCRUD from "components/projects/cashing/CashMovementTypeCRUD.jsx";
 import AllowedProfilesSettings from "components/projects/cashing/AllowedProfilesSettings.jsx";
@@ -7,8 +7,7 @@ import "../../../assets/css/projects/cashing/cash-movement-parameter-page.scss";
 import "bootstrap-icons/font/bootstrap-icons.css";
 
 const CashMovementParameterPage = () => {
-
-    const [activeTab, setActiveTab] = useState('registers');
+    const [activeTab, setActiveTab] = useState("registers");
     return (
         <>
             <div className="row page-title-header">
@@ -50,12 +49,11 @@ const CashMovementParameterPage = () => {
                     </Tab.Pane>
 
                     <Tab.Pane eventKey="profiles">
-                        <AllowedProfilesSettings/>
+                        <AllowedProfilesSettings />
                     </Tab.Pane>
                 </Tab.Content>
             </Tab.Container>
         </>
     );
-
-}
+};
 export default CashMovementParameterPage;

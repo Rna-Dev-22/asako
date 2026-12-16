@@ -1,5 +1,5 @@
 import React from "react";
-import "../../assets/styles/components/_catalogueIndisponible.scss"
+import "../../assets/styles/components/_catalogueIndisponible.scss";
 import CatalogueLoading from "./catalogueLoading";
 
 export default function CatalogueIndisponible() {

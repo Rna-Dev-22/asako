@@ -10,7 +10,6 @@ export const usePromotions = (trainingId, projectId) => {
     const [modalEdit, setModalEdit] = useState(null);
     const [modalDelete, setModalDelete] = useState(null);
 
-
     const loadPromotions = useCallback(async () => {
         try {
             setLoading(true);
@@ -41,9 +40,7 @@ export const usePromotions = (trainingId, projectId) => {
     const saveEdit = async (id, name) => {
         try {
             const res = await promotionService.updatePromotion(id, name, projectId);
-            setPromotions((prev) =>
-                prev.map((p) => (p.id === id ? res.promotion : p))
-            );
+            setPromotions((prev) => prev.map((p) => (p.id === id ? res.promotion : p)));
             toast.success("Promotion modifiée");
             setModalEdit(null);
         } catch {
