@@ -1,106 +1,115 @@
-import axios from 'axios';
+import axios from "axios";
 import { toast } from "react-toastify";
 
 let isRefreshing = false;
 let refreshSubscribers = [];
 
 const subscribeTokenRefresh = (callback) => {
-  refreshSubscribers.push(callback);
+    refreshSubscribers.push(callback);
 };
 
 const onRefreshed = (newToken) => {
-  refreshSubscribers.forEach(callback => callback(newToken));
-  refreshSubscribers = [];
+    refreshSubscribers.forEach((callback) => callback(newToken));
+    refreshSubscribers = [];
 };
 
 const refreshAccessToken = async () => {
-  const oldToken = localStorage.getItem('asakoTokenId');
-  const response = await axios.post(
-    `${process.env.REACT_APP_API_URL}/v1/auth/refresh`,
-    {},
-    { headers: { Authorization: `Bearer ${oldToken}` } }
-  );
-  const newToken = response.data.access_token;
-  localStorage.setItem('asakoTokenId', newToken);
-  return newToken;
+    const oldToken = localStorage.getItem("asakoTokenId");
+    const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}/v1/auth/refresh`,
+        {},
+        { headers: { Authorization: `Bearer ${oldToken}` } },
+    );
+    const newToken = response.data.access_token;
+    localStorage.setItem("asakoTokenId", newToken);
+    return newToken;
+};
+
+// Déjà sur /login : recharger la page relancerait les mêmes appels, et donc une boucle.
+const redirectToLogin = () => {
+    if (window.location.pathname !== "/login") {
+        window.location.href = "/login";
+    }
 };
 
 const attachInterceptors = (axiosInstance) => {
-  axiosInstance.interceptors.response.use(
-    response => response,
-    async error => {
-      const originalRequest = error.config;
+    axiosInstance.interceptors.response.use(
+        (response) => response,
+        async (error) => {
+            const originalRequest = error.config;
 
-      const isAuthRoute = originalRequest.url?.includes('/auth/refresh')
-        || originalRequest.url?.includes('/auth/login');
+            const isAuthRoute =
+                originalRequest.url?.includes("/auth/refresh") || originalRequest.url?.includes("/auth/login");
 
-      if (error.response?.status === 401 && !originalRequest._retry && !isAuthRoute) {
-        originalRequest._retry = true;
+            const hasToken = !!localStorage.getItem("asakoTokenId");
 
-        if (!isRefreshing) {
-          isRefreshing = true;
-          try {
-            const newToken = await refreshAccessToken();
-            isRefreshing = false;
-            onRefreshed(newToken);
-          } catch (refreshError) {
-            isRefreshing = false;
-            refreshSubscribers = [];
-            localStorage.removeItem('asakoTokenId');
-            window.location.href = "/login";
-            return Promise.reject(refreshError);
-          }
-        }
+            if (error.response?.status === 401 && !originalRequest._retry && !isAuthRoute && hasToken) {
+                originalRequest._retry = true;
 
-        return new Promise((resolve) => {
-          subscribeTokenRefresh((newToken) => {
-            originalRequest.headers['Authorization'] = `Bearer ${newToken}`;
-            resolve(axiosInstance(originalRequest));
-          });
-        });
-      }
+                if (!isRefreshing) {
+                    isRefreshing = true;
+                    try {
+                        const newToken = await refreshAccessToken();
+                        isRefreshing = false;
+                        onRefreshed(newToken);
+                    } catch (refreshError) {
+                        isRefreshing = false;
+                        refreshSubscribers = [];
+                        localStorage.removeItem("asakoTokenId");
+                        redirectToLogin();
+                        return Promise.reject(refreshError);
+                    }
+                }
 
-      if (error.response?.status === 401) {
-        window.location.href = "/login";
-      } else if (error.response?.status === 422) {
-        toast.error("Erreur de validation");
-      } else if (error.response) {
-        const errorMessage = error.response.data?.message || "Erreur du serveur";
-        toast.error(errorMessage);
-      } else if (error.request) {
-        toast.error("Aucune réponse du serveur");
-      } else {
-        toast.error(error.message);
-      }
-      return Promise.reject(error);
-    }
-  );
+                return new Promise((resolve) => {
+                    subscribeTokenRefresh((newToken) => {
+                        originalRequest.headers["Authorization"] = `Bearer ${newToken}`;
+                        resolve(axiosInstance(originalRequest));
+                    });
+                });
+            }
+
+            if (error.response?.status === 401) {
+                redirectToLogin();
+            } else if (error.response?.status === 422) {
+                toast.error("Erreur de validation");
+            } else if (error.response) {
+                const errorMessage = error.response.data?.message || "Erreur du serveur";
+                toast.error(errorMessage);
+            } else if (error.request) {
+                toast.error("Aucune réponse du serveur");
+            } else {
+                toast.error(error.message);
+            }
+            return Promise.reject(error);
+        },
+    );
 };
 
 export const getMultiPartAxiosInstance = () => {
-  const token = localStorage.getItem('asakoTokenId');
-  const axiosInstance = axios.create({
-    baseURL: process.env.REACT_APP_API_URL,
-    headers: {
-      'X-Requested-With': 'XMLHttpRequest',
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'multipart/form-data'
-    },
-  });
-  attachInterceptors(axiosInstance);
-  return axiosInstance;
-}
+    const token = localStorage.getItem("asakoTokenId");
+    const axiosInstance = axios.create({
+        baseURL: process.env.REACT_APP_API_URL,
+        headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "multipart/form-data",
+        },
+    });
+    attachInterceptors(axiosInstance);
+    return axiosInstance;
+};
 
 const getAxiosInstance = () => {
-  const token = localStorage.getItem('asakoTokenId');
-  const axiosInstance = axios.create({
-    baseURL: process.env.REACT_APP_API_URL,
-    headers: {
-      'X-Requested-With': 'XMLHttpRequest',
-      'Authorization': `Bearer ${token}`
-    },
-  });
-  attachInterceptors(axiosInstance);
-  return axiosInstance;
-}
+    const token = localStorage.getItem("asakoTokenId");
+    const axiosInstance = axios.create({
+        baseURL: process.env.REACT_APP_API_URL,
+        headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            Authorization: `Bearer ${token}`,
+        },
+    });
+    attachInterceptors(axiosInstance);
+    return axiosInstance;
+};
 export default getAxiosInstance;
