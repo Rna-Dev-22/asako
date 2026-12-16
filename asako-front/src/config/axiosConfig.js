@@ -32,6 +32,25 @@ const redirectToLogin = () => {
     }
 };
 
+// Message affiché par la page de login après la redirection (voir Login.jsx)
+export const LOGIN_MESSAGE_KEY = "asakoLoginMessage";
+
+// Réponse 403 de EnsureProjectAccess : l'utilisateur n'est pas membre du projet de l'URL
+const PROJECT_ACCESS_DENIED = "PROJECT_ACCESS_DENIED";
+let isLoggingOut = false;
+
+// Déconnecte l'utilisateur et le renvoie au login. Le message est gardé en sessionStorage
+// pour survivre au rechargement de la page ; plusieurs requêtes refusées en même temps
+// ne déclenchent qu'une seule déconnexion.
+const logoutForbiddenProject = () => {
+    if (isLoggingOut) return;
+    isLoggingOut = true;
+    localStorage.removeItem("asakoTokenId");
+    sessionStorage.removeItem("AsakoProject");
+    sessionStorage.setItem(LOGIN_MESSAGE_KEY, "Accès refusé à ce projet. Vous serez déconnecté.");
+    redirectToLogin();
+};
+
 const attachInterceptors = (axiosInstance) => {
     axiosInstance.interceptors.response.use(
         (response) => response,
@@ -71,6 +90,8 @@ const attachInterceptors = (axiosInstance) => {
 
             if (error.response?.status === 401) {
                 redirectToLogin();
+            } else if (error.response?.status === 403 && error.response.data?.code === PROJECT_ACCESS_DENIED) {
+                logoutForbiddenProject();
             } else if (error.response?.status === 422) {
                 toast.error("Erreur de validation");
             } else if (error.response) {

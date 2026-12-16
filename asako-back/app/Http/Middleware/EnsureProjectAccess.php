@@ -21,6 +21,8 @@ use Illuminate\Routing\Route;
  */
 class EnsureProjectAccess
 {
+    public const PROJECT_ACCESS_DENIED = 'PROJECT_ACCESS_DENIED';
+
     public function handle(Request $request, Closure $next)
     {
         if (! $request->is('api/v1/projects', 'api/v1/projects/*')) {
@@ -46,7 +48,11 @@ class EnsureProjectAccess
             ->exists();
 
         if (! $isMember) {
-            return response()->json(['message' => 'Accès refusé à ce projet.'], 403);
+            // Le code permet au front de reconnaître ce refus (déconnexion + retour au login)
+            return response()->json([
+                'message' => 'Accès refusé à ce projet.',
+                'code' => self::PROJECT_ACCESS_DENIED,
+            ], 403);
         }
 
         return $next($request);
