@@ -65,8 +65,14 @@ lint:
 
 # Style PHP (Pint, preset laravel) : seulement les fichiers PHP modifiés par
 # rapport à la branche cible (commités, en cours ou nouveaux), comme le CI :
-# le code existant n'est pas encore formaté. Autre base : make pint PINT_BASE=origin/release
-PINT_BASE ?= origin/preprod-v2
+# le code existant n'est pas encore formaté.
+# Base choisie selon la branche courante : origin/release pour les branches
+# release* (release, release-2026-..., Rna/release-...), sinon origin/preprod-v2.
+# Forcer une autre base : make check PINT_BASE=origin/preprod-v2
+CURRENT_BRANCH := $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null)
+ifeq ($(origin PINT_BASE),undefined)
+PINT_BASE := $(shell case "$(CURRENT_BRANCH)" in (release*|*/release*) echo origin/release;; (*) echo origin/preprod-v2;; esac)
+endif
 PINT_FILES = $(shell { git diff --name-only --diff-filter=ACMR $$(git merge-base $(PINT_BASE) HEAD) -- asako-back; \
 	git ls-files --others --exclude-standard -- asako-back; } | grep '\.php$$' | sed 's|^asako-back/||' | sort -u)
 
