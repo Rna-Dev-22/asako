@@ -28,7 +28,7 @@ Rappel : aucune opération Git qui modifie le dépôt (branche, commit, push, PR
 
 ## 3. Développer
 
-- Backend : route dans `routes/api.php` (scopée `v1/projects/{projectId}` si c'est lié à un projet, protégée par `auth:api` ou `ConnectedController`), contrôleur → service → repository, validation par une `FormRequest`.
+- Backend : route dans `routes/api.php` (scopée `v1/projects/{projectId}` si c'est lié à un projet, protégée par `auth:api` explicite dans `routes/api.php` hors `v1/projects`, jamais en comptant sur `ConnectedController`), contrôleur → service → repository, validation par une `FormRequest`.
 - Migration si le schéma change ; ne pas modifier une migration déjà mergée, en créer une nouvelle.
 - Frontend : appels API dans le fichier de `services/` du domaine, via l'instance axios adaptée de `config/` ; imports absolus depuis `src`.
 - Ajouter un test Feature dans `asako-back/tests/Feature` quand la fonctionnalité touche une route du backend.

@@ -54,13 +54,12 @@ class CashMovementService
     }
 
     /**
-     * getCashMovementByCashRegisterId Récupère les mouvements dans une caisse
-     *
-     * @param  mixed  $cashRegisterId
+     * getCashMovementByCashRegisterId Récupère les mouvements d'une caisse du projet
+     * (liste vide si la caisse appartient à un autre projet)
      */
-    public function getCashMovementByCashRegisterId($cashRegisterId): LengthAwarePaginator
+    public function getCashMovementByCashRegisterId(int $projectId, int $cashRegisterId): LengthAwarePaginator
     {
-        return $this->cashMovementRepository->findByCashRegisterId($cashRegisterId);
+        return $this->cashMovementRepository->findByCashRegisterId($projectId, $cashRegisterId);
     }
 
     /**

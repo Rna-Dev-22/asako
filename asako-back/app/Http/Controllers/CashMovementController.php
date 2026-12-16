@@ -35,7 +35,7 @@ class CashMovementController extends ConnectedController
     public function getCashMovementByCashRegister($projectId, $cashRegisterId): JsonResponse
     {
         try {
-            $data = $this->cashMovementService->getCashMovementByCashRegisterId($cashRegisterId);
+            $data = $this->cashMovementService->getCashMovementByCashRegisterId((int) $projectId, (int) $cashRegisterId);
 
             return response()->json($data, 200);
         } catch (\Exception $e) {
