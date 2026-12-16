@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 class PaymentRepository
 {
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function create(array $data): StudentPayment
     {

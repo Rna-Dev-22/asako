@@ -20,7 +20,7 @@ class PaymentService
     }
 
     /**
-     * @param  array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      * @return StudentPayment
      */
     public function createPayment(array $data)
