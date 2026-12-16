@@ -36,7 +36,7 @@ class TrainingRepository
                 fn ($q) => $q->where('project_id', $projectId),
                 fn ($q) => $q->whereRaw('0=1')
             )
-            ->orderBy('nom','asc')
+            ->orderBy('nom', 'asc')
             ->paginate($perPage);
     }
 
