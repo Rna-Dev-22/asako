@@ -2,38 +2,36 @@
 
 namespace Database\Factories;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
 class UserFactory extends Factory
 {
     /**
-     * Define the model's default state.
+     * Utilisateur de l'application (rôle admin = accès à l'espace connecté).
+     * Mot de passe : "password".
      *
      * @return array
      */
     public function definition()
     {
         return [
-            'name' => $this->faker->name(),
-            'email' => $this->faker->unique()->safeEmail(),
-            'email_verified_at' => now(),
+            'first_name' => $this->faker->firstName(),
+            'last_name' => $this->faker->lastName(),
+            // Colonne limitée à 35 caractères
+            'mail' => 'u'.$this->faker->unique()->numberBetween(1, 999999999).'@ex.test',
             'password' => '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', // password
-            'remember_token' => Str::random(10),
+            'role' => User::ROLE_ADMIN,
         ];
     }
 
     /**
-     * Indicate that the model's email address should be unverified.
+     * Client du catalogue boutique : ne peut pas se connecter à l'espace admin.
      *
      * @return \Illuminate\Database\Eloquent\Factories\Factory
      */
-    public function unverified()
+    public function customer()
     {
-        return $this->state(function (array $attributes) {
-            return [
-                'email_verified_at' => null,
-            ];
-        });
+        return $this->state(fn () => ['role' => 'customer']);
     }
 }
