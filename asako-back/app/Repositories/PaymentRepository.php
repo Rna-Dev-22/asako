@@ -94,4 +94,17 @@ class PaymentRepository
 
         return compact('training', 'students');
     }
+    
+
+	public function findPaymentById(int $id): StudentPayment
+	{
+		return StudentPayment::findOrFail($id);
+	}
+
+	public function update(StudentPayment $payment, array $data): StudentPayment
+	{
+		$payment->update($data);
+
+		return $payment->refresh();
+	}
 }

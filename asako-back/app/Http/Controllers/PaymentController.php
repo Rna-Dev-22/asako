@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Services\PaymentService;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Http\JsonResponse;
+use App\Models\Payment;
 
 class PaymentController extends Controller
 {
@@ -69,7 +70,38 @@ class PaymentController extends Controller
             ], 500);
         }
     }
+    
+    
+	public function update(Request $request, int $id)
+	{
+		$validated = $request->validate([
+			'amount' => 'required|numeric|min:0.01',
+			'payment_method' => 'nullable|string',
+			'payment_note' => 'nullable|string',
+		]);
 
+		try {
+			$payment = $this->paymentService->updatePayment(
+				$id,
+				$validated
+			);
+
+			return response()->json([
+				'message' => 'Paiement modifié avec succès.',
+				'payment' => $payment
+			], 200);
+
+		} catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+			return response()->json([
+				'message' => 'Paiement introuvable.'
+			], 404);
+
+		} catch (\Exception $e) {
+			return response()->json([
+				'message' => $e->getMessage()
+			], 422);
+		}
+	}
     public function getStudentsByPaymentStatus(Request $request, $trainingId, $promotionId): JsonResponse
     {
         try {

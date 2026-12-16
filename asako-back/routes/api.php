@@ -53,6 +53,8 @@ use App\Http\Controllers\PromotionController;
 |
 */
 
+Route::put('/payments/{id}', [PaymentController::class, 'update']);
+
 Route::middleware('auth:api')->prefix('v1/projects/{project}')->group(function () {
     Route::post('shop-clients/quick-add', [ShopClientController::class, 'quickAdd']);
     Route::apiResource('shop-clients', ShopClientController::class);

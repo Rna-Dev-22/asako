@@ -44,6 +44,18 @@ const paymentService = {
 
     const responses = await Promise.all(paymentPromises);
     return responses.map(res => res.data);
+    
+  },
+  
+  // Modifier un paiement existant
+  updatePayment: async (paymentId, data, projectId) => {
+    const response = await getAxiosInstance().put(
+      `/payments/${paymentId}`,
+      data,
+      withProjectHeader(projectId)
+    );
+
+    return response.data;
   },
 };
 
