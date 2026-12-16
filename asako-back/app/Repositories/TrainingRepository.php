@@ -66,7 +66,7 @@ class TrainingRepository
     {
         $type = TrainingType::findOrFail($id);
         if ($type->trainings()->exists()) {
-            throw new \RuntimeException("Ce type est utilisé par au moins une formation.");
+            throw new \RuntimeException('Ce type est utilisé par au moins une formation.');
         }
         return $type->delete();
     }
