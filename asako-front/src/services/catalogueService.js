@@ -67,7 +67,6 @@ const CataLogueService = {
                 "email": userData.mail
             }
             )
-            const nom = userData.first_name + " " + userData.last_name;
             let client = null;
             let clientId = null;
             if (!mailExiste.data.exists) {

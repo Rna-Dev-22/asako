@@ -11,10 +11,10 @@ import "../../assets/styles/components/_searchproduct.scss"
 import ProductCardCustom from "components/product/ProductCardCustom";
 import "../../assets/styles/components/_catalogueView.scss";
 import { useHistory } from 'react-router-dom';
-import CataLogueService from "services/catalogueService";
-import notifyService from "services/notifyService";
 import { useCatalogue } from "routes/CatalogueContext";
 import PanierModal from "./PanierModal";
+import CataLogueService from "services/catalogueService";
+import notifyService from "services/notifyService";
 import utilService from "services/utilService";
 
 export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
@@ -40,11 +40,10 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
     const [cartCount, setCartCount] = useState(0);
     const [productCommande, setProductCommande] = useState([]);
 
-    const [showFilters, setShowFilters] = useState(true);
-    const history = useHistory();
-
     const [getProfil, seGetProfil] = useState(false);
     const [userData, setUserData] = useState(null);
+
+    const history = useHistory();
     const [showPanierModal, setShowPanierModal] = useState(false);
 
     const [showMobileFilters, setShowMobileFilters] = useState(false);
@@ -352,7 +351,7 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
 
         </div>
     );
-    
+
     return (
         <div className="catalogue-container">
             <div className="catalogue-topbar">

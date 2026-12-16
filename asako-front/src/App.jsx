@@ -16,8 +16,6 @@ import 'react-toastify/dist/ReactToastify.css';
 import ForgotPassword from 'pages/client/home/ForgotPassword.jsx';
 import VerifyCode from 'pages/client/home/VerifyCode.jsx';
 import ResetPassword from 'pages/client/home/ResetPassword.jsx';
-import MemberDetailsPage from 'components/teams/MemberDetailsPage.jsx'; 
-import Catalogue from 'pages/admin/CatalogueClient .jsx';
 import CatalogueRoute from 'routes/CatalogueRoute.jsx';
 import CatalogueDetail from 'routes/CatalogueDetail.jsx';
 import { CatalogueProvider } from 'routes/CatalogueContext.jsx';
