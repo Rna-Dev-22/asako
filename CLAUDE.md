@@ -43,12 +43,15 @@ Ports en local : back `8225` (HTTP) / `8226` (HTTPS), front `3225`, MariaDB `222
 ### Tests
 
 ```bash
-docker compose exec asako-backend php artisan test                          # tous les tests
-docker compose exec asako-backend php artisan test --filter=NomDuTest       # un seul test
-docker compose exec asako-backend php artisan test tests/Feature/XxxTest.php
+make test                    # crée/migre la base asako_test si besoin, puis lance tous les tests
+make test FILTER=AuthTest    # une classe ou une méthode de test
 ```
 
-Les tests utilisent la base MySQL configurée (pas de SQLite en mémoire). Il n'y a pratiquement pas de tests pour l'instant (`ExampleTest` seulement). Côté front, `npm test` existe (CRA/Jest) mais n'est pas utilisé en CI.
+Les tests tournent sur la base séparée `asako_test`, jamais sur la base de dev `asako` : `phpunit.xml` fixe `DB_DATABASE=asako_test` (sans écraser une valeur déjà définie, comme dans le CI) et `tests/TestCase.php` fait échouer les tests en local si une autre base est utilisée. Chaque test utilise `DatabaseTransactions` (rollback à la fin) ; ne pas utiliser `RefreshDatabase`. Dans le CI, les tests tournent sur une base MariaDB jetable.
+
+Pour les données de test, utiliser le trait `tests/Concerns/CreatesProjectData.php` : `createUser()` (via `UserFactory`, mot de passe `password`, rôle `admin`), `createProject()` (le propriétaire en devient membre), `addMember()`, caisse, types et mouvements, et `actingAsJwt($user)` pour envoyer un token JWT. Exemples dans `tests/Feature/` (`AuthTest`, `ProjectAccessTest`, `CashMovementTest`). Dans un même test, l'application est partagée entre les requêtes : après un refresh ou un logout JWT, réinitialiser `tymon.jwt` et les guards (voir `AuthTest::forgetJwtState`).
+
+Côté front, `npm test` existe (CRA/Jest) mais n'est pas utilisé en CI.
 
 ### Base de données
 
@@ -67,7 +70,12 @@ Flux Git : une fonctionnalité se fait sur une branche créée depuis `preprod-v
 
 ## Architecture backend (`asako-back/app`)
 
-Couches : `routes/api.php` → Controller → Service (`app/Services`) → Repository (`app/Repositories`) → Model Eloquent. Les contrôleurs injectent un service par le constructeur, valident via une `FormRequest` (`app/Http/Requests`) avec `$request->validated()`, et renvoient du `JsonResponse` (les exceptions sont attrapées et renvoyées en 500 avec le message). L'authentification est posée soit dans `routes/api.php` (`middleware('auth:api')`), soit en étendant `ConnectedController` (qui ajoute `auth:api` dans son constructeur) : vérifier les deux quand une route doit être protégée. Peu d'API Resources (`app/Http/Resources`) : la plupart des réponses renvoient directement les modèles.
+Couches : `routes/api.php` → Controller → Service (`app/Services`) → Repository (`app/Repositories`) → Model Eloquent. Les contrôleurs injectent un service par le constructeur, valident via une `FormRequest` (`app/Http/Requests`) avec `$request->validated()`, et renvoient du `JsonResponse` (les exceptions sont attrapées et renvoyées en 500 avec le message). Peu d'API Resources (`app/Http/Resources`) : la plupart des réponses renvoient directement les modèles.
+
+Authentification des routes :
+
+- Toutes les routes `api/v1/projects/...` passent par le middleware `EnsureProjectAccess` (groupe `api` de `Http/Kernel.php`) : connexion JWT obligatoire, et appartenance au projet (ligne non supprimée dans `project_user_roles`) quand l'URL contient `{projectId}`, `{project}` ou `{id}` juste après `v1/projects`. Une nouvelle route sous `v1/projects` est donc protégée automatiquement.
+- Ailleurs, ne pas compter sur `ConnectedController` : la plupart des contrôleurs qui l'étendent redéfinissent leur constructeur sans appeler `parent::__construct()` et perdent ainsi `auth:api`. Beaucoup de routes hors `v1/projects` (fournisseurs, produits, rémunérations, formations…) ne demandent aucune connexion. Pour protéger une route, mettre `auth:api` explicitement dans `routes/api.php`, en vérifiant que le catalogue public n'en dépend pas (le front l'appelle via `axiosNotAuthentified` ou `productService` sans être connecté).
 
 Presque tout est scopé par projet : les routes sont sous `v1/projects/{projectId}/...` (ou `{project}` pour le route-model binding selon les groupes). Les membres d'un projet ont des rôles/profils via `ProjectUserRole` / `ProjectUserProfil`.
 

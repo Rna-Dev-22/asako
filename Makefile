@@ -111,6 +111,15 @@ cherry-pick-fmt:
 	@test -n "$(SHA)" || { echo 'Usage : make cherry-pick-fmt SHA="<sha> [<sha>...]"'; exit 1; }
 	@scripts/cherry-pick-prettier.sh $(SHA)
 
+# Tests backend sur la base dédiée asako_test (créée et migrée si besoin), jamais
+# sur la base de dev. Nécessite les conteneurs lancés (make up).
+# Un seul test : make test FILTER=NomDuTest
+TEST_DB = asako_test
+test:
+	@$(COMPOSE) exec -T mariadb sh -c 'mariadb -uroot -p"$$MYSQL_ROOT_PASSWORD" -e "CREATE DATABASE IF NOT EXISTS $(TEST_DB); GRANT ALL PRIVILEGES ON $(TEST_DB).* TO \"$$MYSQL_USER\"@\"%\";"'
+	@$(COMPOSE) exec -T -e DB_DATABASE=$(TEST_DB) asako-backend php artisan migrate --force
+	@$(COMPOSE) exec -T -e DB_DATABASE=$(TEST_DB) asako-backend php artisan test $(if $(FILTER),--filter=$(FILTER))
+
 # Tout ce que vérifie le CI côté qualité : à lancer avant de pousser
 check:
 	@$(MAKE) --no-print-directory -k larastan eslint pint prettier
@@ -120,4 +129,4 @@ check:
 fix:
 	@$(MAKE) --no-print-directory -k pint-fix prettier-fix eslint-fix
 
-.PHONY: certs build up down restart logs backend-bash frontend-bash db-bash larastan eslint eslint-fix lint pint pint-fix prettier prettier-fix check fix cherry-pick-fmt
+.PHONY: certs build up down restart logs backend-bash frontend-bash db-bash test larastan eslint eslint-fix lint pint pint-fix prettier prettier-fix check fix cherry-pick-fmt
