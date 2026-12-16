@@ -130,6 +130,25 @@ class CashMovementTest extends TestCase
         $this->assertNotEquals($otherProjectId, $this->projectId);
     }
 
+    public function test_un_membre_lit_un_mouvement_de_son_projet(): void
+    {
+        $id = $this->createCashMovement($this->projectId, $this->member, $this->registerId, $this->entreeTypeId, [
+            'product' => 'Mon produit',
+        ]);
+
+        $this->actingAsJwt($this->member)
+            ->getJson($this->url($id))
+            ->assertOk()
+            ->assertJsonPath('id', $id)
+            ->assertJsonPath('product', 'Mon produit');
+    }
+
+    public function test_un_mouvement_inexistant_renvoie_404(): void
+    {
+        $this->actingAsJwt($this->member)->getJson($this->url(999999999))->assertNotFound();
+        $this->actingAsJwt($this->member)->deleteJson($this->url(999999999))->assertNotFound();
+    }
+
     public function test_la_modification_recalcule_les_totaux(): void
     {
         $id = $this->createCashMovement($this->projectId, $this->member, $this->registerId, $this->entreeTypeId);
@@ -168,9 +187,10 @@ class CashMovementTest extends TestCase
     {
         [, $otherMovementId] = $this->createOtherProjectWithMovement('Secret');
 
-        $response = $this->actingAsJwt($this->member)->getJson($this->url($otherMovementId));
-
-        $this->assertContains($response->status(), [403, 404], 'Réponse obtenue : '.$response->getContent());
+        $this->actingAsJwt($this->member)
+            ->getJson($this->url($otherMovementId))
+            ->assertNotFound()
+            ->assertJsonMissing(['product' => 'Secret']);
     }
 
     public function test_on_ne_peut_pas_modifier_un_mouvement_d_un_autre_projet_via_son_propre_projet(): void
@@ -178,7 +198,8 @@ class CashMovementTest extends TestCase
         [, $otherMovementId] = $this->createOtherProjectWithMovement('Secret');
 
         $this->actingAsJwt($this->member)
-            ->putJson($this->url($otherMovementId), $this->payload(['product' => 'Piraté']));
+            ->putJson($this->url($otherMovementId), $this->payload(['product' => 'Piraté']))
+            ->assertNotFound();
 
         $this->assertDatabaseHas('cash_movements', ['id' => $otherMovementId, 'product' => 'Secret']);
     }
@@ -187,7 +208,7 @@ class CashMovementTest extends TestCase
     {
         [, $otherMovementId] = $this->createOtherProjectWithMovement('Secret');
 
-        $this->actingAsJwt($this->member)->deleteJson($this->url($otherMovementId));
+        $this->actingAsJwt($this->member)->deleteJson($this->url($otherMovementId))->assertNotFound();
 
         $this->assertNull(DB::table('cash_movements')->where('id', $otherMovementId)->value('deleted_at'));
     }

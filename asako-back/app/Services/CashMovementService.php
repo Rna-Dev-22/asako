@@ -4,8 +4,8 @@ namespace App\Services;
 
 use App\Models\CashMovement;
 use App\Models\CashMovementType;
-use App\Models\VCashMovementsLib;
 use App\Models\Project;
+use App\Models\VCashMovementsLib;
 use App\Repositories\CashMovementRepository;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -13,10 +13,15 @@ use Illuminate\Pagination\LengthAwarePaginator;
 class CashMovementService
 {
     protected $cashMovementRepository;
+
     protected $cashMovementTypeService;
+
     protected $supplierService;
+
     protected $userService;
+
     protected $cashRegisterService;
+
     private const CURRENCY_DECIMALS = 2;
 
     public function __construct(
@@ -41,19 +46,17 @@ class CashMovementService
     /**
      * getCashMovementByCashRegisterId Récupère les mouvements dans une caisse
      *
-     * @param  mixed $cashRegisterId
-     * @return VCashMovementsLib
+     * @param  mixed  $cashRegisterId
      */
-    public function getCashMovementById($cashMovementId): VCashMovementsLib
+    public function getCashMovementById(int $projectId, int $cashMovementId): VCashMovementsLib
     {
-        return $this->cashMovementRepository->findById($cashMovementId);
+        return $this->cashMovementRepository->findById($projectId, $cashMovementId);
     }
 
     /**
      * getCashMovementByCashRegisterId Récupère les mouvements dans une caisse
      *
-     * @param  mixed $cashRegisterId
-     * @return LengthAwarePaginator
+     * @param  mixed  $cashRegisterId
      */
     public function getCashMovementByCashRegisterId($cashRegisterId): LengthAwarePaginator
     {
@@ -63,9 +66,8 @@ class CashMovementService
     /**
      * getFilteredCashMovementByProject Récupère une liste paginée et filtrer des mouvements de caisse dans un projet
      *
-     * @param  mixed $filter
-     * @param  mixed $projectId
-     * @return LengthAwarePaginator
+     * @param  mixed  $filter
+     * @param  mixed  $projectId
      */
     public function getFilteredCashMovementByProject($filter, $projectId): LengthAwarePaginator
     {
@@ -75,8 +77,7 @@ class CashMovementService
     /**
      * getCashMovementByProjectId Récupère une liste paginée des mouvements de caisse dans un projet
      *
-     * @param  mixed $projectId
-     * @return LengthAwarePaginator
+     * @param  mixed  $projectId
      */
     public function getCashMovementByProjectId($projectId): LengthAwarePaginator
     {
@@ -86,20 +87,18 @@ class CashMovementService
     /**
      * addCashMovement Enregistre un nouveau mouvement de caisse
      *
-     * @param  mixed $data
-     * @param  mixed $projectId
-     * @return CashMovement
+     * @param  mixed  $data
+     * @param  mixed  $projectId
      */
-
     public function addCashMovement(array $data, int $projectId): CashMovement
     {
         $data['project_id'] = $projectId;
-        $data['quantity']      = (int)($data['quantity'] ?? 1);
-        $data['unit_price']    = (float)($data['unit_price'] ?? 0);
+        $data['quantity'] = (int) ($data['quantity'] ?? 1);
+        $data['unit_price'] = (float) ($data['unit_price'] ?? 0);
         $data['movement_date'] = $data['movement_date'] ?? now()->toDateString();
-        $data['product']       = $data['product'] ?? null;
-        $data['discount_amount']     = (float)($data['discount_amount'] ?? 0);
-        $data['discount_percentage'] = (float)($data['discount_percentage'] ?? 0);
+        $data['product'] = $data['product'] ?? null;
+        $data['discount_amount'] = (float) ($data['discount_amount'] ?? 0);
+        $data['discount_percentage'] = (float) ($data['discount_percentage'] ?? 0);
 
         $cashMovementType = $this->cashMovementTypeService->getCashMovementTypeById($data['cash_movement_type_id']);
 
@@ -119,10 +118,10 @@ class CashMovementService
         unset($data['total_inflow'], $data['total_outflow']);
 
         if ($cashMovementType->movement < CashMovementType::CASH_MOVEMENT_TYPE_DEFINITION) {
-            $data['total_inflow']  = 0;
+            $data['total_inflow'] = 0;
             $data['total_outflow'] = $cashToRecord;
         } else {
-            $data['total_inflow']  = $cashToRecord;
+            $data['total_inflow'] = $cashToRecord;
             $data['total_outflow'] = 0;
         }
 
@@ -130,18 +129,20 @@ class CashMovementService
 
         return $movement; // => $movement->id sera disponible au controller
     }
-    public function updateCashMovement(array $data, int $cashMovementId): void
+
+    public function updateCashMovement(array $data, int $projectId, int $cashMovementId): void
     {
 
-        $data['quantity']      = (int)($data['quantity'] ?? 1);
-        $data['unit_price']    = (float)($data['unit_price'] ?? 0);
+        $data['quantity'] = (int) ($data['quantity'] ?? 1);
+        $data['unit_price'] = (float) ($data['unit_price'] ?? 0);
         $data['movement_date'] = $data['movement_date'] ?? now()->toDateString();
-        $data['product']       = $data['product'] ?? null;
-        $data['discount_amount']     = (float)($data['discount_amount'] ?? 0);
-        $data['discount_percentage'] = (float)($data['discount_percentage'] ?? 0);
+        $data['product'] = $data['product'] ?? null;
+        $data['discount_amount'] = (float) ($data['discount_amount'] ?? 0);
+        $data['discount_percentage'] = (float) ($data['discount_percentage'] ?? 0);
 
-        $projectId = $data['project_id'] ?? null;
-        $project   = $projectId ? Project::find($projectId) : null;
+        // project_id ne fait pas partie des champs validés : comportement inchangé
+        $payloadProjectId = $data['project_id'] ?? null;
+        $project = $payloadProjectId ? Project::find($payloadProjectId) : null;
         $cashMovementType = $this->cashMovementTypeService->getCashMovementTypeById($data['cash_movement_type_id']);
         if ($project && $project->project_type_id == Project::TYPE_FORMATION) {
             $data['supplier_id'] = null;
@@ -162,24 +163,18 @@ class CashMovementService
             $data['total_inflow'] = $cashToRecord;
             $data['total_outflow'] = 0;
         }
-        $this->cashMovementRepository->update($data, $cashMovementId);
+        $this->cashMovementRepository->update($data, $projectId, $cashMovementId);
     }
     /**
      * deleteCashMovement Supprimer un mouvement de caisse
-     *
-     * @param  mixed $cashMovementId
-     * @return void
      */
-    public function deleteCashMovement($cashMovementId): void
+    public function deleteCashMovement(int $projectId, int $cashMovementId): void
     {
-        $this->cashMovementRepository->delete($cashMovementId);
+        $this->cashMovementRepository->delete($projectId, $cashMovementId);
     }
 
     /**
      * Récupère toutes les options nécessaires à l'écriture d'un mouvement de caisse.
-     * @param int $projectId
-     * @return array
-     *
      */
     public function getAllCashMovementOptionByProject(int $projectId): array
     {
@@ -203,15 +198,14 @@ class CashMovementService
             'suppliers' => $suppliers,
             'members' => $filteredMembers,
             'cash_movements_types' => $cashMovementTypes,
-            'cash_registers' => $cashRegisters
+            'cash_registers' => $cashRegisters,
         ];
+
         return $data;
     }
+
     /**
      * Récupère tous les mouvements filtrés (sans pagination) pour l'export
-     * @param array $filter
-     * @param int $projectId
-     * @return Collection
      */
     public function getAllFilteredCashMovementByProject(array $filter, int $projectId): Collection
     {
