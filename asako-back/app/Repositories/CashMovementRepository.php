@@ -122,14 +122,14 @@ class CashMovementRepository
     }
 
     /**
-     * findByCashRegisterId Récupère tous les mouvements dans une caisse
-     *
-     * @param  mixed  $cashRegisterId
+     * findByCashRegisterId Récupère tous les mouvements d'une caisse, limités au projet donné :
+     * une caisse d'un autre projet donne une liste vide.
      */
-    public function findByCashRegisterId($cashRegisterId): LengthAwarePaginator
+    public function findByCashRegisterId(int $projectId, int $cashRegisterId): LengthAwarePaginator
     {
         return $this->vCashMovementLib
-            ->where(['cash_register_id' => $cashRegisterId])
+            ->where('project_id', $projectId)
+            ->where('cash_register_id', $cashRegisterId)
             ->orderBy('movement_date', 'desc')
             ->orderBy('id', 'desc')
             ->paginate(CashMovement::CASH_MOVEMENT_PAGINATION);

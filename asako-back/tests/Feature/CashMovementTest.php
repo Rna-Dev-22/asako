@@ -213,6 +213,78 @@ class CashMovementTest extends TestCase
         $this->assertNull(DB::table('cash_movements')->where('id', $otherMovementId)->value('deleted_at'));
     }
 
+    public function test_la_liste_d_une_caisse_du_projet_contient_ses_mouvements(): void
+    {
+        $this->createCashMovement($this->projectId, $this->member, $this->registerId, $this->entreeTypeId, [
+            'product' => 'Mon produit',
+        ]);
+
+        $products = collect(
+            $this->actingAsJwt($this->member)->getJson($this->registerUrl($this->registerId))->assertOk()->json('data')
+        )->pluck('product');
+
+        $this->assertContains('Mon produit', $products);
+    }
+
+    public function test_on_ne_peut_pas_lire_les_mouvements_d_une_caisse_d_un_autre_projet_via_son_propre_projet(): void
+    {
+        [, , $otherRegisterId] = $this->createOtherProjectWithMovement('Secret');
+
+        $this->actingAsJwt($this->member)
+            ->getJson($this->registerUrl($otherRegisterId))
+            ->assertOk()
+            ->assertJsonPath('total', 0)
+            ->assertJsonMissing(['product' => 'Secret']);
+    }
+
+    public function test_on_ne_peut_pas_creer_un_mouvement_dans_la_caisse_d_un_autre_projet(): void
+    {
+        [, , $otherRegisterId] = $this->createOtherProjectWithMovement('Secret');
+
+        $this->actingAsJwt($this->member)
+            ->postJson($this->url(), $this->payload(['cash_register_id' => $otherRegisterId]))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['cash_register_id']);
+    }
+
+    public function test_on_ne_peut_pas_utiliser_le_type_de_mouvement_d_un_autre_projet(): void
+    {
+        [, , , $otherTypeId] = $this->createOtherProjectWithMovement('Secret');
+
+        $this->actingAsJwt($this->member)
+            ->postJson($this->url(), $this->payload(['cash_movement_type_id' => $otherTypeId]))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['cash_movement_type_id']);
+    }
+
+    public function test_le_responsable_doit_etre_membre_du_projet(): void
+    {
+        $outsider = $this->createUser();
+
+        $this->actingAsJwt($this->member)
+            ->postJson($this->url(), $this->payload(['member_id' => $outsider->id]))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['member_id']);
+    }
+
+    public function test_on_ne_peut_pas_deplacer_un_mouvement_vers_la_caisse_d_un_autre_projet(): void
+    {
+        $id = $this->createCashMovement($this->projectId, $this->member, $this->registerId, $this->entreeTypeId);
+        [, , $otherRegisterId] = $this->createOtherProjectWithMovement('Secret');
+
+        $this->actingAsJwt($this->member)
+            ->putJson($this->url($id), $this->payload(['cash_register_id' => $otherRegisterId]))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['cash_register_id']);
+
+        $this->assertDatabaseHas('cash_movements', ['id' => $id, 'cash_register_id' => $this->registerId]);
+    }
+
+    private function registerUrl(int $registerId): string
+    {
+        return "/api/v1/projects/{$this->projectId}/cash-registers/{$registerId}/cash-movements";
+    }
+
     private function url(?int $movementId = null): string
     {
         return "/api/v1/projects/{$this->projectId}/cash-movements".($movementId ? "/{$movementId}" : '');
@@ -234,9 +306,9 @@ class CashMovementTest extends TestCase
     }
 
     /**
-     * Projet d'un autre utilisateur, avec un mouvement de caisse.
+     * Projet d'un autre utilisateur, avec une caisse, un type et un mouvement de caisse.
      *
-     * @return array{0: int, 1: int} [id du projet, id du mouvement]
+     * @return array{0: int, 1: int, 2: int, 3: int} [id du projet, id du mouvement, id de la caisse, id du type]
      */
     private function createOtherProjectWithMovement(string $product): array
     {
@@ -248,6 +320,6 @@ class CashMovementTest extends TestCase
             'product' => $product,
         ]);
 
-        return [$otherProjectId, $movementId];
+        return [$otherProjectId, $movementId, $registerId, $typeId];
     }
 }
