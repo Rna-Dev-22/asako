@@ -66,7 +66,7 @@ Après `php artisan migrate`, les seeders à lancer sont listés dans `migration
 - Le front a besoin de `NODE_OPTIONS=--openssl-legacy-provider` (react-scripts 3 sur Node ≥ 17) et de `npm install --legacy-peer-deps`.
 - ESLint utilise le parseur `babel-eslint-patched` (alias npm de `babel-eslint@10.1.0`, voir `.eslintrc.json`) ; le build CI met `EXTEND_ESLINT=true` pour qu'il soit pris en compte.
 
-Flux Git : une fonctionnalité se fait sur une branche créée depuis `preprod-v2`, nommée `<Prénom>/feat-<n°issue>-<description>`, et la PR vise `preprod-v2`. Une fois les PR validées et mergées sur `preprod-v2` (déployée en preprod), les changements sont reportés sur `release`, ce qui déclenche le déploiement en production.
+Flux Git : une fonctionnalité se fait sur une branche créée depuis `preprod-v2`, nommée `<Prénom>/feat-<n°issue>-<description>`, et la PR vise `preprod-v2`. La base de comparaison est donc `origin/preprod-v2`, et non `main` (branche par défaut de GitHub) : une revue de code (`/code-review`), un diff ou un résumé des changements d'une branche se font par rapport à `origin/preprod-v2`, sauf si une autre base est demandée. Une fois les PR validées et mergées sur `preprod-v2` (déployée en preprod), les changements sont reportés sur `release`, ce qui déclenche le déploiement en production.
 
 ## Architecture backend (`asako-back/app`)
 
