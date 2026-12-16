@@ -45,7 +45,10 @@ class ProjectAccessTest extends TestCase
     {
         $this->actingAsJwt($this->createUser())
             ->getJson("/api/v1/projects/{$this->projectId}/cash-movements")
-            ->assertStatus(403);
+            ->assertStatus(403)
+            // Code lu par le front pour déconnecter l'utilisateur et le renvoyer au login
+            ->assertJsonPath('code', 'PROJECT_ACCESS_DENIED')
+            ->assertJsonPath('message', 'Accès refusé à ce projet.');
     }
 
     public function test_un_membre_voit_la_caisse_de_son_projet(): void
