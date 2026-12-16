@@ -21,7 +21,7 @@ const initialFiltersState = {
     cash_registers: [],
     cash_movements_types: [],
     suppliers: [],
-    product: ""
+    product: "",
 };
 
 const initialSelectedFiltersState = {
@@ -47,18 +47,18 @@ const CashMovement = () => {
         per_page: 1,
         total: 0,
         current_page: 1,
-        last_page: 1
+        last_page: 1,
     });
     const [options, setOptions] = useState({
         members: [],
         suppliers: [],
         cash_registers: [],
-        cash_movements_types: []
+        cash_movements_types: [],
     });
     const [filterOptions, setFilterOptions] = useState({
         cash_registers: [],
         cash_movements_types: [],
-        suppliers: []
+        suppliers: [],
     });
 
     const [filters, setFilters] = useState(initialFiltersState);
@@ -67,7 +67,7 @@ const CashMovement = () => {
         cash_registers: [],
         cash_movements_types: [],
         suppliers: [],
-        initialSelectedFiltersState
+        initialSelectedFiltersState,
     });
 
     const [admin, setAdmin] = useState(false);
@@ -81,7 +81,7 @@ const CashMovement = () => {
 
     const [filterCashRegister, setFilterCashRegister] = useState({
         order: "asc",
-        orderBy: "name"
+        orderBy: "name",
     });
     const [pageCashRegister, setPageCashRegister] = useState(1);
     const [cashRegisterData, setCashRegisterData] = useState([]);
@@ -89,13 +89,13 @@ const CashMovement = () => {
         per_page: 1,
         total: 0,
         current_page: 1,
-        last_page: 1
+        last_page: 1,
     });
 
     const loadDashboard = useCallback(() => {
         Promise.all([
             cashingService.getProjectFlow(projectId),
-            cashingService.getCashRegistersFlowByProjectAndName(projectId, filterCashRegister, pageCashRegister)
+            cashingService.getCashRegistersFlowByProjectAndName(projectId, filterCashRegister, pageCashRegister),
         ])
             .then(([dashboardData, cashRegisterData]) => {
                 setDashboard({
@@ -109,7 +109,7 @@ const CashMovement = () => {
             .catch((error) => {
                 console.error(error);
             });
-    }, [projectId, pageCashRegister, filterCashRegister ]);
+    }, [projectId, pageCashRegister, filterCashRegister]);
 
     useEffect(() => {
         loadDashboard();
@@ -117,38 +117,39 @@ const CashMovement = () => {
 
     useEffect(() => {
         isAdmin(projectId)
-            .then(result => setAdmin(result))
-            .catch(error => console.log(error));
+            .then((result) => setAdmin(result))
+            .catch((error) => console.log(error));
     }, [projectId, isAdmin]);
 
     const handleChangeFilter = useCallback((event) => {
         const { name, value } = event.target;
-        setFilters(prev => ({
+        setFilters((prev) => ({
             ...prev,
-            [name]: value
+            [name]: value,
         }));
     }, []);
 
     const handleChangeMultipleFilter = useCallback((selected, name) => {
-        const temp = selected ? selected.map(item => item.value) : [];
-        setFilters(prevFilters => ({
+        const temp = selected ? selected.map((item) => item.value) : [];
+        setFilters((prevFilters) => ({
             ...prevFilters,
-            [name]: temp
+            [name]: temp,
         }));
-        setSelectedFilters(prevFilters => ({
+        setSelectedFilters((prevFilters) => ({
             ...prevFilters,
-            [name]: selected
+            [name]: selected,
         }));
     }, []);
 
     const loadData = useCallback(() => {
         setIsLoading(true);
-        cashingService.getCashMovementFilteredByProject(projectId, filters, page)
-            .then(result => {
+        cashingService
+            .getCashMovementFilteredByProject(projectId, filters, page)
+            .then((result) => {
                 setCashMovements(result.data);
                 setPagination(result);
             })
-            .catch(error => console.error('Error fetching cash movements:', error))
+            .catch((error) => console.error("Error fetching cash movements:", error))
             .finally(() => {
                 setIsLoading(false);
                 setIsSearching(false);
@@ -156,8 +157,9 @@ const CashMovement = () => {
     }, [projectId, filters, page]);
 
     const loadOptions = useCallback(() => {
-        cashingService.getCashMovementsOptionsByProject(projectId)
-            .then(result => {
+        cashingService
+            .getCashMovementsOptionsByProject(projectId)
+            .then((result) => {
                 setOptions({
                     members: result.members,
                     suppliers: result.suppliers,
@@ -165,21 +167,21 @@ const CashMovement = () => {
                     cash_movements_types: result.cash_movements_types,
                 });
                 setFilterOptions({
-                    cash_registers: result.cash_registers.map(cashRegister => ({
+                    cash_registers: result.cash_registers.map((cashRegister) => ({
                         label: cashRegister.name,
-                        value: cashRegister.id
+                        value: cashRegister.id,
                     })),
-                    cash_movements_types: result.cash_movements_types.map(cashMovementType => ({
+                    cash_movements_types: result.cash_movements_types.map((cashMovementType) => ({
                         label: cashMovementType.name,
-                        value: cashMovementType.id
+                        value: cashMovementType.id,
                     })),
-                    suppliers: result.suppliers.map(supplier => ({
+                    suppliers: result.suppliers.map((supplier) => ({
                         label: supplier.name,
-                        value: supplier.id
-                    }))
+                        value: supplier.id,
+                    })),
                 });
             })
-            .catch(error => console.error('Error loading options:', error));
+            .catch((error) => console.error("Error loading options:", error));
     }, [projectId]);
 
     useEffect(() => {
@@ -187,11 +189,12 @@ const CashMovement = () => {
     }, [loadOptions, projectId]);
 
     useEffect(() => {
-        cashingService.getAllDesignation(projectId)
-            .then(result => {
+        cashingService
+            .getAllDesignation(projectId)
+            .then((result) => {
                 setProducts(result);
             })
-            .catch(error => console.error(error));
+            .catch((error) => console.error(error));
     }, [projectId]);
 
     // Chargement des données quand filters ou page changent
@@ -207,7 +210,7 @@ const CashMovement = () => {
     const handleResetdesign = useCallback(() => {
         setSearchValue("");
         setIsSearching(true);
-        setFilters(prev => ({ ...prev, product: "" }));
+        setFilters((prev) => ({ ...prev, product: "" }));
         setPage(1);
     }, []);
 
@@ -235,11 +238,14 @@ const CashMovement = () => {
     }, [projectType, getProjectType]);
 
     // Mémorisation stricte des options
-    const memorizedFilterOptions = useMemo(() => ({
-        cash_registers: filterOptions.cash_registers || [],
-        cash_movements_types: filterOptions.cash_movements_types || [],
-        suppliers: filterOptions.suppliers || []
-    }), [filterOptions.cash_registers, filterOptions.cash_movements_types, filterOptions.suppliers]);
+    const memorizedFilterOptions = useMemo(
+        () => ({
+            cash_registers: filterOptions.cash_registers || [],
+            cash_movements_types: filterOptions.cash_movements_types || [],
+            suppliers: filterOptions.suppliers || [],
+        }),
+        [filterOptions.cash_registers, filterOptions.cash_movements_types, filterOptions.suppliers],
+    );
 
     const hideSupplierColumn = projectType === FORMATION;
     const isFormationProject = projectType === FORMATION;
@@ -250,9 +256,9 @@ const CashMovement = () => {
         }
 
         debounceRef.current = setTimeout(() => {
-            setFilters(prev => ({
+            setFilters((prev) => ({
                 ...prev,
-                product: searchValue
+                product: searchValue,
             }));
             setPage(1);
         }, 400);
@@ -280,7 +286,7 @@ const CashMovement = () => {
     const updateScrollbarDimensions = useCallback(() => {
         const topDiv = topScrollRef.current;
         const wrapperDiv = wrapperRef.current;
-        const tableElement = wrapperDiv?.querySelector('.cash-movement__table');
+        const tableElement = wrapperDiv?.querySelector(".cash-movement__table");
 
         if (!topDiv || !wrapperDiv || !tableElement) {
             return;
@@ -292,24 +298,24 @@ const CashMovement = () => {
 
         // Appliquer la largeur au conteneur scrollbar
         topDiv.style.width = `${wrapperWidth}px`;
-        topDiv.style.overflowX = 'auto';
-        topDiv.style.overflowY = 'hidden';
-        topDiv.style.height = '17px';
+        topDiv.style.overflowX = "auto";
+        topDiv.style.overflowY = "hidden";
+        topDiv.style.height = "17px";
 
         // Créer ou récupérer le filler
-        let filler = topDiv.querySelector('.filler');
+        let filler = topDiv.querySelector(".filler");
 
         if (!filler) {
-            filler = document.createElement('div');
-            filler.className = 'filler';
-            filler.style.pointerEvents = 'none';
+            filler = document.createElement("div");
+            filler.className = "filler";
+            filler.style.pointerEvents = "none";
             topDiv.appendChild(filler);
         }
 
         // Appliquer les dimensions au filler
         filler.style.width = `${tableWidth}px`;
-        filler.style.height = '17px';
-        filler.style.background = 'transparent';
+        filler.style.height = "17px";
+        filler.style.background = "transparent";
     }, []);
 
     // Mettre à jour quand les données changent
@@ -328,13 +334,13 @@ const CashMovement = () => {
             updateScrollbarDimensions();
         };
 
-        window.addEventListener('resize', handleResize);
+        window.addEventListener("resize", handleResize);
 
         // Mise à jour initiale
         const timeoutId = setTimeout(updateScrollbarDimensions, 150);
 
         return () => {
-            window.removeEventListener('resize', handleResize);
+            window.removeEventListener("resize", handleResize);
             clearTimeout(timeoutId);
         };
     }, [updateScrollbarDimensions]);
@@ -361,10 +367,7 @@ const CashMovement = () => {
                 <div className="col-12">
                     <div className="page-header d-flex justify-content-between align-items-center">
                         <h1>Caisses</h1>
-                        <button
-                            className="btn-billetage"
-                            onClick={() => setShowBilletageModal(true)}
-                        >
+                        <button className="btn-billetage" onClick={() => setShowBilletageModal(true)}>
                             Billetage
                         </button>
                     </div>
@@ -373,18 +376,16 @@ const CashMovement = () => {
             <Row>
                 <Col md={8}>
                     <CashRegisterFlow
-                        cashRegisterData={ cashRegisterData }
-                        paginationCashRegister={ paginationCashRegister }
-                        pageCashRegister={ pageCashRegister }
-                        filterCashRegister={ filterCashRegister }
-                        setFilterCashRegister={ setFilterCashRegister }
-                        setPageCashRegister={ setPageCashRegister }
+                        cashRegisterData={cashRegisterData}
+                        paginationCashRegister={paginationCashRegister}
+                        pageCashRegister={pageCashRegister}
+                        filterCashRegister={filterCashRegister}
+                        setFilterCashRegister={setFilterCashRegister}
+                        setPageCashRegister={setPageCashRegister}
                     />
                 </Col>
                 <Col md={4}>
-                    <CashMovementDashboard 
-                        dashboard={dashboard}
-                    />
+                    <CashMovementDashboard dashboard={dashboard} />
                 </Col>
             </Row>
 
@@ -442,20 +443,28 @@ const CashMovement = () => {
                         </Row>
                     </Card.Title>
                     <ul>
-                        <li><strong>Qte: </strong>Quantité</li>
-                        <li><strong>PU: </strong>Prix Unitaire ( en Ariary )</li>
-                        {(options.cash_movements_types.length === 0) &&
+                        <li>
+                            <strong>Qte: </strong>Quantité
+                        </li>
+                        <li>
+                            <strong>PU: </strong>Prix Unitaire ( en Ariary )
+                        </li>
+                        {options.cash_movements_types.length === 0 && (
                             <li>
-                                Aucun type de mouvement n'est encore enregistrée.
-                                Veuillez en créer dans <em onClick={redirectToParameter} className="cash-parameter-link">paramétrage caisse</em>
+                                Aucun type de mouvement n'est encore enregistrée. Veuillez en créer dans{" "}
+                                <em onClick={redirectToParameter} className="cash-parameter-link">
+                                    paramétrage caisse
+                                </em>
                             </li>
-                        }
-                        {(options.cash_registers.length === 0) &&
+                        )}
+                        {options.cash_registers.length === 0 && (
                             <li>
-                                Aucune caisse n'est encore enregistrée.
-                                Veuillez en créer dans <em onClick={redirectToParameter} className="cash-parameter-link">paramétrage caisse</em>
+                                Aucune caisse n'est encore enregistrée. Veuillez en créer dans{" "}
+                                <em onClick={redirectToParameter} className="cash-parameter-link">
+                                    paramétrage caisse
+                                </em>
                             </li>
-                        }
+                        )}
                     </ul>
 
                     {isLoading ? (
@@ -465,12 +474,13 @@ const CashMovement = () => {
                         </div>
                     ) : (
                         <>
-                            <div ref={topScrollRef}
+                            <div
+                                ref={topScrollRef}
                                 className="cash-movement__scrollbar-top"
                                 onScroll={() => handleScrollSync(topScrollRef.current)}
-                            >
-                            </div>
-                            <div ref={wrapperRef}
+                            ></div>
+                            <div
+                                ref={wrapperRef}
                                 className="cash-movement__table-wrapper"
                                 onScroll={() => handleScrollSync(wrapperRef.current)}
                             >
@@ -481,7 +491,9 @@ const CashMovement = () => {
                                             <th className="responsable">Responsable</th>
                                             <th className="cash_register">Caisse</th>
                                             <th className="type">Type</th>
-                                            <th className={`product ${isFormationProject ? 'product-wide' : ''}`}>Désignation</th>
+                                            <th className={`product ${isFormationProject ? "product-wide" : ""}`}>
+                                                Désignation
+                                            </th>
                                             {!hideSupplierColumn && <th>Fournisseur</th>}
                                             <th className="quantity">Qte</th>
                                             <th className="unit_price">PU</th>
@@ -493,7 +505,7 @@ const CashMovement = () => {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {admin &&
+                                        {admin && (
                                             <tr className="input-line">
                                                 <AddCashMovementLine
                                                     options={options}
@@ -502,12 +514,10 @@ const CashMovement = () => {
                                                     hideSupplierColumn={hideSupplierColumn}
                                                 />
                                             </tr>
-                                        }
+                                        )}
                                         {cashMovements.length === 0 ? (
                                             <tr>
-                                                <td colSpan={hideSupplierColumn ? 12 : 13}>
-                                                    Aucun mouvement
-                                                </td>
+                                                <td colSpan={hideSupplierColumn ? 12 : 13}>Aucun mouvement</td>
                                             </tr>
                                         ) : (
                                             cashMovements.map((cashMovement) => (
@@ -530,10 +540,7 @@ const CashMovement = () => {
                 </Card.Body>
             </Card>
 
-            <CashMovementModalBilletage
-                show={showBilletageModal}
-                handleClose={() => setShowBilletageModal(false)}
-            />
+            <CashMovementModalBilletage show={showBilletageModal} handleClose={() => setShowBilletageModal(false)} />
 
             <CashMovementModalFilter
                 show={showFilterModal}

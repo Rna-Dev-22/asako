@@ -2,48 +2,47 @@ import React, { useEffect, useState, useCallback } from "react";
 import { Badge, Card, Form, Table, OverlayTrigger, Tooltip, Button, Modal } from "react-bootstrap";
 import { useHistory, useParams } from "react-router-dom/cjs/react-router-dom.min";
 import orderService from "services/orderService";
-import notifyService from 'services/notifyService';
+import notifyService from "services/notifyService";
 import AsakoPagination from "components/AsakoPagination.jsx";
-import OrderEditModal from "components/projects/clients/OrderEditModal.jsx"; 
-import '../../../assets/css/projects/clients/order-page.scss';
+import OrderEditModal from "components/projects/clients/OrderEditModal.jsx";
+import "../../../assets/css/projects/clients/order-page.scss";
 import { formatMgaFloat } from "utils/formatMGA2";
 
 const PaymentConfirmModal = ({ show, onClose, onConfirm, isCurrentlyPaid, order }) => (
-  <Modal 
-    show={show} 
-    onHide={onClose} 
-    centered 
-    dialogClassName={`payment-confirm-modal ${isCurrentlyPaid ? 'unpaid-action' : 'paid-action'}`}
-  >
-    <Modal.Header className="payment-modal-header bg-primary text-white">
-      <Modal.Title className="payment-modal-title">
-        {isCurrentlyPaid ? "Annuler le paiement" : "Marquer comme payé"}
-      </Modal.Title>
-      <i className="bi bi-x-lg payment-modal-close" onClick={onClose}></i>
-    </Modal.Header>
-    <Modal.Body className="payment-modal-body">
-      {isCurrentlyPaid ? (
-        <>
-          Voulez-vous vraiment annuler le paiement pour{" "}
-          <strong>{order?.client?.nom || "ce client"}</strong> ?
-        </>
-      ) : (
-        <>
-          Confirmez-vous que la commande de{" "}
-          <strong>{order?.client?.nom || "ce client"}</strong> a bien été PAYÉE ?
-        </>
-      )}
-    </Modal.Body>
+    <Modal
+        show={show}
+        onHide={onClose}
+        centered
+        dialogClassName={`payment-confirm-modal ${isCurrentlyPaid ? "unpaid-action" : "paid-action"}`}
+    >
+        <Modal.Header className="payment-modal-header bg-primary text-white">
+            <Modal.Title className="payment-modal-title">
+                {isCurrentlyPaid ? "Annuler le paiement" : "Marquer comme payé"}
+            </Modal.Title>
+            <i className="bi bi-x-lg payment-modal-close" onClick={onClose}></i>
+        </Modal.Header>
+        <Modal.Body className="payment-modal-body">
+            {isCurrentlyPaid ? (
+                <>
+                    Voulez-vous vraiment annuler le paiement pour <strong>{order?.client?.nom || "ce client"}</strong> ?
+                </>
+            ) : (
+                <>
+                    Confirmez-vous que la commande de <strong>{order?.client?.nom || "ce client"}</strong> a bien été
+                    PAYÉE ?
+                </>
+            )}
+        </Modal.Body>
 
-    <Modal.Footer className="payment-modal-footer justify-content-end">
-      <Button variant="outline-secondary" onClick={onClose}>
-        Annuler
-      </Button>
-      <Button variant="danger" onClick={onConfirm} className="ms-2">
-        Confirmer
-      </Button>
-    </Modal.Footer>
-  </Modal>
+        <Modal.Footer className="payment-modal-footer justify-content-end">
+            <Button variant="outline-secondary" onClick={onClose}>
+                Annuler
+            </Button>
+            <Button variant="danger" onClick={onConfirm} className="ms-2">
+                Confirmer
+            </Button>
+        </Modal.Footer>
+    </Modal>
 );
 
 const OrderPage = () => {
@@ -57,7 +56,7 @@ const OrderPage = () => {
 
     // Nouveau tableau TaskCardOrders
     const [isLoading, setIsLoading] = useState(true);
-    const [taskFilters, setTaskFilters] = useState({ page: 1, per_page: 10, search: '', payment_status: 'all' });
+    const [taskFilters, setTaskFilters] = useState({ page: 1, per_page: 10, search: "", payment_status: "all" });
     const [columnFilterOptions, setColumnFilterOptions] = useState([]);
     const [allOrders, setAllOrders] = useState([]);
 
@@ -66,13 +65,13 @@ const OrderPage = () => {
     const [showPaymentModal, setShowPaymentModal] = useState(false);
     const [selectedOrderForPayment, setSelectedOrderForPayment] = useState(null);
 
-    const [filterIsActive,setFilterIsActive]=useState(false);
+    const [filterIsActive, setFilterIsActive] = useState(false);
 
     useEffect(() => {
         const fetchColumns = async () => {
             try {
                 const columns = await orderService.getTaskColumns(projectId);
-                setColumnFilterOptions(columns.data || columns); 
+                setColumnFilterOptions(columns.data || columns);
             } catch (error) {
                 console.error("Erreur lors du chargement des colonnes :", error);
             }
@@ -80,39 +79,38 @@ const OrderPage = () => {
         fetchColumns();
     }, [projectId]);
 
-   const fetchAllOrders = useCallback(async () => {
+    const fetchAllOrders = useCallback(async () => {
         setIsLoading(true);
         try {
             const hasColumnFilter = taskFilters.task_column_ids && taskFilters.task_column_ids.length > 0;
-            const hasSearch = taskFilters.search && taskFilters.search.trim() !== '';
+            const hasSearch = taskFilters.search && taskFilters.search.trim() !== "";
 
             if (hasColumnFilter) {
                 const result = await orderService.getFilteredTaskCardOrders(projectId, taskFilters);
-                let taskOrders = (result?.data || []).map(o => ({
+                let taskOrders = (result?.data || []).map((o) => ({
                     ...o,
-                    quantite: o.quantite ?? '-',
+                    quantite: o.quantite ?? "-",
                     source: "task",
                 }));
-                if (taskFilters.payment_status !== 'all') {
-                    taskOrders = taskOrders.filter(o =>
-                        taskFilters.payment_status === 'paid' ? o.is_paid : !o.is_paid
+                if (taskFilters.payment_status !== "all") {
+                    taskOrders = taskOrders.filter((o) =>
+                        taskFilters.payment_status === "paid" ? o.is_paid : !o.is_paid,
                     );
                 }
                 setAllOrders(taskOrders);
-
             } else {
                 const [taskResult, customResult] = await Promise.all([
                     orderService.getFilteredTaskCardOrders(projectId, taskFilters),
                     orderService.getFilteredOrderByProject(projectId),
                 ]);
 
-                let taskOrders = (taskResult?.data || []).map(o => ({
+                let taskOrders = (taskResult?.data || []).map((o) => ({
                     ...o,
-                    quantite: o.quantite ?? '-',
+                    quantite: o.quantite ?? "-",
                     source: "task",
                 }));
 
-                let customOrdersList = (customResult?.data || []).map(o => ({
+                let customOrdersList = (customResult?.data || []).map((o) => ({
                     ...o,
                     task_column_title: "Non liée à une tâche",
                     task_card_id: null,
@@ -124,16 +122,14 @@ const OrderPage = () => {
                 if (hasSearch) {
                     const searchDigits = taskFilters.search.match(/\d+/)?.[0];
                     if (searchDigits) {
-                        combined = combined.filter(order =>
-                            order.source === 'task' || String(order.id).includes(searchDigits)
+                        combined = combined.filter(
+                            (order) => order.source === "task" || String(order.id).includes(searchDigits),
                         );
                     }
                 }
 
-                if (taskFilters.payment_status !== 'all') {
-                    combined = combined.filter(o =>
-                        taskFilters.payment_status === 'paid' ? o.is_paid : !o.is_paid
-                    );
+                if (taskFilters.payment_status !== "all") {
+                    combined = combined.filter((o) => (taskFilters.payment_status === "paid" ? o.is_paid : !o.is_paid));
                 }
 
                 setAllOrders(combined);
@@ -179,25 +175,21 @@ const OrderPage = () => {
                 is_paid: updatedStatus,
             });
 
-            setAllOrders(prevOrders =>
-                prevOrders.map(order =>
-                    order.id === selectedOrderForPayment.id
-                        ? { ...order, is_paid: updatedStatus }
-                        : order
-                )
+            setAllOrders((prevOrders) =>
+                prevOrders.map((order) =>
+                    order.id === selectedOrderForPayment.id ? { ...order, is_paid: updatedStatus } : order,
+                ),
             );
 
             notifyService.success(
                 <div>
-                    Commande N°{selectedOrderForPayment.id} pour{" "}
-                    <strong>{selectedOrderForPayment.client_name}</strong> : 
-                    {updatedStatus ? "Payée" : "Non payée"}
-                </div>
+                    Commande N°{selectedOrderForPayment.id} pour <strong>{selectedOrderForPayment.client_name}</strong>{" "}
+                    :{updatedStatus ? "Payée" : "Non payée"}
+                </div>,
             );
-        
+
             setShowPaymentModal(false);
             setSelectedOrderForPayment(null);
-
         } catch (error) {
             console.error("Erreur lors de la mise à jour du statut payé :", error);
             notifyService.error("Erreur lors de la mise à jour du statut de paiement");
@@ -206,19 +198,18 @@ const OrderPage = () => {
     };
 
     const updateOrderInLists = (updatedOrder) => {
-
-        setAllOrders(prevOrders =>
-            prevOrders.map(order =>
+        setAllOrders((prevOrders) =>
+            prevOrders.map((order) =>
                 order.id === updatedOrder.id && order.source === updatedOrder.source
                     ? { ...order, ...updatedOrder }
-                    : order
-            )
+                    : order,
+            ),
         );
     };
 
     const goToClientDetails = (clientId) => {
         if (clientId) {
-            history.push(`/projects/${projectId}/clients/${clientId}`); 
+            history.push(`/projects/${projectId}/clients/${clientId}`);
         }
     };
 
@@ -226,9 +217,9 @@ const OrderPage = () => {
     const renderTaskOrderList = () => {
         return (
             <Card className="order-card mb-4 task-order-list-card">
-               <Card.Header className="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <Card.Header className="d-flex flex-wrap justify-content-between align-items-center gap-3">
                     <h4 className="mb-0 w-sm-auto">
-                        Liste des commandes 
+                        Liste des commandes
                         <span className="task-link-header-text"> liées aux Tâches</span>
                     </h4>
                     <div className="search-wrapper">
@@ -242,14 +233,14 @@ const OrderPage = () => {
                         />
                         {taskFilters.search && (
                             <button
-                            className="clear-btn"
-                            onClick={() => setTaskFilters({ ...taskFilters, search: '', page: 1 })}
-                            type="button"
+                                className="clear-btn"
+                                onClick={() => setTaskFilters({ ...taskFilters, search: "", page: 1 })}
+                                type="button"
                             >
-                            <i className="bi bi-x clear-icon" />
+                                <i className="bi bi-x clear-icon" />
                             </button>
                         )}
-                    </div>   
+                    </div>
                     <div className="d-flex flex-wrap gap-3">
                         <div className="filter-control-minimal">
                             <Form.Select
@@ -270,16 +261,18 @@ const OrderPage = () => {
                             <Form.Select
                                 size="sm"
                                 className="filter-select-minimal"
-                                value={taskFilters.task_column_ids?.[0] || ''}
-                                onChange={e => {
+                                value={taskFilters.task_column_ids?.[0] || ""}
+                                onChange={(e) => {
                                     const id = e.target.value ? [Number(e.target.value)] : [];
                                     setTaskFilters({ ...taskFilters, task_column_ids: id, page: 1 });
                                     setFilterIsActive(id.length > 0);
                                 }}
                             >
                                 <option value="">Filtrer par Colonne</option>
-                                {columnFilterOptions.map(col => (
-                                    <option key={col.id} value={col.id}>{col.title}</option>
+                                {columnFilterOptions.map((col) => (
+                                    <option key={col.id} value={col.id}>
+                                        {col.title}
+                                    </option>
                                 ))}
                             </Form.Select>
                         </div>
@@ -298,7 +291,6 @@ const OrderPage = () => {
                                 }}
                             ></i>
                         )}
-
                     </div>
                 </Card.Header>
                 <Card.Body>
@@ -322,11 +314,15 @@ const OrderPage = () => {
                         <tbody>
                             {isLoading ? (
                                 <tr>
-                                    <td colSpan={11} className="text-center">Chargement...</td>
+                                    <td colSpan={11} className="text-center">
+                                        Chargement...
+                                    </td>
                                 </tr>
                             ) : allOrders.length === 0 ? (
                                 <tr>
-                                    <td colSpan={11} className="text-center text-muted">Aucune commande trouvée.</td>
+                                    <td colSpan={11} className="text-center text-muted">
+                                        Aucune commande trouvée.
+                                    </td>
                                 </tr>
                             ) : (
                                 paginatedOrders.map((order) => (
@@ -336,28 +332,33 @@ const OrderPage = () => {
                                             <OverlayTrigger
                                                 placement="bottom"
                                                 delay={{ show: 250, hide: 400 }}
-                                                overlay={<Tooltip>{order.client?.nom || 'Non renseigné'}</Tooltip>}
+                                                overlay={<Tooltip>{order.client?.nom || "Non renseigné"}</Tooltip>}
                                             >
                                                 <span
-                                                    onClick={() => order.client?.id && goToClientDetails(order.client.id)}
+                                                    onClick={() =>
+                                                        order.client?.id && goToClientDetails(order.client.id)
+                                                    }
                                                     className={`pointer ${
-                                                        order.client?.nom && order.client?.nom !== 'Non renseigné'
-                                                            ? 'text-primary'
-                                                            : 'text-muted'
+                                                        order.client?.nom && order.client?.nom !== "Non renseigné"
+                                                            ? "text-primary"
+                                                            : "text-muted"
                                                     }`}
                                                 >
-                                                    {order.client_name || 'Non renseigné'}
+                                                    {order.client_name || "Non renseigné"}
                                                 </span>
                                             </OverlayTrigger>
                                         </td>
-                                        <td>{order.contact_number || 'Non renseigné'}</td>
-                                        <td>{order.delivery_date || 'Non renseigné'}</td>
-                                        <td>{order.delivery_location || 'Non renseigné'}</td>
-                                        <td>{order.product_type || 'Non renseigné'}</td>
-                                        <td>{order.task_column_title || 'Non liée'}</td>
+                                        <td>{order.contact_number || "Non renseigné"}</td>
+                                        <td>{order.delivery_date || "Non renseigné"}</td>
+                                        <td>{order.delivery_location || "Non renseigné"}</td>
+                                        <td>{order.product_type || "Non renseigné"}</td>
+                                        <td>{order.task_column_title || "Non liée"}</td>
                                         <td className="text-center">
                                             {order.task_card_id ? (
-                                                <Badge onClick={() => goToTaskCard(order.task_card_id)} className="pointer text-white">
+                                                <Badge
+                                                    onClick={() => goToTaskCard(order.task_card_id)}
+                                                    className="pointer text-white"
+                                                >
                                                     Voir tâche #{order.task_card_id}
                                                 </Badge>
                                             ) : (
@@ -365,15 +366,15 @@ const OrderPage = () => {
                                             )}
                                         </td>
                                         <td className="text-end">{formatMgaFloat(order.price || 0)}</td>
-                                        <td className="text-end">{order.quantite || '-'}</td>
+                                        <td className="text-end">{order.quantite || "-"}</td>
                                         <td className="text-center">
                                             <Badge
                                                 pill
-                                                bg={order.is_paid ? 'success' : 'warning'}
+                                                bg={order.is_paid ? "success" : "warning"}
                                                 className="pointer"
                                                 onClick={() => handleMarkAsPaidClick(order)}
                                             >
-                                                {order.is_paid ? 'Payé' : 'Non Payé'}
+                                                {order.is_paid ? "Payé" : "Non Payé"}
                                             </Badge>
                                         </td>
                                         <td className="text-center">
@@ -407,12 +408,12 @@ const OrderPage = () => {
                 <div className="col-12 d-flex justify-content-between align-items-center">
                     <div className="page-header">
                         <h1>Commandes</h1>
-                    
-                        <button 
+
+                        <button
                             className="asako-btn asako-btn-primary-reverse d-flex align-items-center text-nowrap btn-align-tasks"
-                            onClick={() => history.push(`/projects/${projectId}/tasks`)} 
+                            onClick={() => history.push(`/projects/${projectId}/tasks`)}
                         >
-                            <i className="bi bi-list-task btn-icon-spacer"></i> Voir les tâches 
+                            <i className="bi bi-list-task btn-icon-spacer"></i> Voir les tâches
                         </button>
                     </div>
                 </div>
@@ -427,7 +428,7 @@ const OrderPage = () => {
                 isCurrentlyPaid={selectedOrderForPayment?.is_paid}
                 order={selectedOrderForPayment}
             />
-            <OrderEditModal 
+            <OrderEditModal
                 show={showEditModal}
                 handleClose={() => {
                     setShowEditModal(false);
@@ -439,6 +440,6 @@ const OrderPage = () => {
             />
         </>
     );
-}
+};
 
 export default OrderPage;

@@ -40,15 +40,14 @@ export default function CatalogueProfil() {
 
     useEffect(() => {
         const params = new URLSearchParams(location.search);
-        const tokenFromUrl = params.get('token');
+        const tokenFromUrl = params.get("token");
 
         if (tokenFromUrl) {
             localStorage.setItem("asakoCustomTokenId", tokenFromUrl);
-            history.replace('/catalogue-profil');
+            history.replace("/catalogue-profil");
         } else {
             fetchProfilFirst();
         }
-
     }, [location.search, history, fetchProfilFirst]);
 
     useEffect(() => {
@@ -58,38 +57,35 @@ export default function CatalogueProfil() {
     }, [isLoadingProfil, fetchProfil]);
 
     if (isLoading) {
-        return <LaodingProfil/> ;
+        return <LaodingProfil />;
     }
 
     const handleLogout = async () => {
         try {
             await CataLogueService.logout(history.push);
-            notifyService.success("deconnexion réussie")
+            notifyService.success("deconnexion réussie");
 
             if (catalogueGlobal !== "") {
                 history.push(`/catalogue/${catalogueGlobal}`);
-            }
-            else {
+            } else {
                 history.push(`/catalogue-profil/Login`);
             }
-            
         } catch (err) {
             console.error("Erreur lors de la déconnexion:", err);
             if (catalogueGlobal !== "") {
                 history.push(`/catalogue/${catalogueGlobal}`);
-            }
-            else {
+            } else {
                 history.push(`/catalogue-profil/Login`);
             }
         }
     };
 
     return (
-        <ProfilClient 
+        <ProfilClient
             profilData={profilData}
             handleLogout={handleLogout}
             isLoadingProfil={isLoadingProfil}
             setIsLoadingProfil={setIsLoadingProfil}
         />
-    )
+    );
 }

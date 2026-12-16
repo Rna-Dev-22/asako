@@ -5,7 +5,7 @@ import CataLogueService from "services/catalogueService";
 import { useEffect } from "react";
 import productService from "services/productService";
 import utilService from "services/utilService";
-import {Button} from "react-bootstrap";
+import { Button } from "react-bootstrap";
 import notifyService from "services/notifyService";
 import CommandeHistoriqueSkeleton from "./CommandeHistoriqueSkeleton";
 import { formatMgaFloat } from "utils/formatMGA2";
@@ -27,13 +27,13 @@ export default function CommandeHistorique({ profilData }) {
 
     const fetchOrderClient = useCallback(async () => {
         try {
-            setLoading(true)
+            setLoading(true);
             let response = await CataLogueService.getOrderByIdCustom(profilData.id);
             setOrders(response.data.data);
             await fetchDesignations(response.data.data);
             setLoading(false);
         } catch (err) {
-            console.error("erreur fetchOrderClient :", err)
+            console.error("erreur fetchOrderClient :", err);
             setLoading(false);
         }
     }, [profilData.id]);
@@ -62,13 +62,13 @@ export default function CommandeHistorique({ profilData }) {
 
     const handleNext = () => {
         if (currentPage < Math.ceil(orders.length / itemsPerPage)) {
-            setCurrentPage(prev => prev + 1);
+            setCurrentPage((prev) => prev + 1);
         }
     };
 
     const handlePrev = () => {
         if (currentPage > 1) {
-            setCurrentPage(prev => prev - 1);
+            setCurrentPage((prev) => prev - 1);
         }
     };
 
@@ -77,37 +77,36 @@ export default function CommandeHistorique({ profilData }) {
         setNewDeliveryLocation(order.delivery_location || "");
     };
 
-const handleSaveClick = async (project_id, orderId) => {
-    const locationValue = newDeliveryLocation.trim();
-    if (!locationValue) {
-        setEditError("Le lieu de livraison est obligatoire.");
-        return;
-    }
-    setEditError(""); 
-    
-    try {
-        setLoadingEditId(orderId);
-        await CataLogueService.updateTaskCardOrder( project_id, orderId, {
-            "delivery_location": newDeliveryLocation,
-        });
-        fetchOrderClient()
-        setEditingOrderId(null);
-        setNewDeliveryLocation("");
-        notifyService.success("Lieu de livraison modifié avec succès");
-        
-    } catch(error) {
-        console.error("Erreur de sauvegarde :", error);
-        notifyService.error("Échec de la modification du lieu de livraison.");
-    } finally {
-        setLoadingEditId(null); 
-    }
-};
-    
+    const handleSaveClick = async (project_id, orderId) => {
+        const locationValue = newDeliveryLocation.trim();
+        if (!locationValue) {
+            setEditError("Le lieu de livraison est obligatoire.");
+            return;
+        }
+        setEditError("");
+
+        try {
+            setLoadingEditId(orderId);
+            await CataLogueService.updateTaskCardOrder(project_id, orderId, {
+                delivery_location: newDeliveryLocation,
+            });
+            fetchOrderClient();
+            setEditingOrderId(null);
+            setNewDeliveryLocation("");
+            notifyService.success("Lieu de livraison modifié avec succès");
+        } catch (error) {
+            console.error("Erreur de sauvegarde :", error);
+            notifyService.error("Échec de la modification du lieu de livraison.");
+        } finally {
+            setLoadingEditId(null);
+        }
+    };
+
     const handleCancelClick = () => {
         setEditingOrderId(null);
         setNewDeliveryLocation("");
-        setEditError(""); 
-    }
+        setEditError("");
+    };
 
     const handleLocationChange = (e) => {
         setNewDeliveryLocation(e.target.value);
@@ -117,7 +116,7 @@ const handleSaveClick = async (project_id, orderId) => {
     };
 
     if (loading) {
-        return <CommandeHistoriqueSkeleton/>;
+        return <CommandeHistoriqueSkeleton />;
     }
 
     if (!orders || orders.length === 0) {
@@ -141,7 +140,7 @@ const handleSaveClick = async (project_id, orderId) => {
                 </tr>
             </thead>
             <tbody>
-                {currentOrders.map(order => (
+                {currentOrders.map((order) => (
                     <tr key={order.id}>
                         <td className="text-center">{order.created_at}</td>
                         <td className="text-center">{order.product_type}</td>
@@ -150,18 +149,14 @@ const handleSaveClick = async (project_id, orderId) => {
                         <td className="text-center">
                             {editingOrderId === order.id ? (
                                 <div className="d-flex flex-column align-items-center">
-                                    <input 
+                                    <input
                                         type="text"
-                                        className={`form-control form-control-sm ${editError ? 'is-invalid' : ''}`}
+                                        className={`form-control form-control-sm ${editError ? "is-invalid" : ""}`}
                                         value={newDeliveryLocation}
                                         onChange={handleLocationChange}
                                         required
                                     />
-                                    {editError && (
-                                        <small className="text-danger mt-1">
-                                            {editError}
-                                        </small>
-                                    )}
+                                    {editError && <small className="text-danger mt-1">{editError}</small>}
                                 </div>
                             ) : (
                                 order.delivery_location
@@ -181,7 +176,7 @@ const handleSaveClick = async (project_id, orderId) => {
                                     <Button
                                         className="asako-btn asako-btn-primary"
                                         size="xs"
-                                        disabled={loadingEditId === order.id} 
+                                        disabled={loadingEditId === order.id}
                                     >
                                         {loadingEditId === order.id ? (
                                             <Spinner animation="border" size="sm" />
@@ -201,16 +196,14 @@ const handleSaveClick = async (project_id, orderId) => {
                                         ></i>
                                     </Button>
                                 </>
+                            ) : !order.is_paid ? (
+                                <i
+                                    className="bi bi-pencil-square fs-4 text-primary update-catalogue close-button-custom"
+                                    title="Modifier le lieu de livraison"
+                                    onClick={() => handleEditClick(order)}
+                                ></i>
                             ) : (
-                                !order.is_paid ? (
-                                    <i
-                                        className="bi bi-pencil-square fs-4 text-primary update-catalogue close-button-custom"
-                                        title="Modifier le lieu de livraison"
-                                        onClick={() => handleEditClick(order)}
-                                    ></i>
-                                ) : (
-                                    <span>—</span>
-                                )
+                                <span>—</span>
                             )}
                         </td>
                     </tr>

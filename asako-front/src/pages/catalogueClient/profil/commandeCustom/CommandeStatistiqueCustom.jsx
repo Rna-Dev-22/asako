@@ -15,7 +15,7 @@ export default function CommandeStatistiques({ profilData }) {
             let response = await CataLogueService.getOrderByIdCustom(profilData.id);
             setOrders(response.data.data);
         } catch (err) {
-            console.error("erreur fetchOrderClient :", err)
+            console.error("erreur fetchOrderClient :", err);
         }
     }, [profilData.id]);
 
@@ -28,7 +28,7 @@ export default function CommandeStatistiques({ profilData }) {
     }
 
     const total = orders.length;
-    const payées = orders.filter(o => o.is_paid).length;
+    const payées = orders.filter((o) => o.is_paid).length;
 
     const typesProduits = orders.reduce((acc, o) => {
         const type = o.product_type || "Non spécifié";
@@ -38,11 +38,13 @@ export default function CommandeStatistiques({ profilData }) {
 
     const data = {
         labels: Object.keys(typesProduits),
-        datasets: [{
-            data: Object.values(typesProduits),
-            backgroundColor: COLORS,
-            borderWidth: 1
-        }]
+        datasets: [
+            {
+                data: Object.values(typesProduits),
+                backgroundColor: COLORS,
+                borderWidth: 1,
+            },
+        ],
     };
 
     return (
@@ -50,7 +52,9 @@ export default function CommandeStatistiques({ profilData }) {
             <Col md={12} className="mb-4">
                 <Card className={`text-center bg-${payées === total ? "success" : "warning"} text-white`}>
                     <Card.Body>
-                        <h3>{payées} / {total}</h3>
+                        <h3>
+                            {payées} / {total}
+                        </h3>
                         <p>Commandes payées</p>
                     </Card.Body>
                 </Card>

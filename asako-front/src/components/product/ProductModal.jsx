@@ -86,8 +86,8 @@ export default function ProductModal({ show, onHide, projectId, simpleOneHide, s
     };
 
     const handleCancelAlert = () => {
-        setShowAlert(false);  
-        simpleOneShow();       
+        setShowAlert(false);
+        simpleOneShow();
     };
 
     const handleConfirmDelete = async () => {
@@ -109,18 +109,23 @@ export default function ProductModal({ show, onHide, projectId, simpleOneHide, s
 
     return (
         <>
-            <Modal show={show} onHide={onHide} >
+            <Modal show={show} onHide={onHide}>
                 <Modal.Header className="text-white">
                     <Modal.Title>Gestion de type de produit</Modal.Title>
                     <i className="bi bi-x-lg fs-4 ms-auto close-button-custom" onClick={onHide}></i>
                 </Modal.Header>
                 <Modal.Body>
                     <InputGroup className="mb-3">
-                        <InputGroup.Text><FontAwesomeIcon icon={faSearch} /></InputGroup.Text>
+                        <InputGroup.Text>
+                            <FontAwesomeIcon icon={faSearch} />
+                        </InputGroup.Text>
                         <Form.Control
                             placeholder="Rechercher un produit..."
                             value={query}
-                            onChange={(e) => { setQuery(e.target.value); setPage(1); }}
+                            onChange={(e) => {
+                                setQuery(e.target.value);
+                                setPage(1);
+                            }}
                         />
                         {query && (
                             <Button variant="outline-secondary" onClick={() => setQuery("")}>
@@ -137,17 +142,25 @@ export default function ProductModal({ show, onHide, projectId, simpleOneHide, s
                             required
                         />
                         <Button type="submit" className="asako-btn asako-btn-primary">
-                            {loading ? <Spinner animation="border" size="sm" /> : (editing ? "Modifier" : "Ajouter")}
+                            {loading ? <Spinner animation="border" size="sm" /> : editing ? "Modifier" : "Ajouter"}
                         </Button>
                         {editing && (
-                            <Button variant="secondary" onClick={() => { setEditing(null); setFormData({ name: "", project_id: projectId }); }}>
+                            <Button
+                                variant="secondary"
+                                onClick={() => {
+                                    setEditing(null);
+                                    setFormData({ name: "", project_id: projectId });
+                                }}
+                            >
                                 Annuler
                             </Button>
                         )}
                     </Form>
 
                     {loading ? (
-                        <div className="text-center"><Spinner animation="border" /></div>
+                        <div className="text-center">
+                            <Spinner animation="border" />
+                        </div>
                     ) : (
                         <Table striped bordered hover>
                             <thead>
@@ -166,7 +179,10 @@ export default function ProductModal({ show, onHide, projectId, simpleOneHide, s
                                                     size="sm"
                                                     variant="outline-primary"
                                                     className="me-2"
-                                                    onClick={() => { setEditing(p); setFormData({ name: p.name, project_id: projectId }); }}
+                                                    onClick={() => {
+                                                        setEditing(p);
+                                                        setFormData({ name: p.name, project_id: projectId });
+                                                    }}
                                                 >
                                                     <FontAwesomeIcon icon={faEdit} />
                                                 </Button>
@@ -181,7 +197,11 @@ export default function ProductModal({ show, onHide, projectId, simpleOneHide, s
                                         </tr>
                                     ))
                                 ) : (
-                                    <tr><td colSpan="3" className="text-center">Aucun produit trouvé</td></tr>
+                                    <tr>
+                                        <td colSpan="3" className="text-center">
+                                            Aucun produit trouvé
+                                        </td>
+                                    </tr>
                                 )}
                             </tbody>
                         </Table>
@@ -192,12 +212,19 @@ export default function ProductModal({ show, onHide, projectId, simpleOneHide, s
                             Page {page} / {totalPages}
                         </div>
                         <div className="d-flex gap-2">
-                            <Button size="sm" disabled={page === 1} onClick={() => setPage(page - 1)}>Préc.</Button>
-                            <Button size="sm" disabled={page === totalPages} onClick={() => setPage(page + 1)}>Suiv.</Button>
+                            <Button size="sm" disabled={page === 1} onClick={() => setPage(page - 1)}>
+                                Préc.
+                            </Button>
+                            <Button size="sm" disabled={page === totalPages} onClick={() => setPage(page + 1)}>
+                                Suiv.
+                            </Button>
                             <Form.Select
                                 size="sm"
                                 value={pageSize}
-                                onChange={(e) => { setPageSize(parseInt(e.target.value)); setPage(1); }}
+                                onChange={(e) => {
+                                    setPageSize(parseInt(e.target.value));
+                                    setPage(1);
+                                }}
                             >
                                 <option value={5}>5 / page</option>
                                 <option value={10}>10 / page</option>
@@ -207,7 +234,9 @@ export default function ProductModal({ show, onHide, projectId, simpleOneHide, s
                     </div>
                 </Modal.Body>
                 <Modal.Footer>
-                    <Button variant="secondary" onClick={onHide}>Fermer</Button>
+                    <Button variant="secondary" onClick={onHide}>
+                        Fermer
+                    </Button>
                 </Modal.Footer>
             </Modal>
             <CustomAlertModal
