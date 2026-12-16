@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 class PaymentService
 {
     protected $paymentRepository;
+
     protected $promotionRepository;
 
     public function __construct(PaymentRepository $paymentRepository, PromotionRepository $promotionRepository)
@@ -19,27 +20,31 @@ class PaymentService
     }
 
     /**
-     * @param array 
+     * @param  array<string, mixed>  $data
      * @return StudentPayment
      */
     public function createPayment(array $data)
     {
+        if ($data['amount'] <= 0) {
+            throw new \Exception('Le montant doit être supérieur à zéro.');
+        }
+
         $training = $this->promotionRepository->findById($data['promotion_id']);
         $trainingCost = $training->prix ?? 0;
 
         $totalPaid = $this->paymentRepository->getTotalPaid(
-            $data['student_id'], 
-            $data['training_id'], 
+            $data['student_id'],
+            $data['training_id'],
             $data['promotion_id']
         );
         $reste = $trainingCost - $totalPaid;
 
         if ($data['amount'] <= 0) {
-            throw new \Exception("Le montant doit être supérieur à zéro.");
+            throw new \Exception('Le montant doit être supérieur à zéro.');
         }
 
         if ($data['amount'] > $reste) {
-            throw new \Exception("Le montant dépasse le reste à payer ($reste).");
+            throw new \Exception("Le total des paiements dépasse les frais de formation. Reste à payer : $reste Ar.");
         }
 
         $data['recorded_by'] = Auth::id();
@@ -49,8 +54,6 @@ class PaymentService
     }
 
     /**
-     * @param int $studentId
-     * @param int $trainingId
      * @return \Illuminate\Support\Collection
      */
     public function getPaymentHistory(int $studentId, int $trainingId, int $promotionId): array
@@ -71,8 +74,50 @@ class PaymentService
         ];
     }
 
-    public function getStudentsByPaymentStatus(int $trainingId,int $promotionId, string $status, int $perPage = 10)
+    public function getStudentsByPaymentStatus(int $trainingId, int $promotionId, string $status, int $perPage = 10)
     {
-        return $this->paymentRepository->findStudentsByPaymentStatus($trainingId,$promotionId, $status, $perPage);
+        return $this->paymentRepository->findStudentsByPaymentStatus($trainingId, $promotionId, $status, $perPage);
+    }
+
+    public function updatePayment(int $paymentId, array $data): StudentPayment
+    {
+        // Récupérer le paiement existant
+        $payment = $this->paymentRepository->findPaymentById($paymentId);
+
+        // Vérifier que le montant est supérieur à zéro
+        if ($data['amount'] <= 0) {
+            throw new \Exception('Le montant doit être supérieur à zéro.');
+        }
+
+        // Récupérer le coût de la formation
+        $promotion = $this->promotionRepository->findById(
+            $payment->promotion_id
+        );
+
+        $trainingCost = $promotion->prix ?? 0;
+
+        // Récupérer le total actuellement payé
+        $totalPaid = $this->paymentRepository->getTotalPaid(
+            $payment->student_id,
+            $payment->training_id,
+            $payment->promotion_id
+        );
+
+        $totalWithoutPayment = $totalPaid - $payment->amount;
+        $reste = $trainingCost - $totalWithoutPayment;
+
+        if ($data['amount'] > $reste) {
+            throw new \Exception(
+                "Le total des paiements dépasse les frais de formation. Montant maximum autorisé : $reste Ar."
+            );
+        }
+
+        $updateData = [
+            'amount' => $data['amount'],
+            'payment_method' => $data['payment_method'] ?? null,
+            'payment_note' => $data['payment_note'] ?? null,
+        ];
+
+        return $this->paymentRepository->update($payment, $updateData);
     }
 }

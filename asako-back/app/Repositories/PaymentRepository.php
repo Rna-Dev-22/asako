@@ -2,17 +2,15 @@
 
 namespace App\Repositories;
 
+use App\Models\Student;
 use App\Models\StudentPayment;
 use App\Models\Training;
-use App\Models\Student;
 use Illuminate\Support\Facades\DB;
 
 class PaymentRepository
 {
     /**
-     *
-     * @param array 
-     * @return StudentPayment
+     * @param  array<string, mixed>  $data
      */
     public function create(array $data): StudentPayment
     {
@@ -23,11 +21,11 @@ class PaymentRepository
     {
         return StudentPayment::where('student_id', $studentId)
             ->where('training_id', $trainingId)
-            ->where('promotion_id', $promotionId) 
+            ->where('promotion_id', $promotionId)
             ->with(['recordedBy' => function ($query) {
                 $query->select('id', 'first_name', 'last_name');
-            }]) 
-            
+            }])
+
             ->orderBy('payment_date', 'desc')
             ->get([
                 'id',
@@ -36,16 +34,17 @@ class PaymentRepository
                 'created_at',
                 'payment_method',
                 'payment_note',
-                'recorded_by'
+                'recorded_by',
             ])
 
             ->map(function ($payment) {
-                $name = $payment->recordedBy 
-                    ? $payment->recordedBy->first_name . ' ' . $payment->recordedBy->last_name 
+                $name = $payment->recordedBy
+                    ? $payment->recordedBy->first_name.' '.$payment->recordedBy->last_name
                     : 'Utilisateur inconnu';
 
                 $payment->recorded_by_name = $name;
-                unset($payment->recordedBy);               
+                unset($payment->recordedBy);
+
                 return $payment;
             });
     }
@@ -63,12 +62,12 @@ class PaymentRepository
         $training = Training::findOrFail($promotionId);
 
         $students = Student::select(
-                'students.id',
-                'students.last_name',   
-                'students.first_name',  
-                'students.email',       
-                DB::raw('COALESCE(SUM(student_payments.amount), 0) as total_paid')
-            )
+            'students.id',
+            'students.last_name',
+            'students.first_name',
+            'students.email',
+            DB::raw('COALESCE(SUM(student_payments.amount), 0) as total_paid')
+        )
             ->leftJoin('student_payments', function ($join) use ($trainingId, $promotionId) {
                 $join->on('students.id', '=', 'student_payments.student_id')
                     ->where('student_payments.training_id', '=', $trainingId)
@@ -78,7 +77,7 @@ class PaymentRepository
                 'students.id',
                 'students.last_name',
                 'students.first_name',
-                'students.email' 
+                'students.email'
             )
             ->orderBy('last_name');
 
@@ -93,5 +92,17 @@ class PaymentRepository
         $students = $students->paginate($perPage);
 
         return compact('training', 'students');
+    }
+
+    public function findPaymentById(int $id): StudentPayment
+    {
+        return StudentPayment::findOrFail($id);
+    }
+
+    public function update(StudentPayment $payment, array $data): StudentPayment
+    {
+        $payment->update($data);
+
+        return $payment->refresh();
     }
 }
