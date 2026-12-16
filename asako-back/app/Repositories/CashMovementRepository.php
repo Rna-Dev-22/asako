@@ -7,11 +7,11 @@ use App\Models\VCashMovementsLib;
 use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
-use Ramsey\Uuid\Type\Integer;
 
 class CashMovementRepository
 {
     protected $model;
+
     protected $vCashMovementLib;
 
     public function __construct(CashMovement $model, VCashMovementsLib $vCashMovementLib)
@@ -20,9 +20,17 @@ class CashMovementRepository
         $this->vCashMovementLib = $vCashMovementLib;
     }
 
-    public function findById (int $cashMovementId): VCashMovementsLib
+    /**
+     * findById Mouvement de caisse du projet donné
+     *
+     * @throws \Illuminate\Database\Eloquent\ModelNotFoundException si le mouvement n'existe pas dans ce projet
+     */
+    public function findById(int $projectId, int $cashMovementId): VCashMovementsLib
     {
-        return $this->vCashMovementLib->find($cashMovementId);
+        return $this->vCashMovementLib
+            ->where('project_id', $projectId)
+            ->where('id', $cashMovementId)
+            ->firstOrFail();
     }
 
     public function findAllProductsByProject(int $projectId)
@@ -49,16 +57,19 @@ class CashMovementRepository
         } else {
             if (isset($filters['start_date'])) {
                 $query->where('movement_date', '>=', $filters['start_date']);
-            } else if (isset($filters['end_date'])) {
+            } elseif (isset($filters['end_date'])) {
                 $query->where('movement_date', '<=', $filters['end_date']);
             }
         }
-        if (isset($filters['product']) && !empty($filters['product'])) {
-            $query->where('product', 'like', '%' . $filters['product'] . '%');
+        if (isset($filters['product']) && ! empty($filters['product'])) {
+            $query->where('product', 'like', '%'.$filters['product'].'%');
         }
 
         $normalizeToArray = function ($val) {
-            if ($val === null) return [];
+            if ($val === null) {
+                return [];
+            }
+
             return is_array($val) ? $val : [$val];
         };
 
@@ -73,7 +84,7 @@ class CashMovementRepository
             $query->whereIn('cash_register_id', $normalizeToArray($filters['cash_registers']));
         }
         if (isset($filters['product'])) {
-            $query->where('product', 'like', '%' . $filters['product'] . '%');
+            $query->where('product', 'like', '%'.$filters['product'].'%');
         }
         if (isset($filters['supplier_id'])) {
             $query->where('supplier_id', $filters['supplier_id']);
@@ -106,19 +117,19 @@ class CashMovementRepository
             $query->where('project_id', $filters['project_id']);
         }
         $query->orderBy('movement_date', 'desc')->orderBy('id', 'desc');
+
         return $query->paginate(CashMovement::CASH_MOVEMENT_PAGINATION);
     }
 
     /**
-     * findByCashRegisterId Récupère tous les mouvements dans une caisse
-     *
-     * @param  mixed $cashRegisterId
-     * @return LengthAwarePaginator
+     * findByCashRegisterId Récupère tous les mouvements d'une caisse, limités au projet donné :
+     * une caisse d'un autre projet donne une liste vide.
      */
-    public function findByCashRegisterId($cashRegisterId): LengthAwarePaginator
+    public function findByCashRegisterId(int $projectId, int $cashRegisterId): LengthAwarePaginator
     {
         return $this->vCashMovementLib
-            ->where(['cash_register_id' => $cashRegisterId])
+            ->where('project_id', $projectId)
+            ->where('cash_register_id', $cashRegisterId)
             ->orderBy('movement_date', 'desc')
             ->orderBy('id', 'desc')
             ->paginate(CashMovement::CASH_MOVEMENT_PAGINATION);
@@ -126,22 +137,18 @@ class CashMovementRepository
 
     /**
      * Récupère tous les mouvements filtrés (sans pagination)
-     *
-     * @param array $filter
-     * @param int $projectId
-     * @return Collection
      */
     public function findAllFilteredByProject(array $filter, int $projectId): Collection
     {
         $query = VCashMovementsLib::where('project_id', $projectId);
 
         // Filtre par date de début
-        if (!empty($filter['start_date'])) {
+        if (! empty($filter['start_date'])) {
             $query->where('movement_date', '>=', $filter['start_date']);
         }
 
         // Filtre par date de fin
-        if (!empty($filter['end_date'])) {
+        if (! empty($filter['end_date'])) {
             $query->where('movement_date', '<=', $filter['end_date']);
         }
 
@@ -154,8 +161,7 @@ class CashMovementRepository
     /**
      * findByProjectId Récupère tous les mouvements de caisse d'un projet
      *
-     * @param  mixed $projectId
-     * @return LengthAwarePaginator
+     * @param  mixed  $projectId
      */
     public function findByProjectId($projectId): LengthAwarePaginator
     {
@@ -169,8 +175,7 @@ class CashMovementRepository
     /**
      * create Ajoute un nouveau mouvement de caisse
      *
-     * @param  mixed $data
-     * @return CashMovement
+     * @param  mixed  $data
      */
     public function create(array $data): CashMovement
     {
@@ -180,25 +185,33 @@ class CashMovementRepository
     /**
      * update Met à jour un mouvement de caisse
      *
-     * @param  mixed $data
-     * @param  mixed $cashMovementId
-     * @return void
+     * @param  mixed  $data
      */
-    public function update(array $data, int $cashMovementId): void
+    public function update(array $data, int $projectId, int $cashMovementId): void
     {
-        $cashMovement = $this->model->findOrFail($cashMovementId);
+        $cashMovement = $this->findModelInProject($projectId, $cashMovementId);
         $cashMovement->update($data);
     }
 
     /**
      * delete Supprimer un mouvement de caisse
-     *
-     * @param  mixed $cashMovementId
-     * @return void
      */
-    public function delete($cashMovementId): void
+    public function delete(int $projectId, int $cashMovementId): void
     {
-        $cashMovement = $this->model->findOrFail($cashMovementId);
+        $cashMovement = $this->findModelInProject($projectId, $cashMovementId);
         $cashMovement->update(['deleted_at' => Carbon::now()]);
+    }
+
+    /**
+     * Mouvement de caisse appartenant au projet : un identifiant d'un autre projet
+     * est traité comme introuvable.
+     *
+     * @throws \Illuminate\Database\Eloquent\ModelNotFoundException
+     */
+    private function findModelInProject(int $projectId, int $cashMovementId): CashMovement
+    {
+        return $this->model
+            ->where('project_id', $projectId)
+            ->findOrFail($cashMovementId);
     }
 }
