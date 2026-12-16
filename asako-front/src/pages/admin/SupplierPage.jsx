@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import SupplierCard from "../../components/suppliers/SupplierCard.jsx";
 import Select from "react-select";
 import { Col, Row } from "react-bootstrap";
@@ -9,8 +9,8 @@ import { useParams } from "react-router-dom";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import AsakoPagination from "components/AsakoPagination.jsx";
 import SupplierCardLoader from "components/suppliers/SupplierCardLoader.jsx";
-import '../../assets/css/admin/supplier-page.scss';
-import '../../assets/styles/components/_searchproduct.scss';
+import "../../assets/css/admin/supplier-page.scss";
+import "../../assets/styles/components/_searchproduct.scss";
 
 const SupplierPage = () => {
     const { projectId } = useParams();
@@ -23,7 +23,7 @@ const SupplierPage = () => {
         per_page: 1,
         total: 0,
         current_page: 1,
-        last_page: 1
+        last_page: 1,
     });
     const [productOptions, setProductOptions] = useState([]);
     const [selectedProducts, setSelectedProducts] = useState([]);
@@ -40,66 +40,71 @@ const SupplierPage = () => {
 
     useEffect(() => {
         isAdmin(projectId)
-        .then(result => setAdmin(result))
-        .catch(error => console.log(error));
-    }, []);
+            .then((result) => setAdmin(result))
+            .catch((error) => console.log(error));
+    }, [isAdmin, projectId]);
 
     const hasSupplier = () => {
         return totalSupplier > 0;
-    }
+    };
 
     useEffect(() => {
-        productService.getProductByProject(projectId)
-        .then(result => {
-            const options = result.map(item =>  ({
-                value: item.id,
-                label: item.name
-            }));
-            setProductOptions(options);
-        })
-        .catch(error => console.error(error));
-        
+        productService
+            .getProductByProject(projectId)
+            .then((result) => {
+                const options = result.map((item) => ({
+                    value: item.id,
+                    label: item.name,
+                }));
+                setProductOptions(options);
+            })
+            .catch((error) => console.error(error));
     }, [projectId]);
 
-    const changeSupplier = useCallback((newPage, init = false) => {
-        setOnLoading(true);
-        supplierService.getSupplierByProductsPaginated(productIds, newPage, projectId, debouncedSearch)
-        .then(result => {
-            if (init) {
-                setTotalSupplier(result.total);
-            }
-            setSuppliers(result.data);
-            setPagination(result);
-            setOnInitLoading(false);
-        })
-        .catch(error => console.error(error))
-        .finally(() => setOnLoading(false));
-    }, [productIds, projectId, debouncedSearch]);
+    const changeSupplier = useCallback(
+        (newPage, init = false) => {
+            setOnLoading(true);
+            supplierService
+                .getSupplierByProductsPaginated(productIds, newPage, projectId, debouncedSearch)
+                .then((result) => {
+                    if (init) {
+                        setTotalSupplier(result.total);
+                    }
+                    setSuppliers(result.data);
+                    setPagination(result);
+                    setOnInitLoading(false);
+                })
+                .catch((error) => console.error(error))
+                .finally(() => setOnLoading(false));
+        },
+        [productIds, projectId, debouncedSearch],
+    );
 
+    // Une nouvelle recherche repart de la page 1
     useEffect(() => {
         setPage(1);
-        changeSupplier(1);
     }, [debouncedSearch]);
-    
-    useEffect(() => {
-        changeSupplier(page, true);
-    }, [projectId]);
+
+    // Projet pour lequel le total de fournisseurs a déjà été chargé
+    const totalLoadedForRef = useRef(null);
 
     useEffect(() => {
-        changeSupplier(page);
-    }, [page, changeSupplier])
+        const init = totalLoadedForRef.current !== projectId;
+        totalLoadedForRef.current = projectId;
+        changeSupplier(page, init);
+    }, [page, changeSupplier, projectId]);
 
     const handleChangeOptions = (selectedOptions) => {
         let productId = [];
         if (selectedOptions !== null) {
-            selectedOptions.forEach(item => {
+            selectedOptions.forEach((item) => {
                 productId.push(item.value);
             });
         }
         setProductIds(productId);
         setSelectedProducts(selectedOptions);
         setPage(1);
-    }
+    };
 
     return (
         <>
@@ -110,9 +115,7 @@ const SupplierPage = () => {
                             <h1>Fournisseur</h1>
                             <div className="products-search-box">
                                 <div className="products-search-wrapper">
-                                    {search.length === 0 && (
-                                        <i className="bi bi-search search-icon" />
-                                    )}
+                                    {search.length === 0 && <i className="bi bi-search search-icon" />}
                                     <input
                                         type="text"
                                         className="form-control"
@@ -132,83 +135,87 @@ const SupplierPage = () => {
                 </div>
                 <p className="description">
                     <em>
-                        ”Un fournisseur est <span>une entreprise ou une personne</span> qui vend <span>des biens ou des services</span> qui vous sont utiles. Les fournisseurs jouent un rôle clé dans <span>la chaîne d'approvisionnement</span>, car ils fournissent <span>les produits ou services</span> nécessaires”
+                        ”Un fournisseur est <span>une entreprise ou une personne</span> qui vend{" "}
+                        <span>des biens ou des services</span> qui vous sont utiles. Les fournisseurs jouent un rôle clé
+                        dans <span>la chaîne d'approvisionnement</span>, car ils fournissent{" "}
+                        <span>les produits ou services</span> nécessaires”
                     </em>
                 </p>
-                {onInitLoading ? 
-                <Row>
-                    <Col md={3}>
-                        <SupplierCardLoader />
-                    </Col>
-                    <Col md={3}>
-                        <SupplierCardLoader />
-                    </Col>
-                </Row>
-                :
-                <>
-                    {hasSupplier() ? 
-                    <>
-                        <Row>
-                            <Col md={4}>
-                                <Select
-                                    placeholder="Choisir les produits "
-                                    isMulti
-                                    options={productOptions}
-                                    value={selectedProducts}
-                                    onChange={handleChangeOptions}
-                                    className="basic-multi-select"
-                                    classNamePrefix="select"
-                                    noOptionsMessage= {() => "Aucun produit disponible"}
-                                    />
-                            </Col>
-                            <Col md={3}></Col>
-                            {admin && 
-                            <Col md={3}>
-                                <Link to={`/projects/${projectId}/add-suppliers`}>
-                                    <button className="asako-btn asako-btn-primary mt-2">Nouveau fournisseur</button>
-                                </Link>
-                            </Col>
-                            }
-                        </Row>
-                        <Row>
-                            {onLoading ? 
-                            <Col md={3}>
-                                <SupplierCardLoader />
-                            </Col>
-                            :
-                            <>
-                                { 
-                                    suppliers.map(supplier => 
-                                        <Col md={3} key={`supplier-${supplier.id}`}>
-                                            <SupplierCard data={supplier}/>
-                                        </Col> 
-                                    )
-                                }
-                            </>
-                            }
-                        </Row>
-                        <AsakoPagination 
-                            page={page}
-                            setPage={setPage}
-                            pagination={pagination}
-                        />
-                        </>
-                        :
-                        <>
-                        {admin && 
+                {onInitLoading ? (
+                    <Row>
                         <Col md={3}>
-                            <Link to={`/projects/${projectId}/add-suppliers`}>
-                                <button className="asako-btn asako-btn-primary mt-2">Nouveau fournisseur</button>
-                            </Link>
+                            <SupplierCardLoader />
                         </Col>
-                        }
-                        <p className="mt-4"> <i className="bi bi-dash-circle"></i> Aucun fournisseur disponible</p>
-                        </>
-                    }
-                </>
-                }
+                        <Col md={3}>
+                            <SupplierCardLoader />
+                        </Col>
+                    </Row>
+                ) : (
+                    <>
+                        {hasSupplier() ? (
+                            <>
+                                <Row>
+                                    <Col md={4}>
+                                        <Select
+                                            placeholder="Choisir les produits "
+                                            isMulti
+                                            options={productOptions}
+                                            value={selectedProducts}
+                                            onChange={handleChangeOptions}
+                                            className="basic-multi-select"
+                                            classNamePrefix="select"
+                                            noOptionsMessage={() => "Aucun produit disponible"}
+                                        />
+                                    </Col>
+                                    <Col md={3}></Col>
+                                    {admin && (
+                                        <Col md={3}>
+                                            <Link to={`/projects/${projectId}/add-suppliers`}>
+                                                <button className="asako-btn asako-btn-primary mt-2">
+                                                    Nouveau fournisseur
+                                                </button>
+                                            </Link>
+                                        </Col>
+                                    )}
+                                </Row>
+                                <Row>
+                                    {onLoading ? (
+                                        <Col md={3}>
+                                            <SupplierCardLoader />
+                                        </Col>
+                                    ) : (
+                                        <>
+                                            {suppliers.map((supplier) => (
+                                                <Col md={3} key={`supplier-${supplier.id}`}>
+                                                    <SupplierCard data={supplier} />
+                                                </Col>
+                                            ))}
+                                        </>
+                                    )}
+                                </Row>
+                                <AsakoPagination page={page} setPage={setPage} pagination={pagination} />
+                            </>
+                        ) : (
+                            <>
+                                {admin && (
+                                    <Col md={3}>
+                                        <Link to={`/projects/${projectId}/add-suppliers`}>
+                                            <button className="asako-btn asako-btn-primary mt-2">
+                                                Nouveau fournisseur
+                                            </button>
+                                        </Link>
+                                    </Col>
+                                )}
+                                <p className="mt-4">
+                                    {" "}
+                                    <i className="bi bi-dash-circle"></i> Aucun fournisseur disponible
+                                </p>
+                            </>
+                        )}
+                    </>
+                )}
             </div>
         </>
-    )
-}
+    );
+};
 export default SupplierPage;

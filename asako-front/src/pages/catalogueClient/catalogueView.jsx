@@ -1,34 +1,31 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import productService from "services/productService";
 import AdvancedFilterModal from "pages/catalogueClient/AdvancedFilterModal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTimes, faSearch, faSpinner, faFilter, faBars  } from "@fortawesome/free-solid-svg-icons";
-import {
-    Container, Row, Col, Button, Form, InputGroup, Offcanvas
-} from "react-bootstrap";
+import { faTimes, faSpinner, faFilter, faBars } from "@fortawesome/free-solid-svg-icons";
+import { Button, Form, Offcanvas } from "react-bootstrap";
 import ProductLoader from "components/product/ProductLoader";
-import "../../assets/styles/components/_searchproduct.scss"
+import "../../assets/styles/components/_searchproduct.scss";
 import ProductCardCustom from "components/product/ProductCardCustom";
 import "../../assets/styles/components/_catalogueView.scss";
-import { useHistory } from 'react-router-dom';
-import CataLogueService from "services/catalogueService";
-import notifyService from "services/notifyService";
+import { useHistory } from "react-router-dom";
 import { useCatalogue } from "routes/CatalogueContext";
 import PanierModal from "./PanierModal";
+import CataLogueService from "services/catalogueService";
+import notifyService from "services/notifyService";
 import utilService from "services/utilService";
 
-export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
+export default function CatalogueView({ idProjet, catalogueName, show_oos }) {
     const [minPrice, setMinPrice] = useState("");
     const [maxPrice, setMaxPrice] = useState("");
 
-    const { catalogueGlobal, setCatalogueGlobal } = useCatalogue();
+    const { setCatalogueGlobal } = useCatalogue();
 
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(false);
 
     const [query, setQuery] = useState("");
     const [selectedTypes, setSelectedTypes] = useState([]);
-    const [filters, setFilters] = useState(null);
 
     const [productTypes, setProductTypes] = useState([]);
 
@@ -41,11 +38,10 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
     const [cartCount, setCartCount] = useState(0);
     const [productCommande, setProductCommande] = useState([]);
 
-    const [showFilters, setShowFilters] = useState(true);
-    const history = useHistory();
-
     const [getProfil, seGetProfil] = useState(false);
     const [userData, setUserData] = useState(null);
+
+    const history = useHistory();
     const [showPanierModal, setShowPanierModal] = useState(false);
 
     const [showMobileFilters, setShowMobileFilters] = useState(false);
@@ -53,52 +49,9 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
     const handleClosePanierModal = () => setShowPanierModal(false);
     const handleShowPanierModal = () => setShowPanierModal(true);
 
-    const falseShowOos=0;
-    const minNumberstock=1;
+    const falseShowOos = 0;
+    const minNumberstock = 1;
 
-    useEffect(() => {
-        fetchProducts();
-        fetchProductTypes();
-        setCatalogueGlobal(catalogueName);
-        fetchProfil();
-        fetchProfilfirst();
-        setSelectedTypes(["tous"]);
-    }, [idProjet]);
-
-    
-    useEffect(() => {
-        fetchFilteredProducts({
-            texte: query,
-            prix_min: minPrice,
-            prix_max: maxPrice,
-            type_produits: selectedTypes
-        });
-    }, [query, minPrice, maxPrice, selectedTypes]);
-
-
-    const fetchProfil = async () => {
-        try {
-            const token = localStorage.getItem("asakoCustomTokenId");
-            if (!token) {
-                throw new Error("Token introuvable dans le localStorage");
-            }
-            if (token == "" ) {
-                throw new Error("Token introuvable dans le localStorage");
-
-            if (!token) {
-                notifyService.error("veillez connecter pour passer commander.");
-                await new Promise(resolve => setTimeout(resolve, 2000));
-            }
-            let response = await CataLogueService.profil(history.push);
-            setUserData(response.data.user);
-            seGetProfil(true);
-        }} catch (err) {
-            console.error("Erreur fetchProfil:", err);
-            seGetProfil(false);
-            setUserData(null);
-        }
-    };
-    
     useEffect(() => {
         const pendingCart = localStorage.getItem("pendingCart");
 
@@ -117,19 +70,18 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
                         handleShowPanierModal();
                     }
                 }
-
             } catch (e) {
                 console.error("Erreur lors de la récupération du panier en attente:", e);
                 localStorage.removeItem("pendingCart");
             }
         }
-    }, []); 
+    }, []);
 
-    const fetchProducts = async () => {
+    const fetchProducts = useCallback(async () => {
         setLoading(true);
         try {
             let data = await productService.getProductitembyidproject(idProjet);
-            if (show_oos == falseShowOos) {
+            if (Number(show_oos) === falseShowOos) {
                 data = utilService.filterByMinValue(data, "nombre", minNumberstock);
             }
             setProducts(Array.isArray(data) ? data : []);
@@ -138,49 +90,67 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
         } finally {
             setLoading(false);
         }
-    };
+    }, [idProjet, show_oos]);
 
-    const fetchProductTypes = async () => {
+    const fetchProductTypes = useCallback(async () => {
         try {
             const data = await productService.getProductValideByProject(idProjet);
             setProductTypes(data);
         } catch (err) {
             console.error("Erreur fetchProductTypes:", err);
         }
-    };
+    }, [idProjet]);
 
+    useEffect(() => {
+        fetchProducts();
+        fetchProductTypes();
+        setCatalogueGlobal(catalogueName);
+        fetchProfilfirst();
+        setSelectedTypes(["tous"]);
+    }, [idProjet, catalogueName, fetchProductTypes, fetchProducts, setCatalogueGlobal]);
 
-    const fetchFilteredProducts = async (filtersOverride = {}) => {
-        setLoading(true);
-        try {
-            const filtersToUse = {
-                texte: filtersOverride.texte !== undefined ? filtersOverride.texte : query || '',
-                prix_min: filtersOverride.prix_min !== undefined ? filtersOverride.prix_min : minPrice || 0,
-                prix_max: filtersOverride.prix_max !== undefined ? filtersOverride.prix_max : maxPrice || 100000000,
-                type_produits: (filtersOverride.type_produits !== undefined ? filtersOverride.type_produits : selectedTypes)
-                    .includes("tous")
-                    ? []
-                    : selectedTypes
-            };
+    const fetchFilteredProducts = useCallback(
+        async (filtersOverride = {}) => {
+            setLoading(true);
+            try {
+                const types =
+                    filtersOverride.type_produits !== undefined ? filtersOverride.type_produits : selectedTypes;
+                const filtersToUse = {
+                    texte: filtersOverride.texte !== undefined ? filtersOverride.texte : query || "",
+                    prix_min: filtersOverride.prix_min !== undefined ? filtersOverride.prix_min : minPrice || 0,
+                    prix_max: filtersOverride.prix_max !== undefined ? filtersOverride.prix_max : maxPrice || 100000000,
+                    type_produits: types.includes("tous") ? [] : types,
+                };
 
-            let data = await productService.getProductItemFilter(idProjet, filtersToUse);
-            if (show_oos == falseShowOos) {
-                data = utilService.filterByMinValue(data, "nombre", minNumberstock);
+                let data = await productService.getProductItemFilter(idProjet, filtersToUse);
+                if (Number(show_oos) === falseShowOos) {
+                    data = utilService.filterByMinValue(data, "nombre", minNumberstock);
+                }
+                setProducts(Array.isArray(data) ? data : []);
+            } catch (err) {
+                console.error("Erreur fetchFilteredProducts:", err);
+            } finally {
+                setLoading(false);
             }
-            setProducts(Array.isArray(data) ? data : []);
-        } catch (err) {
-            console.error("Erreur fetchFilteredProducts:", err);
-        } finally {
-            setLoading(false);
-        }
-    };
+        },
+        [idProjet, maxPrice, minPrice, query, selectedTypes, show_oos],
+    );
+
+    useEffect(() => {
+        fetchFilteredProducts({
+            texte: query,
+            prix_min: minPrice,
+            prix_max: maxPrice,
+            type_produits: selectedTypes,
+        });
+    }, [query, minPrice, maxPrice, selectedTypes, fetchFilteredProducts]);
 
     const fetchProfilfirst = async () => {
         try {
             const token = localStorage.getItem("asakoCustomTokenId");
             if (!token || token === "") return;
 
-            let response = await CataLogueService.profil(() => { });
+            let response = await CataLogueService.profil(() => {});
             setUserData(response.data.user);
             seGetProfil(true);
         } catch (err) {
@@ -201,12 +171,11 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
             texte: value,
             prix_min: minPrice,
             prix_max: maxPrice,
-            type_produits: selectedTypes
+            type_produits: selectedTypes,
         });
     };
 
     const handleApplyFilters = async (filters) => {
-        setFilters(filters);
         setQuery(filters.search);
         setSelectedTypes(filters.types);
         setMinPrice(filters.minPrice);
@@ -217,7 +186,6 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
     const handleCheckboxChange = (id) => {
         if (id === "tous") {
             setSelectedTypes(["tous"]);
-            setFilters((prev) => ({ ...prev, types: ["tous"] }));
             return;
         }
         let newSelected;
@@ -231,7 +199,6 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
             newSelected = ["tous"];
         }
         setSelectedTypes(newSelected);
-        setFilters((prev) => ({ ...prev, types: newSelected }));
     };
 
     const clearSearch = () => {
@@ -242,23 +209,17 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
     const fetchProfilPanier = async () => {
         try {
             const token = localStorage.getItem("asakoCustomTokenId");
-            if (token == "") {
+            if (token === "") {
                 notifyService.error("Pour passer une commande, veuillez vous connecter");
-                localStorage.setItem(
-                    "pendingCart",
-                    JSON.stringify(productCommande)
-                );
-                await new Promise(resolve => setTimeout(resolve, 2000));
+                localStorage.setItem("pendingCart", JSON.stringify(productCommande));
+                await new Promise((resolve) => setTimeout(resolve, 2000));
                 history.push(`/catalogue-profil/Login`);
                 return false;
             }
             if (!token) {
                 notifyService.error("Pour passer une commande, veuillez vous connecter");
-                localStorage.setItem(
-                    "pendingCart",
-                    JSON.stringify(productCommande)
-                );
-                await new Promise(resolve => setTimeout(resolve, 2000));
+                localStorage.setItem("pendingCart", JSON.stringify(productCommande));
+                await new Promise((resolve) => setTimeout(resolve, 2000));
                 history.push(`/catalogue-profil/Login`);
                 return false;
             }
@@ -271,7 +232,7 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
             localStorage.setItem("pendingCart", JSON.stringify(productCommande));
             seGetProfil(false);
             setUserData(null);
-            await new Promise(resolve => setTimeout(resolve, 1500));
+            await new Promise((resolve) => setTimeout(resolve, 1500));
             return false;
         }
     };
@@ -310,7 +271,6 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
         setMinPrice("");
         setMaxPrice("");
         setSelectedTypes([]);
-        setFilters(null);
         setSelectedTypes(["tous"]);
         await fetchProducts();
         sethasActiveFilters(false);
@@ -318,12 +278,11 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
 
     const toLogin = () => {
         history.push(`/catalogue-profil/Login`);
-    }
+    };
 
     const toProfil = () => {
         history.push(`/catalogue-profil`);
-    }
-
+    };
 
     const renderProductTypeFilters = () => (
         <div className="product-type-sidebar">
@@ -340,14 +299,10 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
                         }}
                     />
 
-                    {queryTypeProduct.length === 0 && (
-                        <i className="bi bi-search search-icon" />
-                    )}
+                    {queryTypeProduct.length === 0 && <i className="bi bi-search search-icon" />}
 
                     {queryTypeProduct.length > 0 && (
-                        <button
-                            className="clear-search-btn"
-                        >
+                        <button className="clear-search-btn">
                             <i className="bi bi-x clear-icon" onClick={clearSearchTypeProduct} />
                         </button>
                     )}
@@ -380,14 +335,11 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
                         <FontAwesomeIcon icon={faSpinner} spin />
                     </div>
                 )}
-                {productTypes.length === 0 && !loading && (
-                    <p className="text-muted small">Aucun type trouvé.</p>
-                )}
+                {productTypes.length === 0 && !loading && <p className="text-muted small">Aucun type trouvé.</p>}
             </div>
-
         </div>
     );
-    
+
     return (
         <div className="catalogue-container">
             <div className="catalogue-topbar">
@@ -424,7 +376,7 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
                         className="asako-btn asako-btn-primary-reverse d-flex align-items-center btn-filtre-avance"
                         onClick={() => setShowAdvanced(true)}
                     >
-                        <FontAwesomeIcon icon={faFilter} className="mr-2"/>
+                        <FontAwesomeIcon icon={faFilter} className="mr-2" />
                         <span className="d-none d-md-inline">Filtre avancé</span>
                     </Button>
 
@@ -433,7 +385,7 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
                             className="asako-btn asako-btn-primary-reverse d-flex align-items-center btn-filtre-avance"
                             onClick={clearFilters}
                         >
-                            <FontAwesomeIcon icon={faTimes} className="mr-2"/>
+                            <FontAwesomeIcon icon={faTimes} className="mr-2" />
                             <span className="d-none d-md-inline">Annuler</span>
                         </Button>
                     )}
@@ -441,12 +393,18 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
                     <div className="catalogue-topbar__divider d-none d-md-block" />
 
                     {getProfil && userData ? (
-                        <Button className="asako-btn asako-btn-primary-reverse d-flex align-items-center btn-connexion" onClick={toProfil}>
+                        <Button
+                            className="asako-btn asako-btn-primary-reverse d-flex align-items-center btn-connexion"
+                            onClick={toProfil}
+                        >
                             <i className="bi bi-person me-2" />
                             <span className="d-none d-md-inline">{userData.last_name || "Profil"}</span>
                         </Button>
                     ) : (
-                        <Button className="asako-btn asako-btn-primary-reverse d-flex align-items-center btn-connexion" onClick={toLogin}>
+                        <Button
+                            className="asako-btn asako-btn-primary-reverse d-flex align-items-center btn-connexion"
+                            onClick={toLogin}
+                        >
                             <i className="bi bi-person me-2" />
                             <span className="d-none d-md-inline">Connexion</span>
                         </Button>
@@ -464,9 +422,7 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
             </div>
 
             <div className="catalogue-body">
-                <div className="catalogue-sidebar-col d-none d-lg-block">
-                    {renderProductTypeFilters()}
-                </div>
+                <div className="catalogue-sidebar-col d-none d-lg-block">{renderProductTypeFilters()}</div>
 
                 <div className="catalogue-content-col">
                     {loading ? (
@@ -504,9 +460,7 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
                 <Offcanvas.Header closeButton>
                     <Offcanvas.Title>Types de produits</Offcanvas.Title>
                 </Offcanvas.Header>
-                <Offcanvas.Body>
-                    {renderProductTypeFilters()}
-                </Offcanvas.Body>
+                <Offcanvas.Body>{renderProductTypeFilters()}</Offcanvas.Body>
             </Offcanvas>
 
             <AdvancedFilterModal
@@ -531,5 +485,3 @@ export default function CatalogueView({ idProjet, catalogueName ,show_oos }) {
         </div>
     );
 }
-
-

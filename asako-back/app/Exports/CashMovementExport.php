@@ -4,29 +4,31 @@ namespace App\Exports;
 
 use App\Services\CashMovementService;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use Maatwebsite\Excel\Concerns\WithTitle;
-use Maatwebsite\Excel\Concerns\WithColumnWidths;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class CashMovementExport implements FromCollection, WithHeadings, WithMapping, WithStyles, WithTitle, WithColumnWidths
+class CashMovementExport implements FromCollection, WithColumnWidths, WithHeadings, WithMapping, WithStyles, WithTitle
 {
     protected $projectId;
+
     protected $filters;
+
     protected $cashMovementService;
 
     /**
      * Constructeur
-     * 
-     * @param int $projectId - ID du projet
-     * @param array $filters - Filtres de recherche
-     * @param CashMovementService $cashMovementService - Service injecté
+     *
+     * @param  int  $projectId  - ID du projet
+     * @param  array  $filters  - Filtres de recherche
+     * @param  CashMovementService  $cashMovementService  - Service injecté
      */
-    public function __construct($projectId, $filters = [], CashMovementService $cashMovementService)
+    public function __construct($projectId, $filters, CashMovementService $cashMovementService)
     {
         $this->projectId = $projectId;
         $this->filters = $filters;
@@ -40,7 +42,7 @@ class CashMovementExport implements FromCollection, WithHeadings, WithMapping, W
     {
         // Récupérer TOUS les mouvements filtrés (sans pagination)
         return $this->cashMovementService->getAllFilteredCashMovementByProject(
-            $this->filters, 
+            $this->filters,
             $this->projectId
         );
     }
@@ -60,7 +62,7 @@ class CashMovementExport implements FromCollection, WithHeadings, WithMapping, W
             'Quantité',
             'Prix Unitaire (Ar)',
             'Entrée Total (Ar)',
-            'Sortie Total (Ar)'
+            'Sortie Total (Ar)',
         ];
     }
 
@@ -80,7 +82,7 @@ class CashMovementExport implements FromCollection, WithHeadings, WithMapping, W
             $movement->quantity ?? 0,
             number_format($movement->unit_price ?? 0, 0, ',', ' '),
             number_format($movement->total_inflow ?? 0, 0, ',', ' '),
-            number_format($movement->total_outflow ?? 0, 0, ',', ' ')
+            number_format($movement->total_outflow ?? 0, 0, ',', ' '),
         ];
     }
 
@@ -94,25 +96,25 @@ class CashMovementExport implements FromCollection, WithHeadings, WithMapping, W
             'font' => ['bold' => true, 'size' => 12],
             'fill' => [
                 'fillType' => Fill::FILL_SOLID,
-                'startColor' => ['rgb' => 'E2E8F0']
+                'startColor' => ['rgb' => 'E2E8F0'],
             ],
             'borders' => [
                 'allBorders' => [
-                    'borderStyle' => Border::BORDER_THIN
-                ]
+                    'borderStyle' => Border::BORDER_THIN,
+                ],
             ],
             'alignment' => [
                 'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
                 'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
-            ]
+            ],
         ]);
 
         // Centrer les colonnes numériques (Quantité, Prix, Entrée, Sortie)
         $lastRow = $sheet->getHighestRow();
-        $sheet->getStyle('G2:J' . $lastRow)->applyFromArray([
+        $sheet->getStyle('G2:J'.$lastRow)->applyFromArray([
             'alignment' => [
                 'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT,
-            ]
+            ],
         ]);
 
         return [];

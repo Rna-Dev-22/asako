@@ -3,15 +3,15 @@ import { Card, Button } from "react-bootstrap";
 import productService from "services/productService";
 import { useState } from "react";
 import { useEffect } from "react";
-import "../../assets/styles/components/_productCardCustom.scss"
+import "../../assets/styles/components/_productCardCustom.scss";
 import { formatMGA } from "utils/NumberFormatter";
 import notifyService from "services/notifyService";
 import utilService from "services/utilService";
 import CataLogueService from "services/catalogueService";
 
-export default function ProductCardCustom({ product , setCartCount ,cartCount ,setProductCommande , productCommande}) {
+export default function ProductCardCustom({ product, setCartCount, cartCount, setProductCommande, productCommande }) {
     const [nomTypeProduit, setNomTypeProduit] = useState("");
-    const isProductInCart = productCommande.some(item => item.id === product.id);
+    const isProductInCart = productCommande.some((item) => item.id === product.id);
     const minStockNumber = 1;
     const [urlImage, setUrlImage] = useState("");
     const [imageExist, setImageExist] = useState(false);
@@ -19,10 +19,10 @@ export default function ProductCardCustom({ product , setCartCount ,cartCount ,s
     useEffect(() => {
         if (imageExist) {
             CataLogueService.getFile(product.picture)
-                .then(result => {
+                .then((result) => {
                     setUrlImage(result);
                 })
-                .catch(error => console.error(error));
+                .catch((error) => console.error(error));
         }
     }, [product.picture, imageExist]);
 
@@ -47,28 +47,27 @@ export default function ProductCardCustom({ product , setCartCount ,cartCount ,s
     }, [product]);
 
     const handelaClickAdd = () => {
-        const available = Number(product.nombre );
+        const available = Number(product.nombre);
 
         if (available < minStockNumber) {
             notifyService.error("Le stock est épuisé pour le moment. Veuillez réessayer ultérieurement");
             return;
         }
-        
+
         if (isProductInCart) {
             setProductCommande((prevCommande) => {
-                const itemInCart = prevCommande.find(item => item.id === product.id);
+                const itemInCart = prevCommande.find((item) => item.id === product.id);
 
                 if (itemInCart && itemInCart.nombre > 1) {
                     setCartCount(cartCount - 1);
-                    return prevCommande.map(item =>
-                        item.id === product.id ? { ...item, nombre: item.nombre - 1 } : item
+                    return prevCommande.map((item) =>
+                        item.id === product.id ? { ...item, nombre: item.nombre - 1 } : item,
                     );
                 } else {
                     setCartCount(cartCount - 1);
-                    return prevCommande.filter(item => item.id !== product.id);
+                    return prevCommande.filter((item) => item.id !== product.id);
                 }
             });
-
         } else {
             const newProduct = { ...product, nombre: 1 };
             setProductCommande((prevCommande) => [...prevCommande, newProduct]);
@@ -80,30 +79,18 @@ export default function ProductCardCustom({ product , setCartCount ,cartCount ,s
         <Card className="product-card-custom shadow-sm border-0 mb-1">
             <div className="product-image-wrapper-custom">
                 {imageExist ? (
-                    <img
-                        src={urlImage}
-                        alt="Aperçu du produit"
-                        className="upload-preview-customer"
-                    />
+                    <img src={urlImage} alt="Aperçu du produit" className="upload-preview-customer" />
                 ) : (
-                    <img
-                        src="/black.png"
-                        alt="Produit sans image"
-                        className="product-image"
-                    />
+                    <img src="/black.png" alt="Produit sans visuel" className="product-image" />
                 )}
                 <span className="product-name">{nomTypeProduit}</span>
             </div>
             <div className="d-flex flex-column mx-3 mb-3">
                 {product ? (
                     <>
-                        <div
-                            className="product-text-section mb-3"
-                        >
+                        <div className="product-text-section mb-3">
                             <Card.Subtitle className="product-designation">
-                                <strong
-                                    dangerouslySetInnerHTML={{ __html: product.designation }}
-                                />
+                                <strong dangerouslySetInnerHTML={{ __html: product.designation }} />
                             </Card.Subtitle>
                             <Card.Text
                                 className="product-description"
@@ -118,7 +105,7 @@ export default function ProductCardCustom({ product , setCartCount ,cartCount ,s
                     <span className="product-price">
                         <strong>{formatMGA(product.prix_vente)} Ar</strong>
                     </span>
-                    {(isProductInCart) ? (
+                    {isProductInCart ? (
                         <Button
                             className="btn btn-danger d-flex align-items-center product-commander"
                             onClick={handelaClickAdd}
@@ -130,8 +117,8 @@ export default function ProductCardCustom({ product , setCartCount ,cartCount ,s
                         <Button
                             className="asako-btn asako-btn-primary d-flex align-items-center product-commander"
                             onClick={handelaClickAdd}
-                            title={`${Number(product.nombre )} ${utilService.pluralizeInt(Number(product.nombre), "produit")} ${utilService.pluralizeInt(Number(product.nombre),"disponible")}`}
-                            >
+                            title={`${Number(product.nombre)} ${utilService.pluralizeInt(Number(product.nombre), "produit")} ${utilService.pluralizeInt(Number(product.nombre), "disponible")}`}
+                        >
                             <i className="bi bi-cart3" />
                             <span>Ajouter au panier</span>
                         </Button>

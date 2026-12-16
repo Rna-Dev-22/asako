@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { Modal, Button, Form, Table, InputGroup, Spinner } from "react-bootstrap";
 import clientsService from "services/clientsService";
 
@@ -9,11 +9,11 @@ export default function SelectClientModal({ show, onHide, projectId, onSelectCli
     const [filteredClients, setFilteredClients] = useState([]);
 
     // Récupération des clients
-    const fetchClients = async () => {
+    const fetchClients = useCallback(async () => {
         try {
             setLoading(true);
             const result = await clientsService.getClientsByProjectId(projectId);
-            const data = Array.isArray(result) ? result : (result?.data || []);
+            const data = Array.isArray(result) ? result : result?.data || [];
             setClients(data);
             setFilteredClients(data);
         } catch (err) {
@@ -23,13 +23,13 @@ export default function SelectClientModal({ show, onHide, projectId, onSelectCli
         } finally {
             setLoading(false);
         }
-    };
+    }, [projectId]);
 
     useEffect(() => {
         if (show && projectId) {
             fetchClients();
         }
-    }, [show, projectId]);
+    }, [show, projectId, fetchClients]);
 
     // Filtrage des clients
     useEffect(() => {
@@ -55,7 +55,7 @@ export default function SelectClientModal({ show, onHide, projectId, onSelectCli
             onSelectClient({
                 id: client.id,
                 name: fullName || client.nom || "Client",
-                client: client
+                client: client,
             });
         }
         handleClose();
@@ -69,9 +69,7 @@ export default function SelectClientModal({ show, onHide, projectId, onSelectCli
     return (
         <Modal show={show} onHide={handleClose} centered dialogClassName="asako__modal product-modal">
             <Modal.Header>
-                <Modal.Title>
-                    Sélectionner un client
-                </Modal.Title>
+                <Modal.Title>Sélectionner un client</Modal.Title>
                 <i className="bi bi-x-lg close-icon" style={{ cursor: "pointer" }} onClick={handleClose}></i>
             </Modal.Header>
             <Modal.Body>
@@ -118,15 +116,9 @@ export default function SelectClientModal({ show, onHide, projectId, onSelectCli
                                     <td className="fw-bold">
                                         {`${client.nom || ""} ${client.prenom || ""}`.trim() || "N/A"}
                                     </td>
-                                    <td>
-                                        {client.telephone || "Non renseigné"}
-                                    </td>
+                                    <td>{client.telephone || "Non renseigné"}</td>
                                     <td className="text-center">
-                                        <Button
-                                            size="sm"
-                                            variant="primary"
-                                            onClick={() => handleSelectClient(client)}
-                                        >
+                                        <Button size="sm" variant="primary" onClick={() => handleSelectClient(client)}>
                                             <i className="bi bi-check-circle me-1"></i>
                                             Sélectionner
                                         </Button>

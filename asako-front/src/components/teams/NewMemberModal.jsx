@@ -9,6 +9,20 @@ import projectService from "services/projectService"; // ← AJOUT
 import { useHistory } from "react-router-dom";
 import { formatPhoneNumberMGA } from "utils/phoneNumberFormatter";
 
+const initialFormData = {
+    first_name: "",
+    last_name: "",
+    name: "",
+    roles: [],
+    phone: "",
+    mail: "",
+    facebook_link: "",
+    facebook_username: "",
+    profil_id: "",
+    salaire: "",
+    sendEmail: false,
+};
+
 const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRoute }) => {
     // State pour montrer ou non le modal
     const [show, setShow] = useState(false);
@@ -18,34 +32,20 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
     // Type de rémunération du projet (1=fixed, 2=variable)
     const [remType, setRemType] = useState(null);
 
-    const initialFormData = {
-        first_name: "",
-        last_name: "",
-        name: "",
-        roles: [],
-        phone: "",
-        mail: "",
-        facebook_link: "",
-        facebook_username: "",
-        profil_id: "",
-        salaire: "",
-        sendEmail: false,
-    };
-
     const [formData, setFormData] = useState(initialFormData);
     const [selectedOptions, setSelectedOptions] = useState({ roles: [], profil_id: "" });
     const [errors, setErrors] = useState({});
 
     useEffect(() => {
-        const formateurRoleId = optionData.roles.find(role => role.label === "Formateur")?.value || "";
-        setFormData(prev => ({
+        const formateurRoleId = optionData.roles.find((role) => role.label === "Formateur")?.value || "";
+        setFormData((prev) => ({
             ...initialFormData,
             roles: isTrainersRoute ? [formateurRoleId] : [],
             profil_id: isTrainersRoute ? ROLE_PERSONNEL_ADMIN : "",
         }));
         setSelectedOptions({
             roles: isTrainersRoute ? [{ value: formateurRoleId, label: "Formateur" }] : [],
-            profil_id: isTrainersRoute ? ROLE_PERSONNEL_ADMIN : ""
+            profil_id: isTrainersRoute ? ROLE_PERSONNEL_ADMIN : "",
         });
     }, [optionData, isTrainersRoute]);
 
@@ -61,22 +61,22 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
-        setFormData(prev => ({ ...prev, [name]: value }));
+        setFormData((prev) => ({ ...prev, [name]: value }));
     };
 
     const handleRolesChange = (selected) => {
         if (!isTrainersRoute) {
-            const roles = selected.map(option => option.value);
-            setFormData(prev => ({ ...prev, roles }));
-            setSelectedOptions(prev => ({ ...prev, roles: selected }));
+            const roles = selected.map((option) => option.value);
+            setFormData((prev) => ({ ...prev, roles }));
+            setSelectedOptions((prev) => ({ ...prev, roles: selected }));
         }
     };
 
     const handleProfilChange = (e) => {
         const { value } = e.target;
         if (!isTrainersRoute) {
-            setFormData(prev => ({ ...prev, profil_id: value }));
-            setSelectedOptions(prev => ({ ...prev, profil_id: value }));
+            setFormData((prev) => ({ ...prev, profil_id: value }));
+            setSelectedOptions((prev) => ({ ...prev, profil_id: value }));
         }
     };
 
@@ -84,7 +84,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
         setShow(true);
         onLoad(true);
         await fetchRemType(); // ← récupérer le type à l’ouverture
-        const formateurRoleId = optionData.roles.find(role => role.label === "Formateur")?.value || "";
+        const formateurRoleId = optionData.roles.find((role) => role.label === "Formateur")?.value || "";
         setFormData({
             ...initialFormData,
             roles: isTrainersRoute ? [formateurRoleId] : [],
@@ -92,7 +92,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
         });
         setSelectedOptions({
             roles: isTrainersRoute ? [{ value: formateurRoleId, label: "Formateur" }] : [],
-            profil_id: isTrainersRoute ? ROLE_PERSONNEL_ADMIN : ""
+            profil_id: isTrainersRoute ? ROLE_PERSONNEL_ADMIN : "",
         });
         onLoad(false);
     };
@@ -120,8 +120,8 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
             contact: {
                 phone: formData.phone,
                 facebook_link: formData.facebook_link,
-                facebook_username: formData.facebook_username
-            }
+                facebook_username: formData.facebook_username,
+            },
         };
         delete payload.phone;
         delete payload.facebook_link;
@@ -137,11 +137,12 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
 
             const profileId = isTrainersRoute ? ROLE_PERSONNEL_ADMIN : formData.profil_id;
             const userId = generateUserIdFromForm(formData);
-            const userExists = existingMembers.some(member =>
-                member.user_id === userId &&
-                member.project_id === parseInt(projectId) &&
-                member.profil_id === parseInt(profileId) &&
-                !member.deleted_at
+            const userExists = existingMembers.some(
+                (member) =>
+                    member.user_id === userId &&
+                    member.project_id === parseInt(projectId) &&
+                    member.profil_id === parseInt(profileId) &&
+                    !member.deleted_at,
             );
 
             if (userExists) {
@@ -155,26 +156,28 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
 
             if (response.status === 409) {
                 const errorData = response.data;
-                const userExistMessage = errorData?.errors?.general || "L'utilisateur est déjà inscrit."; 
-                
-                setErrors({ 
-                    'contact.mail': [userExistMessage]
+                const userExistMessage = errorData?.errors?.general || "L'utilisateur est déjà inscrit.";
+
+                setErrors({
+                    "contact.mail": [userExistMessage],
                 });
 
                 onLoad(false);
                 setLoadSubmit(false);
-                return; 
+                return;
             }
 
             notifyService.success(
                 <div>
-                    <strong>{formData.first_name} {formData.last_name}</strong> a été ajouté(e) au projet avec succès.
-                </div>
+                    <strong>
+                        {formData.first_name} {formData.last_name}
+                    </strong>{" "}
+                    a été ajouté(e) au projet avec succès.
+                </div>,
             );
 
             loadData();
             handleClose();
-            
         } catch (error) {
             const backendErrors = error.response?.data?.errors;
             const generalMessage = error.response?.data?.[0] || "Une erreur est survenue.";
@@ -184,7 +187,6 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
             if (backendErrors?.general || !backendErrors) {
                 notifyService.error("Erreur du serveur: " + (backendErrors?.general || generalMessage));
             }
-
         } finally {
             onLoad(false);
             setLoadSubmit(false);
@@ -194,11 +196,9 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
     const generateUserIdFromForm = (formData) => {
         return formData.mail ? hashEmail(formData.mail) : Math.floor(Math.random() * 1000);
     };
-    const hashEmail = (email) =>
-        email.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0) % 1000;
+    const hashEmail = (email) => email.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0) % 1000;
 
-    const showError = (field) =>
-        errors[field]?.[0] || errors[field] || (errors.general ? errors.general : null);
+    const showError = (field) => errors[field]?.[0] || errors[field] || (errors.general ? errors.general : null);
 
     const isFixe = remType === 1;
 
@@ -211,10 +211,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
     return (
         <>
             <div className="d-flex buttons-space">
-                <button
-                    className="asako-btn asako-btn-primary-reverse"
-                    onClick={redirectToCashParameters}
-                >
+                <button className="asako-btn asako-btn-primary-reverse" onClick={redirectToCashParameters}>
                     Voir les tâches
                 </button>
                 <button className="asako-btn asako-btn-primary" onClick={handleShow}>
@@ -235,17 +232,26 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                         <Row className="gy-4">
                             <Col md={6} className="mb-0">
                                 <FormText
-                                    name="first_name" label="Prénom" classIcon="bi bi-person-fill"
-                                    placeholder="Prénom" value={formData.first_name}
-                                    handleChange={handleInputChange} error={showError("first_name")}
-                                    autoFocus required
+                                    name="first_name"
+                                    label="Prénom"
+                                    classIcon="bi bi-person-fill"
+                                    placeholder="Prénom"
+                                    value={formData.first_name}
+                                    handleChange={handleInputChange}
+                                    error={showError("first_name")}
+                                    autoFocus
+                                    required
                                 />
                             </Col>
                             <Col md={6} className="mb-0">
                                 <FormText
-                                    name="last_name" label="Nom" classIcon="bi bi-person-fill"
-                                    placeholder="Nom" value={formData.last_name}
-                                    handleChange={handleInputChange} error={showError("last_name")}
+                                    name="last_name"
+                                    label="Nom"
+                                    classIcon="bi bi-person-fill"
+                                    placeholder="Nom"
+                                    value={formData.last_name}
+                                    handleChange={handleInputChange}
+                                    error={showError("last_name")}
                                     required
                                 />
                             </Col>
@@ -255,31 +261,45 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                         <Row className="gy-4 mt-3">
                             <Col md={6} className="mb-0">
                                 <FormMultiSelect
-                                    name="roles" label="Poste" classIcon="bi bi-person-badge"
-                                    placeholder="Poste" value={selectedOptions.roles}
+                                    name="roles"
+                                    label="Poste"
+                                    classIcon="bi bi-person-badge"
+                                    placeholder="Poste"
+                                    value={selectedOptions.roles}
                                     options={optionData.roles}
-                                    handleChange={isTrainersRoute ? () => { } : handleRolesChange}
-                                    error={showError("roles")} isDisabled={isTrainersRoute}
-                                    classNamePrefix="rs" required
+                                    handleChange={isTrainersRoute ? () => {} : handleRolesChange}
+                                    error={showError("roles")}
+                                    isDisabled={isTrainersRoute}
+                                    classNamePrefix="rs"
+                                    required
                                 />
                             </Col>
 
                             <Col md={isFixe ? 3 : 6} className="mb-0">
                                 <FormSelect
-                                    name="profil_id" label="Profil" classIcon="bi bi-person-badge"
-                                    placeholder="Profil" error={showError("profil_id")}
+                                    name="profil_id"
+                                    label="Profil"
+                                    classIcon="bi bi-person-badge"
+                                    placeholder="Profil"
+                                    error={showError("profil_id")}
                                     options={optionData.profils}
-                                    handleChange={isTrainersRoute ? () => { } : handleProfilChange}
-                                    value={formData.profil_id} disabled={isTrainersRoute} required
+                                    handleChange={isTrainersRoute ? () => {} : handleProfilChange}
+                                    value={formData.profil_id}
+                                    disabled={isTrainersRoute}
+                                    required
                                 />
                             </Col>
 
                             {isFixe && (
                                 <Col md={3} className="mb-0">
                                     <FormText
-                                        name="salaire" label="Salaire" classIcon="bi bi-currency-dollar"
-                                        placeholder="Salaire" value={formData.salaire || ""}
-                                        handleChange={handleInputChange} error={showError("salaire")}
+                                        name="salaire"
+                                        label="Salaire"
+                                        classIcon="bi bi-currency-dollar"
+                                        placeholder="Salaire"
+                                        value={formData.salaire || ""}
+                                        handleChange={handleInputChange}
+                                        error={showError("salaire")}
                                         required
                                     />
                                 </Col>
@@ -290,17 +310,25 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                         <Row className="gy-4  mt-3">
                             <Col md={6} className="mb-0">
                                 <FormText
-                                    name="phone" label="Téléphone" classIcon="bi bi-phone-fill"
-                                    placeholder="03X XX XXX XX" value={formatPhoneNumberMGA(formData.phone)}
-                                    handleChange={handleInputChange} error={showError("contact.phone")}
+                                    name="phone"
+                                    label="Téléphone"
+                                    classIcon="bi bi-phone-fill"
+                                    placeholder="03X XX XXX XX"
+                                    value={formatPhoneNumberMGA(formData.phone)}
+                                    handleChange={handleInputChange}
+                                    error={showError("contact.phone")}
                                     required
                                 />
                             </Col>
                             <Col md={6} className="mb-0">
                                 <FormText
-                                    name="mail" label="Adresse électronique" classIcon="bi bi-envelope-fill"
-                                    placeholder="Adresse électronique" value={formData.mail}
-                                    handleChange={handleInputChange} error={showError("contact.mail")}
+                                    name="mail"
+                                    label="Adresse électronique"
+                                    classIcon="bi bi-envelope-fill"
+                                    placeholder="Adresse électronique"
+                                    value={formData.mail}
+                                    handleChange={handleInputChange}
+                                    error={showError("contact.mail")}
                                     required
                                 />
                             </Col>
@@ -310,16 +338,24 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                         <Row className="gy-4 mt-3">
                             <Col md={6} className="mb-0">
                                 <FormText
-                                    name="facebook_username" label="Nom d'utilisateur Facebook" classIcon="bi bi-facebook"
-                                    placeholder="Nom d'utilisateur Facebook" value={formData.facebook_username}
-                                    handleChange={handleInputChange} error={showError("contact.facebook_username")}
+                                    name="facebook_username"
+                                    label="Nom d'utilisateur Facebook"
+                                    classIcon="bi bi-facebook"
+                                    placeholder="Nom d'utilisateur Facebook"
+                                    value={formData.facebook_username}
+                                    handleChange={handleInputChange}
+                                    error={showError("contact.facebook_username")}
                                 />
                             </Col>
                             <Col md={6} className="mb-0">
                                 <FormText
-                                    name="facebook_link" label="Lien du compte Facebook" classIcon="bi bi-hash"
-                                    placeholder="Lien du compte Facebook" value={formData.facebook_link}
-                                    handleChange={handleInputChange} error={showError("contact.facebook_link")}
+                                    name="facebook_link"
+                                    label="Lien du compte Facebook"
+                                    classIcon="bi bi-hash"
+                                    placeholder="Lien du compte Facebook"
+                                    value={formData.facebook_link}
+                                    handleChange={handleInputChange}
+                                    error={showError("contact.facebook_link")}
                                 />
                             </Col>
                         </Row>
@@ -331,9 +367,7 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                                 id="sendEmail"
                                 label="Informer l’utilisateur par email qu’il a été inscrit dans le projet"
                                 checked={formData.sendEmail || false}
-                                onChange={(e) =>
-                                    setFormData({ ...formData, sendEmail: e.target.checked })
-                                }
+                                onChange={(e) => setFormData({ ...formData, sendEmail: e.target.checked })}
                             />
                         </Form.Group>
                         <div className="d-flex justify-content-center mt-4">
@@ -344,7 +378,6 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
 
                         {errors.general && <p style={{ color: "red" }}>{errors.general}</p>}
                     </Form>
-
                 </Modal.Body>
             </Modal>
         </>

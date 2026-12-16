@@ -1,8 +1,8 @@
-import React, { useEffect, useState, useCallback, useMemo,} from "react";
+import React, { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import TaskColumn from "components/projects/teams/tasks/TaskColumn";
 import { Form } from "react-bootstrap";
 import taskService from "services/taskService";
-import teamService from "services/teamService"; 
+import teamService from "services/teamService";
 import { useParams, useLocation, useHistory } from "react-router-dom";
 import { useTask } from "contexts/TaskContext.jsx";
 import TaskColumnLoader from "components/projects/teams/tasks/TaskColumnLoader";
@@ -18,11 +18,11 @@ const initialFilterCriteria = {
     },
     responsibleIds: [],
     dueDate: null,
-    dueDateFilter: { 
-        overdue: false,     
-        dueToday: false,    
-        dueThisWeek: false,  
-        noDueDate: false   
+    dueDateFilter: {
+        overdue: false,
+        dueToday: false,
+        dueThisWeek: false,
+        noDueDate: false,
     },
     labels: [],
 };
@@ -38,16 +38,13 @@ const TaskPage = () => {
     const [onInitLoad, setOnInitLoad] = useState(true);
     const [cardToOpen, setCardToOpen] = useState(null);
     const [showInfoModal, setShowInfoModal] = useState(false);
-    const [search, setSearch] = useState("");
-    const [columns, setLocalColumns] = useState([]);
     const [responsibles, setResponsibles] = useState([]);
     const [filterCriteria, setFilterCriteria] = useState(initialFilterCriteria);
-    const [showFilterSidebar, setShowFilterSidebar] = useState(false); 
-
+    const [showFilterSidebar, setShowFilterSidebar] = useState(false);
 
     const handleToggleInputList = () => setShowInput(!showInput);
     const handleUpdateFilter = (key, value) => {
-        setFilterCriteria(prev => ({ ...prev, [key]: value }));
+        setFilterCriteria((prev) => ({ ...prev, [key]: value }));
     };
 
     const handleSubmit = (event) => {
@@ -55,35 +52,32 @@ const TaskPage = () => {
         if (titleForm.trim() === "") return;
         const newColumn = { title: titleForm, cards: [] };
         setTasks([...tasks, newColumn]);
-        taskService.addColumn({ title: titleForm }, projectId)
-            .then(result => {
+        taskService
+            .addColumn({ title: titleForm }, projectId)
+            .then((result) => {
                 setTasks([...tasks, result]);
-                setTitleForm('');
+                setTitleForm("");
             })
-            .catch(error => console.error(error));
+            .catch((error) => console.error(error));
     };
 
     const findCardInTasks = useCallback((id, tasksData) => {
         const cardIdNumber = Number(id);
         for (const column of tasksData) {
-            const card = column.cards.find(c => c.id === cardIdNumber);
+            const card = column.cards.find((c) => c.id === cardIdNumber);
             if (card) {
-                return { ...card, task_column_id: column.id }; 
+                return { ...card, task_column_id: column.id };
             }
         }
         return null;
-    }, []); 
+    }, []);
 
     // Chargement des tâches et colonnes
     useEffect(() => {
-        taskService.getTasks(projectId)
-            .then(result => {
-                if (result.length > 0 && (result[0].cards || result[0].taskCards) && (result[0].cards || result[0].taskCards).length > 0) {
-                    const card = (result[0].cards || result[0].taskCards)[0];
-                }            
-                setTasks(result);
-            })
-            .catch(error => console.error(error))
+        taskService
+            .getTasks(projectId)
+            .then((result) => setTasks(result))
+            .catch((error) => console.error(error))
             .finally(() => setOnInitLoad(false));
     }, [projectId]);
 
@@ -91,16 +85,10 @@ const TaskPage = () => {
         const fetchColumns = async () => {
             try {
                 const rawCols = await taskService.getTaskColumnByProject(projectId);
-
-                if (rawCols.length > 0) {
-                    const firstColumn = rawCols[0];
-                    const cards = firstColumn.task_cards || firstColumn.taskCards;
-                }
-                const cols = rawCols.map(col => ({
+                const cols = rawCols.map((col) => ({
                     ...col,
                     taskCards: col.task_cards || col.taskCards || [],
                 }));
-                setLocalColumns(cols);
                 setColumns(cols);
             } catch (error) {
                 console.error("Erreur récupération colonnes :", error);
@@ -121,30 +109,37 @@ const TaskPage = () => {
         fetchResponsibles();
     }, [projectId]);
 
+    // Ref vers les tâches courantes : l'effet ne doit se relancer qu'au chargement
+    // (tasks.length), pas à chaque déplacement de carte, sinon la modale se rouvre
+    // (location.hash n'est pas mis à jour par window.history.replaceState).
+    const tasksRef = useRef(tasks);
+    tasksRef.current = tasks;
+
     // Détection du hash pour ouvrir InfoCardModal
     useEffect(() => {
         const hash = location.hash;
-    
+        const currentTasks = tasksRef.current;
+
         if (hash.startsWith("#card-")) {
             const cardId = hash.replace("#card-", "");
-        if (tasks.length > 0) { 
-            const foundCard = findCardInTasks(cardId, tasks);
+            if (currentTasks.length > 0) {
+                const foundCard = findCardInTasks(cardId, currentTasks);
 
-            if (foundCard) {
-                setCardToOpen(foundCard); 
-                setShowInfoModal(true);
-                window.history.replaceState(null, "", location.pathname); 
-            } else if (!onInitLoad) {
-                 window.history.replaceState(null, "", location.pathname);
+                if (foundCard) {
+                    setCardToOpen(foundCard);
+                    setShowInfoModal(true);
+                    window.history.replaceState(null, "", location.pathname);
+                } else if (!onInitLoad) {
+                    window.history.replaceState(null, "", location.pathname);
+                }
             }
         }
-    }
-    }, [location.hash, tasks.length, findCardInTasks, onInitLoad]);
+    }, [location.hash, location.pathname, tasks.length, findCardInTasks, onInitLoad]);
 
-     const handleCloseModal = () => {
+    const handleCloseModal = () => {
         setShowInfoModal(false);
-        setCardToOpen(null); 
-        window.history.replaceState(null, "", location.pathname); 
+        setCardToOpen(null);
+        window.history.replaceState(null, "", location.pathname);
     };
 
     // Gestion des colonnes et cartes
@@ -179,10 +174,14 @@ const TaskPage = () => {
 
     function between(value, a, b, rule = 0) {
         switch (rule) {
-            case 0: return value >= Math.min(a, b) && value <= Math.max(a, b);
-            case 1: return value > Math.min(a, b) && value <= Math.max(a, b);
-            case -1: return value >= Math.min(a, b) && value < Math.max(a, b);
-            default: return value >= Math.min(a, b) && value <= Math.max(a, b);
+            case 0:
+                return value >= Math.min(a, b) && value <= Math.max(a, b);
+            case 1:
+                return value > Math.min(a, b) && value <= Math.max(a, b);
+            case -1:
+                return value >= Math.min(a, b) && value < Math.max(a, b);
+            default:
+                return value >= Math.min(a, b) && value <= Math.max(a, b);
         }
     }
 
@@ -190,7 +189,7 @@ const TaskPage = () => {
         const tempTasks = [...tasks];
         const movedColumn = tempTasks.splice(actualPosition - 1, 1)[0];
         tempTasks.splice(targetPosition - 1, 0, movedColumn);
-        tempTasks.forEach((task, index) => task.position = index + 1);
+        tempTasks.forEach((task, index) => (task.position = index + 1));
         setTasks(tempTasks);
     };
 
@@ -233,28 +232,21 @@ const TaskPage = () => {
     };
 
     const handleUpdateCardFromModal = useCallback((updatedCard) => {
-        setTasks(prevTasks => 
-            prevTasks.map(column => {
+        setTasks((prevTasks) =>
+            prevTasks.map((column) => {
                 if (Number(column.id) === Number(updatedCard.task_column_id)) {
                     return {
                         ...column,
-                        cards: column.cards.map(card => 
-                            Number(card.id) === Number(updatedCard.id)
-                                ? updatedCard
-                                : card
-                        )
+                        cards: column.cards.map((card) =>
+                            Number(card.id) === Number(updatedCard.id) ? updatedCard : card,
+                        ),
                     };
                 }
                 return column;
-            })
+            }),
         );
         setCardToOpen(updatedCard);
     }, []);
-
-    // Render
-    const redirectToCashParameters = () => {
-        history.push(`/projects/${projectId}/teams/members`);
-    };
 
     const normalize = (d) => {
         const nd = new Date(d);
@@ -262,87 +254,85 @@ const TaskPage = () => {
         return nd;
     };
 
-    const filterCards = useCallback((cards) => {
-        const { keyword, cardStatus, labels, responsibleIds, dueDateFilter} = filterCriteria;
-        const isResponsibleFilterActive = responsibleIds.length > 0;
-        const isDueDateFilterActive = Object.values(dueDateFilter).some(v => v);
-        const today = normalize(new Date());
-        today.setHours(0, 0, 0, 0);
-        const oneWeekFromToday = normalize(new Date(today));
-        oneWeekFromToday.setDate(today.getDate() + 7);
+    const filterCards = useCallback(
+        (cards) => {
+            const { keyword, cardStatus, labels, responsibleIds, dueDateFilter } = filterCriteria;
+            const isResponsibleFilterActive = responsibleIds.length > 0;
+            const isDueDateFilterActive = Object.values(dueDateFilter).some((v) => v);
+            const today = normalize(new Date());
+            today.setHours(0, 0, 0, 0);
+            const oneWeekFromToday = normalize(new Date(today));
+            oneWeekFromToday.setDate(today.getDate() + 7);
 
-        const filtered = cards.filter(card => {
+            const filtered = cards.filter((card) => {
+                const cardResponsibles = Array.isArray(card.responsibles) ? card.responsibles : [];
 
-            const cardResponsibles = Array.isArray(card.responsibles) ? card.responsibles : []; 
-
-            if (keyword && !card.name.toLowerCase().includes(keyword.toLowerCase())) {
-                return false;
-            }
-
-            if (isResponsibleFilterActive) {
-
-                const matchesResponsible = cardResponsibles.some(r => responsibleIds.includes(r.id));
-
-                if (!matchesResponsible) {
-                    return false;
-                } 
-            }
-
-            if (cardStatus.markedAsComplete && !cardStatus.notMarkedAsComplete && card.done !== 1) return false;
-            if (cardStatus.notMarkedAsComplete && !cardStatus.markedAsComplete && card.done !== 0) return false;
-            
-            if (isDueDateFilterActive) {
-
-                if (card.done === 1) {
+                if (keyword && !card.name.toLowerCase().includes(keyword.toLowerCase())) {
                     return false;
                 }
 
-                let cardDueDate = null;
-               
-                if (card.due_datetime) { 
-                    let dateString = card.due_datetime.split("T")[0].split(" ")[0];
-                    const potentialDate = new Date(dateString);
+                if (isResponsibleFilterActive) {
+                    const matchesResponsible = cardResponsibles.some((r) => responsibleIds.includes(r.id));
 
-                    if (!isNaN(potentialDate.getTime())) {
-                        cardDueDate = normalize(potentialDate);
-                    }
-                }
-                
-                let matchesDueDateFilter = false;
-
-                if (dueDateFilter.noDueDate && !cardDueDate) {
-                    matchesDueDateFilter = true;
-                }
-
-                if (cardDueDate) {
-
-                    if (dueDateFilter.dueToday && cardDueDate.getTime() === today.getTime()) {
-                        matchesDueDateFilter = true;
-                    }
-
-                    if (dueDateFilter.dueThisWeek && cardDueDate >= today && cardDueDate < oneWeekFromToday) {
-                        matchesDueDateFilter = true;
-                    }
-
-                    if (dueDateFilter.overdue && cardDueDate < today) {
-                        matchesDueDateFilter = true;
+                    if (!matchesResponsible) {
+                        return false;
                     }
                 }
 
-                if (!matchesDueDateFilter) {
-                    return false;
-                }           
-            }
+                if (cardStatus.markedAsComplete && !cardStatus.notMarkedAsComplete && card.done !== 1) return false;
+                if (cardStatus.notMarkedAsComplete && !cardStatus.markedAsComplete && card.done !== 0) return false;
 
-            if (labels.length > 0) {
-                const cardLabels = Array.isArray(card.labels) ? card.labels : [];
-                if (!cardLabels.some(labelId => labels.includes(labelId))) return false;
-            }
-            return true;
-        });
-        return filtered;
+                if (isDueDateFilterActive) {
+                    if (card.done === 1) {
+                        return false;
+                    }
 
-    }, [filterCriteria]);
+                    let cardDueDate = null;
+
+                    if (card.due_datetime) {
+                        let dateString = card.due_datetime.split("T")[0].split(" ")[0];
+                        const potentialDate = new Date(dateString);
+
+                        if (!isNaN(potentialDate.getTime())) {
+                            cardDueDate = normalize(potentialDate);
+                        }
+                    }
+
+                    let matchesDueDateFilter = false;
+
+                    if (dueDateFilter.noDueDate && !cardDueDate) {
+                        matchesDueDateFilter = true;
+                    }
+
+                    if (cardDueDate) {
+                        if (dueDateFilter.dueToday && cardDueDate.getTime() === today.getTime()) {
+                            matchesDueDateFilter = true;
+                        }
+
+                        if (dueDateFilter.dueThisWeek && cardDueDate >= today && cardDueDate < oneWeekFromToday) {
+                            matchesDueDateFilter = true;
+                        }
+
+                        if (dueDateFilter.overdue && cardDueDate < today) {
+                            matchesDueDateFilter = true;
+                        }
+                    }
+
+                    if (!matchesDueDateFilter) {
+                        return false;
+                    }
+                }
+
+                if (labels.length > 0) {
+                    const cardLabels = Array.isArray(card.labels) ? card.labels : [];
+                    if (!cardLabels.some((labelId) => labels.includes(labelId))) return false;
+                }
+                return true;
+            });
+            return filtered;
+        },
+        [filterCriteria],
+    );
 
     const calculateActiveFilters = (criteria) => {
         let count = 0;
@@ -365,7 +355,7 @@ const TaskPage = () => {
 
     return (
         <div className="task-page-wrapper">
-            <div className={`task-main-content ${showFilterSidebar ? 'shifted' : ''}`}>
+            <div className={`task-main-content ${showFilterSidebar ? "shifted" : ""}`}>
                 <div className="row page-title-header">
                     <div className="col-12 d-flex justify-content-between align-items-center">
                         <div className="page-header">
@@ -381,18 +371,15 @@ const TaskPage = () => {
                                         onChange={(e) => handleUpdateFilter("keyword", e.target.value)}
                                     />
                                     {filterCriteria.keyword && (
-                                        <button
-                                            className="clear-btn"
-                                            onClick={() => handleUpdateFilter("keyword", "")}
-                                        >
+                                        <button className="clear-btn" onClick={() => handleUpdateFilter("keyword", "")}>
                                             <i className="bi bi-x" />
                                         </button>
                                     )}
                                 </div>
-                                <button 
+                                <button
                                     className="filter-btn ml-2 asako-btn asako-btn-primary"
                                     title="Filtres taches"
-                                    onClick={() => setShowFilterSidebar(prev => !prev)}                              
+                                    onClick={() => setShowFilterSidebar((prev) => !prev)}
                                 >
                                     <i className="bi bi-funnel-fill mr-2"></i>
                                 </button>
@@ -431,7 +418,7 @@ const TaskPage = () => {
                                 <TaskColumn
                                     key={column.id}
                                     columnIndex={index}
-                                    column={{ ...column, cards: filteredCards }} 
+                                    column={{ ...column, cards: filteredCards }}
                                     checkCard={handleCheckCard}
                                     moveCard={handleMoveCard}
                                     moveColumn={handleMoveColumn}
@@ -467,20 +454,19 @@ const TaskPage = () => {
                         </div>
                     ) : (
                         <div className="add-column-task" onClick={handleToggleInputList}>
-                            <span className="icon"><i className="bi bi-plus-lg"></i></span>
+                            <span className="icon">
+                                <i className="bi bi-plus-lg"></i>
+                            </span>
                             <span> Ajouter une liste</span>
                         </div>
                     )}
                 </div>
             </div>
 
-            <div className={`filter-sidebar ${showFilterSidebar ? 'open' : ''}`}>
+            <div className={`filter-sidebar ${showFilterSidebar ? "open" : ""}`}>
                 <div className="filter-sidebar-header">
                     <h5>Filtrer par ...</h5>
-                    <button
-                        className="btn-close-filter"
-                        onClick={() => setShowFilterSidebar(false)}
-                    >
+                    <button className="btn-close-filter" onClick={() => setShowFilterSidebar(false)}>
                         <i className="bi bi-x-lg"></i>
                     </button>
                 </div>
@@ -489,8 +475,8 @@ const TaskPage = () => {
                         <i className="bi bi-people-fill me-2"></i>
                         Responsables :
                     </h4>
-                    <div className="responsible-list-scroll"> 
-                        {responsibles.map(r => (
+                    <div className="responsible-list-scroll">
+                        {responsibles.map((r) => (
                             <Form.Check
                                 key={r.id}
                                 type="checkbox"
@@ -504,18 +490,16 @@ const TaskPage = () => {
                                     if (isChecked) {
                                         newResponsibleIds = [...filterCriteria.responsibleIds, r.id];
                                     } else {
-                                        newResponsibleIds = filterCriteria.responsibleIds.filter(
-                                            (id) => id !== r.id
-                                        );
+                                        newResponsibleIds = filterCriteria.responsibleIds.filter((id) => id !== r.id);
                                     }
-                                    
+
                                     handleUpdateFilter("responsibleIds", newResponsibleIds);
                                 }}
                             />
                         ))}
                     </div>
                 </div>
-                
+
                 <div className="filter-group">
                     <h4>Statut :</h4>
                     <Form.Check
@@ -525,7 +509,7 @@ const TaskPage = () => {
                         onChange={(e) =>
                             handleUpdateFilter("cardStatus", {
                                 ...filterCriteria.cardStatus,
-                                markedAsComplete: e.target.checked
+                                markedAsComplete: e.target.checked,
                             })
                         }
                     />
@@ -536,7 +520,7 @@ const TaskPage = () => {
                         onChange={(e) =>
                             handleUpdateFilter("cardStatus", {
                                 ...filterCriteria.cardStatus,
-                                notMarkedAsComplete: e.target.checked
+                                notMarkedAsComplete: e.target.checked,
                             })
                         }
                     />
@@ -555,7 +539,7 @@ const TaskPage = () => {
                         onChange={(e) =>
                             handleUpdateFilter("dueDateFilter", {
                                 ...filterCriteria.dueDateFilter,
-                                noDueDate: e.target.checked
+                                noDueDate: e.target.checked,
                             })
                         }
                     />
@@ -570,7 +554,7 @@ const TaskPage = () => {
                         onChange={(e) =>
                             handleUpdateFilter("dueDateFilter", {
                                 ...filterCriteria.dueDateFilter,
-                                overdue: e.target.checked
+                                overdue: e.target.checked,
                             })
                         }
                     />
@@ -585,7 +569,7 @@ const TaskPage = () => {
                         onChange={(e) =>
                             handleUpdateFilter("dueDateFilter", {
                                 ...filterCriteria.dueDateFilter,
-                                dueToday: e.target.checked
+                                dueToday: e.target.checked,
                             })
                         }
                     />
@@ -600,11 +584,10 @@ const TaskPage = () => {
                         onChange={(e) =>
                             handleUpdateFilter("dueDateFilter", {
                                 ...filterCriteria.dueDateFilter,
-                                dueThisWeek: e.target.checked
+                                dueThisWeek: e.target.checked,
                             })
                         }
                     />
-
                 </div>
                 <hr />
                 {activeFilterCount > 0 ? (
@@ -621,7 +604,7 @@ const TaskPage = () => {
 
             {cardToOpen && showInfoModal && (
                 <InfoCardModal
-                    card={cardToOpen} 
+                    card={cardToOpen}
                     showInfo={showInfoModal}
                     close={handleCloseModal}
                     update={handleUpdateCardFromModal}

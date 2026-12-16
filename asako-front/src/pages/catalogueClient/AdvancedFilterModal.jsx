@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { Modal, Button, Form } from "react-bootstrap";
 import productService from "../../services/productService";
 
@@ -12,21 +12,21 @@ export default function AdvancedFilterModal({ show, onHide, onApply, idProjet, s
 
     let searchTimeout;
 
-    useEffect(() => {
-        if (show) {
-            fetchProductTypes();
-            setSelectedTypes(["tous"]);
-        }
-    }, [show, idProjet]);
-
-    const fetchProductTypes = async () => {
+    const fetchProductTypes = useCallback(async () => {
         try {
             const data = await productService.getProductValideByProject(idProjet);
             setProductTypes(data);
         } catch (err) {
             console.error("Erreur fetchProductTypes:", err);
         }
-    };
+    }, [idProjet]);
+
+    useEffect(() => {
+        if (show) {
+            fetchProductTypes();
+            setSelectedTypes(["tous"]);
+        }
+    }, [show, idProjet, fetchProductTypes]);
 
     const handleSearch = (value) => {
         setQueryTypeProduct(value);
@@ -100,14 +100,10 @@ export default function AdvancedFilterModal({ show, onHide, onApply, idProjet, s
                                 onChange={(e) => setSearchText(e.target.value)}
                             />
 
-                            {searchText.length === 0 && (
-                                <i className="bi bi-search search-icon" />
-                            )}
+                            {searchText.length === 0 && <i className="bi bi-search search-icon" />}
 
                             {searchText.length > 0 && (
-                                <button
-                                    className="clear-search-btn"
-                                >
+                                <button className="clear-search-btn">
                                     <i className="bi bi-x clear-icon" onClick={clearSearch} />
                                 </button>
                             )}
@@ -126,9 +122,7 @@ export default function AdvancedFilterModal({ show, onHide, onApply, idProjet, s
                                         value={queryTypeProduct}
                                         onChange={(e) => handleSearch(e.target.value)}
                                     />
-                                    {queryTypeProduct.length === 0 && (
-                                        <i className="bi bi-search search-icon ms-2" />
-                                    )}
+                                    {queryTypeProduct.length === 0 && <i className="bi bi-search search-icon ms-2" />}
                                     {queryTypeProduct.length > 0 && (
                                         <button
                                             className="clear-search-btn ms-2 btn btn-light"
@@ -163,7 +157,6 @@ export default function AdvancedFilterModal({ show, onHide, onApply, idProjet, s
                                 />
                             ))}
                         </div>
-
                     </Form.Group>
 
                     <div className="row">
@@ -186,7 +179,6 @@ export default function AdvancedFilterModal({ show, onHide, onApply, idProjet, s
                             />
                         </div>
                     </div>
-
                 </Form>
             </Modal.Body>
             <Modal.Footer>

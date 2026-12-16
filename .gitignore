@@ -1,3 +1,9 @@
 vendor/
 asako-back/vendor/
 asako-back/storage/
+deploy/*
+# Secrets et certificats locaux
+.env
+.env.*
+!.env.example
+certs/

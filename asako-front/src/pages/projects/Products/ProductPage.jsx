@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import productService from "services/productService";
 import projectService from "services/projectService";
@@ -6,14 +6,7 @@ import ProductCard from "components/product/ProductCard";
 import AddProductModal from "components/product/AddProductModal";
 import EditProductModal from "components/product/EditProductModal";
 import DeleteProductModal from "components/product/DeleteProductModal";
-import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
-import {
-    Row,
-    Col,
-    Button,
-    Form,
-    Pagination
-} from "react-bootstrap";
+import { Row, Col, Button, Form, Pagination } from "react-bootstrap";
 import ProductModal from "components/product/ProductModal";
 import ProductLoader from "components/product/ProductLoader";
 import "../../../assets/styles/components/_searchproduct.scss";
@@ -44,20 +37,22 @@ export default function ProductPage() {
 
     useEffect(() => {
         if (projectId) {
-            projectService.getCatalogueBool(projectId)
-                .then(result => setActivateCatalogue(result.an_bolean_catalogue))
-                .catch(err => console.error(err));
-            projectService.getCatalogueName(projectId)
-                .then(result => {
+            projectService
+                .getCatalogueBool(projectId)
+                .then((result) => setActivateCatalogue(result.an_bolean_catalogue))
+                .catch((err) => console.error(err));
+            projectService
+                .getCatalogueName(projectId)
+                .then((result) => {
                     if (result && result) {
                         setCatalogueName(result);
                     }
                 })
-                .catch(err => console.error(err));
+                .catch((err) => console.error(err));
         }
     }, [projectId]);
 
-    const fetchFiltered = async () => {
+    const fetchFiltered = useCallback(async () => {
         setLoading(true);
         try {
             let data = [];
@@ -73,18 +68,18 @@ export default function ProductPage() {
         } finally {
             setLoading(false);
         }
-    };
+    }, [debouncedQuery, projectId]);
 
     useEffect(() => {
         if (projectId) fetchFiltered();
-    }, [debouncedQuery, projectId]);
+    }, [debouncedQuery, projectId, fetchFiltered]);
 
     const totalCount = filtered.length;
     const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
 
     useEffect(() => {
         if (page > totalPages) setPage(1);
-    }, [totalPages, debouncedQuery, pageSize]);
+    }, [page, totalPages, debouncedQuery, pageSize]);
 
     const startIndex = (page - 1) * pageSize;
     const currentItems = filtered.slice(startIndex, startIndex + pageSize);
@@ -137,26 +132,24 @@ export default function ProductPage() {
 
     const simpleCloseModal = () => {
         setModal(false);
-    }
+    };
 
     const handelCatalogue = () => {
         const baseUrl = window.location.origin;
         const url = `${baseUrl}/catalogue/${catalogueName}`;
-        window.open(url, '_blank');
-    }
+        window.open(url, "_blank");
+    };
 
     return (
         <>
             <div className="w-100">
-                <div className="d-flex flex-column mb-2">
-                </div>
+                <div className="d-flex flex-column mb-2"></div>
                 <div className="d-flex justify-content-between align-items-center mb-4">
-                    <h1>Produits <span className="fw-bold mb-0 text-end text-purple">({totalCount})</span></h1>                  
+                    <h1>
+                        Produits <span className="fw-bold mb-0 text-end text-purple">({totalCount})</span>
+                    </h1>
                     <div className="d-flex gap-3">
-                        <Button
-                            className="asako-btn asako-btn-primary mr-3"
-                            onClick={() => setShowAdd(true)}
-                        >
+                        <Button className="asako-btn asako-btn-primary mr-3" onClick={() => setShowAdd(true)}>
                             Ajouter un produit
                         </Button>
                         <Button className="asako-btn-primary-reverse mr-3" onClick={() => setModal(true)}>
@@ -170,7 +163,7 @@ export default function ProductPage() {
                             >
                                 Voir le catalogue
                             </Button>
-                         )}
+                        )}
                     </div>
                 </div>
                 <div className="mb-3 d-flex justify-content-between align-items-center">
@@ -191,9 +184,7 @@ export default function ProductPage() {
                                 }}
                             />
 
-                            {query.length === 0 && (
-                                <i className="bi bi-search search-icon" />
-                            )}
+                            {query.length === 0 && <i className="bi bi-search search-icon" />}
 
                             {query.length > 0 && (
                                 <button
@@ -210,11 +201,7 @@ export default function ProductPage() {
                     </div>
 
                     <div className="ms-md-auto d-flex align-items-center gap-2">
-                        <Form.Select
-                            value={pageSize}
-                            onChange={handlePageSizeChange}
-                            aria-label="Taille page"
-                        >
+                        <Form.Select value={pageSize} onChange={handlePageSizeChange} aria-label="Taille page">
                             <option value={3}>3 / page</option>
                             <option value={10}>10 / page</option>
                         </Form.Select>
@@ -224,9 +211,15 @@ export default function ProductPage() {
                 {loading ? (
                     <>
                         <Row xs={1} md={2} lg={3} className="g-3">
-                            <Col><ProductLoader /></Col>
-                            <Col><ProductLoader /></Col>
-                            <Col><ProductLoader /></Col>
+                            <Col>
+                                <ProductLoader />
+                            </Col>
+                            <Col>
+                                <ProductLoader />
+                            </Col>
+                            <Col>
+                                <ProductLoader />
+                            </Col>
                         </Row>
                     </>
                 ) : (
@@ -247,20 +240,31 @@ export default function ProductPage() {
                                     ))}
                                 </Row>
 
-
                                 <div className="d-flex justify-content-between align-items-center mt-3">
-                                    <div>
-                                    </div>
+                                    <div></div>
                                     <Pagination className="mb-0">
                                         <Pagination.First onClick={() => handlePageClick(1)} disabled={page === 1} />
-                                        <Pagination.Prev onClick={() => handlePageClick(page - 1)} disabled={page === 1} />
+                                        <Pagination.Prev
+                                            onClick={() => handlePageClick(page - 1)}
+                                            disabled={page === 1}
+                                        />
                                         {paginationRange().map((p) => (
-                                            <Pagination.Item key={p} active={p === page} onClick={() => handlePageClick(p)}>
+                                            <Pagination.Item
+                                                key={p}
+                                                active={p === page}
+                                                onClick={() => handlePageClick(p)}
+                                            >
                                                 {p}
                                             </Pagination.Item>
                                         ))}
-                                        <Pagination.Next onClick={() => handlePageClick(page + 1)} disabled={page === totalPages} />
-                                        <Pagination.Last onClick={() => handlePageClick(totalPages)} disabled={page === totalPages} />
+                                        <Pagination.Next
+                                            onClick={() => handlePageClick(page + 1)}
+                                            disabled={page === totalPages}
+                                        />
+                                        <Pagination.Last
+                                            onClick={() => handlePageClick(totalPages)}
+                                            disabled={page === totalPages}
+                                        />
                                     </Pagination>
                                 </div>
                             </>

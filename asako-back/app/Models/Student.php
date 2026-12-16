@@ -5,8 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Models\StudentTraining;
-use App\Models\PromotionStudent;
 
 class Student extends Model
 {
@@ -24,7 +22,7 @@ class Student extends Model
         'facebook_link',
     ];
 
-    protected $casts = [ 
+    protected $casts = [
         'project_id' => 'integer',
         'id' => 'integer',
     ];
@@ -46,25 +44,25 @@ class Student extends Model
     {
         return $this->belongsToMany(Training::class, 'student_training', 'student_id', 'training_id')
             ->using(StudentTraining::class)
-            ->withPivot(['created_at','updated_at','deleted_at']) 
+            ->withPivot(['created_at', 'updated_at', 'deleted_at'])
             ->withTimestamps()
             ->wherePivotNull('deleted_at');
     }
 
     public function trainingsWithTrashedPivot()
     {
-      return $this->belongsToMany(Training::class, 'student_training', 'student_id', 'training_id')
-          ->using(StudentTraining::class)
-          ->withPivot(['created_at','updated_at','deleted_at'])
-          ->withTimestamps();
+        return $this->belongsToMany(Training::class, 'student_training', 'student_id', 'training_id')
+            ->using(StudentTraining::class)
+            ->withPivot(['created_at', 'updated_at', 'deleted_at'])
+            ->withTimestamps();
     }
 
     public function promotions()
     {
-      return $this->belongsToMany(Promotion::class, 'promotion_student', 'student_id', 'promotion_id')
-          ->using(PromotionStudent::class)
-          ->withPivot(['created_at','updated_at','deleted_at'])
-          ->withTimestamps()
-          ->wherePivotNull('deleted_at');
+        return $this->belongsToMany(Promotion::class, 'promotion_student', 'student_id', 'promotion_id')
+            ->using(PromotionStudent::class)
+            ->withPivot(['created_at', 'updated_at', 'deleted_at'])
+            ->withTimestamps()
+            ->wherePivotNull('deleted_at');
     }
 }
