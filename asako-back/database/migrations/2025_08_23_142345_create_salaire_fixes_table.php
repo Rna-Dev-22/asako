@@ -8,6 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        Schema::dropIfExists('salaire_fixes');
         Schema::create('salaire_fixes', function (Blueprint $table) {
             $table->bigIncrements('id');
 
