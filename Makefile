@@ -104,6 +104,13 @@ prettier-fix:
 	@if [ -z "$(strip $(PRETTIER_FILES))" ]; then echo "Prettier : aucun fichier front modifié."; \
 	else $(RUN_FRONT) sh -c '$(PRETTIER_PRECHECK); npx prettier --write "$$@"' sh $(PRETTIER_FILES); fi
 
+# Cherry-pick d'un commit écrit avant le formatage Prettier (ex. depuis
+# preprod-v2) : reformate les deux côtés du commit avant de l'appliquer, pour
+# éviter les conflits dus au formatage. Usage : make cherry-pick-fmt SHA="abc123 def456"
+cherry-pick-fmt:
+	@test -n "$(SHA)" || { echo 'Usage : make cherry-pick-fmt SHA="<sha> [<sha>...]"'; exit 1; }
+	@scripts/cherry-pick-prettier.sh $(SHA)
+
 # Tout ce que vérifie le CI côté qualité : à lancer avant de pousser
 check:
 	@$(MAKE) --no-print-directory -k larastan eslint pint prettier
@@ -113,4 +120,4 @@ check:
 fix:
 	@$(MAKE) --no-print-directory -k pint-fix prettier-fix eslint-fix
 
-.PHONY: certs build up down restart logs backend-bash frontend-bash db-bash larastan eslint eslint-fix lint pint pint-fix prettier prettier-fix check fix
+.PHONY: certs build up down restart logs backend-bash frontend-bash db-bash larastan eslint eslint-fix lint pint pint-fix prettier prettier-fix check fix cherry-pick-fmt
