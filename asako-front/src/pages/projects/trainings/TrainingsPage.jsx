@@ -196,7 +196,7 @@ const TrainingsPage = () => {
                     <div className="col-12">
                         <div className="page-header d-flex justify-content-between align-items-center">
                             <h1>Formation(s)</h1>
-                            <i className='formation-count'>Nombre de formation(s): {trainings.length}</i>
+                            <i className="formation-count">Nombre de formation(s): {trainings.length}</i>
                         </div>
                     </div>
                 </div>
