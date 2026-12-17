@@ -271,9 +271,11 @@ const PromotionDetailsPage = () => {
                         </div>
                     </form>
 
-                    <p>
+                    <p className="date_rentre">
                         <b>Date de rentrée: </b>
-                        {promotion.rentree ? new Date(promotion.rentree).toLocaleDateString() : "Non renseignée"}
+                        <span className="border-bottom border-primary">
+                            {promotion.rentree ? new Date(promotion.rentree).toLocaleDateString() : "Non renseignée"}
+                        </span>
                     </p>
                     <Table bordered striped className="training-list__table table-responsive">
                         <thead>
