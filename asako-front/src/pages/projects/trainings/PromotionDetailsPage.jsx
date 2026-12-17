@@ -273,6 +273,8 @@ const PromotionDetailsPage = () => {
                         <thead>
                             <tr>
                                 <th className="col-md-2">Nom & Prénom</th>
+                                <th className="col-md-1">Année de naissance</th>
+                                <th className="col-md-1">Téléphone</th>
                                 <th className="col-md-3">E-mail</th>
                                 <th className="col-md-2">Facebook (nom + lien)</th>
                                 <th className="col-md-1">Montant payé (Ar)</th>
@@ -296,6 +298,8 @@ const PromotionDetailsPage = () => {
                                             <td className="td-break-word">
                                                 {s.last_name} {s.first_name}
                                             </td>
+                                            <td>{new Date(s.birth_date).getFullYear()}</td>
+                                            <td>{s.phone}</td>
                                             <td>{s.email || <span className="text-muted">Non renseigné</span>}</td>
                                             <td className="td-break-word">{renderFacebookCell(s)}</td>
                                             <td>

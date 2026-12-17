@@ -1,3 +1,4 @@
+import "../../assets/css/teams/NewMemberModal.scss";
 import FormText from "components/FormText.jsx";
 import FormMultiSelect from "components/FormMultiSelect.jsx";
 import React, { useEffect, useState } from "react";

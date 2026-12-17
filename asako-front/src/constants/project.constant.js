@@ -1,0 +1,1 @@
+export const PROJECT_TYPES = { FORMATION: 1, BOUTIQUE: 2 };

@@ -12,7 +12,7 @@ import RemoveTypeModal from "components/trainings/RemoveTypeModal";
 import "../../../assets/css/projects/trainings/training-list-page.scss";
 
 const DEFAULT_PAGE = 1;
-const DEFAULT_PER_PAGE = 10;
+const DEFAULT_PER_PAGE = 25;
 const DEFAULT_LAST_PAGE = 1;
 
 const TrainingsPage = () => {
@@ -196,6 +196,7 @@ const TrainingsPage = () => {
                     <div className="col-12">
                         <div className="page-header d-flex justify-content-between align-items-center">
                             <h1>Formation(s)</h1>
+                            <i className="formation-count">Nombre de formation(s): {trainings.length}</i>
                         </div>
                     </div>
                 </div>
