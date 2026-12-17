@@ -1,21 +1,21 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Collapse } from 'react-bootstrap';
-import { useProfil } from 'contexts/ProfilContext.jsx';
-import '../../assets/styles/sidebar.scss';
-import { PROJECT_TYPES } from 'constants/project.constant';
+import React, { useState, useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Collapse } from "react-bootstrap";
+import { useProfil } from "contexts/ProfilContext.jsx";
+import "../../assets/styles/sidebar.scss";
+import { PROJECT_TYPES } from "constants/project.constant";
 
 const Sidebar = ({ setSidebarWidth }) => {
-  const {
-    getProjectId,
-    projectType,
-    isAdminOrManagerOrCaissier,
-    profil,
-    roles,
-    ROLE_MANAGER_ID,
-    ROLE_CAISSIER_ID,
-    isThisProfilAdmin,
-  } = useProfil();
+    const {
+        getProjectId,
+        projectType,
+        isAdminOrManagerOrCaissier,
+        profil,
+        roles,
+        ROLE_MANAGER_ID,
+        ROLE_CAISSIER_ID,
+        isThisProfilAdmin,
+    } = useProfil();
 
     const projectId = getProjectId();
 
@@ -135,10 +135,8 @@ const Sidebar = ({ setSidebarWidth }) => {
         return p === path;
     };
 
-
-
-  const isBoutique = projectType === PROJECT_TYPES.BOUTIQUE;
-  const isFormation = projectType === PROJECT_TYPES.FORMATION;
+    const isBoutique = projectType === PROJECT_TYPES.BOUTIQUE;
+    const isFormation = projectType === PROJECT_TYPES.FORMATION;
 
     return (
         <nav className="sidebar sidebar-offcanvas my-sidebar" id="sidebar">
