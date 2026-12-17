@@ -9,6 +9,7 @@ import RemoveFormateurModal from "./RemoveFormateurModal.jsx";
 import { useProfil } from "contexts/ProfilContext.jsx";
 import teamService from "services/teamService";
 import { formatFrenchDate } from "utils/DateFormatter";
+import { toast } from "react-toastify";
 
 const MemberCard = ({
     member = {},
@@ -87,7 +88,7 @@ const MemberCard = ({
         };
     }, [isTrainersRoute, memberId, projectId]);
 
-    const handleCardClick = (e) => {
+    const handleCardClick = async (e) => {
         // Empêcher la navigation si on clique sur un élément interactif
         const target = e.target;
         if (
@@ -99,7 +100,8 @@ const MemberCard = ({
             return;
         }
         if (member?.id) {
-            history.push(`/projects/${projectId}/members/${member.id}`);
+            await navigator.clipboard.writeText(member?.mail);
+            toast.success("Email copié!");
         }
     };
 
