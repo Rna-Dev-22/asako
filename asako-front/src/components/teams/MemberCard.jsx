@@ -100,8 +100,8 @@ const MemberCard = ({
             return;
         }
         if (member?.id) {
-            await navigator.clipboard.writeText(member?.mail)
-            toast.success("Email copié!")
+            await navigator.clipboard.writeText(member?.mail);
+            toast.success("Email copié!");
         }
     };
 
