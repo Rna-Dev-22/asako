@@ -1,20 +1,20 @@
 ---
 name: feature
 description: Développer une fonctionnalité Asa'ko de bout en bout selon le flux de l'équipe (branche depuis preprod-v2, vérifications du CI, PR vers preprod-v2)
-argument-hint: <n°issue> <description-courte>
+argument-hint: <n°ticket-trello> <description-courte>
 disable-model-invocation: true
 ---
 
 # Nouvelle fonctionnalité Asa'ko
 
-Arguments reçus : `$ARGUMENTS` (numéro d'issue puis description courte, par exemple `472 ajout-de-claude-code-web`).
-S'ils manquent ou sont incomplets, demander le numéro d'issue et la description avant de commencer.
+Arguments reçus : `$ARGUMENTS` (numéro du ticket Trello puis description courte, par exemple `472 ajout-de-claude-code-web`).
+S'ils manquent ou sont incomplets, demander le numéro du ticket Trello et la description avant de commencer.
 
 Rappel : aucune opération Git qui modifie le dépôt (branche, commit, push, PR…) sans l'accord explicite de l'utilisateur, étape par étape. Un accord donné à une étape ne vaut pas pour la suivante.
 
 ## 1. Comprendre la demande
 
-- Si un numéro d'issue est donné, lire l'issue : `gh issue view <n°>`. Si `gh` échoue, demander à l'utilisateur de décrire la fonctionnalité.
+- Le numéro est celui du ticket Trello, pas d'une issue ou d'une PR GitHub : ne pas le chercher avec `gh`. Si la description courte ne suffit pas, demander à l'utilisateur le contenu du ticket.
 - Repérer les parties concernées (back `asako-back/`, front `asako-front/`, ou les deux) en suivant l'architecture décrite dans `CLAUDE.md`.
 - Si la demande est ambiguë, poser les questions maintenant, avant d'écrire du code.
 
@@ -23,8 +23,8 @@ Rappel : aucune opération Git qui modifie le dépôt (branche, commit, push, PR
 1. Vérifier que la copie de travail est propre (`git status --short`). Sinon, montrer les fichiers modifiés et demander quoi en faire ; ne rien mettre de côté soi-même.
 2. Récupérer l'état distant : `git fetch origin preprod-v2`.
 3. Déterminer le préfixe de branche (`<Prénom>`) d'après les branches locales existantes de l'utilisateur (`git for-each-ref --format='%(refname:short)' refs/heads`). En cas de doute, le demander.
-4. Proposer le nom `<Prénom>/feat-<n°issue>-<description>` et la commande, puis attendre l'accord avant de lancer :
-   `git switch -c <Prénom>/feat-<n°issue>-<description> origin/preprod-v2`
+4. Proposer le nom `<Prénom>/feat-<n°ticket>-<description>` et la commande, puis attendre l'accord avant de lancer :
+   `git switch -c <Prénom>/feat-<n°ticket>-<description> origin/preprod-v2`
 
 ## 3. Développer
 
@@ -51,7 +51,7 @@ Rappel : aucune opération Git qui modifie le dépôt (branche, commit, push, PR
 ## 6. Push et PR (avec accord)
 
 - Demander avant de pousser : `git push -u origin <branche>`.
-- Rédiger la description de PR en français : ce qui change, pourquoi, comment tester, référence `#<n°issue>`.
+- Rédiger la description de PR en français : ce qui change, pourquoi, comment tester, référence « Ticket Trello <n°ticket> » (sans `#`, que GitHub transformerait en lien vers une issue ou une PR sans rapport).
 - Demander avant de créer la PR, toujours vers `preprod-v2` :
   `gh pr create --base preprod-v2 --title "<titre>" --body "<description>"`
 - Ne jamais merger la PR, ni toucher à `release` : le report vers `release` est fait par l'utilisateur.
