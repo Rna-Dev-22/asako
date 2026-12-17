@@ -1,12 +1,12 @@
 import FormSelect from "components/FormSelect.jsx";
 import FormText from "components/FormText.jsx";
 import React from "react";
-import { cashMovementTypeValue } from "utils/dict";
+import { sortedCashMovementTypes } from "utils/dict";
 import { showError } from "utils/error";
 
 const CashMovementTypeForm = ({formData, setFormData, errors}) => {
 
-    const movementOptions = Object.entries(cashMovementTypeValue).map(([key, value]) => ({
+    const movementOptions = sortedCashMovementTypes.map(([key, value]) => ({
         value: key,
         label: value
     }));
