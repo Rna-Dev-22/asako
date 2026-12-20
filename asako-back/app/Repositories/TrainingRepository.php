@@ -8,12 +8,15 @@ use App\Models\TrainerTraining;
 use App\Models\Training;
 use App\Models\TrainingType;
 use App\Models\User;
+use App\Repositories\Concerns\AttachesPivotWithRestore;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class TrainingRepository
 {
+    use AttachesPivotWithRestore;
+
     public function getAllTrainings(?int $projectId = null): Collection
     {
         return Training::with('training_type')
@@ -176,28 +179,7 @@ class TrainingRepository
 
     public function attachManyStudentsWithRestore(int $trainingId, array $studentIds): void
     {
-        foreach ($studentIds as $sid) {
-            $existsActive = StudentTraining::where('student_id', $sid)
-                ->where('training_id', $trainingId)
-                ->whereNull('deleted_at')
-                ->exists();
-            if ($existsActive) {
-                continue;
-            }
-
-            $restored = StudentTraining::withTrashed()
-                ->where('student_id', $sid)
-                ->where('training_id', $trainingId)
-                ->whereNotNull('deleted_at')
-                ->update(['deleted_at' => null]);
-
-            if (! $restored) {
-                StudentTraining::create([
-                    'student_id' => $sid,
-                    'training_id' => $trainingId,
-                ]);
-            }
-        }
+        $this->attachOrRestorePivot(StudentTraining::class, 'training_id', $trainingId, 'student_id', $studentIds);
     }
 
     public function attachManyTrainersWithRestore(int $trainingId, array $userIds): void
@@ -215,29 +197,7 @@ class TrainingRepository
                 ->pluck('id')
                 ->all();
 
-            foreach ($validIds as $uid) {
-                $existsActive = TrainerTraining::where('user_id', $uid)
-                    ->where('training_id', $trainingId)
-                    ->whereNull('deleted_at')
-                    ->exists();
-
-                if ($existsActive) {
-                    continue;
-                }
-
-                $restored = TrainerTraining::withTrashed()
-                    ->where('user_id', $uid)
-                    ->where('training_id', $trainingId)
-                    ->whereNotNull('deleted_at')
-                    ->update(['deleted_at' => null]);
-
-                if (! $restored) {
-                    TrainerTraining::create([
-                        'user_id' => $uid,
-                        'training_id' => $trainingId,
-                    ]);
-                }
-            }
+            $this->attachOrRestorePivot(TrainerTraining::class, 'training_id', $trainingId, 'user_id', $validIds);
         });
     }
 
@@ -270,20 +230,7 @@ class TrainingRepository
                     ->delete();
             }
 
-            foreach ($toAttachOrRestore as $uid) {
-                $restored = TrainerTraining::withTrashed()
-                    ->where('training_id', $trainingId)
-                    ->where('user_id', $uid)
-                    ->whereNotNull('deleted_at')
-                    ->update(['deleted_at' => null]);
-
-                if (! $restored) {
-                    TrainerTraining::create([
-                        'user_id' => $uid,
-                        'training_id' => $trainingId,
-                    ]);
-                }
-            }
+            $this->attachOrRestorePivot(TrainerTraining::class, 'training_id', $trainingId, 'user_id', $toAttachOrRestore);
         });
     }
 
@@ -303,20 +250,7 @@ class TrainingRepository
                 ->delete();
         }
 
-        foreach ($toAttachOrRestore as $sid) {
-            $restored = StudentTraining::withTrashed()
-                ->where('training_id', $trainingId)
-                ->where('student_id', $sid)
-                ->whereNotNull('deleted_at')
-                ->update(['deleted_at' => null]);
-
-            if (! $restored) {
-                StudentTraining::create([
-                    'student_id' => $sid,
-                    'training_id' => $trainingId,
-                ]);
-            }
-        }
+        $this->attachOrRestorePivot(StudentTraining::class, 'training_id', $trainingId, 'student_id', $toAttachOrRestore);
     }
 
     public function getTrainerTrainingsForUserInProject(int $projectId, int $userId): Collection
@@ -362,20 +296,7 @@ class TrainingRepository
                 ->delete();
         }
 
-        foreach ($toAttachOrRestore as $tid) {
-            $restored = \App\Models\TrainerTraining::withTrashed()
-                ->where('user_id', $userId)
-                ->where('training_id', $tid)
-                ->whereNotNull('deleted_at')
-                ->update(['deleted_at' => null]);
-
-            if (! $restored) {
-                \App\Models\TrainerTraining::create([
-                    'user_id' => $userId,
-                    'training_id' => $tid,
-                ]);
-            }
-        }
+        $this->attachOrRestorePivot(TrainerTraining::class, 'user_id', $userId, 'training_id', $toAttachOrRestore);
     }
 
     public function forceDetachAllTrainerTrainingsInProject(int $projectId, int $userId): void
