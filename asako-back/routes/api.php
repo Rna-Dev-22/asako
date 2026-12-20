@@ -340,7 +340,7 @@ Route::group([
     Route::get('/{id}', [TrainingController::class, 'show']);
     Route::put('/{id}', [TrainingController::class, 'update']);
     Route::delete('/{id}', [TrainingController::class, 'destroy']);
-    Route::get('/users/search', [TrainingController::class, 'searchUsers']);
+    Route::get('/users/search', [TrainingController::class, 'searchUsers'])->middleware('auth:api');
     Route::get('/payments/history/{studentId}/{trainingId}/{promotionId}', [PaymentController::class, 'history']);
     Route::get('/{trainingId}/students/payment-status', [PaymentController::class, 'getStudentsByPaymentStatus']);
 });

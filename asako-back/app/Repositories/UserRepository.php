@@ -521,16 +521,36 @@ class UserRepository
         });
     }
 
-    public function searchUsers(string $query)
+    /**
+     * Recherche parmi les membres des projets dont $viewerId est membre
+     * (lui compris), avec seulement les colonnes affichables.
+     */
+    public function searchUsers(int $viewerId, string $query, int $limit = 20): Collection
     {
-        return User::where('first_name', 'like', "%{$query}%")
-            ->orWhere('last_name', 'like', "%{$query}%")
-            ->orWhere('contact', 'like', "%{$query}%")
-            ->get();
-    }
+        $viewerProjectIds = ProjectUserRole::query()
+            ->where('user_id', $viewerId)
+            ->whereNull('deleted_at')
+            ->select('project_id');
 
-    public function getAllUsers()
-    {
-        return User::all();
+        $users = User::query()
+            ->select(['users.id', 'users.first_name', 'users.last_name', 'users.mail', 'users.contact'])
+            ->whereIn('users.id', ProjectUserRole::query()
+                ->whereIn('project_id', $viewerProjectIds)
+                ->whereNull('deleted_at')
+                ->select('user_id'));
+
+        if ($query !== '') {
+            $like = '%'.addcslashes($query, '%_\\').'%';
+            $users->where(function ($q) use ($like) {
+                $q->where('users.first_name', 'like', $like)
+                    ->orWhere('users.last_name', 'like', $like)
+                    ->orWhere('users.contact', 'like', $like);
+            });
+        }
+
+        return $users->orderBy('users.first_name')
+            ->orderBy('users.last_name')
+            ->limit($limit)
+            ->get();
     }
 }

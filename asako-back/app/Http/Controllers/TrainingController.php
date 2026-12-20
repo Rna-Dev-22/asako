@@ -2,16 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use App\Models\Training;
-use Illuminate\Http\Request;
+use App\Repositories\UserRepository;
 use App\Services\TrainingService;
 use Illuminate\Http\JsonResponse;
-use App\Repositories\UserRepository;
+use Illuminate\Http\Request;
 
 class TrainingController extends Controller
 {
     protected TrainingService $trainingService;
+
     protected UserRepository $userRepository;
 
     public function __construct(TrainingService $trainingService, UserRepository $userRepository)
@@ -32,7 +31,7 @@ class TrainingController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        if (!$request->has('project_id')) {
+        if (! $request->has('project_id')) {
             if ($request->query('project_id')) {
                 $request->merge(['project_id' => $request->query('project_id')]);
             } elseif ($request->header('X-Project-Id')) {
@@ -60,7 +59,7 @@ class TrainingController extends Controller
 
     public function update(Request $request, int $id): JsonResponse
     {
-        if (!$request->has('project_id')) {
+        if (! $request->has('project_id')) {
             if ($request->query('project_id')) {
                 $request->merge(['project_id' => $request->query('project_id')]);
             } elseif ($request->header('X-Project-Id')) {
@@ -96,6 +95,7 @@ class TrainingController extends Controller
         $validated = $request->validate([
             'nom_type' => 'required|string|max:255',
         ]);
+
         return $this->trainingService->createTrainingType($validated);
     }
 
@@ -104,6 +104,7 @@ class TrainingController extends Controller
         $validated = $request->validate([
             'nom_type' => 'sometimes|required|string',
         ]);
+
         return $this->trainingService->updateTrainingType($id, $validated);
     }
 
@@ -116,13 +117,14 @@ class TrainingController extends Controller
     {
         $perPage = (int) $request->get('per_page', 10);
         $perPage = max(1, min($perPage, 100));
+
         return $this->trainingService->getTrainingWithStudents($id, $perPage);
     }
 
     public function bulkAttachStudents(Request $request, int $id): JsonResponse
     {
         $data = $request->validate([
-            'student_ids'   => 'required|array|min:1',
+            'student_ids' => 'required|array|min:1',
             'student_ids.*' => 'integer|exists:students,id',
         ]);
 
@@ -170,7 +172,7 @@ class TrainingController extends Controller
     public function bulkAttachTrainers(Request $request, int $id): JsonResponse
     {
         $data = $request->validate([
-            'user_ids'   => 'required|array|min:1',
+            'user_ids' => 'required|array|min:1',
             'user_ids.*' => 'integer|exists:users,id',
         ]);
 
@@ -188,7 +190,7 @@ class TrainingController extends Controller
     public function softSyncTrainers(Request $request, int $id): JsonResponse
     {
         $data = $request->validate([
-            'user_ids'   => 'required|array',
+            'user_ids' => 'required|array',
             'user_ids.*' => 'integer|exists:users,id',
         ]);
 
@@ -202,10 +204,11 @@ class TrainingController extends Controller
             ], 500);
         }
     }
+
     public function syncTrainerTrainings(Request $request, int $projectId, int $userId): JsonResponse
     {
         $data = $request->validate([
-            'training_ids'   => 'present|array',
+            'training_ids' => 'present|array',
             'training_ids.*' => 'integer|exists:training,id',
         ]);
 
@@ -223,23 +226,21 @@ class TrainingController extends Controller
     public function searchUsers(Request $request)
     {
         try {
-            $query = trim($request->input('query'));
-            if (empty($query)) {
-                $users = $this->userRepository->getAllUsers();
-            } else {
-                $users = $this->userRepository->searchUsers($query);
-            }
+            $query = trim((string) $request->input('query', ''));
+            // Limité aux membres des projets de l'utilisateur connecté
+            $users = $this->userRepository->searchUsers((int) auth()->id(), $query);
+
             return response()->json([
                 'ok' => true,
                 'count' => $users->count(),
-                'data' => $users
+                'data' => $users,
             ], 200);
 
         } catch (\Exception $e) {
             return response()->json([
                 'ok' => false,
                 'message' => 'Une erreur est survenue lors de la recherche des utilisateurs.',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
