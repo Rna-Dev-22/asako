@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Services\CashMovementService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 use Tests\Concerns\CreatesProjectData;
 use Tests\TestCase;
 
@@ -278,6 +280,48 @@ class CashMovementTest extends TestCase
             ->assertJsonValidationErrors(['cash_register_id']);
 
         $this->assertDatabaseHas('cash_movements', ['id' => $id, 'cash_register_id' => $this->registerId]);
+    }
+
+    /**
+     * Une erreur inattendue doit renvoyer un 500, jamais un 200 : le mobile prendrait
+     * sinon l'erreur pour une réussite (et supprimerait un mouvement saisi hors ligne).
+     *
+     * @dataProvider endpointsEnErreur
+     */
+    public function test_une_erreur_inattendue_renvoie_500(string $method, string $path, string $serviceMethod): void
+    {
+        $this->mock(CashMovementService::class)
+            ->shouldReceive($serviceMethod)
+            ->andThrow(new RuntimeException('Panne de la base'));
+
+        $url = str_replace(
+            ['{project}', '{register}'],
+            [$this->projectId, $this->registerId],
+            $path,
+        );
+        $body = $method === 'POST' || $method === 'PUT' ? $this->payload() : [];
+
+        $this->actingAsJwt($this->member)
+            ->json($method, $url, $body)
+            ->assertStatus(500)
+            ->assertJson(['message' => 'Panne de la base']);
+    }
+
+    public function endpointsEnErreur(): array
+    {
+        $base = '/api/v1/projects/{project}';
+
+        return [
+            'création' => ['POST', "{$base}/cash-movements", 'addCashMovement'],
+            'liste' => ['GET', "{$base}/cash-movements", 'getCashMovementByProjectId'],
+            'liste filtrée' => ['GET', "{$base}/cash-movements/filtered", 'getFilteredCashMovementByProject'],
+            'options' => ['GET', "{$base}/cash-movements/options", 'getAllCashMovementOptionByProject'],
+            'détail' => ['GET', "{$base}/cash-movements/1", 'getCashMovementById'],
+            'mouvements d\'une caisse' => ['GET', "{$base}/cash-registers/{register}/cash-movements", 'getCashMovementByCashRegisterId'],
+            'produits' => ['GET', "{$base}/cash-movements/products", 'getAllProductsByProject'],
+            'modification' => ['PUT', "{$base}/cash-movements/1", 'updateCashMovement'],
+            'suppression' => ['DELETE', "{$base}/cash-movements/1", 'deleteCashMovement'],
+        ];
     }
 
     private function registerUrl(int $registerId): string
