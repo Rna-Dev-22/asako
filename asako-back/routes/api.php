@@ -200,12 +200,6 @@ Route::prefix('v1/projects/{projectId}/members/{userId}')->group(function () {
 });
 
 Route::group([
-    'prefix' => 'v1/products',
-], function ($router) {
-    Route::get('/', [ProductController::class, 'getAllProducts']);
-});
-
-Route::group([
     'prefix' => 'v1/suppliers',
 ], function ($router) {
     Route::post('/', [SupplierController::class, 'createSupplier']);
@@ -390,10 +384,12 @@ Route::group([
 
 Route::group(['prefix' => 'v1/products',
 ], function () {
-    Route::post('/', [ProductCustomController::class, 'store']);
-    Route::put('/{id}', [ProductCustomController::class, 'update']);
-    Route::delete('/{id}', [ProductCustomController::class, 'destroy']);
-    Route::get('/', [ProductCustomController::class, 'index']);
+    // Écriture réservée aux membres du projet du produit (vérifié dans le contrôleur)
+    Route::post('/', [ProductCustomController::class, 'store'])->middleware('auth:api');
+    Route::put('/{id}', [ProductCustomController::class, 'update'])->middleware('auth:api');
+    Route::delete('/{id}', [ProductCustomController::class, 'destroy'])->middleware('auth:api');
+    // Produits de tous les projets : réservé aux utilisateurs connectés (le front passe par v1/projects/{projectId}/products)
+    Route::get('/', [ProductCustomController::class, 'index'])->middleware('auth:api');
     Route::get('/{id}', [ProductCustomController::class, 'show']);
     Route::get('/project/{project_id}', [ProductCustomController::class, 'getProductsByProject']);
     Route::get('/search/{projectId}', [ProductCustomController::class, 'searchByProject']);
