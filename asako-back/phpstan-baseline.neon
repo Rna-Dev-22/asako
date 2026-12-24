@@ -601,16 +601,6 @@ parameters:
 			path: app/Repositories/ProductRepository.php
 
 		-
-			message: "#^PHPDoc tag @param has invalid value \\(array les informations du nouveau produit\\)\\: Unexpected token \"les\", expected variable at offset 69$#"
-			count: 1
-			path: app/Repositories/ProductRepository.php
-
-		-
-			message: "#^PHPDoc tag @param has invalid value \\(array\\)\\: Unexpected token \"\\\\n     \\* \", expected variable at offset 131$#"
-			count: 1
-			path: app/Repositories/ProductRepository.php
-
-		-
 			message: "#^PHPDoc tag @param has invalid value \\(array\\)\\: Unexpected token \"\\\\n     \\* \", expected variable at offset 85$#"
 			count: 1
 			path: app/Repositories/ProfilRepository.php

@@ -34,7 +34,7 @@ const OrderFilter = ({ filtered }) => {
             const [members, orderStatus, products] = await Promise.all([
                 teamService.getMemberByProjectId(projectId),
                 orderService.getOrderStatus(projectId),
-                productService.getAllProduct(projectId),
+                productService.getProductByProject(projectId),
             ]);
 
             setOptions({

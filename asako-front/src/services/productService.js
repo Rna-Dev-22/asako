@@ -1,32 +1,20 @@
 import getAxiosInstance from "config/axiosConfig";
 
 const productService = {
-
     /**
      * Récupère tous les produits
-     * 
-     * @returns Tous les types de produits
-     */
-    getAllProduct: async () => {
-        const response = await getAxiosInstance().get('v1/products');
-        return response.data
-    },
-
-    /**
-     * Récupère tous les produits
-     * 
+     *
      * @returns Tous les types de produits
      */
     getProductByProject: async (projectId) => {
         const response = await getAxiosInstance().get(`v1/projects/${projectId}/products`);
-        return response.data
+        return response.data;
     },
 
     getProductValideByProject: async (projectId) => {
         const response = await getAxiosInstance().get(`v1/products/project/${projectId}`);
-        return response.data
+        return response.data;
     },
-
 
     getProductById: async (project_id) => {
         const response = await getAxiosInstance().get(`v1/products/${project_id}`);
@@ -34,7 +22,7 @@ const productService = {
     },
 
     createProduct: async (data) => {
-        const response = await getAxiosInstance().post('v1/products', data);
+        const response = await getAxiosInstance().post("v1/products", data);
         return response.data;
     },
 
@@ -56,7 +44,7 @@ const productService = {
     },
 
     getAllCustom: async () => {
-        const response = await getAxiosInstance().get('v1/custom/products');
+        const response = await getAxiosInstance().get("v1/custom/products");
         return response.data;
     },
 
@@ -82,14 +70,13 @@ const productService = {
         return response.data;
     },
 
-
     createCustom: async (data) => {
-        const response = await getAxiosInstance().post('v1/custom/products', data);
+        const response = await getAxiosInstance().post("v1/custom/products", data);
         return response.data;
     },
 
     createProductitem: async (data) => {
-        const response = await getAxiosInstance().post('v1/product-items', data);
+        const response = await getAxiosInstance().post("v1/product-items", data);
         return response.data;
     },
 
@@ -109,13 +96,9 @@ const productService = {
     },
 
     getProductItemFilter: async (project_id, filters) => {
-        let prixMin = filters.prix_min != null && filters.prix_min !== ''
-            ? Number(filters.prix_min)
-            : 0;
+        let prixMin = filters.prix_min != null && filters.prix_min !== "" ? Number(filters.prix_min) : 0;
 
-        let prixMax = filters.prix_max != null && filters.prix_max !== ''
-            ? Number(filters.prix_max)
-            : 100000000;
+        let prixMax = filters.prix_max != null && filters.prix_max !== "" ? Number(filters.prix_max) : 100000000;
 
         if (prixMin > prixMax) {
             const temp = prixMin;
@@ -125,30 +108,29 @@ const productService = {
 
         const response = await getAxiosInstance().get(`v1/product-items/project/${project_id}/filter`, {
             params: {
-                texte: filters.texte || '',
+                texte: filters.texte || "",
                 prix_min: prixMin,
                 prix_max: prixMax,
-                type_produits: filters.type_produits?.join(',') || ''
-            }
+                type_produits: filters.type_produits?.join(",") || "",
+            },
         });
         return response.data;
     },
 
     getProductItemByID: async (productItemId) => {
-        const response = await getAxiosInstance().get(`v1/product-items/${productItemId}`)
+        const response = await getAxiosInstance().get(`v1/product-items/${productItemId}`);
         return response.data;
     },
 
-    updatePinctureProductItem:  async (productItemId,formData) => {
-        const response = await getAxiosInstance().post(`/product-items/${productItemId}/picture`, formData)
+    updatePinctureProductItem: async (productItemId, formData) => {
+        const response = await getAxiosInstance().post(`/product-items/${productItemId}/picture`, formData);
         return response.data;
     },
 
-    deletePinctureProductItem:  async (productItemId) => {
-        const response = await getAxiosInstance().delete(`/product-items/${productItemId}/picture`)
+    deletePinctureProductItem: async (productItemId) => {
+        const response = await getAxiosInstance().delete(`/product-items/${productItemId}/picture`);
         return response.data;
     },
-}
-
+};
 
 export default productService;
