@@ -116,11 +116,6 @@ parameters:
 			path: app/Http/Controllers/RoleController.php
 
 		-
-			message: "#^Method App\\\\Http\\\\Controllers\\\\SupplierController\\:\\:addSupplierProduct\\(\\) with return type void returns Illuminate\\\\Http\\\\JsonResponse but should not return anything\\.$#"
-			count: 2
-			path: app/Http/Controllers/SupplierController.php
-
-		-
 			message: "#^PHPDoc tag @param for parameter \\$id with type mixed is not subtype of native type int\\.$#"
 			count: 1
 			path: app/Http/Controllers/SupplierController.php
