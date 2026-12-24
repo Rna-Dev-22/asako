@@ -2,27 +2,34 @@
 
 namespace App\Repositories;
 
-use App\Models\User;
+use App\Exceptions\UserExistException;
 use App\Models\ProjectUserRole;
 use App\Models\TrainerTraining;
-use App\Models\VUsersWithRoles;
-use App\Models\VTaskCardMembersLib;
-use Illuminate\Support\Facades\Hash;
+use App\Models\User;
 use App\Models\VProjectUserNotInCard;
-use App\Exceptions\UserExistException;
+use App\Models\VTaskCardMembersLib;
 use App\Models\VUsersWithProfilInProject;
+use App\Models\VUsersWithRoles;
+use App\Repositories\Concerns\AttachesPivotWithRestore;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
-
+use Illuminate\Support\Facades\Hash;
 
 class UserRepository
 {
+    use AttachesPivotWithRestore;
+
     protected $model;
+
     protected $projectUserRole;
+
     protected $vUsersWithRoles;
+
     protected $vUsersWithProfilInProject;
+
     protected $vProjectUserNotInCard;
+
     protected $vTaskCardMemberLib;
 
     public function __construct(
@@ -54,7 +61,9 @@ class UserRepository
     {
         $userIds = collect($users)->pluck('id')->unique()->toArray();
 
-        if (empty($userIds)) return;
+        if (empty($userIds)) {
+            return;
+        }
 
         $rolesData = DB::table('project_user_roles as pur')
             ->join('roles as r', 'r.id', '=', 'pur.role_id')
@@ -68,9 +77,9 @@ class UserRepository
         foreach ($users as $user) {
             $userRoles = $rolesData->get($user->id, collect());
             $user->roles = $userRoles->map(function ($role) {
-                return (object)[
+                return (object) [
                     'id' => $role->role_id,
-                    'name' => $role->role_name
+                    'name' => $role->role_name,
                 ];
             })->values();
         }
@@ -81,8 +90,8 @@ class UserRepository
         return $this->vTaskCardMemberLib
             ->where('task_card_id', $cardId)
             ->where(function ($q) use ($name) {
-                $q->where('first_name', 'like', '%' . $name . '%')
-                    ->orWhere('last_name', 'like', '%' . $name . '%');
+                $q->where('first_name', 'like', '%'.$name.'%')
+                    ->orWhere('last_name', 'like', '%'.$name.'%');
             })
             ->get();
     }
@@ -99,8 +108,8 @@ class UserRepository
         return $this->vProjectUserNotInCard
             ->where('task_card_id', $cardId)
             ->where(function ($q) use ($name) {
-                $q->where('first_name', 'like', '%' . $name . '%')
-                    ->orWhere('last_name', 'like', '%' . $name . '%');
+                $q->where('first_name', 'like', '%'.$name.'%')
+                    ->orWhere('last_name', 'like', '%'.$name.'%');
             })
             ->get();
     }
@@ -127,10 +136,11 @@ class UserRepository
     public function create(array $data)
     {
         if ($this->findByMail($data['mail']) !== null) {
-            throw new UserExistException();
+            throw new UserExistException;
         }
         $data['password'] = isset($data['password']) ? Hash::make($data['password']) : null;
         $data['role'] = User::ROLE_ADMIN;
+
         return $this->model->create($data);
     }
 
@@ -142,8 +152,8 @@ class UserRepository
     /** Liste non paginée */
     public function findByProject(int $projectId, ?int $year = null, ?int $month = null): Collection
     {
-        $now   = now();
-        $year  = $year  ?: (int) $now->year;
+        $now = now();
+        $year = $year ?: (int) $now->year;
         $month = $month ?: (int) $now->month;
 
         $q = $this->vUsersWithRoles
@@ -215,8 +225,8 @@ class UserRepository
         int $perPage = User::USER_PAGINATION
     ): LengthAwarePaginator {
 
-        $year  = (int)($filters['year'] ?? now()->year);
-        $month = (int)($filters['month'] ?? now()->month);
+        $year = (int) ($filters['year'] ?? now()->year);
+        $month = (int) ($filters['month'] ?? now()->month);
 
         $q = $this->vUsersWithRoles
             ->newQuery()
@@ -227,7 +237,7 @@ class UserRepository
             $join->on('pur.user_id', '=', 'v.id');
         });
 
-        if (!empty($filters['name'])) {
+        if (! empty($filters['name'])) {
             $name = trim($filters['name']);
             $q->where(function ($w) use ($name) {
                 $w->where('v.first_name', 'like', "%{$name}%")
@@ -235,11 +245,11 @@ class UserRepository
             });
         }
 
-        if (!empty($filters['profils']) && is_array($filters['profils'])) {
+        if (! empty($filters['profils']) && is_array($filters['profils'])) {
             $q->whereIn('v.profil_id', $filters['profils']);
         }
 
-        if (!empty($filters['roles']) && is_array($filters['roles'])) {
+        if (! empty($filters['roles']) && is_array($filters['roles'])) {
             $q->where(function ($w) use ($filters) {
                 foreach ($filters['roles'] as $roleName) {
                     $w->orWhere('v.roles', 'like', "%{$roleName}%");
@@ -249,9 +259,13 @@ class UserRepository
 
         if (isset($filters['status']) && $filters['status'] !== '' && $filters['status'] !== null) {
             $status = $filters['status'];
-            if ($status === 'active') $status = 1;
-            if ($status === 'inactive') $status = 0;
-            $q->whereRaw('COALESCE(pur.status, 1) = ?', [(int)$status]);
+            if ($status === 'active') {
+                $status = 1;
+            }
+            if ($status === 'inactive') {
+                $status = 0;
+            }
+            $q->whereRaw('COALESCE(pur.status, 1) = ?', [(int) $status]);
         }
 
         // Sous-requête salaire fixe
@@ -344,7 +358,7 @@ class UserRepository
     {
         $user = $this->findById($userId);
 
-        if (!$user) {
+        if (! $user) {
             return null;
         }
 
@@ -370,7 +384,7 @@ class UserRepository
             }
         }
 
-        if (!empty($userFields)) {
+        if (! empty($userFields)) {
             if (isset($userFields['password'])) {
                 $userFields['password'] = Hash::make($userFields['password']);
             }
@@ -389,7 +403,7 @@ class UserRepository
         }
 
         if (array_key_exists('profil_id', $data)) {
-            $profilId = $data['profil_id'] ? (int)$data['profil_id'] : null;
+            $profilId = $data['profil_id'] ? (int) $data['profil_id'] : null;
 
             if ($profilId) {
                 DB::table('project_user_profils')
@@ -400,7 +414,7 @@ class UserRepository
                         ],
                         [
                             'profil_id' => $profilId,
-                            'deleted_at' => null
+                            'deleted_at' => null,
                         ]
                     );
             } else {
@@ -424,12 +438,12 @@ class UserRepository
                         [
                             'user_id' => $userId,
                             'project_id' => $projectId,
-                            'role_id' => (int)$roleId,
+                            'role_id' => (int) $roleId,
                         ],
                         [
-                            'status' => array_key_exists('status', $data) ? (int)$data['status'] : 1,
+                            'status' => array_key_exists('status', $data) ? (int) $data['status'] : 1,
                             'start_date' => DB::raw('COALESCE(start_date, CURDATE())'),
-                            'deleted_at' => null
+                            'deleted_at' => null,
                         ]
                     );
             }
@@ -497,39 +511,46 @@ class UserRepository
             $toDetach = array_diff($current, $trainingIds);
             $toAttachOrRestore = array_diff($trainingIds, $current);
 
-            if (!empty($toDetach)) {
+            if (! empty($toDetach)) {
                 TrainerTraining::where('user_id', $userId)
                     ->whereIn('training_id', $toDetach)
                     ->delete();
             }
 
-            foreach ($toAttachOrRestore as $tid) {
-                $restored = TrainerTraining::withTrashed()
-                    ->where('user_id', $userId)
-                    ->where('training_id', $tid)
-                    ->whereNotNull('deleted_at')
-                    ->update(['deleted_at' => null]);
-
-                if (!$restored) {
-                    TrainerTraining::create([
-                        'user_id'     => $userId,
-                        'training_id' => $tid,
-                    ]);
-                }
-            }
+            $this->attachOrRestorePivot(TrainerTraining::class, 'user_id', $userId, 'training_id', $toAttachOrRestore);
         });
     }
 
-    public function searchUsers(string $query)
+    /**
+     * Recherche parmi les membres des projets dont $viewerId est membre
+     * (lui compris), avec seulement les colonnes affichables.
+     */
+    public function searchUsers(int $viewerId, string $query, int $limit = 20): Collection
     {
-        return User::where('first_name', 'like', "%{$query}%")
-            ->orWhere('last_name', 'like', "%{$query}%")
-            ->orWhere('contact', 'like', "%{$query}%")
-            ->get();
-    }
+        $viewerProjectIds = ProjectUserRole::query()
+            ->where('user_id', $viewerId)
+            ->whereNull('deleted_at')
+            ->select('project_id');
 
-    public function getAllUsers()
-    {
-        return User::all();
+        $users = User::query()
+            ->select(['users.id', 'users.first_name', 'users.last_name', 'users.mail', 'users.contact'])
+            ->whereIn('users.id', ProjectUserRole::query()
+                ->whereIn('project_id', $viewerProjectIds)
+                ->whereNull('deleted_at')
+                ->select('user_id'));
+
+        if ($query !== '') {
+            $like = '%'.addcslashes($query, '%_\\').'%';
+            $users->where(function ($q) use ($like) {
+                $q->where('users.first_name', 'like', $like)
+                    ->orWhere('users.last_name', 'like', $like)
+                    ->orWhere('users.contact', 'like', $like);
+            });
+        }
+
+        return $users->orderBy('users.first_name')
+            ->orderBy('users.last_name')
+            ->limit($limit)
+            ->get();
     }
 }

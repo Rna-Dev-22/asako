@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Log;
 class OrderRepository
 {
     protected $model;
+
     protected $vOrderFullInfo;
 
     public function __construct(Order $model, VOrdersFullInfo $vOrderFullInfo)
@@ -18,42 +19,44 @@ class OrderRepository
         $this->vOrderFullInfo = $vOrderFullInfo;
     }
 
-    public function update(array $data, int $orderId) : void {
-        $order = $this->model->find($orderId);
-        $order->update($data);
+    public function update(array $data, int $projectId, int $orderId): void
+    {
+        $this->findById($projectId, $orderId)->update($data);
     }
 
-    public function create(array $data) : Order {
+    public function create(array $data): Order
+    {
         return $this->model->create($data);
     }
 
-    public function findFilteredByProject(int $projectId, array $filters, int $per_page) : LengthAwarePaginator {
+    public function findFilteredByProject(int $projectId, array $filters, int $per_page): LengthAwarePaginator
+    {
         $query = $this->vOrderFullInfo->where('project_id', $projectId);
-        if (!empty($filters['client'])) {
+        if (! empty($filters['client'])) {
             Log::info('CLIENT');
-            $query->where(function($q) use ($filters) {
-                $q->where('client_name', 'like', '%'.$filters['client'].'%' );
-                $q->orWhere('contact', 'like', $filters['client'].'%' );
+            $query->where(function ($q) use ($filters) {
+                $q->where('client_name', 'like', '%'.$filters['client'].'%');
+                $q->orWhere('contact', 'like', $filters['client'].'%');
             });
         }
 
-        if (!empty($filters['delivery_date'])) {
+        if (! empty($filters['delivery_date'])) {
             $query->where('delivery_date', $filters['delivery_date']);
         }
-        if (!empty($filters['location'])) {
+        if (! empty($filters['location'])) {
             $query->where('location', 'like', '%'.$filters['location'].'%');
         }
-        if (!empty($filters['member'])) {
+        if (! empty($filters['member'])) {
             $query->where('member_id', $filters['member']);
         }
-        if (!empty($filters['product'])) {
+        if (! empty($filters['product'])) {
             $query->whereRaw("JSON_SEARCH(products, 'one', ?, NULL, '$[*].product_type') IS NOT NULL", [$filters['product']]);
         }
         if (isset($filters['states'])) {
-            $query->where('state', $filters['states']); 
+            $query->where('state', $filters['states']);
         }
         if (isset($filters['is_paid'])) {
-            $query->where('is_paid', $filters['is_paid']); 
+            $query->where('is_paid', $filters['is_paid']);
         }
         if (isset($filters['orders'])) {
             switch ($filters['orders']) {
@@ -74,11 +77,17 @@ class OrderRepository
                     break;
             }
         }
+
         return $query->paginate($per_page);
     }
 
-
-    public function findById(int $orderId) : Order {
-        return $this->model->find($orderId);
+    /**
+     * Cherche une commande dans un projet donné.
+     *
+     * @throws \Illuminate\Database\Eloquent\ModelNotFoundException si la commande n'existe pas ou appartient à un autre projet
+     */
+    public function findById(int $projectId, int $orderId): Order
+    {
+        return $this->model->where('project_id', $projectId)->findOrFail($orderId);
     }
 }

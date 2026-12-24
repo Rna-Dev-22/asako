@@ -41,13 +41,7 @@ class EnsureProjectAccess
 
         // Même définition de « membre » que la liste des projets de l'utilisateur
         // (vue v_active_project_user_roles : rôle non supprimé).
-        $isMember = ProjectUserRole::query()
-            ->where('user_id', $user->getAuthIdentifier())
-            ->where('project_id', $projectId)
-            ->whereNull('deleted_at')
-            ->exists();
-
-        if (! $isMember) {
+        if (! ProjectUserRole::isMember((int) $user->getAuthIdentifier(), (int) $projectId)) {
             // Le code permet au front de reconnaître ce refus (déconnexion + retour au login)
             return response()->json([
                 'message' => 'Accès refusé à ce projet.',

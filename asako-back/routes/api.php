@@ -8,6 +8,7 @@ use App\Http\Controllers\CashRegisterController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FacebookPageController;
+use App\Http\Controllers\FcmController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\NotificationController;
@@ -199,14 +200,10 @@ Route::prefix('v1/projects/{projectId}/members/{userId}')->group(function () {
     Route::get('salaire-fixe/history', [SalaireFixeController::class, 'history']);
 });
 
-Route::group([
-    'prefix' => 'v1/products',
-], function ($router) {
-    Route::get('/', [ProductController::class, 'getAllProducts']);
-});
-
+// Fournisseurs : connexion obligatoire, et appartenance au projet du fournisseur vérifiée dans le contrôleur
 Route::group([
     'prefix' => 'v1/suppliers',
+    'middleware' => 'auth:api',
 ], function ($router) {
     Route::post('/', [SupplierController::class, 'createSupplier']);
     Route::get('/', [SupplierController::class, 'getSupplierByProducts']);
@@ -218,7 +215,7 @@ Route::group([
     Route::delete('/{supplierId}/products/{productId}', [SupplierController::class, 'deleteSupplierProduct']);
 });
 
-Route::post('v1/validate-supplier', [SupplierController::class, 'validateSupplierInformation']);
+Route::post('v1/validate-supplier', [SupplierController::class, 'validateSupplierInformation'])->middleware('auth:api');
 
 Route::group([
     'prefix' => 'v1/roles',
@@ -324,6 +321,8 @@ Route::group([
 
 Route::group([
     'prefix' => 'v1/trainings',
+    // Connexion obligatoire, et appartenance au projet de la formation (voir EnsureTrainingAccess)
+    'middleware' => ['auth:api', 'training.access'],
 ], function ($router) {
     Route::get('/types', [TrainingController::class, 'getTrainingTypes']);
     Route::post('/types', [TrainingController::class, 'storeTrainingType']);
@@ -350,6 +349,9 @@ Route::get('v1/files', [FileController::class, 'getFilesUrl']);
 Route::get('v1/files/download', [FileController::class, 'downloadFiles']);
 Route::post('v1/contact', [ContactController::class, 'sendQuestion']);
 Route::get('v1/notifications', [NotificationController::class, 'getUserNotification']);
+
+// Jeton FCM de l'appareil (notifications push du mobile) : il faut un utilisateur connecté
+Route::put('v1/update-device-token', [FcmController::class, 'updateDeviceToken'])->middleware('auth:api');
 Route::get('v1/offers', [OfferController::class, 'getAllOffers']);
 Route::post('v1/offers/{offerId}', [OfferController::class, 'orderAnOffer']);
 
@@ -390,10 +392,12 @@ Route::group([
 
 Route::group(['prefix' => 'v1/products',
 ], function () {
-    Route::post('/', [ProductCustomController::class, 'store']);
-    Route::put('/{id}', [ProductCustomController::class, 'update']);
-    Route::delete('/{id}', [ProductCustomController::class, 'destroy']);
-    Route::get('/', [ProductCustomController::class, 'index']);
+    // Écriture réservée aux membres du projet du produit (vérifié dans le contrôleur)
+    Route::post('/', [ProductCustomController::class, 'store'])->middleware('auth:api');
+    Route::put('/{id}', [ProductCustomController::class, 'update'])->middleware('auth:api');
+    Route::delete('/{id}', [ProductCustomController::class, 'destroy'])->middleware('auth:api');
+    // Produits de tous les projets : réservé aux utilisateurs connectés (le front passe par v1/projects/{projectId}/products)
+    Route::get('/', [ProductCustomController::class, 'index'])->middleware('auth:api');
     Route::get('/{id}', [ProductCustomController::class, 'show']);
     Route::get('/project/{project_id}', [ProductCustomController::class, 'getProductsByProject']);
     Route::get('/search/{projectId}', [ProductCustomController::class, 'searchByProject']);

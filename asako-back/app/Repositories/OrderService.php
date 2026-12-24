@@ -3,11 +3,8 @@
 namespace App\Repositories;
 
 use App\Models\Order;
-use App\Models\Product;
-use App\Repositories\OrderRepository ;
 use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Log;
 
 class OrderService
 {
@@ -18,7 +15,8 @@ class OrderService
         $this->repository = $repository;
     }
 
-    public function updateOrder(array $order, int $orderId) : void {
+    public function updateOrder(array $order, int $projectId, int $orderId): void
+    {
         $total_price = 0;
         foreach ($order['products'] as $index => $product) {
             $price = $product['state'] === Order::ORDER_STATUS_CANCELLED ? 0 : $product['quantity'] * $product['unit_price'];
@@ -27,10 +25,11 @@ class OrderService
         }
         $order['state'] = $this->defineOrderStatus($order);
         $order['total_price'] = $total_price;
-        $this->repository->update($order, $orderId);
+        $this->repository->update($order, $projectId, $orderId);
     }
 
-    public function addOrder(array $order, int $projectId) : Order {
+    public function addOrder(array $order, int $projectId): Order
+    {
         $order['project_id'] = $projectId;
         $order['created_at'] = Carbon::now();
         $order['state'] = Order::ORDER_STATUS_PENDING;
@@ -41,18 +40,22 @@ class OrderService
             $order['products'][$index]['state'] = Order::ORDER_STATUS_PENDING;
         }
         $order['total_price'] = $total_price;
+
         return $this->repository->create($order);
     }
 
-    public function getFilteredOrderByProject(int $projectId, array $filters, int $per_page) : LengthAwarePaginator {
+    public function getFilteredOrderByProject(int $projectId, array $filters, int $per_page): LengthAwarePaginator
+    {
         return $this->repository->findFilteredByProject($projectId, $filters, $per_page);
     }
 
-    public function getOrderById(int $projectId, int $orderId) : Order {
-        return $this->repository->findById($orderId);
+    public function getOrderById(int $projectId, int $orderId): Order
+    {
+        return $this->repository->findById($projectId, $orderId);
     }
 
-    public function getOrderStatus() : array {
+    public function getOrderStatus(): array
+    {
         return [
             Order::ORDER_STATUS_CANCELLED => 'ANNULÉ',
             Order::ORDER_STATUS_PENDING => 'EN ATTENTE',
@@ -62,7 +65,8 @@ class OrderService
         ];
     }
 
-    public function defineOrderStatus(array $order) : int {
+    public function defineOrderStatus(array $order): int
+    {
         $nbProduct = count($order['products']);
         $cancelled = 0;
         $delivrable = 0;
@@ -87,11 +91,12 @@ class OrderService
         }
         if ($cancelled === $nbProduct) {
             return Order::ORDER_STATUS_CANCELLED;
-        } else if ($delivered === $nbProduct - $cancelled) {
+        } elseif ($delivered === $nbProduct - $cancelled) {
             return Order::ORDER_STATUS_DELIVERED;
-        } else if ($delivrable === $nbProduct - $cancelled) {
+        } elseif ($delivrable === $nbProduct - $cancelled) {
             return Order::ORDER_STATUS_DELIVRABLE;
         }
+
         return Order::ORDER_STATUS_PENDING;
     }
 }

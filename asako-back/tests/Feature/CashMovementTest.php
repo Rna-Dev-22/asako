@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Services\CashMovementService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 use Tests\Concerns\CreatesProjectData;
 use Tests\TestCase;
 
@@ -278,6 +280,106 @@ class CashMovementTest extends TestCase
             ->assertJsonValidationErrors(['cash_register_id']);
 
         $this->assertDatabaseHas('cash_movements', ['id' => $id, 'cash_register_id' => $this->registerId]);
+    }
+
+    public function test_une_vente_sans_fournisseur_est_acceptee(): void
+    {
+        $this->actingAsJwt($this->member)
+            ->postJson($this->url(), $this->payload(['supplier_id' => null]))
+            ->assertCreated();
+    }
+
+    public function test_un_achat_avec_un_fournisseur_du_projet_est_accepte(): void
+    {
+        $supplierId = $this->createSupplier($this->projectId);
+
+        $response = $this->actingAsJwt($this->member)
+            ->postJson($this->url(), $this->payload([
+                'cash_movement_type_id' => $this->sortieTypeId,
+                'supplier_id' => $supplierId,
+            ]))
+            ->assertCreated();
+
+        $this->assertDatabaseHas('cash_movements', ['id' => $response->json('id'), 'supplier_id' => $supplierId]);
+    }
+
+    public function test_on_ne_peut_pas_utiliser_le_fournisseur_d_un_autre_projet(): void
+    {
+        $otherProjectId = $this->createProject($this->createUser());
+        $foreignSupplierId = $this->createSupplier($otherProjectId);
+
+        $this->actingAsJwt($this->member)
+            ->postJson($this->url(), $this->payload([
+                'cash_movement_type_id' => $this->sortieTypeId,
+                'supplier_id' => $foreignSupplierId,
+            ]))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('supplier_id');
+    }
+
+    public function test_on_ne_peut_pas_utiliser_un_fournisseur_supprime(): void
+    {
+        $supplierId = $this->createSupplier($this->projectId, now());
+
+        $this->actingAsJwt($this->member)
+            ->postJson($this->url(), $this->payload([
+                'cash_movement_type_id' => $this->sortieTypeId,
+                'supplier_id' => $supplierId,
+            ]))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('supplier_id');
+    }
+
+    /**
+     * Une erreur inattendue doit renvoyer un 500, jamais un 200 : le mobile prendrait
+     * sinon l'erreur pour une réussite (et supprimerait un mouvement saisi hors ligne).
+     *
+     * @dataProvider endpointsEnErreur
+     */
+    public function test_une_erreur_inattendue_renvoie_500(string $method, string $path, string $serviceMethod): void
+    {
+        $this->mock(CashMovementService::class)
+            ->shouldReceive($serviceMethod)
+            ->andThrow(new RuntimeException('Panne de la base'));
+
+        $url = str_replace(
+            ['{project}', '{register}'],
+            [$this->projectId, $this->registerId],
+            $path,
+        );
+        $body = $method === 'POST' || $method === 'PUT' ? $this->payload() : [];
+
+        $this->actingAsJwt($this->member)
+            ->json($method, $url, $body)
+            ->assertStatus(500)
+            ->assertJson(['message' => 'Panne de la base']);
+    }
+
+    public function endpointsEnErreur(): array
+    {
+        $base = '/api/v1/projects/{project}';
+
+        return [
+            'création' => ['POST', "{$base}/cash-movements", 'addCashMovement'],
+            'liste' => ['GET', "{$base}/cash-movements", 'getCashMovementByProjectId'],
+            'liste filtrée' => ['GET', "{$base}/cash-movements/filtered", 'getFilteredCashMovementByProject'],
+            'options' => ['GET', "{$base}/cash-movements/options", 'getAllCashMovementOptionByProject'],
+            'détail' => ['GET', "{$base}/cash-movements/1", 'getCashMovementById'],
+            'mouvements d\'une caisse' => ['GET', "{$base}/cash-registers/{register}/cash-movements", 'getCashMovementByCashRegisterId'],
+            'produits' => ['GET', "{$base}/cash-movements/products", 'getAllProductsByProject'],
+            'modification' => ['PUT', "{$base}/cash-movements/1", 'updateCashMovement'],
+            'suppression' => ['DELETE', "{$base}/cash-movements/1", 'deleteCashMovement'],
+        ];
+    }
+
+    private function createSupplier(int $projectId, $deletedAt = null): int
+    {
+        return DB::table('suppliers')->insertGetId([
+            'name' => 'Fournisseur de test',
+            'contact' => json_encode(['phone' => '0340000000']),
+            'project_id' => $projectId,
+            'deleted_at' => $deletedAt,
+        ]);
     }
 
     private function registerUrl(int $registerId): string

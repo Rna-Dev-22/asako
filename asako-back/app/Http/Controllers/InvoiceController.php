@@ -2,17 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Repositories\InvoiceRepository;
-use App\Services\InvoiceService;
-use App\Http\Resources\InvoiceResource;
 use App\Http\Requests\StoreInvoiceRequest;
 use App\Http\Requests\UpdateInvoiceRequest;
+use App\Http\Resources\InvoiceResource;
+use App\Repositories\InvoiceRepository;
+use App\Services\InvoiceService;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class InvoiceController extends Controller
 {
     protected $invoiceRepository;
+
     protected $invoiceService;
 
     public function __construct(
@@ -26,6 +26,7 @@ class InvoiceController extends Controller
     public function index($projectId)
     {
         $invoices = $this->invoiceRepository->getAllByProject($projectId, 15);
+
         return InvoiceResource::collection($invoices);
     }
 
@@ -33,7 +34,7 @@ class InvoiceController extends Controller
     {
         $invoice = $this->invoiceRepository->findById($invoiceId);
 
-        if (!$invoice || $invoice->project_id != $projectId) {
+        if (! $invoice || $invoice->project_id != $projectId) {
             return response()->json(['message' => 'Facture non trouvée dans ce projet.'], 404);
         }
 
@@ -56,12 +57,12 @@ class InvoiceController extends Controller
     {
         $invoice = $this->invoiceRepository->findById($invoiceId);
 
-        if (!$invoice || $invoice->project_id != $projectId) {
+        if (! $invoice || $invoice->project_id != $projectId) {
             return response()->json(['message' => 'Facture non trouvée dans ce projet.'], 404);
         }
 
         $data = $request->validated();
-        $updatedInvoice = $this->invoiceRepository->update($invoiceId, $data);
+        $updatedInvoice = $this->invoiceRepository->update($invoice, $data);
 
         return new InvoiceResource($updatedInvoice);
     }
@@ -70,7 +71,7 @@ class InvoiceController extends Controller
     {
         $invoice = $this->invoiceRepository->findById($invoiceId);
 
-        if (!$invoice || $invoice->project_id != $projectId) {
+        if (! $invoice || $invoice->project_id != $projectId) {
             return response()->json(['message' => 'Facture non trouvée dans ce projet.'], 404);
         }
 
@@ -84,7 +85,7 @@ class InvoiceController extends Controller
         try {
             $invoice = $this->invoiceRepository->findById($invoiceId);
 
-            if (!$invoice || $invoice->project_id != $projectId) {
+            if (! $invoice || $invoice->project_id != $projectId) {
                 return response()->json(['message' => 'Facture non trouvée dans ce projet.'], 404);
             }
 
@@ -101,14 +102,14 @@ class InvoiceController extends Controller
 
             return response($pdf, 200)
                 ->header('Content-Type', 'application/pdf')
-                ->header('Content-Disposition', 'attachment; filename="' . $filename . '"')
+                ->header('Content-Disposition', 'attachment; filename="'.$filename.'"')
                 ->header('Content-Length', strlen($pdf));
 
         } catch (\Exception $e) {
             return response()->json([
                 'error' => $e->getMessage(),
                 'line' => $e->getLine(),
-                'file' => $e->getFile()
+                'file' => $e->getFile(),
             ], 500);
         }
     }

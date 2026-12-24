@@ -28,7 +28,7 @@ class CashMovementController extends ConnectedController
 
             return response()->json($cashMovementsFiltrered);
         } catch (Exception $e) {
-            return response()->json(['message' => $e->getMessage()]);
+            return $this->serverError($e);
         }
     }
 
@@ -39,7 +39,7 @@ class CashMovementController extends ConnectedController
 
             return response()->json($data, 200);
         } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()]);
+            return $this->serverError($e);
         }
     }
 
@@ -52,7 +52,7 @@ class CashMovementController extends ConnectedController
         } catch (ModelNotFoundException $e) {
             return $this->cashMovementNotFound();
         } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()]);
+            return $this->serverError($e);
         }
     }
 
@@ -63,7 +63,7 @@ class CashMovementController extends ConnectedController
 
             return response()->json($products);
         } catch (Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return $this->serverError($e);
         }
     }
 
@@ -79,7 +79,7 @@ class CashMovementController extends ConnectedController
 
             return response()->json($data, 200);
         } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()]);
+            return $this->serverError($e);
         }
     }
 
@@ -95,7 +95,7 @@ class CashMovementController extends ConnectedController
 
             return response()->json($data);
         } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()]);
+            return $this->serverError($e);
         }
     }
 
@@ -111,9 +111,9 @@ class CashMovementController extends ConnectedController
             return response()->json([
                 'id' => data_get($movement, 'id'),
                 'data' => $movement,
-            ], http::HTTP_CREATED);
+            ], Http::HTTP_CREATED);
         } catch (Throwable $e) {
-            return response()->json(['message' => $e->getMessage()]);
+            return $this->serverError($e);
         }
     }
 
@@ -133,7 +133,7 @@ class CashMovementController extends ConnectedController
         } catch (ModelNotFoundException $e) {
             return $this->cashMovementNotFound();
         } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return $this->serverError($e);
         }
     }
 
@@ -151,8 +151,20 @@ class CashMovementController extends ConnectedController
         } catch (ModelNotFoundException $e) {
             return $this->cashMovementNotFound();
         } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return $this->serverError($e);
         }
+    }
+
+    /**
+     * Erreur inattendue : statut 500 (et non 200), pour que les clients ne la prennent pas
+     * pour une réussite. Le mobile, par exemple, supprime de sa base locale un mouvement
+     * saisi hors ligne dès que l'API répond par un succès.
+     */
+    private function serverError(Throwable $e): JsonResponse
+    {
+        report($e);
+
+        return response()->json(['message' => $e->getMessage()], Http::HTTP_INTERNAL_SERVER_ERROR);
     }
 
     /**
