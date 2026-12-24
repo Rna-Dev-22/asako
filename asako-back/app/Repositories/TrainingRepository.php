@@ -13,6 +13,8 @@ use App\Repositories\Concerns\AttachesPivotWithRestore;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class TrainingRepository
 {
@@ -146,19 +148,26 @@ class TrainingRepository
             ->orderBy('last_name')
             ->paginate($perPage);
 
-        $students->getCollection()->transform(function ($student) use ($training) {
-            $student->training_price = $training->prix;
-            
-            $student->total_paid_amount = StudentPayment::where('student_id', $student->id)
+        // Une seule requête pour les paiements de tous les étudiants de la page (au lieu de 2 par étudiant)
+        $studentIds = $students->getCollection()->pluck('id')->all();
+        $payments = empty($studentIds)
+            ? collect()
+            : StudentPayment::query()
                 ->where('training_id', $training->id)
-                ->sum('amount');
+                ->whereIn('student_id', $studentIds)
+                ->groupBy('student_id')
+                ->selectRaw('student_id, SUM(amount) as total_paid_amount, MAX(payment_date) as last_payment_date')
+                ->get()
+                ->keyBy('student_id');
 
-            $lastPayment = StudentPayment::where('student_id', $student->id)
-                ->where('training_id', $training->id)
-                ->orderByDesc('payment_date')
-                ->first();
+        // Pas de training_price ici : le prix est porté par la promotion (voir PromotionRepository)
+        $students->getCollection()->transform(function ($student) use ($payments) {
+            $payment = $payments->get($student->id);
 
-            $student->last_payment_date = $lastPayment ? $lastPayment->payment_date->format('Y-m-d') : null;
+            $student->total_paid_amount = $payment ? $payment->total_paid_amount : 0;
+            $student->last_payment_date = $payment && $payment->last_payment_date
+                ? Carbon::parse($payment->last_payment_date)->format('Y-m-d')
+                : null;
 
             return $student;
         });
