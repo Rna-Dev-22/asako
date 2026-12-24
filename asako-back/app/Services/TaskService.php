@@ -405,23 +405,6 @@ class TaskService
         return $this->taskCardResponsibleRepository->getRemunerationFilterOptions($projectId);
     }
 
-    public function getTaskColumnsWithCardsAndResponsibles(int $projectId): array
-    {
-        $columns = $this->taskColumnService->getTaskColumnGlobalInfoByProject($projectId);
-
-        $columnsWithCards = $columns->map(function ($col) {
-            $col['cards'] = collect($col['cards'])->map(function ($card) {
-                $card['responsibles'] = $card->responsibleMembers ?? [];
-
-                return $card;
-            })->sortBy('position')->values()->all();
-
-            return $col;
-        });
-
-        return $columnsWithCards->sortBy('position')->values()->all();
-    }
-
     /**
      * Récupère l'historique des tâches paginé pour un membre.
      *
