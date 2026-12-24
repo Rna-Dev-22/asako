@@ -731,11 +731,6 @@ parameters:
 			path: app/Repositories/SupplierProductRepository.php
 
 		-
-			message: "#^PHPDoc tag @param has invalid value \\(array les informations du nouveau produit et du fournisseur\\)\\: Unexpected token \"les\", expected variable at offset 89$#"
-			count: 1
-			path: app/Repositories/SupplierProductRepository.php
-
-		-
 			message: "#^PHPDoc tag @return with type App\\\\Repositories\\\\Product is not subtype of native type App\\\\Models\\\\SupplierProduct\\.$#"
 			count: 1
 			path: app/Repositories/SupplierProductRepository.php

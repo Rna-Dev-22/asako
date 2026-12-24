@@ -44,9 +44,10 @@ class ProductService
      */
     public function updateProductData(array $products, int $projectId): array
     {
-        foreach ($products as &$product) {
+        $ids = $this->productRepository->findOrCreateManyByName(array_map(fn ($product) => $product['name'], $products), $projectId);
+        foreach ($products as $key => &$product) {
             $product['project_id'] = $projectId;
-            $product['product_id'] = $this->productRepository->findOrCreate($product)->id;
+            $product['product_id'] = $ids[$key];
         }
 
         return $products;
