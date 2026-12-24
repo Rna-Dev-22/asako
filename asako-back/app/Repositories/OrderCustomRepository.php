@@ -2,9 +2,7 @@
 
 namespace App\Repositories;
 
-use App\Models\ShopClient;
 use App\Models\OrderCustom;
-
 use Illuminate\Support\Facades\DB;
 
 class OrderCustomRepository
@@ -13,9 +11,6 @@ class OrderCustomRepository
     {
         return OrderCustom::where('project_id', $projectId)
             ->with(['client'])
-            ->orderBy('created_at', 'desc')
-            ->get();return DB::table('task_card_orders')
-            ->where('project_id', $projectId)
             ->orderBy('created_at', 'desc')
             ->get();
     }
@@ -35,7 +30,7 @@ class OrderCustomRepository
             'quantite' => $data['quantite'] ?? null,
             'is_paid' => $data['is_paid'] ?? 0,
             'client_id' => $data['client_id'] ?? null,
-            'customer_id' => $data['customer_id'] ?? null, 
+            'customer_id' => $data['customer_id'] ?? null,
             'product_item_id' => $data['product_item_id'] ?? null,
             'created_at' => now(),
             'updated_at' => now(),
@@ -49,5 +44,4 @@ class OrderCustomRepository
             ->orderBy('created_at', 'desc')
             ->get();
     }
-
 }
