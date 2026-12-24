@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Project;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -39,12 +38,13 @@ class CashMovementRequest extends FormRequest
             'discount_percentage' => 'nullable|numeric|max:100',
 
         ];
-        $rules['supplier_id'] = 'nullable';
-        $projectId = $this->route('project');
-        $project = Project::find($projectId);
-        if ($project && $project->project_type_id != 1) {
-            $rules['supplier_id'] = 'required|exists:suppliers,id';
-        }
+        // Fournisseur facultatif : le web et le mobile ne le proposent que pour les sorties
+        // (achats), et envoient null pour les ventes. S'il est donné, il doit être un
+        // fournisseur actif du projet de l'URL.
+        $rules['supplier_id'] = [
+            'nullable',
+            Rule::exists('suppliers', 'id')->where('project_id', $urlProjectId)->whereNull('deleted_at'),
+        ];
 
         return $rules;
     }

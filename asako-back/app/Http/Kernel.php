@@ -67,5 +67,6 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'auth.custom' => \App\Http\Middleware\CustomAuthMiddleware::class,
         'cors' => \App\Http\Middleware\Cors::class,
+        'training.access' => \App\Http\Middleware\EnsureTrainingAccess::class,
     ];
 }
