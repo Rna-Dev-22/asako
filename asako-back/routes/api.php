@@ -202,9 +202,10 @@ Route::prefix('v1/projects/{projectId}/members/{userId}')->group(function () {
     Route::get('salaire-fixe/history',  [SalaireFixeController::class, 'history']);  
 });
 
-
+// Fournisseurs : connexion obligatoire, et appartenance au projet du fournisseur vérifiée dans le contrôleur
 Route::group([
     'prefix' => 'v1/suppliers',
+    'middleware' => 'auth:api',
 ], function ($router) {
     Route::post('/', [SupplierController::class, 'createSupplier']);
     Route::get('/', [SupplierController::class, 'getSupplierByProducts']);
@@ -216,7 +217,7 @@ Route::group([
     Route::delete('/{supplierId}/products/{productId}', [SupplierController::class, 'deleteSupplierProduct']);
 });
 
-Route::post('v1/validate-supplier', [SupplierController::class, 'validateSupplierInformation']);
+Route::post('v1/validate-supplier', [SupplierController::class, 'validateSupplierInformation'])->middleware('auth:api');
 
 Route::group([
     'prefix' => 'v1/roles'

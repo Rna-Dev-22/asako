@@ -107,6 +107,7 @@ class SupplierService
 
         return $this->supplierRepository->findByProduct(
             $products,
+            (int) $data['project_id'],
             $data['search'] ?? ''
         );
     }
