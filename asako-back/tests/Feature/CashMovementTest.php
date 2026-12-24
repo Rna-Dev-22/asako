@@ -282,6 +282,54 @@ class CashMovementTest extends TestCase
         $this->assertDatabaseHas('cash_movements', ['id' => $id, 'cash_register_id' => $this->registerId]);
     }
 
+    public function test_une_vente_sans_fournisseur_est_acceptee(): void
+    {
+        $this->actingAsJwt($this->member)
+            ->postJson($this->url(), $this->payload(['supplier_id' => null]))
+            ->assertCreated();
+    }
+
+    public function test_un_achat_avec_un_fournisseur_du_projet_est_accepte(): void
+    {
+        $supplierId = $this->createSupplier($this->projectId);
+
+        $response = $this->actingAsJwt($this->member)
+            ->postJson($this->url(), $this->payload([
+                'cash_movement_type_id' => $this->sortieTypeId,
+                'supplier_id' => $supplierId,
+            ]))
+            ->assertCreated();
+
+        $this->assertDatabaseHas('cash_movements', ['id' => $response->json('id'), 'supplier_id' => $supplierId]);
+    }
+
+    public function test_on_ne_peut_pas_utiliser_le_fournisseur_d_un_autre_projet(): void
+    {
+        $otherProjectId = $this->createProject($this->createUser());
+        $foreignSupplierId = $this->createSupplier($otherProjectId);
+
+        $this->actingAsJwt($this->member)
+            ->postJson($this->url(), $this->payload([
+                'cash_movement_type_id' => $this->sortieTypeId,
+                'supplier_id' => $foreignSupplierId,
+            ]))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('supplier_id');
+    }
+
+    public function test_on_ne_peut_pas_utiliser_un_fournisseur_supprime(): void
+    {
+        $supplierId = $this->createSupplier($this->projectId, now());
+
+        $this->actingAsJwt($this->member)
+            ->postJson($this->url(), $this->payload([
+                'cash_movement_type_id' => $this->sortieTypeId,
+                'supplier_id' => $supplierId,
+            ]))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('supplier_id');
+    }
+
     /**
      * Une erreur inattendue doit renvoyer un 500, jamais un 200 : le mobile prendrait
      * sinon l'erreur pour une réussite (et supprimerait un mouvement saisi hors ligne).
@@ -322,6 +370,16 @@ class CashMovementTest extends TestCase
             'modification' => ['PUT', "{$base}/cash-movements/1", 'updateCashMovement'],
             'suppression' => ['DELETE', "{$base}/cash-movements/1", 'deleteCashMovement'],
         ];
+    }
+
+    private function createSupplier(int $projectId, $deletedAt = null): int
+    {
+        return DB::table('suppliers')->insertGetId([
+            'name' => 'Fournisseur de test',
+            'contact' => json_encode(['phone' => '0340000000']),
+            'project_id' => $projectId,
+            'deleted_at' => $deletedAt,
+        ]);
     }
 
     private function registerUrl(int $registerId): string

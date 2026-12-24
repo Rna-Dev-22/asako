@@ -7,6 +7,8 @@ use App\Http\Controllers\CashMovementTypeController;
 use App\Http\Controllers\CashRegisterController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FacebookPageController;
+use App\Http\Controllers\FcmController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfferController;
@@ -323,7 +325,9 @@ Route::group([
 });
 
 Route::group([
-    'prefix' => 'v1/trainings'
+    'prefix' => 'v1/trainings',
+    // Connexion obligatoire, et appartenance au projet de la formation (voir EnsureTrainingAccess)
+    'middleware' => ['auth:api', 'training.access'],
 ], function ($router) {
     Route::get('/types', [TrainingController::class, 'getTrainingTypes']);
     Route::post('/types', [TrainingController::class, 'storeTrainingType']);
@@ -341,8 +345,8 @@ Route::group([
     Route::put('/{id}', [TrainingController::class, 'update']);
     Route::delete('/{id}', [TrainingController::class, 'destroy']);
     Route::get('/users/search', [TrainingController::class, 'searchUsers']);
-    Route::get('/payments/history/{studentId}/{trainingId}/{promotionId}', [PaymentController::class, 'history']); 
-    Route::get('/{trainingId}/students/payment-status', [PaymentController::class, 'getStudentsByPaymentStatus']); 
+    Route::get('/payments/history/{studentId}/{trainingId}/{promotionId}', [PaymentController::class, 'history']);
+    Route::get('/{trainingId}/students/payment-status', [PaymentController::class, 'getStudentsByPaymentStatus']);
 });
 
 Route::post('/payments', [PaymentController::class, 'store']);
@@ -350,6 +354,9 @@ Route::get('v1/files', [FileController::class, 'getFilesUrl']);
 Route::get('v1/files/download', [FileController::class, 'downloadFiles']);
 Route::post('v1/contact', [ContactController::class, 'sendQuestion']);
 Route::get('v1/notifications', [NotificationController::class, 'getUserNotification']);
+
+// Jeton FCM de l'appareil (notifications push du mobile) : il faut un utilisateur connecté
+Route::put('v1/update-device-token', [FcmController::class, 'updateDeviceToken'])->middleware('auth:api');
 Route::get('v1/offers', [OfferController::class, 'getAllOffers']);
 Route::post('v1/offers/{offerId}', [OfferController::class, 'orderAnOffer']);
 

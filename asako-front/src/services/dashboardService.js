@@ -11,7 +11,9 @@ const dashboardService = {
     },
     getProfitsGraphe: async (projectId, year = new Date().getFullYear()) => {
         try {
-            const response = await getAxiosInstance().get(`v1/projects/${projectId}/profits-graphe`, {params: {year: year}});
+            const response = await getAxiosInstance().get(`v1/projects/${projectId}/profits-graphe`, {
+                params: { year: year },
+            });
             return response.data;
         } catch (error) {
             throw error;
@@ -19,7 +21,7 @@ const dashboardService = {
     },
     getNbMemberInProject: async (projectId) => {
         try {
-            const response = await getAxiosInstance().get(`v1/projects/${projectId}/nb-orders`);
+            const response = await getAxiosInstance().get(`v1/projects/${projectId}/nb-members`);
             return response.data;
         } catch (error) {
             throw error;
@@ -27,11 +29,11 @@ const dashboardService = {
     },
     getNbOrderInProject: async (projectId) => {
         try {
-            const response = await getAxiosInstance().get(`v1/projects/${projectId}/nb-members`);
+            const response = await getAxiosInstance().get(`v1/projects/${projectId}/nb-orders`);
             return response.data;
         } catch (error) {
             throw error;
         }
     },
-}
+};
 export default dashboardService;
