@@ -116,11 +116,6 @@ parameters:
 			path: app/Http/Controllers/RoleController.php
 
 		-
-			message: "#^Method App\\\\Http\\\\Controllers\\\\SupplierController\\:\\:addSupplierProduct\\(\\) with return type void returns Illuminate\\\\Http\\\\JsonResponse but should not return anything\\.$#"
-			count: 2
-			path: app/Http/Controllers/SupplierController.php
-
-		-
 			message: "#^PHPDoc tag @param for parameter \\$id with type mixed is not subtype of native type int\\.$#"
 			count: 1
 			path: app/Http/Controllers/SupplierController.php
@@ -601,16 +596,6 @@ parameters:
 			path: app/Repositories/ProductRepository.php
 
 		-
-			message: "#^PHPDoc tag @param has invalid value \\(array les informations du nouveau produit\\)\\: Unexpected token \"les\", expected variable at offset 69$#"
-			count: 1
-			path: app/Repositories/ProductRepository.php
-
-		-
-			message: "#^PHPDoc tag @param has invalid value \\(array\\)\\: Unexpected token \"\\\\n     \\* \", expected variable at offset 131$#"
-			count: 1
-			path: app/Repositories/ProductRepository.php
-
-		-
 			message: "#^PHPDoc tag @param has invalid value \\(array\\)\\: Unexpected token \"\\\\n     \\* \", expected variable at offset 85$#"
 			count: 1
 			path: app/Repositories/ProfilRepository.php
@@ -738,11 +723,6 @@ parameters:
 		-
 			message: "#^PHPDoc tag @param for parameter \\$supplierId with type mixed is not subtype of native type int\\.$#"
 			count: 3
-			path: app/Repositories/SupplierProductRepository.php
-
-		-
-			message: "#^PHPDoc tag @param has invalid value \\(array les informations du nouveau produit et du fournisseur\\)\\: Unexpected token \"les\", expected variable at offset 89$#"
-			count: 1
 			path: app/Repositories/SupplierProductRepository.php
 
 		-

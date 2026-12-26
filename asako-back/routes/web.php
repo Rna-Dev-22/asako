@@ -13,11 +13,6 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-use App\Http\Controllers\FcmController;
-
-
-Route::put('/api/v1/update-device-token', [FcmController::class, 'updateDeviceToken']);
-
 Route::get('/', function () {
     return view('welcome');
 });
@@ -25,4 +20,3 @@ Route::get('/', function () {
 Route::get('/hello-world', function () {
     return '<h1>Hello World</h1>';
 });
-

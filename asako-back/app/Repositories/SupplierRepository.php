@@ -11,7 +11,9 @@ use Illuminate\Pagination\LengthAwarePaginator;
 class SupplierRepository
 {
     protected $model;
+
     protected $vSuppliersWithProducts;
+
     protected $vSuppliersWithJsonProducts;
 
     public function __construct(Supplier $model, VSuppliersWithProducts $vSuppliersWithProducts, VSuppliersWithJsonProducts $vSuppliersWithJsonProducts)
@@ -26,27 +28,29 @@ class SupplierRepository
      *
      * @params array $data les informations du nouveau Fournisseur
      */
-    public function create(array $data) : Supplier
+    public function create(array $data): Supplier
     {
         return $this->model->create($data);
     }
 
     /**
      * Récupère les fournisseurs par rapport aux produits qu'ils vendent
-     * 
-     * @param array $products la liste des identifiants des produits
+     *
+     * @param  array  $products  la liste des identifiants des produits
      * @return Collection
      */
-    public function findByProduct(array $products, string $search = '') : LengthAwarePaginator {
+    public function findByProduct(array $products, int $projectId, string $search = ''): LengthAwarePaginator
+    {
         $query = $this->vSuppliersWithJsonProducts
+            ->where('project_id', $projectId)
             ->select('id', 'name', 'contact', 'location', 'opening_time', 'products', 'project_id')
-            ->whereIn('id', function($subQuery) use ($products) {
+            ->whereIn('id', function ($subQuery) use ($products) {
                 $subQuery->select('supplier_id')
-                ->from('v_supplier_products_active')
-                ->whereIn('product_id', $products);
+                    ->from('v_supplier_products_active')
+                    ->whereIn('product_id', $products);
             });
 
-        if (!empty($search)) {
+        if (! empty($search)) {
             $query->where('name', 'LIKE', "%{$search}%");
         }
 
@@ -56,41 +60,43 @@ class SupplierRepository
             ->paginate(Supplier::SUPPLIER_PAGINATION);
 
         $this->transformProducts($data);
+
         return $data;
     }
-    
+
     /**
      * findAll Cherche tous
-     *
-     * @return LengthAwarePaginator
      */
-    public function findAll() : LengthAwarePaginator {
+    public function findAll(): LengthAwarePaginator
+    {
         return $this->vSuppliersWithJsonProducts
-        ->select('id', 'name', 'contact', 'location', 'opening_time', 'products')
-        ->groupBy('id', 'name', 'contact', 'location', 'opening_time', 'products')
-        ->paginate(Supplier::SUPPLIER_PAGINATION);
+            ->select('id', 'name', 'contact', 'location', 'opening_time', 'products')
+            ->groupBy('id', 'name', 'contact', 'location', 'opening_time', 'products')
+            ->paginate(Supplier::SUPPLIER_PAGINATION);
     }
 
-    private function transformProducts($data) {
+    private function transformProducts($data)
+    {
         $data->getCollection()->transform(function ($supplier) {
             $products = collect($supplier->products ?? []);
             $supplier->products = $products->unique('id')->values()->all(); // supprime doublons par id
+
             return $supplier;
         });
     }
-    
+
     /**
      * findByProjectId Recherche par rapport au projet
      *
-     * @param  mixed $projectId
-     * @return LengthAwarePaginator
+     * @param  mixed  $projectId
      */
-    public function findByProjectId(int $projectId, string $search = '') : LengthAwarePaginator {
+    public function findByProjectId(int $projectId, string $search = ''): LengthAwarePaginator
+    {
         $query = $this->vSuppliersWithJsonProducts
             ->where('project_id', $projectId)
             ->select('id', 'name', 'contact', 'location', 'opening_time', 'products', 'project_id');
 
-        if (!empty($search)) {
+        if (! empty($search)) {
             $query->where('name', 'LIKE', "%{$search}%");
         }
 
@@ -100,42 +106,41 @@ class SupplierRepository
             ->paginate(Supplier::SUPPLIER_PAGINATION);
 
         $this->transformProducts($data);
+
         return $data;
     }
-    
+
     /**
      * findAllByProjectId Recherche tous les fournisseurs dans un projet
      *
-     * @param  mixed $projectId
-     * @return Collection
+     * @param  mixed  $projectId
      */
-    public function findAllByProjectId(int $projectId) : Collection {
-    return $this->vSuppliersWithJsonProducts
-        ->where('project_id', $projectId)
-        ->orderBy('name', 'asc')
-        ->get();
-}
+    public function findAllByProjectId(int $projectId): Collection
+    {
+        return $this->vSuppliersWithJsonProducts
+            ->where('project_id', $projectId)
+            ->orderBy('name', 'asc')
+            ->get();
+    }
 
-    
     /**
      * findById Recherche le fournisseur par son identifiant
      *
-     * @param  mixed $id
-     * @return VSuppliersWithJsonProducts
+     * @param  mixed  $id
      */
-    public function findById(int $id) : ?VSuppliersWithJsonProducts {
+    public function findById(int $id): ?VSuppliersWithJsonProducts
+    {
         return $this->vSuppliersWithJsonProducts->find($id);
     }
 
-    
     /**
-     * update 
+     * update
      *
-     * @param  mixed $data
-     * @param  mixed $id
-     * @return void
+     * @param  mixed  $data
+     * @param  mixed  $id
      */
-    public function update(array $data, int $id) : void {
+    public function update(array $data, int $id): void
+    {
         $supplier = $this->model->findOrFail($id);
         $supplier->update($data);
     }

@@ -7,40 +7,41 @@ use App\Http\Controllers\CashMovementTypeController;
 use App\Http\Controllers\CashRegisterController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FacebookPageController;
+use App\Http\Controllers\FcmController;
 use App\Http\Controllers\FileController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\OrderCustomController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductCustomController;
+use App\Http\Controllers\ProductItemController;
+use App\Http\Controllers\ProductItemPictureController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ProjectSettingsController;
 use App\Http\Controllers\ProjectTypeController;
+use App\Http\Controllers\PromotionController;
+use App\Http\Controllers\RemunerationController;
+use App\Http\Controllers\RemunerationFixeController;
+use App\Http\Controllers\RemunerationPointsController;
+use App\Http\Controllers\RemunerationTypeController;
+use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\SalaireFixeController;
+use App\Http\Controllers\ShopClientController;
+use App\Http\Controllers\StudentController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\TaskCardOrderController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TrainingController;
-use App\Http\Controllers\RemunerationController;
-use App\Http\Controllers\StudentController;
-use App\Http\Controllers\RemunerationFixeController;
-use App\Http\Controllers\SalaireFixeController;
-use App\Http\Controllers\RemunerationTypeController;
+use App\Http\Controllers\UserCustomAuthController;
+use App\Http\Controllers\UserCustomController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\RemunerationPointsController;
-use App\Http\Controllers\ResetPasswordController;
-use App\Http\Controllers\ProductItemController;
-use App\Http\Controllers\ProductCustomController;
-use App\Http\Controllers\ShopClientController;
-use App\Http\Controllers\TaskCardOrderController;
-use App\Http\Controllers\UserCustomAuthController;
-use App\Http\Controllers\OrderCustomController;
-use App\Http\Controllers\UserCustomController;
-use App\Http\Controllers\InvoiceController;
-use App\Http\Controllers\PaymentController;
-use App\Http\Controllers\FacebookPageController;
-use App\Http\Controllers\ProductItemPictureController;
-use App\Http\Controllers\ProjectSettingsController;
-use App\Http\Controllers\PromotionController;
 
 /*
 |--------------------------------------------------------------------------
@@ -62,7 +63,7 @@ Route::middleware('auth:api')->prefix('v1/projects/{project}')->group(function (
     Route::post('task-card-orders', [TaskCardOrderController::class, 'store']);
     Route::patch('task-card-orders/{taskCardOrder}', [TaskCardOrderController::class, 'update']);
     Route::get('task-card-orders/by-card/{taskCardId}', [TaskCardOrderController::class, 'showByTaskCardId']);
-    Route::delete('task-card-orders/{taskCardId}', [TaskCardOrderController::class, 'destroy']); 
+    Route::delete('task-card-orders/{taskCardId}', [TaskCardOrderController::class, 'destroy']);
     Route::get('/orders', [OrderCustomController::class, 'index']);
     Route::post('facebook/pages', [FacebookPageController::class, 'store']);
     Route::get('facebook/page', [FacebookPageController::class, 'show']);
@@ -80,14 +81,13 @@ Route::middleware('auth:api')->prefix('v1/projects/{projectId}')->group(function
     Route::post('/invoices', [InvoiceController::class, 'store']);
     Route::put('/invoices/{invoiceId}', [InvoiceController::class, 'update']);
     Route::delete('/invoices/{invoiceId}', [InvoiceController::class, 'destroy']);
-    Route::get('/invoices/{invoiceId}/pdf', [InvoiceController::class, 'downloadPDF']); 
+    Route::get('/invoices/{invoiceId}/pdf', [InvoiceController::class, 'downloadPDF']);
 });
 Route::get('/projects/{projectId}/orders', [OrderCustomController::class, 'index']);
 Route::post('/orders', [OrderCustomController::class, 'store']);
 
-
 Route::group([
-    'prefix' => 'v1/remunerations'
+    'prefix' => 'v1/remunerations',
 ], function ($router) {
     Route::post('/pay', [RemunerationController::class, 'pay']);
     Route::post('/unpay', [RemunerationController::class, 'unpay']);
@@ -97,12 +97,12 @@ Route::group([
 });
 
 Route::group([
-    'prefix' => 'v1/auth'
+    'prefix' => 'v1/auth',
 ], function ($router) {
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/refresh', [AuthController::class, 'refresh']);
-    Route::get('/me', [AuthController::class, 'me']);   
+    Route::get('/me', [AuthController::class, 'me']);
 });
 
 Route::post('/DefinePassword', [ResetPasswordController::class, 'NewPassword']);
@@ -116,8 +116,8 @@ Route::prefix('/auth-custom')->group(function () {
 });
 
 Route::middleware(['auth.custom'])->group(function () {
-    Route::post('/logout', [UserCustomAuthController::class, 'logout']); 
-    Route::get('/profile', [UserCustomAuthController::class, 'profile']); 
+    Route::post('/logout', [UserCustomAuthController::class, 'logout']);
+    Route::get('/profile', [UserCustomAuthController::class, 'profile']);
     Route::get('/orders/custom/{customId}', [OrderCustomController::class, 'getByCustomId']);
     Route::post('/{projectId}/orders', [OrderCustomController::class, 'store']);
     Route::post('/profile/update-info', [UserCustomController::class, 'updatePersonalInfo']);
@@ -138,7 +138,7 @@ Route::middleware('auth:api')->prefix('customer')->group(function () {
 });
 
 Route::group([
-    'prefix' => 'v1/projects'
+    'prefix' => 'v1/projects',
 ], function ($router) {
     Route::get('/{projectId}/user-profils/{userId}', [ProjectController::class, 'getUserProfilInProject']);
     Route::get('/{projectId}/task-count', [TaskController::class, 'getNbColumn']);
@@ -157,19 +157,19 @@ Route::group([
     Route::post('/{projectId}/members', [ProjectController::class, 'addMember']);
     Route::post('/{projectId}/members/{memberId}/resend-email', [ProjectController::class, 'resendEmail']);
     Route::get('/{projectId}/members', [ProjectController::class, 'getMembers']);
-    Route::get('/{projectId}/members/{memberId}' , [ProjectController::class, 'getMemberById']);
+    Route::get('/{projectId}/members/{memberId}', [ProjectController::class, 'getMemberById']);
     Route::get('/{projectId}/members/{memberId}/history', [TaskController::class, 'getMemberTaskHistoryPaginated']);
     Route::put('/{projectId}/members/{memberId}', [ProjectController::class, 'updateMember']);
     Route::delete('/{projectId}/members/{memberId}', [ProjectController::class, 'removeMember']);
     Route::get('/{projectId}/cash-registers-flow', [CashRegisterController::class, 'getCashRegisterFlowByProject']);
     Route::get('/{projectId}/flow', [CashRegisterController::class, 'getProjectTotalFlowById']);
     Route::get('/{projectId}/profil', [AuthController::class, 'getProfil']);
-    Route::get('/{projectId}/members/{userId}/remuneration-fixe', [ProjectController::class, 'getRemunerationFixe']);    
+    Route::get('/{projectId}/members/{userId}/remuneration-fixe', [ProjectController::class, 'getRemunerationFixe']);
     Route::get('/{projectId}/remuneration-type', [ProjectController::class, 'getRemunerationType']);
     Route::put('/{projectId}/remuneration-type', [ProjectController::class, 'updateRemunerationType']);
     Route::put('/{projectId}/members/{userId}/remuneration-fixe', [RemunerationController::class, 'updateSalaireFixe']);
-    Route::get('/{projectId}/remunerations-fixes', [RemunerationFixeController::class, 'getByProject']);   
-    Route::post('/{projectId}/remunerations-fixes', [RemunerationFixeController::class, 'store']);    
+    Route::get('/{projectId}/remunerations-fixes', [RemunerationFixeController::class, 'getByProject']);
+    Route::post('/{projectId}/remunerations-fixes', [RemunerationFixeController::class, 'store']);
     Route::get('/{projectId}/remunerations-fixes-paginated', [RemunerationFixeController::class, 'getFilteredByProjectPaginated']);
     Route::get('/{projectId}/user-roles/{userId}', [ProjectController::class, 'getUserRolesInProject']);
     Route::get('{projectId}/members-filtered', [ProjectController::class, 'getFilteredAndPaginatedMembers']);
@@ -179,38 +179,30 @@ Route::group([
 });
 
 Route::prefix('v1/projects/{project}')->group(function () {
-    Route::prefix('remunerations')->group(function () {        
-        Route::get('users/{user}/points/history', [RemunerationPointsController::class, 'history']);        
+    Route::prefix('remunerations')->group(function () {
+        Route::get('users/{user}/points/history', [RemunerationPointsController::class, 'history']);
         Route::get('users/{user}/points', [RemunerationPointsController::class, 'monthlyDetails']);
     });
 });
 
-
 Route::group([
-    'prefix' => 'v1/remuneration-fixe'
+    'prefix' => 'v1/remuneration-fixe',
 ], function () {
     Route::put('/{id}/status', [RemunerationFixeController::class, 'updateStatus']);
     Route::put('/{id}/amounts', [RemunerationFixeController::class, 'updateAmounts']);
     Route::put('/{id}/cash-movement', [RemunerationFixeController::class, 'updateCashMovementLink']);
 });
 
-
-
 Route::prefix('v1/projects/{projectId}/members/{userId}')->group(function () {
-    Route::get('salaire-fixe',  [SalaireFixeController::class, 'show']);
-    Route::put('salaire-fixe',  [SalaireFixeController::class, 'update']);
-    Route::get('salaire-fixe/history',  [SalaireFixeController::class, 'history']);  
+    Route::get('salaire-fixe', [SalaireFixeController::class, 'show']);
+    Route::put('salaire-fixe', [SalaireFixeController::class, 'update']);
+    Route::get('salaire-fixe/history', [SalaireFixeController::class, 'history']);
 });
 
-
+// Fournisseurs : connexion obligatoire, et appartenance au projet du fournisseur vérifiée dans le contrôleur
 Route::group([
-    'prefix' => 'v1/products'
-], function ($router) {
-    Route::get('/', [ProductController::class, 'getAllProducts']);
-});
-
-Route::group([
-    'prefix' => 'v1/suppliers'
+    'prefix' => 'v1/suppliers',
+    'middleware' => 'auth:api',
 ], function ($router) {
     Route::post('/', [SupplierController::class, 'createSupplier']);
     Route::get('/', [SupplierController::class, 'getSupplierByProducts']);
@@ -222,23 +214,22 @@ Route::group([
     Route::delete('/{supplierId}/products/{productId}', [SupplierController::class, 'deleteSupplierProduct']);
 });
 
-Route::post('v1/validate-supplier', [SupplierController::class, 'validateSupplierInformation']);
+Route::post('v1/validate-supplier', [SupplierController::class, 'validateSupplierInformation'])->middleware('auth:api');
 
 Route::group([
-    'prefix' => 'v1/roles'
+    'prefix' => 'v1/roles',
 ], function ($router) {
     Route::get('/', [RoleController::class, 'getAllRole']);
 });
 
-
 Route::group([
-    'prefix' => 'v1/projects/{projectId}/products'
+    'prefix' => 'v1/projects/{projectId}/products',
 ], function ($router) {
     Route::get('/', [ProductController::class, 'getProductByProject']);
 });
 
 Route::group([
-    'prefix' => 'v1/projects/{projectId}/cash-movements'
+    'prefix' => 'v1/projects/{projectId}/cash-movements',
 ], function ($router) {
     Route::post('/', [CashMovementController::class, 'addCashMovement']);
     Route::get('/', [CashMovementController::class, 'getCashMovement']);
@@ -251,7 +242,7 @@ Route::group([
 });
 
 Route::group([
-    'prefix' => 'v1/projects/{projectId}/cash-movement-types'
+    'prefix' => 'v1/projects/{projectId}/cash-movement-types',
 ], function ($router) {
     Route::get('/', [CashMovementTypeController::class, 'getCashMovementTypeByProject']);
     Route::post('/', [CashMovementTypeController::class, 'addNewCashMovementType']);
@@ -263,7 +254,7 @@ Route::get('v1/projects/{projectId}/cash-registers-all', [CashRegisterController
 Route::get('v1/projects/{projectId}/cash-movement-types-all', [CashMovementTypeController::class, 'getAllCashMovementTypeByProject']);
 
 Route::group([
-    'prefix' => 'v1/projects/{projectId}/cash-registers'
+    'prefix' => 'v1/projects/{projectId}/cash-registers',
 ], function ($router) {
     Route::post('/', [CashRegisterController::class, 'saveNewCashRegister']);
     Route::put('/{cashRegisterId}', [CashRegisterController::class, 'updateCashRegister']);
@@ -273,7 +264,7 @@ Route::group([
 });
 
 Route::group([
-    'prefix' => 'v1/projects/{projectId}/task-columns'
+    'prefix' => 'v1/projects/{projectId}/task-columns',
 ], function ($router) {
     Route::put('/{columnId}/title', [TaskController::class, 'modifyColumnTitle']);
     Route::get('/', [TaskController::class, 'getColumnByProject']);
@@ -286,7 +277,7 @@ Route::get('v1/projects/{projectId}/remunerations', [TaskController::class, 'get
 Route::get('v1/projects/{projectId}/remunerations/filters-options', [TaskController::class, 'getRemunerationFilterOptions']);
 
 Route::group([
-    'prefix' => 'v1/projects/{projectId}/task-columns/{columnId}/task-cards'
+    'prefix' => 'v1/projects/{projectId}/task-columns/{columnId}/task-cards',
 ], function ($router) {
     Route::post('', [TaskController::class, 'addCardToColumn']);
     Route::delete('/{cardId}', [TaskController::class, 'deleteCard']);
@@ -311,24 +302,26 @@ Route::group([
     Route::post('/{cardId}/responsible-members', [TaskController::class, 'addResponsible']);
     Route::get('/{cardId}/responsible-members', [TaskController::class, 'getResponsibleMembers']);
     Route::get('/{taskCardId}/responsible-members-paginated', [TaskController::class, 'getResponsibleMembersPaginated']);
-    Route::get('/{cardId}/responsible-members/search', [TaskController::class, 'searchResponsibleMembers']);    
+    Route::get('/{cardId}/responsible-members/search', [TaskController::class, 'searchResponsibleMembers']);
     Route::put('/{cardId}/responsible-members/{userId}/{point}', [TaskController::class, 'updateResponsiblePoint']);
     Route::delete('/{cardId}/responsible-members/{userId}', [TaskController::class, 'deleteResponsible']);
-    
+
 });
 Route::get('v1/remuneration-types', [RemunerationTypeController::class, 'index']);
 Route::get('v1/projects/{projectId}/tasks', [TaskController::class, 'getTasks']);
 
 Route::group([
-    'prefix' => 'v1/profils'
+    'prefix' => 'v1/profils',
 ], function () {
     Route::put('/{profilId}', [ProfilController::class, 'updateProfil']);
     Route::get('/', [ProfilController::class, 'getAllProfil']);
-    
+
 });
 
 Route::group([
-    'prefix' => 'v1/trainings'
+    'prefix' => 'v1/trainings',
+    // Connexion obligatoire, et appartenance au projet de la formation (voir EnsureTrainingAccess)
+    'middleware' => ['auth:api', 'training.access'],
 ], function ($router) {
     Route::get('/types', [TrainingController::class, 'getTrainingTypes']);
     Route::post('/types', [TrainingController::class, 'storeTrainingType']);
@@ -346,8 +339,8 @@ Route::group([
     Route::put('/{id}', [TrainingController::class, 'update']);
     Route::delete('/{id}', [TrainingController::class, 'destroy']);
     Route::get('/users/search', [TrainingController::class, 'searchUsers']);
-    Route::get('/payments/history/{studentId}/{trainingId}/{promotionId}', [PaymentController::class, 'history']); 
-    Route::get('/{trainingId}/students/payment-status', [PaymentController::class, 'getStudentsByPaymentStatus']); 
+    Route::get('/payments/history/{studentId}/{trainingId}/{promotionId}', [PaymentController::class, 'history']);
+    Route::get('/{trainingId}/students/payment-status', [PaymentController::class, 'getStudentsByPaymentStatus']);
 });
 
 Route::post('/payments', [PaymentController::class, 'store']);
@@ -355,11 +348,14 @@ Route::get('v1/files', [FileController::class, 'getFilesUrl']);
 Route::get('v1/files/download', [FileController::class, 'downloadFiles']);
 Route::post('v1/contact', [ContactController::class, 'sendQuestion']);
 Route::get('v1/notifications', [NotificationController::class, 'getUserNotification']);
+
+// Jeton FCM de l'appareil (notifications push du mobile) : il faut un utilisateur connecté
+Route::put('v1/update-device-token', [FcmController::class, 'updateDeviceToken'])->middleware('auth:api');
 Route::get('v1/offers', [OfferController::class, 'getAllOffers']);
 Route::post('v1/offers/{offerId}', [OfferController::class, 'orderAnOffer']);
 
 Route::group([
-    'prefix' => 'v1/projects/{projectId}/orders'
+    'prefix' => 'v1/projects/{projectId}/orders',
 ], function ($router) {
     Route::post('', [OrderController::class, 'addOrder']);
     Route::get('', [OrderController::class, 'getFilteredOrderByProject']);
@@ -369,7 +365,7 @@ Route::group([
 Route::get('v1/order-status', [OrderController::class, 'getOrderStatus']);
 
 Route::group([
-    'prefix' => 'v1/projects/{projectId}'
+    'prefix' => 'v1/projects/{projectId}',
 ], function ($router) {
     Route::get('valide-year', [DashboardController::class, 'getAllValideYear']);
     Route::get('profits-graphe', [DashboardController::class, 'getProfitDashboardByYear']);
@@ -378,7 +374,7 @@ Route::group([
 });
 
 Route::group([
-    'prefix' => 'v1/projects/{projectId}/students'
+    'prefix' => 'v1/projects/{projectId}/students',
 ], function () {
     Route::get('/', [StudentController::class, 'index']);
     Route::post('/', [StudentController::class, 'store']);
@@ -387,18 +383,20 @@ Route::group([
     Route::delete('/{id}', [StudentController::class, 'destroy']);
 });
 
-Route::group(['prefix' => 'v1/products'
+Route::group(['prefix' => 'v1/products',
 ], function () {
-    Route::post('/', [ProductCustomController::class, 'store']);
-    Route::put('/{id}', [ProductCustomController::class, 'update']);
-    Route::delete('/{id}', [ProductCustomController::class, 'destroy']);
-    Route::get('/', [ProductCustomController::class, 'index']);
+    // Écriture réservée aux membres du projet du produit (vérifié dans le contrôleur)
+    Route::post('/', [ProductCustomController::class, 'store'])->middleware('auth:api');
+    Route::put('/{id}', [ProductCustomController::class, 'update'])->middleware('auth:api');
+    Route::delete('/{id}', [ProductCustomController::class, 'destroy'])->middleware('auth:api');
+    // Produits de tous les projets : réservé aux utilisateurs connectés (le front passe par v1/projects/{projectId}/products)
+    Route::get('/', [ProductCustomController::class, 'index'])->middleware('auth:api');
     Route::get('/{id}', [ProductCustomController::class, 'show']);
     Route::get('/project/{project_id}', [ProductCustomController::class, 'getProductsByProject']);
     Route::get('/search/{projectId}', [ProductCustomController::class, 'searchByProject']);
 });
 
-Route::group(['prefix' => 'v1/product-items'
+Route::group(['prefix' => 'v1/product-items',
 ], function () {
     Route::post('/', [ProductItemController::class, 'store']);
     Route::put('/{id}', [ProductItemController::class, 'update']);
@@ -435,11 +433,11 @@ Route::get('/test', function () {
 Route::prefix('v1/projects/{projectId}/')->group(function () {
     Route::get('/cash-movements-settings', [ProjectSettingsController::class, 'getCashMovementSettings']);
     Route::put('/cash-movements-allowed-profiles', [ProjectSettingsController::class, 'updateAllowedProfiles']);
-    
+
     // Export des mouvements
     Route::get('cash-movements/export/pdf', [CashMovementExportController::class, 'exportMovementsPdf']);
     Route::get('cash-movements/export/excel', [CashMovementExportController::class, 'exportMovementsExcel']);
-    
+
     // Export des caisses
     // Route::get('cash-registers/export/pdf', [CashMovementExportController::class, 'exportRegistersPdf']);
     Route::get('cash-registers/export/excel', [CashMovementExportController::class, 'exportRegistersExcel']);

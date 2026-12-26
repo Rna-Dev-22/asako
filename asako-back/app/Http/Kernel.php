@@ -43,6 +43,8 @@ class Kernel extends HttpKernel
             // \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
             // 'throttle:api',
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            // Connexion + appartenance au projet pour api/v1/projects/...
+            \App\Http\Middleware\EnsureProjectAccess::class,
         ],
     ];
 
@@ -65,5 +67,6 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'auth.custom' => \App\Http\Middleware\CustomAuthMiddleware::class,
         'cors' => \App\Http\Middleware\Cors::class,
+        'training.access' => \App\Http\Middleware\EnsureTrainingAccess::class,
     ];
 }
