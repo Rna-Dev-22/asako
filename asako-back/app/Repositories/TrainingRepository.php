@@ -2,17 +2,15 @@
 
 namespace App\Repositories;
 
-use Illuminate\Support\Facades\DB;
+use App\Models\StudentPayment;
+use App\Models\StudentTraining;
+use App\Models\TrainerTraining;
 use App\Models\Training;
 use App\Models\TrainingType;
-use App\Models\StudentTraining;
-use App\Models\StudentPayment;
 use App\Models\User;
-use App\Models\TrainerTraining;
 use App\Repositories\Concerns\AttachesPivotWithRestore;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -50,7 +48,7 @@ class TrainingRepository
     {
         return Training::findOrFail($trainingId);
     }
-    
+
     public function getTrainingTypes(): Collection
     {
         return TrainingType::all();
@@ -65,6 +63,7 @@ class TrainingRepository
     {
         $type = TrainingType::findOrFail($id);
         $type->update($data);
+
         return $type;
     }
 
@@ -72,8 +71,9 @@ class TrainingRepository
     {
         $type = TrainingType::findOrFail($id);
         if ($type->trainings()->exists()) {
-            throw new \RuntimeException("Ce type est utilisé par au moins une formation.");
+            throw new \RuntimeException('Ce type est utilisé par au moins une formation.');
         }
+
         return $type->delete();
     }
 
@@ -94,6 +94,7 @@ class TrainingRepository
     {
         $training = $this->find($id, $projectId);
         $training->update($data);
+
         return $training->load('training_type');
     }
 
@@ -106,6 +107,7 @@ class TrainingRepository
     {
         $training = Training::withTrashed()->findOrFail($id);
         $training->restore();
+
         return $training;
     }
 
@@ -124,22 +126,22 @@ class TrainingRepository
 
         $query->where('project_id', $filters['project_id']);
 
-        if (!empty($filters['nom'])) {
+        if (! empty($filters['nom'])) {
             $query->where(function ($q) use ($filters) {
-                $q->where('nom', 'like', '%' . $filters['nom'] . '%')
-                ->orWhere('description', 'like', '%' . $filters['nom'] . '%');
+                $q->where('nom', 'like', '%'.$filters['nom'].'%')
+                    ->orWhere('description', 'like', '%'.$filters['nom'].'%');
             });
         }
 
-        if (!empty($filters['training_type_id'])) {
+        if (! empty($filters['training_type_id'])) {
             $query->where('training_type_id', $filters['training_type_id']);
         }
 
         return $query->withCount('students')
-                    ->orderBy('nom')
-                    ->paginate($perPage);
+            ->orderBy('nom')
+            ->paginate($perPage);
     }
-    
+
     public function findWithStudentsPaginated(int $trainingId, int $perPage = 10)
     {
         $training = Training::with('training_type')->findOrFail($trainingId);
@@ -177,8 +179,9 @@ class TrainingRepository
 
     public function findWithTrainersPaginated(int $trainingId, int $perPage = 10)
     {
-        $training  = Training::with('training_type')->findOrFail($trainingId);
-        $trainers  = $training->trainers()->orderBy('last_name')->paginate($perPage);
+        $training = Training::with('training_type')->findOrFail($trainingId);
+        $trainers = $training->trainers()->orderBy('last_name')->paginate($perPage);
+
         return compact('training', 'trainers');
     }
 
@@ -190,14 +193,14 @@ class TrainingRepository
     public function attachManyTrainersWithRestore(int $trainingId, array $userIds): void
     {
         DB::transaction(function () use ($trainingId, $userIds) {
-            $training  = Training::findOrFail($trainingId);
+            $training = Training::findOrFail($trainingId);
             $projectId = (int) $training->project_id;
 
             $validIds = User::whereIn('id', $userIds)
                 ->whereHas('roles', function ($q) use ($projectId) {
                     $q->where('roles.id', 5)
-                    ->where('project_user_roles.project_id', $projectId)
-                    ->whereNull('project_user_roles.deleted_at');
+                        ->where('project_user_roles.project_id', $projectId)
+                        ->whereNull('project_user_roles.deleted_at');
                 })
                 ->pluck('id')
                 ->all();
@@ -209,14 +212,14 @@ class TrainingRepository
     public function softSyncTrainers(int $trainingId, array $newUserIds): void
     {
         DB::transaction(function () use ($trainingId, $newUserIds) {
-            $training  = Training::findOrFail($trainingId);
+            $training = Training::findOrFail($trainingId);
             $projectId = (int) $training->project_id;
 
             $validNewIds = User::whereIn('id', $newUserIds)
                 ->whereHas('roles', function ($q) use ($projectId) {
                     $q->where('roles.id', 5)
-                    ->where('project_user_roles.project_id', $projectId)
-                    ->whereNull('project_user_roles.deleted_at');
+                        ->where('project_user_roles.project_id', $projectId)
+                        ->whereNull('project_user_roles.deleted_at');
                 })
                 ->pluck('id')
                 ->all();
@@ -226,10 +229,10 @@ class TrainingRepository
                 ->pluck('user_id')
                 ->all();
 
-            $toDetach          = array_diff($currentIds, $validNewIds);
+            $toDetach = array_diff($currentIds, $validNewIds);
             $toAttachOrRestore = array_diff($validNewIds, $currentIds);
 
-            if (!empty($toDetach)) {
+            if (! empty($toDetach)) {
                 TrainerTraining::where('training_id', $trainingId)
                     ->whereIn('user_id', $toDetach)
                     ->delete();
@@ -249,7 +252,7 @@ class TrainingRepository
         $toDetach = array_diff($currentIds, $newStudentIds);
         $toAttachOrRestore = array_diff($newStudentIds, $currentIds);
 
-        if (!empty($toDetach)) {
+        if (! empty($toDetach)) {
             StudentTraining::where('training_id', $trainingId)
                 ->whereIn('student_id', $toDetach)
                 ->delete();
@@ -265,7 +268,7 @@ class TrainingRepository
                 $q->where('users.id', $userId);
             })
             ->orderBy('nom')
-            ->get(['id','nom']);
+            ->get(['id', 'nom']);
     }
 
     public function softSyncTrainingsForTrainer(int $projectId, int $userId, array $newTrainingIds): void
@@ -273,12 +276,12 @@ class TrainingRepository
         $isTrainerInProject = \App\Models\User::where('id', $userId)
             ->whereHas('roles', function ($q) use ($projectId) {
                 $q->where('roles.id', 5)
-                ->where('project_user_roles.project_id', $projectId)
-                ->whereNull('project_user_roles.deleted_at');
+                    ->where('project_user_roles.project_id', $projectId)
+                    ->whereNull('project_user_roles.deleted_at');
             })
             ->exists();
 
-        if (!$isTrainerInProject) {
+        if (! $isTrainerInProject) {
             return;
         }
 
@@ -295,7 +298,7 @@ class TrainingRepository
         $toDetach = array_diff($currentIds, $validNewIds);
         $toAttachOrRestore = array_diff($validNewIds, $currentIds);
 
-        if (!empty($toDetach)) {
+        if (! empty($toDetach)) {
             \App\Models\TrainerTraining::where('user_id', $userId)
                 ->whereIn('training_id', $toDetach)
                 ->delete();
@@ -317,4 +320,3 @@ class TrainingRepository
             ->delete();
     }
 }
-

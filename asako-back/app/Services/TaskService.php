@@ -404,7 +404,6 @@ class TaskService
     {
         return $this->taskCardResponsibleRepository->getRemunerationFilterOptions($projectId);
     }
-    
 
     /**
      * Récupère l'historique des tâches paginé pour un membre.
