@@ -164,6 +164,7 @@ class CashMovementService
         }
         $this->cashMovementRepository->update($data, $projectId, $cashMovementId);
     }
+
     /**
      * deleteCashMovement Supprimer un mouvement de caisse
      */
