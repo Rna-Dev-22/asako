@@ -60,7 +60,7 @@ const formatText = ({ promotions = [], training }) => {
     return promotionNames.length > 0 ? `${trainingName} (${promotionNames.join(", ")})` : trainingName;
 };
 
-const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
+const StudentLine = ({ student, projectId, onEdit, onRemove, onView }) => {
     const history = useHistory();
     const [showFullRemark, setShowFullRemark] = useState(false);
     const [remarkOverflow, setRemarkOverflow] = useState(false);
@@ -279,11 +279,20 @@ const StudentLine = ({ student, projectId, onEdit, onRemove }) => {
                     <span className="text-muted">Non renseigné</span>
                 )}
             </td>
-            <td className="action">
-                <div className="asako-btn-group justify-content-center">
-                    <OverlayTrigger placement="left" overlay={<Tooltip id="tooltip-modifier">Modifier</Tooltip>}>
+            <td className="action text-nowrap">
+                <div className="d-flex justify-content-center align-items-center">
+                    <OverlayTrigger placement="top" overlay={<Tooltip id={`tooltip-voir-${student.id}`}>Voir</Tooltip>}>
                         <button
                             className="asako-btn-icon asako-btn-primary"
+                            onClick={() => onView(student)}
+                            type="button"
+                        >
+                            <i className="bi bi-eye-fill"></i>
+                        </button>
+                    </OverlayTrigger>
+                    <OverlayTrigger placement="left" overlay={<Tooltip id="tooltip-modifier">Modifier</Tooltip>}>
+                        <button
+                            className="asako-btn-icon asako-btn-primary mx-1"
                             onClick={() => onEdit(student)}
                             type="button"
                         >
