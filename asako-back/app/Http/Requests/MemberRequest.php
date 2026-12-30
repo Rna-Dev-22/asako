@@ -24,11 +24,12 @@ class MemberRequest extends FormRequest
             'contact.facebook_link' => '',
             'profil_id' => 'required',
             'start_date' => 'sometimes|nullable|date',
+            'is_phone_whatsapp' => 'sometimes|boolean',
+
             // 'start_date' => 'sometimes|nullable|date',
 
         ];
     }
-
 
     public function messages()
     {

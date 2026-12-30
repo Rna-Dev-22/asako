@@ -3,3 +3,18 @@
     margin-top: 0px !important;
     font-weight: 500;
 }
+
+.form-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    .form-check-input {
+        margin: 0;
+        float: none;
+    }
+
+    .form-check-label {
+        margin: 0;
+    }
+}

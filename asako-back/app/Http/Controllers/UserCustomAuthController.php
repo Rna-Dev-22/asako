@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Repositories\UserCustomRepository;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use App\Mail\MailCustomRegister;
-use App\Models\UserCustom;
 use App\Models\User;
+use App\Repositories\UserCustomRepository;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Validator;
 
 class UserCustomAuthController extends Controller
 {
@@ -24,11 +23,13 @@ class UserCustomAuthController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'first_name' => 'required|string|max:100',
-            'last_name'  => 'required|string|max:100',
-            'mail'       => 'required|string|email|max:35|unique:users,mail',
-            'password'   => 'required|string|min:6',
-            'contact'    => 'nullable|string|max:20',
-            'adresse'    => 'nullable|string|max:255'
+            'last_name' => 'required|string|max:100',
+            'mail' => 'required|string|email|max:35|unique:users,mail',
+            'password' => 'required|string|min:6',
+            'contact' => 'nullable|string|max:20',
+            'adresse' => 'nullable|string|max:255',
+            'is_phone_whatsapp' => 'sometimes|boolean',
+
         ]);
 
         if ($validator->fails()) {
@@ -37,12 +38,12 @@ class UserCustomAuthController extends Controller
 
         $user = $this->userRepository->create($request->only('first_name', 'last_name', 'mail', 'password', 'contact', 'adresse'));
 
-        Mail::to($user->mail)->send(new MailCustomRegister($user)); 
+        Mail::to($user->mail)->send(new MailCustomRegister($user));
 
         return response()->json([
             'message' => 'Inscription réussie',
-            'user'    => $user,
-            'token'   => $user->custom_token,
+            'user' => $user,
+            'token' => $user->custom_token,
             'expires_at' => $user->custom_token_expires_at,
         ], 201);
     }
@@ -50,7 +51,7 @@ class UserCustomAuthController extends Controller
     public function login(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'mail'     => 'required|email',
+            'mail' => 'required|email',
             'password' => 'required|string',
         ]);
 
@@ -60,24 +61,24 @@ class UserCustomAuthController extends Controller
 
         $user = $this->userRepository->findByMail($request->mail);
 
-        if (!$user) {
+        if (! $user) {
             return response()->json(['message' => 'Cet email ne possède pas de compte'], 401);
         }
-        
+
         $loginResult = $this->userRepository->attemptLogin($user, $request->password);
 
-        if (!$loginResult) {
+        if (! $loginResult) {
             return response()->json(['message' => 'Veuillez vérifier votre mot de passe'], 401);
         }
 
         if ($user->role !== User::ROLE_CUSTOMER) {
-        return response()->json(['message' => 'Vous n’avez pas de compte. Veuillez vous inscrire'], 403);
+            return response()->json(['message' => 'Vous n’avez pas de compte. Veuillez vous inscrire'], 403);
         }
 
         return response()->json([
             'message' => 'Connexion réussie',
-            'user'    => $loginResult['user'],
-            'token'   => $loginResult['token'],
+            'user' => $loginResult['user'],
+            'token' => $loginResult['token'],
             'expires_at' => $loginResult['expires_at'],
         ]);
     }
@@ -100,27 +101,26 @@ class UserCustomAuthController extends Controller
         ]);
     }
 
-
     public function updatePassword(Request $request)
     {
         $user = $request->get('auth_user_custom');
 
         $validator = Validator::make($request->all(), [
             'current_password' => 'required|string',
-            'new_password'     => 'required|string|min:6|confirmed',
+            'new_password' => 'required|string|min:6|confirmed',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        if (!Hash::check($request->current_password, $user->password)) {
+        if (! Hash::check($request->current_password, $user->password)) {
             return response()->json(['message' => 'Le mot de passe actuel est incorrect.'], 401);
         }
 
         $updated = $this->userRepository->updatePassword($user, $request->new_password);
-        
-        if (!$updated) {
+
+        if (! $updated) {
             return response()->json(['message' => 'Erreur lors de la mise à jour du mot de passe.'], 500);
         }
 

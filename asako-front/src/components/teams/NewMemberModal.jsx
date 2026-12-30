@@ -16,6 +16,7 @@ const initialFormData = {
     name: "",
     roles: [],
     phone: "",
+    is_phone_whatsapp: false,
     mail: "",
     facebook_link: "",
     facebook_username: "",
@@ -61,8 +62,8 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
     };
 
     const handleInputChange = (e) => {
-        const { name, value } = e.target;
-        setFormData((prev) => ({ ...prev, [name]: value }));
+        const { name, value, type, checked } = e.target;
+        setFormData((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
     };
 
     const handleRolesChange = (selected) => {
@@ -319,6 +320,20 @@ const NewMemberModal = ({ projectId, loadData, optionData, onLoad, isTrainersRou
                                     handleChange={handleInputChange}
                                     error={showError("contact.phone")}
                                     required
+                                />
+                                <Form.Check
+                                    className="mt-2"
+                                    type="checkbox"
+                                    name="is_phone_whatsapp"
+                                    id="is_phone_whatsapp"
+                                    label={
+                                        <>
+                                            WhatsApp
+                                            <i className="m-1 bi bi-whatsapp text-success me-1" />
+                                        </>
+                                    }
+                                    checked={formData.is_phone_whatsapp}
+                                    onChange={handleInputChange}
                                 />
                             </Col>
                             <Col md={6} className="mb-0">

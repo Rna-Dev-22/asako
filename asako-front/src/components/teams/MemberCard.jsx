@@ -254,7 +254,12 @@ const MemberCard = ({
                                 )}
                             </p>
                             <p className="phone-container">
-                                <i className="bi bi-phone-fill" /> {member?.contact?.phone || "Non renseigné"}
+                                {member?.is_phone_whatsapp ? (
+                                    <i className="mr-1 bi bi-whatsapp text-success me-1" />
+                                ) : (
+                                    <i className="mr-1 bi bi-phone-fill me-1" />
+                                )}
+                                {member?.contact?.phone || "Non renseigné"}
                             </p>
                         </div>
                     </div>
