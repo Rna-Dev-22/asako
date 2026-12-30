@@ -2,26 +2,23 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Tymon\JWTAuth\Contracts\JWTSubject;
-use App\Models\Profil;
-use App\Models\Role;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use App\Models\TrainerTraining;
-use App\Models\Training; 
 
 class User extends Authenticatable implements JWTSubject
 {
     use HasApiTokens, HasFactory, Notifiable;
 
     public const USER_PAGINATION = 10;
+
     public $timestamps = false;
 
     const ROLE_ADMIN = 'admin';
+
     const ROLE_CUSTOMER = 'customer';
 
     /**
@@ -37,6 +34,7 @@ class User extends Authenticatable implements JWTSubject
         'password',
         'role',
         'fcm_token',
+        'is_phone_whatsapp',
     ];
 
     /**
@@ -55,9 +53,11 @@ class User extends Authenticatable implements JWTSubject
      */
     protected $casts = [
         'contact' => 'array',
+        'is_phone_whatsapp' => 'boolean',
+
     ];
 
-        /**
+    /**
      * Get the identifier that will be stored in the subject claim of the JWT.
      *
      * @return mixed
@@ -86,6 +86,7 @@ class User extends Authenticatable implements JWTSubject
     {
         return $this->fcm_token;
     }
+
     /**
      * Relation avec les cartes de tâches
      */
@@ -94,23 +95,22 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasMany(\App\Models\TaskCardResponsibleMember::class, 'user_id');
     }
 
-      public function profil(): BelongsToMany
+    public function profil(): BelongsToMany
     {
         return $this->belongsToMany(\App\Models\Profil::class, 'project_user_profils', 'user_id', 'profil_id')
             ->withPivot(['project_id', 'deleted_at']);
-           
     }
+
     /**
      * Rôles de l'utilisateur par projet (pivot: project_user_roles).
      * Filtre par défaut les pivots soft-supprimés (deleted_at IS NULL).
      */
-     public function roles(): BelongsToMany
-{
-    return $this->belongsToMany(\App\Models\Role::class, 'project_user_roles', 'user_id', 'role_id')
-        ->withPivot(['project_id', 'deleted_at', 'start_date'])
-        ->wherePivotNull('deleted_at');
-}
-
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(\App\Models\Role::class, 'project_user_roles', 'user_id', 'role_id')
+            ->withPivot(['project_id', 'deleted_at', 'start_date'])
+            ->wherePivotNull('deleted_at');
+    }
 
     /**
      * Rôles dans un projet donné (tient compte du filtre deleted_at).
@@ -127,6 +127,7 @@ class User extends Authenticatable implements JWTSubject
     {
         return $this->profil()->wherePivot('project_id', $projectId)->first();
     }
+
     /**
      * Vérifie si l'utilisateur possède un rôle (id ou nom) dans un projet.
      */
@@ -135,9 +136,9 @@ class User extends Authenticatable implements JWTSubject
         $q = $this->rolesInProject($projectId);
 
         if (is_numeric($roleIdOrName)) {
-            $q->where('roles.id', (int)$roleIdOrName);
+            $q->where('roles.id', (int) $roleIdOrName);
         } else {
-            $q->where('roles.name', (string)$roleIdOrName);
+            $q->where('roles.name', (string) $roleIdOrName);
         }
 
         return $q->exists();
@@ -148,7 +149,7 @@ class User extends Authenticatable implements JWTSubject
      */
     public function getFullNameAttribute(): string
     {
-        return trim(($this->first_name ?? '') . ' ' . ($this->last_name ?? ''));
+        return trim(($this->first_name ?? '').' '.($this->last_name ?? ''));
     }
 
     /**
@@ -158,7 +159,7 @@ class User extends Authenticatable implements JWTSubject
     {
         return $this->belongsToMany(Training::class, 'trainer_training', 'user_id', 'training_id')
             ->using(TrainerTraining::class)
-            ->withPivot(['created_at','updated_at','deleted_at','status', 'start_date'])
+            ->withPivot(['created_at', 'updated_at', 'deleted_at', 'status', 'start_date'])
             ->withTimestamps()
             ->wherePivotNull('deleted_at');
     }
@@ -167,7 +168,7 @@ class User extends Authenticatable implements JWTSubject
     {
         return $this->belongsToMany(Training::class, 'trainer_training', 'user_id', 'training_id')
             ->using(TrainerTraining::class)
-            ->withPivot(['created_at','updated_at','deleted_at'])
+            ->withPivot(['created_at', 'updated_at', 'deleted_at'])
             ->withTimestamps();
     }
 }

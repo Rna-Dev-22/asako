@@ -161,6 +161,8 @@ class UserRepository
             ->from('v_users_with_roles as v')
             ->where('v.project_id', $projectId);
 
+        $q->leftJoin('users as u', 'u.id', '=', 'v.id');
+
         $q->leftJoinSub($this->buildStatusForMember($projectId), 'pur', function ($join) {
             $join->on('pur.user_id', '=', 'v.id');
         });
@@ -203,6 +205,7 @@ class UserRepository
             'v.profil',
             'pur.start_date',
             'v.project_id',
+            'u.is_phone_whatsapp',
             DB::raw('CAST(COALESCE(sf.salaire, 0) AS UNSIGNED) as salaire'),
             DB::raw('CAST(COALESCE(pur.status, 1) AS UNSIGNED) as status'),
             DB::raw('CAST(rf.id AS UNSIGNED) as remuneration_fixe_id'),
@@ -232,6 +235,8 @@ class UserRepository
             ->newQuery()
             ->from('v_users_with_roles as v')
             ->where('v.project_id', $projectId);
+
+        $q->leftJoin('users as u', 'u.id', '=', 'v.id');
 
         $q->leftJoinSub($this->buildStatusForMember($projectId), 'pur', function ($join) {
             $join->on('pur.user_id', '=', 'v.id');
@@ -308,6 +313,7 @@ class UserRepository
             'v.profil',
             'v.project_id',
             'pur.start_date',
+            'u.is_phone_whatsapp',
             DB::raw('COALESCE(sf.salaire, 0) as salaire'),
             DB::raw('COALESCE(rf.prime, 0) as prime'),
             DB::raw('COALESCE(rf.penalite, 0) as penalite'),
@@ -378,7 +384,7 @@ class UserRepository
         $user = $this->model->findOrFail($userId);
 
         $userFields = [];
-        foreach (['first_name', 'last_name', 'mail', 'password', 'contact', 'fcm_token'] as $k) {
+        foreach (['first_name', 'last_name', 'mail', 'password', 'contact', 'fcm_token', 'is_phone_whatsapp'] as $k) {
             if (array_key_exists($k, $data)) {
                 $userFields[$k] = $data[$k];
             }
